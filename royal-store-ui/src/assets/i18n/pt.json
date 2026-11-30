@@ -1970,7 +1970,8 @@
           "twoFactorEnabled": "2FA ativado",
           "twoFactorDisabled": "2FA desativado",
           "newDevice": "Novo dispositivo conectado",
-          "sessionsEnded": "Outras sessões encerradas"
+          "sessionsEnded": "Outras sessões encerradas",
+          "accountDeletionRequested": "Exclusão da conta solicitada"
         }
       }
     },

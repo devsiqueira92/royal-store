@@ -38,6 +38,9 @@ public sealed class ProfileConfiguration : IEntityTypeConfiguration<Profile>
 
         builder.Property(p => p.CompletedAt);
 
+        builder.Property(p => p.DisplayName).HasMaxLength(Profile.DisplayNameMaxLength);
+        builder.Property(p => p.BirthDate);
+
         builder.Property(p => p.CreatedAt).IsRequired();
         builder.Property(p => p.CreatedBy).HasMaxLength(450).IsRequired();
         builder.Property(p => p.UpdatedAt).IsRequired();

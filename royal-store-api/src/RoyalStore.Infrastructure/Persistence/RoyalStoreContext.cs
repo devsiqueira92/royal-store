@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Security;
 using RoyalStore.Application.Abstractions.Services;
+using RoyalStore.Domain.Accounts;
+using RoyalStore.Domain.Billing;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Customers;
 using RoyalStore.Domain.Common;
@@ -65,6 +67,13 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<SecurityAuditEvent> SecurityAuditEvents { get; set; } = null!;
     public DbSet<ConfirmationResendRequest> ConfirmationResendRequests { get; set; } = null!;
     public DbSet<EmailChangeRequest> EmailChangeRequests { get; set; } = null!;
+
+    // Account management (068).
+    public DbSet<UserSession> UserSessions { get; set; } = null!;
+    public DbSet<UserSecurityEvent> UserSecurityEvents { get; set; } = null!;
+    public DbSet<BillingProfile> BillingProfiles { get; set; } = null!;
+    public DbSet<UserPreferences> UserPreferences { get; set; } = null!;
+    public DbSet<AccountDeletionRequest> AccountDeletionRequests { get; set; } = null!;
 
     // Global reference data — shared across all tenants, no TenantId, no query filter.
     public DbSet<IbptTax> IbptTaxes { get; set; } = null!;
@@ -250,5 +259,20 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         // OriginOption is deliberately global — no query filter, same as IbptTax.
+
+        modelBuilder.Entity<UserSession>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<UserSecurityEvent>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<BillingProfile>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<UserPreferences>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        // AccountDeletionRequest is deliberately unfiltered: a system record the purge worker reads
+        // across tenants, and one that must outlive the tenant it erases (068 plan).
     }
 }

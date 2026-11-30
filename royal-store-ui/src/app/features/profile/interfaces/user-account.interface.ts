@@ -32,8 +32,8 @@ export interface UserProfile {
   fullName: string;
   displayName: string | null;
   email: string;
-  /** Digits only. 11 = CPF, 14 = CNPJ. */
-  document: string;
+  /** Digits only. 11 = CPF, 14 = CNPJ. Null until the user fills it in. */
+  document: string | null;
   /** Digits only, DDD included. */
   phone: string | null;
   /** `yyyy-MM-dd` (`DateOnly`). */
@@ -52,7 +52,8 @@ export interface ActiveSession {
   browser: string;
   os: string;
   ip: string;
-  location: string;
+  /** Null until the API has a GeoIP source. */
+  location: string | null;
   /** ISO timestamp. */
   lastSeenAt: string;
   isCurrent: boolean;
@@ -65,7 +66,8 @@ export type SecurityEventType =
   | 'twoFactorEnabled'
   | 'twoFactorDisabled'
   | 'newDevice'
-  | 'sessionsEnded';
+  | 'sessionsEnded'
+  | 'accountDeletionRequested';
 
 export interface SecurityEvent {
   id: string;
@@ -73,7 +75,7 @@ export interface SecurityEvent {
   /** ISO timestamp. */
   occurredAt: string;
   ip: string;
-  location: string;
+  location: string | null;
   device: string;
 }
 
@@ -161,12 +163,18 @@ export interface Invoice {
   amount: number;
   status: InvoiceStatus;
   description: string;
+  /** ISO 4217, upper case (`BRL`). */
+  currency?: string;
+  /** Provider documents (Stripe `invoice_pdf` / `hosted_invoice_url`). */
+  pdfUrl?: string | null;
+  hostedInvoiceUrl?: string | null;
 }
 
 export interface AccountBilling {
   plan: SubscriptionPlan;
   usage: UsageMetric[];
-  details: BillingDetails;
+  /** Null until the store fills its fiscal data in (optional at onboarding). */
+  details: BillingDetails | null;
   card: PaymentCard;
   invoices: Invoice[];
 }
@@ -200,9 +208,21 @@ export interface UserAccount {
 export interface UpdateProfileRequest {
   fullName: string;
   displayName: string | null;
-  document: string;
+  /** CPF digits; null keeps the one on file. */
+  document: string | null;
   phone: string | null;
   birthDate: string | null;
+}
+
+/** `POST /api/account/deletion` — 202 body. */
+export interface AccountDeletionResponse {
+  /** ISO timestamp: when the data is erased. */
+  scheduledFor: string;
+  scope: 'user' | 'tenant';
+}
+
+export interface DeleteAccountRequest {
+  password: string;
 }
 
 export interface ChangePasswordRequest {

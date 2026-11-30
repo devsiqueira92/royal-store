@@ -35,6 +35,22 @@ export class UserAccountMockService {
     return this.respond(this.state);
   }
 
+  getProfile(): Observable<UserProfile> {
+    return this.respond(this.state.profile);
+  }
+
+  getSecurity(): Observable<AccountSecurity> {
+    return this.respond(this.state.security);
+  }
+
+  getBilling(): Observable<AccountBilling> {
+    return this.respond(this.state.billing);
+  }
+
+  getPreferences(): Observable<AccountPreferences> {
+    return this.respond(this.state.preferences);
+  }
+
   updateProfile(request: UpdateProfileRequest): Observable<UserProfile> {
     this.state.profile = { ...this.state.profile, ...request };
     return this.respond(this.state.profile);

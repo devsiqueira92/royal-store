@@ -36,4 +36,17 @@ public sealed class ConsoleEmailService : IEmailService
 
         return Task.CompletedTask;
     }
+
+    public Task SendAccountDeletionScheduledAsync(
+        string toEmail,
+        DateTimeOffset scheduledFor,
+        bool wholeStore,
+        CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation(
+            "[EMAIL STUB] Account deletion scheduled for {Email} on {ScheduledFor} (whole store: {WholeStore})",
+            toEmail, scheduledFor, wholeStore);
+
+        return Task.CompletedTask;
+    }
 }

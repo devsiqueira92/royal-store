@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using RoyalStore.API.Extensions;
+using RoyalStore.Application.Accounts.Security.Commands.RevokeCurrentSession;
 using RoyalStore.Application.Auth.Commands.RefreshToken;
 using RoyalStore.Application.Options;
 using RoyalStore.Application.Tenants.Commands.ChangePendingEmail;
@@ -137,10 +138,16 @@ public sealed class AuthEndpoints : IEndpointDefinition
         });
     }
 
-    private static IResult Logout(
+    private static async Task<IResult> Logout(
+        IMediator mediator,
         HttpContext httpContext,
-        IOptions<AuthCookieOptions> authCookieOptions)
+        IOptions<AuthCookieOptions> authCookieOptions,
+        CancellationToken ct)
     {
+        // Ends the device's session server-side too (068). Best effort: logout must always clear
+        // the cookies, and the command is a no-op for anonymous or session-less callers.
+        await mediator.Send(new RevokeCurrentSessionCommand(), ct);
+
         httpContext.Response.ClearAuthCookie(authCookieOptions.Value);
         httpContext.Response.ClearLoggedInCookie(authCookieOptions.Value);
         return TypedResults.Ok(new { Message = "Logged out successfully." });

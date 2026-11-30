@@ -10,5 +10,6 @@ public interface ITokenService
         string role,
         bool onboardingCompleted,
         bool isProfileComplete,
-        IReadOnlyCollection<string> permissions);
+        IReadOnlyCollection<string> permissions,
+        Guid? sessionId = null);
 }

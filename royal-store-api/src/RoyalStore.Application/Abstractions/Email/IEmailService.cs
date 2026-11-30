@@ -12,4 +12,11 @@ public interface IEmailService
         string toEmail,
         string resetUrl,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Confirms a deletion request and tells the user when the data will be erased.</summary>
+    Task SendAccountDeletionScheduledAsync(
+        string toEmail,
+        DateTimeOffset scheduledFor,
+        bool wholeStore,
+        CancellationToken cancellationToken = default);
 }

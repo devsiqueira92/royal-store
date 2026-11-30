@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -7,13 +7,19 @@ import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { PasswordModule } from 'primeng/password';
 import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
+import { AccountFacade } from '../../facade/account.facade';
+import { AccountActionService } from '../../services/account-action.service';
+import { UserAccountMockService } from '../../services/user-account-mock.service';
 
 interface DeleteAccountFormControls {
   password: FormControl<string | null>;
   acknowledged: FormControl<boolean>;
 }
 
-/** Tab 5 — LGPD export and the irreversible account deletion. */
+/**
+ * Tab `privacy` — account deletion goes to `api/account/deletion` (NgRx): it is scheduled for
+ * 30 days later and signs the user out. The LGPD export has no endpoint yet (mock).
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-privacy-tab',
@@ -27,15 +33,17 @@ interface DeleteAccountFormControls {
     PasswordModule,
     FormErrorComponent,
   ],
+  providers: [AccountActionService],
   templateUrl: './account-privacy-tab.component.html',
   styleUrl: './account-privacy-tab.component.scss',
 })
 export class AccountPrivacyTabComponent {
-  exporting = input<boolean>(false);
-  deleting = input<boolean>(false);
+  private readonly accountService = inject(UserAccountMockService);
+  private readonly facade = inject(AccountFacade);
+  private readonly actions = inject(AccountActionService);
 
-  exportData = output<void>();
-  deleteAccount = output<string>();
+  protected readonly exporting = computed(() => this.actions.isPending('exportData'));
+  protected readonly deleting = this.facade.pending('deleteAccount');
 
   protected readonly deleteDialogOpen = signal(false);
   protected readonly deleteForm = new FormGroup<DeleteAccountFormControls>({
@@ -44,15 +52,11 @@ export class AccountPrivacyTabComponent {
   });
 
   protected readonly consequences = ['data', 'sales', 'subscription', 'team'];
-  private awaitingDelete = false;
 
-  constructor() {
-    effect(() => {
-      if (!this.deleting() && this.awaitingDelete) {
-        this.awaitingDelete = false;
-        this.deleteDialogOpen.set(false);
-      }
-    });
+  protected onExportData(): void {
+    this.actions.run('exportData', this.accountService.requestDataExport(), () =>
+      this.actions.toast('exportRequested'),
+    );
   }
 
   protected openDeleteDialog(): void {
@@ -71,7 +75,9 @@ export class AccountPrivacyTabComponent {
       this.deleteForm.markAllAsTouched();
       return;
     }
-    this.awaitingDelete = true;
-    this.deleteAccount.emit(this.deleteForm.controls.password.value!);
+
+    // Success signs the user out (store effect), which leaves this page; a failure keeps the
+    // dialog open so the password can be retyped.
+    this.facade.requestDeletion(this.deleteForm.controls.password.value!);
   }
 }

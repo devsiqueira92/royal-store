@@ -1,19 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
-  input,
-  output,
+  OnInit,
+  signal,
 } from '@angular/core';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputMaskModule } from 'primeng/inputmask';
-import { ProgressBarModule } from 'primeng/progressbar';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
@@ -30,8 +31,10 @@ import {
   InvoiceDocument,
   InvoiceStatus,
   PlanStatus,
-  UsageMetric,
 } from '../../interfaces/user-account.interface';
+import { AccountFacade } from '../../facade/account.facade';
+import { AccountActionService } from '../../services/account-action.service';
+import { UserAccountMockService } from '../../services/user-account-mock.service';
 import {
   digitsValidator,
   focusFirstInvalid,
@@ -44,13 +47,6 @@ export interface InvoiceDownload {
 }
 
 type TagSeverity = 'success' | 'warn' | 'danger' | 'secondary' | 'info';
-type UsageLevel = 'normal' | 'high' | 'critical';
-
-const USAGE_COLORS: Record<UsageLevel, string> = {
-  normal: 'var(--p-primary-color)',
-  high: 'var(--p-amber-500)',
-  critical: 'var(--p-red-500)',
-};
 
 const BRAZIL_STATES = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
@@ -70,19 +66,21 @@ const PLAN_SEVERITY: Record<PlanStatus, TagSeverity> = {
   cancelled: 'secondary',
 };
 
-/** Tab 3 — plan, usage, billing data and invoice history. */
+/**
+ * Tab `billing` — fiscal data, invoice address and invoices come from `api/account/*` (NgRx).
+ * The plan has no endpoint yet (plans come later) and stays on the mock service.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-billing-tab',
   imports: [
     CurrencyPipe,
-    DecimalPipe,
     ReactiveFormsModule,
     TranslatePipe,
     ButtonModule,
     FloatLabelModule,
     InputMaskModule,
-    ProgressBarModule,
+    SkeletonModule,
     TableModule,
     TagModule,
     TooltipModule,
@@ -91,20 +89,30 @@ const PLAN_SEVERITY: Record<PlanStatus, TagSeverity> = {
     FormErrorComponent,
     PlainDatePipe,
   ],
+  providers: [AccountActionService],
   templateUrl: './account-billing-tab.component.html',
   styleUrl: './account-billing-tab.component.scss',
 })
-export class AccountBillingTabComponent {
+export class AccountBillingTabComponent implements OnInit {
+  private readonly accountService = inject(UserAccountMockService);
+  private readonly facade = inject(AccountFacade);
+  private readonly actions = inject(AccountActionService);
+  private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  billing = input.required<AccountBilling>();
-  saving = input<boolean>(false);
+  /** Plan (mock). Its details/invoices are ignored: those come from the API. */
+  private readonly mockBilling = signal<AccountBilling | null>(null);
+  private readonly detailsSettled = this.facade.settled('billingDetails');
+  private readonly invoicesSettled = this.facade.settled('invoices');
 
-  saveDetails = output<BillingDetails>();
-  upgrade = output<void>();
-  cancelPlan = output<void>();
-  changeCard = output<void>();
-  download = output<InvoiceDownload>();
+  protected readonly billing = computed<AccountBilling | null>(() => {
+    const mock = this.mockBilling();
+    if (!mock || !this.detailsSettled() || !this.invoicesSettled()) {
+      return null;
+    }
+    return { ...mock, details: this.facade.billingDetails(), invoices: this.facade.invoices() };
+  });
+  protected readonly saving = this.facade.pending('saveBilling');
 
   protected readonly planSeverity = PLAN_SEVERITY;
   protected readonly stateOptions: Options[] = BRAZIL_STATES.map(uf => ({ code: uf, description: uf }));
@@ -124,31 +132,25 @@ export class AccountBillingTabComponent {
   });
 
   constructor() {
-    effect(() => this.populate(this.billing().details));
+    // Only the details feed the form: a plan or invoice refresh must not wipe unsaved edits.
+    effect(() => {
+      if (this.detailsSettled()) {
+        this.populate(this.facade.billingDetails());
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.facade.loadBilling();
+    this.actions.load(this.accountService.getBilling(), billing => this.mockBilling.set(billing));
   }
 
   protected invoiceSeverityOf(invoice: Invoice): TagSeverity {
     return INVOICE_SEVERITY[invoice.status];
   }
 
-  protected usagePercent(metric: UsageMetric): number {
-    return Math.min(100, Math.round((metric.used / metric.limit) * 100));
-  }
-
-  /** Amber from 75 %, red from 90 % — the point where an upgrade is worth suggesting. */
-  protected usageLevel(metric: UsageMetric): UsageLevel {
-    const percent = this.usagePercent(metric);
-    if (percent >= 90) return 'critical';
-    if (percent >= 75) return 'high';
-    return 'normal';
-  }
-
-  protected usageColor(metric: UsageMetric): string {
-    return USAGE_COLORS[this.usageLevel(metric)];
-  }
-
   protected onReset(): void {
-    this.populate(this.billing().details);
+    this.populate(this.facade.billingDetails());
   }
 
   protected onSubmit(): void {
@@ -159,7 +161,7 @@ export class AccountBillingTabComponent {
     }
 
     const value = this.form.getRawValue();
-    this.saveDetails.emit({
+    const details: BillingDetails = {
       legalName: value.legalName!.trim(),
       cnpj: value.cnpj!,
       stateRegistration: value.stateRegistration!.trim().toUpperCase(),
@@ -173,10 +175,33 @@ export class AccountBillingTabComponent {
         city: value.city!.trim(),
         state: value.state!,
       },
+    };
+
+    this.facade.saveBillingDetails(details);
+  }
+
+  protected onUpgrade(): void {
+    this.actions.toast('upgradeSimulated');
+  }
+
+  protected onCancelPlan(): void {
+    this.actions.confirm('cancelPlan', () => this.actions.toast('cancelSimulated', 'warn'));
+  }
+
+  protected onDownload({ invoice, document }: InvoiceDownload): void {
+    this.actions.toast('download', 'success', {
+      document: this.translate.instant(`account.billing.invoices.download.${document}`),
+      number: invoice.number,
     });
   }
 
-  private populate(details: BillingDetails): void {
+  /** Null = the store never filled its fiscal data in (optional at onboarding): empty form. */
+  private populate(details: BillingDetails | null): void {
+    if (!details) {
+      this.form.reset();
+      return;
+    }
+
     this.form.reset({
       legalName: details.legalName,
       cnpj: details.cnpj,

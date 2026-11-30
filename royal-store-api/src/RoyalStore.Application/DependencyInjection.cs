@@ -22,5 +22,8 @@ public sealed class DependencyInjection : IInstallService
         // Shared reference check for the OPEX module — one statement of the rule for the create,
         // update and recurrence handlers (060 FR-028).
         services.AddScoped<Expenses.Common.ExpenseClassificationGuard>();
+
+        // Session + security-log bookkeeping shared by Login and Refresh (068).
+        services.AddScoped<Auth.Services.SessionTracker>();
     }
 }

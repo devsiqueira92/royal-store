@@ -37,6 +37,8 @@ public static class PiiEncryptionBackfillSeeder
 
         try
         {
+            await EnsureSchemaUpToDateAsync(context, ct);
+
             var total = await RunAsync(context, encryption, currentVersion, logger, ct);
 
             // Logged on every run, including the ones that do nothing, so silence is never
@@ -52,6 +54,23 @@ public static class PiiEncryptionBackfillSeeder
             logger.LogCritical(ex, "PII encryption backfill failed.");
             throw;
         }
+    }
+
+    /// <summary>
+    /// The plans come from the EF model, so they only match the database once every migration is
+    /// applied (e.g. <c>EncryptPiiAtRest</c> turns <c>date</c> columns into <c>text</c>). Running
+    /// against an older schema fails deep inside raw SQL (<c>operator does not exist: date !~~ text</c>);
+    /// this turns it into an error that names the missing migrations.
+    /// </summary>
+    private static async Task EnsureSchemaUpToDateAsync(DbContext context, CancellationToken ct)
+    {
+        var pending = (await context.Database.GetPendingMigrationsAsync(ct)).ToList();
+        if (pending.Count == 0)
+            return;
+
+        throw new InvalidOperationException(
+            $"Database schema is behind the model: {pending.Count} pending migration(s) " +
+            $"[{string.Join(", ", pending)}]. Apply them (dotnet ef database update) before starting the API.");
     }
 
     /// <returns>Rows updated across every encrypted table.</returns>

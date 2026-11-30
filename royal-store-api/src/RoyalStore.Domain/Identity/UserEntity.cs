@@ -46,4 +46,26 @@ public class UserEntity : IdentityUser
     }
 
     public void MarkPasswordChanged() => RequiresPasswordChange = false;
+
+    /// <summary>
+    /// Account erasure for a single user (068). The row itself stays — sales and cash shifts keep a
+    /// foreign key to it — but nothing left on it identifies a person or can sign in.
+    /// </summary>
+    public void Anonymize()
+    {
+        var alias = $"deleted-{Id}";
+        UserName = alias;
+        NormalizedUserName = alias.ToUpperInvariant();
+        Email = null;
+        NormalizedEmail = null;
+        EmailConfirmed = false;
+        PhoneNumber = null;
+        PhoneNumberConfirmed = false;
+        PasswordHash = null;
+        TwoFactorEnabled = false;
+        LockoutEnabled = true;
+        LockoutEnd = DateTimeOffset.MaxValue;
+        SecurityStamp = Guid.NewGuid().ToString();
+        RequiresPasswordChange = false;
+    }
 }

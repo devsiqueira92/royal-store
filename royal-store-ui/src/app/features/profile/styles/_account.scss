@@ -225,3 +225,10 @@
     width: 100%;
   }
 }
+
+// Tab-level placeholder while its slice of the account loads.
+.account-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

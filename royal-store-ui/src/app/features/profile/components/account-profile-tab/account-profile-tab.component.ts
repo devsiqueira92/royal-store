@@ -5,8 +5,7 @@ import {
   effect,
   ElementRef,
   inject,
-  input,
-  output,
+  OnInit,
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,6 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputMaskModule } from 'primeng/inputmask';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
@@ -28,6 +28,9 @@ import {
   UpdateProfileRequest,
   UserProfile,
 } from '../../interfaces/user-account.interface';
+import { AccountFacade } from '../../facade/account.facade';
+import { AccountActionService } from '../../services/account-action.service';
+import { UserAccountMockService } from '../../services/user-account-mock.service';
 import { formatDocument, initialsOf, maskDocument } from '../../utils/account-format.util';
 import { digitsValidator, focusFirstInvalid } from '../../utils/account-validators';
 
@@ -36,7 +39,10 @@ type DocumentMode = 'masked' | 'visible' | 'editing';
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
-/** Tab 1 — identity. Presentational: emits requests, parent talks to the API. */
+/**
+ * Tab `profile` — identity + personal data from `api/account/profile` (NgRx). The avatar has no
+ * endpoint yet (no blob storage), so upload/removal stay on the mock service.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-profile-tab',
@@ -48,6 +54,7 @@ const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     DialogModule,
     FloatLabelModule,
     InputMaskModule,
+    SkeletonModule,
     TagModule,
     TooltipModule,
     InputFieldComponent,
@@ -55,20 +62,27 @@ const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     FormErrorComponent,
     PlainDatePipe,
   ],
+  providers: [AccountActionService],
   templateUrl: './account-profile-tab.component.html',
   styleUrl: './account-profile-tab.component.scss',
 })
-export class AccountProfileTabComponent {
-  profile = input.required<UserProfile>();
-  saving = input<boolean>(false);
-  uploadingAvatar = input<boolean>(false);
-  removingAvatar = input<boolean>(false);
-
+export class AccountProfileTabComponent implements OnInit {
+  private readonly accountService = inject(UserAccountMockService);
+  private readonly facade = inject(AccountFacade);
+  private readonly actions = inject(AccountActionService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  save = output<UpdateProfileRequest>();
-  avatarUpload = output<string>();
-  avatarRemove = output<void>();
+  /** Mock-only until avatar storage exists; undefined = nothing loaded from the mock yet. */
+  private readonly avatarUrl = signal<string | null | undefined>(undefined);
+
+  protected readonly profile = computed<UserProfile | null>(() => {
+    const profile = this.facade.profile();
+    const avatarUrl = this.avatarUrl();
+    return profile ? { ...profile, avatarUrl: avatarUrl === undefined ? profile.avatarUrl : avatarUrl } : null;
+  });
+  protected readonly saving = this.facade.pending('saveProfile');
+  protected readonly uploadingAvatar = computed(() => this.actions.isPending('uploadAvatar'));
+  protected readonly removingAvatar = computed(() => this.actions.isPending('removeAvatar'));
 
   protected readonly today = new Date();
   protected readonly formGroup = new FormGroup<AccountProfileFormControls>({
@@ -83,28 +97,28 @@ export class AccountProfileTabComponent {
   });
 
   protected readonly documentMode = signal<DocumentMode>('masked');
-  protected readonly initials = computed(() => initialsOf(this.profile().fullName));
-  protected readonly documentDisplay = computed(() =>
-    this.documentMode() === 'visible'
-      ? formatDocument(this.profile().document)
-      : maskDocument(this.profile().document),
-  );
+  protected readonly initials = computed(() => initialsOf(this.profile()?.fullName ?? ''));
+  protected readonly documentDisplay = computed(() => {
+    const document = this.profile()?.document ?? '';
+    return this.documentMode() === 'visible' ? formatDocument(document) : maskDocument(document);
+  });
 
   protected readonly avatarDialogOpen = signal(false);
   protected readonly avatarPreview = signal<string | null>(null);
   protected readonly avatarError = signal<string | null>(null);
-  private awaitingUpload = false;
 
   constructor() {
-    effect(() => this.populate(this.profile()));
-
-    // Upload finished (loading falling edge) → close the dialog.
     effect(() => {
-      if (!this.uploadingAvatar() && this.awaitingUpload) {
-        this.awaitingUpload = false;
-        this.closeAvatarDialog();
+      const profile = this.profile();
+      if (profile) {
+        this.populate(profile);
       }
     });
+  }
+
+  ngOnInit(): void {
+    this.facade.loadProfile();
+    this.actions.load(this.accountService.getProfile(), mock => this.avatarUrl.set(mock.avatarUrl));
   }
 
   protected toggleDocumentVisibility(): void {
@@ -117,7 +131,10 @@ export class AccountProfileTabComponent {
   }
 
   protected onReset(): void {
-    this.populate(this.profile());
+    const profile = this.profile();
+    if (profile) {
+      this.populate(profile);
+    }
   }
 
   protected onSubmit(): void {
@@ -128,12 +145,22 @@ export class AccountProfileTabComponent {
     }
 
     const { fullName, displayName, document, phone, birthDate } = this.formGroup.getRawValue();
-    this.save.emit({
+    const request: UpdateProfileRequest = {
       fullName: (fullName ?? '').trim(),
       displayName: displayName?.trim() || null,
-      document: document ?? this.profile().document,
+      // Blank keeps the CPF on file (the API never clears it).
+      document: document || null,
       phone: phone || null,
       birthDate: formatDateOnly(birthDate),
+    };
+
+    this.facade.updateProfile(request);
+  }
+
+  protected onRemoveAvatar(): void {
+    this.actions.run('removeAvatar', this.accountService.removeAvatar(), mock => {
+      this.avatarUrl.set(mock.avatarUrl);
+      this.actions.toast('avatarRemoved');
     });
   }
 
@@ -176,8 +203,12 @@ export class AccountProfileTabComponent {
     if (!preview) {
       return;
     }
-    this.awaitingUpload = true;
-    this.avatarUpload.emit(preview);
+
+    this.actions.run('uploadAvatar', this.accountService.uploadAvatar(preview), mock => {
+      this.avatarUrl.set(mock.avatarUrl);
+      this.closeAvatarDialog();
+      this.actions.toast('avatarUploaded');
+    });
   }
 
   private populate(profile: UserProfile): void {

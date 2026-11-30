@@ -12,6 +12,8 @@ public sealed class Profile : Entity, IAuditableEntity
     public string? Phone { get; private set; }
     public string? Cpf { get; private set; }
     public string? Email { get; private set; }
+    public string? DisplayName { get; private set; }
+    public DateOnly? BirthDate { get; private set; }
     public DateTimeOffset? CompletedAt { get; private set; }
 
     public bool IsComplete => CompletedAt is not null;
@@ -171,6 +173,66 @@ public sealed class Profile : Entity, IAuditableEntity
         // Defensive: this method should only ever run against a row that already exists,
         // but stamp completion if somehow missing so IsComplete never regresses.
         CompletedAt ??= DateTimeOffset.UtcNow;
+
+        return Result.Success();
+    }
+
+    public const int FullNameMaxLength = 150;
+    public const int DisplayNameMaxLength = 60;
+    public const int PhoneMaxLength = 20;
+
+    /// <summary>
+    /// Account page "Dados pessoais" (068). Unlike <see cref="CompleteOnboarding"/>, the CPF may be
+    /// replaced here: the account page exposes an explicit "edit document" action. Uniqueness inside
+    /// the tenant is checked by the caller (it needs the repository).
+    /// </summary>
+    public Result UpdatePersonalData(
+        string fullName,
+        string? displayName,
+        string? cpf,
+        string? phone,
+        DateOnly? birthDate,
+        DateOnly today)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return Result.Failure(Error.Validation("profile.full_name_required", "Full name is required."));
+
+        fullName = fullName.Trim();
+        if (fullName.Length > FullNameMaxLength)
+            return Result.Failure(Error.Validation("profile.full_name_too_long",
+                $"Full name must not exceed {FullNameMaxLength} characters."));
+
+        displayName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
+        if (displayName?.Length > DisplayNameMaxLength)
+            return Result.Failure(Error.Validation("profile.display_name_too_long",
+                $"Display name must not exceed {DisplayNameMaxLength} characters."));
+
+        string? normalizedCpf = null;
+        if (!string.IsNullOrWhiteSpace(cpf))
+        {
+            normalizedCpf = CpfValidator.Normalize(cpf);
+            if (!CpfValidator.IsValid(normalizedCpf))
+                return Result.Failure(Error.Validation("profile.invalid_cpf", "CPF is invalid."));
+        }
+
+        string? normalizedPhone = null;
+        if (!string.IsNullOrWhiteSpace(phone))
+        {
+            normalizedPhone = new string(phone.Where(char.IsAsciiDigit).ToArray());
+            if (normalizedPhone.Length is not (10 or 11))
+                return Result.Failure(Error.Validation("profile.invalid_phone",
+                    "Phone must have 10 or 11 digits, area code included."));
+        }
+
+        if (birthDate is { } date && (date > today || date < today.AddYears(-120)))
+            return Result.Failure(Error.Validation("profile.invalid_birth_date", "Birth date is invalid."));
+
+        FullName = fullName;
+        DisplayName = displayName;
+        // Never clear a CPF already on file: a blank value means "unchanged".
+        Cpf = normalizedCpf ?? Cpf;
+        Phone = normalizedPhone;
+        BirthDate = birthDate;
 
         return Result.Success();
     }

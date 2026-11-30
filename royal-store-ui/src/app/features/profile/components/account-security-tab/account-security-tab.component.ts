@@ -5,31 +5,33 @@ import {
   effect,
   ElementRef,
   inject,
-  input,
-  output,
+  OnInit,
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { PasswordModule } from 'primeng/password';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TimelineModule } from 'primeng/timeline';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
 import { PlainDatePipe } from '@app/shared/pipes/plain-date.pipe';
 import { passwordsMatchValidator } from '@app/shared/validators/password-match.validator';
 import {
   AccountSecurity,
   ChangePasswordFormControls,
-  ChangePasswordRequest,
   DeviceType,
   SecurityEventType,
   TwoFactorSetup,
 } from '../../interfaces/user-account.interface';
+import { AccountFacade } from '../../facade/account.facade';
+import { AccountActionService } from '../../services/account-action.service';
+import { UserAccountMockService } from '../../services/user-account-mock.service';
 import { TwoFactorSetupDialogComponent } from '../two-factor-setup-dialog/two-factor-setup-dialog.component';
 import {
   focusFirstInvalid,
@@ -51,11 +53,20 @@ const EVENT_ICONS: Record<SecurityEventType, string> = {
   twoFactorDisabled: 'pi pi-shield',
   newDevice: 'pi pi-desktop',
   sessionsEnded: 'pi pi-sign-out',
+  accountDeletionRequested: 'pi pi-trash',
 };
 
-const RISKY_EVENTS: SecurityEventType[] = ['failedLogin', 'twoFactorDisabled', 'newDevice'];
+const RISKY_EVENTS: SecurityEventType[] = [
+  'failedLogin',
+  'twoFactorDisabled',
+  'newDevice',
+  'accountDeletionRequested',
+];
 
-/** Tab 2 — password, 2FA, sessions and the security log. */
+/**
+ * Tab `security` — sessions and the security log come from `api/account/*` (NgRx); password and
+ * 2FA have no endpoints yet and stay on the mock service.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-security-tab',
@@ -67,29 +78,42 @@ const RISKY_EVENTS: SecurityEventType[] = ['failedLogin', 'twoFactorDisabled', '
     DialogModule,
     FloatLabelModule,
     PasswordModule,
+    SkeletonModule,
     TagModule,
     TimelineModule,
     FormErrorComponent,
     PlainDatePipe,
     TwoFactorSetupDialogComponent,
   ],
+  providers: [AccountActionService],
   templateUrl: './account-security-tab.component.html',
   styleUrl: './account-security-tab.component.scss',
 })
-export class AccountSecurityTabComponent {
-  security = input.required<AccountSecurity>();
-  twoFactorSetup = input<TwoFactorSetup | null>(null);
-  changingPassword = input<boolean>(false);
-  startingTwoFactor = input<boolean>(false);
-  confirmingTwoFactor = input<boolean>(false);
-  disablingTwoFactor = input<boolean>(false);
-  endingSessions = input<boolean>(false);
+export class AccountSecurityTabComponent implements OnInit {
+  private readonly accountService = inject(UserAccountMockService);
+  private readonly facade = inject(AccountFacade);
+  private readonly actions = inject(AccountActionService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  changePassword = output<ChangePasswordRequest>();
-  startTwoFactor = output<void>();
-  confirmTwoFactor = output<string>();
-  disableTwoFactor = output<void>();
-  endOtherSessions = output<void>();
+  /** Password + 2FA state (mock). Its sessions/activity are ignored: those come from the API. */
+  private readonly mockSecurity = signal<AccountSecurity | null>(null);
+  private readonly sessionsSettled = this.facade.settled('sessions');
+  private readonly activitySettled = this.facade.settled('activity');
+
+  protected readonly security = computed<AccountSecurity | null>(() => {
+    const mock = this.mockSecurity();
+    if (!mock || !this.sessionsSettled() || !this.activitySettled()) {
+      return null;
+    }
+    return { ...mock, sessions: this.facade.sessions(), activity: this.facade.activity() };
+  });
+  protected readonly twoFactorSetup = signal<TwoFactorSetup | null>(null);
+
+  protected readonly changingPassword = computed(() => this.actions.isPending('changePassword'));
+  protected readonly startingTwoFactor = computed(() => this.actions.isPending('startTwoFactor'));
+  protected readonly confirmingTwoFactor = computed(() => this.actions.isPending('enableTwoFactor'));
+  protected readonly disablingTwoFactor = computed(() => this.actions.isPending('disableTwoFactor'));
+  protected readonly endingSessions = this.facade.pending('endOtherSessions');
 
   protected readonly deviceIcons = DEVICE_ICONS;
 
@@ -101,8 +125,6 @@ export class AccountSecurityTabComponent {
     },
     { validators: passwordsMatchValidator() },
   );
-
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Live checklist under the strength meter: which rule is still missing. */
   private readonly newPassword = toSignal(this.passwordForm.controls.password.valueChanges, {
@@ -117,24 +139,16 @@ export class AccountSecurityTabComponent {
     ];
   });
 
-  protected readonly twoFactorEnabled = computed(() => this.security().twoFactor.enabled);
+  protected readonly twoFactorEnabled = computed(() => this.security()?.twoFactor.enabled ?? false);
   protected readonly otherSessions = computed(
-    () => this.security().sessions.filter(session => !session.isCurrent).length,
+    () => this.security()?.sessions.filter(session => !session.isCurrent).length ?? 0,
   );
 
   protected readonly setupOpen = signal(false);
   protected readonly backupCodesOpen = signal(false);
   protected readonly codesCopied = signal(false);
 
-  private readonly passwordChangedAt = computed(() => this.security().passwordChangedAt);
-
   constructor() {
-    // A new `passwordChangedAt` means the change went through: clear the form.
-    effect(() => {
-      this.passwordChangedAt();
-      this.passwordForm.reset();
-    });
-
     // Enrolment confirmed → swap the setup dialog for the backup codes.
     effect(() => {
       if (this.twoFactorEnabled() && this.setupOpen()) {
@@ -142,6 +156,11 @@ export class AccountSecurityTabComponent {
         this.backupCodesOpen.set(true);
       }
     });
+  }
+
+  ngOnInit(): void {
+    this.facade.loadSecurity();
+    this.actions.load(this.accountService.getSecurity(), security => this.mockSecurity.set(security));
   }
 
   protected eventIcon(type: SecurityEventType): string {
@@ -158,13 +177,45 @@ export class AccountSecurityTabComponent {
       focusFirstInvalid(this.host.nativeElement);
       return;
     }
+
     const { currentPassword, password } = this.passwordForm.getRawValue();
-    this.changePassword.emit({ currentPassword: currentPassword!, password: password! });
+    const request = { currentPassword: currentPassword!, password: password! };
+    this.actions.run('changePassword', this.accountService.changePassword(request), security => {
+      this.mockSecurity.set(security);
+      this.passwordForm.reset();
+      this.actions.toast('passwordChanged');
+    });
   }
 
   protected onStartTwoFactor(): void {
     this.setupOpen.set(true);
-    this.startTwoFactor.emit();
+    this.twoFactorSetup.set(null);
+    this.actions.run('startTwoFactor', this.accountService.startTwoFactorSetup(), setup =>
+      this.twoFactorSetup.set(setup),
+    );
+  }
+
+  protected onConfirmTwoFactor(code: string): void {
+    this.actions.run('enableTwoFactor', this.accountService.confirmTwoFactor(code), security => {
+      this.mockSecurity.set(security);
+      this.twoFactorSetup.set(null);
+      this.actions.toast('twoFactorEnabled');
+    });
+  }
+
+  protected onDisableTwoFactor(): void {
+    this.actions.confirm('disableTwoFactor', () =>
+      this.actions.run('disableTwoFactor', this.accountService.disableTwoFactor(), security => {
+        this.mockSecurity.set(security);
+        this.actions.toast('twoFactorDisabled', 'warn');
+      }),
+    );
+  }
+
+  protected onEndOtherSessions(): void {
+    this.actions.confirm('endOtherSessions', () =>
+      this.facade.endOtherSessions(),
+    );
   }
 
   protected openBackupCodes(): void {
@@ -173,17 +224,21 @@ export class AccountSecurityTabComponent {
   }
 
   protected async copyBackupCodes(): Promise<void> {
-    await navigator.clipboard.writeText(this.security().twoFactor.backupCodes.join('\n'));
+    await navigator.clipboard.writeText(this.backupCodes().join('\n'));
     this.codesCopied.set(true);
   }
 
   protected downloadBackupCodes(): void {
-    const content = `Royal Store — backup codes\n\n${this.security().twoFactor.backupCodes.join('\n')}\n`;
+    const content = `Royal Store — backup codes\n\n${this.backupCodes().join('\n')}\n`;
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'royal-store-backup-codes.txt';
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  private backupCodes(): string[] {
+    return this.security()?.twoFactor.backupCodes ?? [];
   }
 }

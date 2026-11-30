@@ -41,6 +41,26 @@ public sealed class ResendEmailService(
         await resend.EmailSendAsync(message, cancellationToken);
     }
 
+    public async Task SendAccountDeletionScheduledAsync(
+        string toEmail,
+        DateTimeOffset scheduledFor,
+        bool wholeStore,
+        CancellationToken cancellationToken = default)
+    {
+        var what = wholeStore
+            ? "your account and all of your store's data"
+            : "your account";
+
+        var message = BuildMessage(
+            toEmail,
+            "Your account deletion is scheduled",
+            $"<p>We received your request: {what} will be permanently deleted on " +
+            $"<strong>{scheduledFor:yyyy-MM-dd}</strong>.</p>" +
+            "<p>Access was blocked immediately. If you did not request this, contact support before that date.</p>");
+
+        await resend.EmailSendAsync(message, cancellationToken);
+    }
+
     private EmailMessage BuildMessage(string toEmail, string subject, string htmlBody) =>
         new()
         {

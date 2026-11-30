@@ -23,7 +23,8 @@ public sealed class JwtTokenService : ITokenService
         string role,
         bool onboardingCompleted,
         bool isProfileComplete,
-        IReadOnlyCollection<string> permissions)
+        IReadOnlyCollection<string> permissions,
+        Guid? sessionId = null)
     {
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));
         var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
@@ -38,6 +39,9 @@ public sealed class JwtTokenService : ITokenService
             new("onboardingStatus", onboardingCompleted ? "completed" : "pending"),
             new("isProfileComplete", isProfileComplete ? "true" : "false", ClaimValueTypes.Boolean),
         };
+
+        if (sessionId is { } sid)
+            claims.Add(new Claim(SessionClaims.Name, sid.ToString()));
 
         claims.AddRange(permissions.Select(p => new Claim("permission", p)));
 

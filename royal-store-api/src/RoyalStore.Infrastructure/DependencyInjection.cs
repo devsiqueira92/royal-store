@@ -114,6 +114,17 @@ public sealed class DependencyInjection : IInstallService
                             context.Token = token;
 
                         return Task.CompletedTask;
+                    },
+                    // A signature-valid token whose session was ended is rejected (068). Tokens
+                    // without a sid predate sessions and keep working until they expire.
+                    OnTokenValidated = async context =>
+                    {
+                        if (SessionClaims.Read(context.Principal) is not { } sessionId)
+                            return;
+
+                        var checker = context.HttpContext.RequestServices.GetRequiredService<SessionRevocationChecker>();
+                        if (await checker.IsRevokedAsync(sessionId, context.HttpContext.RequestAborted))
+                            context.Fail("Session has been ended.");
                     }
                 };
             });

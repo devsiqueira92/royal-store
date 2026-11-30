@@ -66,6 +66,8 @@ import { costCompositionFeature } from './features/cost-composition/store/cost-c
 import { costCompositionStore } from './features/cost-composition/store/cost-composition.store';
 import { labelFeature } from './features/product/store/label.reducer';
 import { labelStore } from './features/product/store/label.store';
+import { accountFeature } from './features/profile/store/account.reducer';
+import { accountStore } from './features/profile/store/account.store';
 
 registerLocaleData(localeEn);
 
@@ -113,6 +115,7 @@ export const appConfig: ApplicationConfig = {
       [priceListFeature.name]: priceListFeature.reducer,
       [costCompositionFeature.name]: costCompositionFeature.reducer,
       [labelFeature.name]: labelFeature.reducer,
+      [accountFeature.name]: accountFeature.reducer,
     }),
     provideEffects(
       authStore,
@@ -136,6 +139,7 @@ export const appConfig: ApplicationConfig = {
       priceListStore,
       costCompositionStore,
       labelStore,
+      accountStore,
     ),
     provideAppInitializer(() => {
       inject(Store).dispatch(AuthActions.checkAuthProfile());
