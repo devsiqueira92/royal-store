@@ -767,7 +767,17 @@
         "earnHint": "Credited to the customer after the sale. It does not change the total.",
         "noCashbackTier": "This customer's tier earns no cashback.",
         "balanceTitle": "Use cashback balance",
-        "balanceHint": "{{amount}} available to apply to this purchase"
+        "balanceHint": "{{amount}} available to apply to this purchase",
+        "quickCreate": {
+          "action": "Register new customer",
+          "hint": "Just name and birth date — complete the profile later.",
+          "title": "New customer",
+          "name": "Name",
+          "namePlaceholder": "Customer name",
+          "birthDate": "Birth date (optional)",
+          "save": "Save and select",
+          "cancel": "Cancel"
+        }
       },
       "payment": {
         "title": "Payment",

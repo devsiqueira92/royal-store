@@ -26,6 +26,61 @@
   padding: 0.5rem 0.75rem;
 }
 
+// Action, not a customer: first in the list, primary-tinted and set apart by a divider.
+.customer-picker__create-item {
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.125rem;
+  border-bottom: 1px solid t.$border;
+}
+
+.customer-picker__create-trigger {
+  border: 1px dashed var(--p-primary-color);
+  background: t.$selected-bg;
+
+  &:hover {
+    border-color: var(--p-primary-color);
+    border-style: solid;
+  }
+
+  .customer-picker__name {
+    color: var(--p-primary-color);
+  }
+}
+
+.customer-picker__avatar--add {
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+}
+
+.customer-picker__create {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--p-primary-color);
+  border-radius: t.$radius;
+  background: t.$surface-muted;
+}
+
+.customer-picker__create-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  > i {
+    color: var(--p-primary-color);
+  }
+}
+
+.customer-picker__create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .customer-picker__selected {
   display: flex;
   align-items: center;

@@ -54,8 +54,10 @@
             [cashbackEarned]="cashbackEarned()"
             [cashbackBalance]="cashbackBalance()"
             [useCashback]="useCashback()"
+            [creating]="isCreatingCustomer()"
             (customerSelected)="selectCustomer($event)"
             (cashbackToggled)="toggleCashback($event)"
+            (customerCreated)="createCustomer($event)"
           />
         </section>
 

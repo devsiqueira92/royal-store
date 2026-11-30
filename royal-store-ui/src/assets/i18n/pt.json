@@ -767,7 +767,17 @@
         "earnHint": "Creditado ao cliente após a venda. Não altera o total.",
         "noCashbackTier": "O nível deste cliente não gera cashback.",
         "balanceTitle": "Usar saldo de cashback",
-        "balanceHint": "{{amount}} disponível para abater nesta compra"
+        "balanceHint": "{{amount}} disponível para abater nesta compra",
+        "quickCreate": {
+          "action": "Cadastrar novo cliente",
+          "hint": "Só nome e data de nascimento — complete o cadastro depois.",
+          "title": "Novo cliente",
+          "name": "Nome",
+          "namePlaceholder": "Nome do cliente",
+          "birthDate": "Data de nascimento (opcional)",
+          "save": "Salvar e selecionar",
+          "cancel": "Cancelar"
+        }
       },
       "payment": {
         "title": "Pagamento",

@@ -44,6 +44,12 @@ export class CustomerFacade {
     map(({ customer }) => customer),
   );
 
+  /** Creations only — for screens that register a customer and then use it (checkout quick add). */
+  created$ = this.actions$.pipe(
+    ofType(CustomerActions.createCustomerSuccess),
+    map(({ customer }) => customer),
+  );
+
   loadCustomers(): void {
     this.store.dispatch(CustomerActions.loadCustomers());
   }

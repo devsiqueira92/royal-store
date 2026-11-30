@@ -80,6 +80,73 @@
   </p-iconfield>
 
   <ul class="customer-picker__results" [attr.aria-busy]="loading()">
+    <li class="customer-picker__create-item">
+      @if (createOpen()) {
+        <div
+          class="customer-picker__create"
+          role="group"
+          [attr.aria-label]="'sale.checkout.customer.quickCreate.title' | translate"
+          (keydown.enter)="submitCreate($event)"
+          (keydown.escape)="cancelCreate($event)"
+        >
+          <span class="customer-picker__create-title">
+            <i class="pi pi-user-plus" aria-hidden="true"></i>
+            {{ 'sale.checkout.customer.quickCreate.title' | translate }}
+          </span>
+
+          <app-input-field
+            controlName="name"
+            [parentForm]="createForm"
+            label="sale.checkout.customer.quickCreate.name"
+            placeholder="sale.checkout.customer.quickCreate.namePlaceholder"
+          />
+          <app-datepicker-field
+            controlName="birthDate"
+            [parentForm]="createForm"
+            label="sale.checkout.customer.quickCreate.birthDate"
+            [maxDate]="today"
+          />
+
+          <div class="customer-picker__create-actions">
+            <p-button
+              severity="secondary"
+              [text]="true"
+              [label]="'sale.checkout.customer.quickCreate.cancel' | translate"
+              [disabled]="creating()"
+              (onClick)="cancelCreate()"
+            />
+            <p-button
+              icon="pi pi-check"
+              [label]="'sale.checkout.customer.quickCreate.save' | translate"
+              [loading]="creating()"
+              (onClick)="submitCreate()"
+            />
+          </div>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="customer-picker__row customer-picker__create-trigger"
+          (click)="openCreate()"
+        >
+          <span
+            class="customer-picker__avatar customer-picker__avatar--add"
+            aria-hidden="true"
+          >
+            <i class="pi pi-plus"></i>
+          </span>
+          <span class="customer-picker__info">
+            <span class="customer-picker__name">
+              {{ 'sale.checkout.customer.quickCreate.action' | translate }}
+            </span>
+            <span class="customer-picker__meta">
+              {{ 'sale.checkout.customer.quickCreate.hint' | translate }}
+            </span>
+          </span>
+        </button>
+      }
+    </li>
+
     @for (customer of customers(); track customer.id) {
       <li>
         <button

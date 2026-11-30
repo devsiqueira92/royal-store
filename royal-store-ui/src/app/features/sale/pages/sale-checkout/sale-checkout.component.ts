@@ -40,6 +40,7 @@ import {
   resolveFiscalType,
 } from '../../interfaces/payment-method-option.const';
 import { CustomerFacade } from '@app/features/customer/facade/customer.facade';
+import { CreateCustomerRequest } from '@app/features/customer/interfaces/create-customer-request.interface';
 import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
 import { SaleFacade } from '../../facade/sale.facade';
 import { NotificationService } from '@app/shared/services/notification.service';
@@ -175,6 +176,13 @@ export class SaleCheckoutComponent implements OnInit {
 
   /** Kept on its own: the search results change under it as soon as the term does. */
   protected readonly selectedCustomer = signal<Customer | null>(null);
+
+  /** Quick add from the picker; the customer store's flag (no customer list loads on this page). */
+  protected readonly isCreatingCustomer = toSignal(this.customerFacade.isLoading$, {
+    initialValue: false,
+  });
+  /** Only a creation started here selects the new customer. */
+  private awaitingCreatedCustomer = false;
 
   protected readonly useCashback = toSignal(
     this.useCashbackControl.valueChanges.pipe(startWith(false)),
@@ -356,6 +364,28 @@ export class SaleCheckoutComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(term => this.customerFacade.searchCustomers(term));
+
+    // Quick add done: the new customer becomes the buyer right away.
+    this.customerFacade.created$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(customer => {
+        if (!this.awaitingCreatedCustomer) {
+          return;
+        }
+        this.awaitingCreatedCustomer = false;
+        this.applyCustomer({
+          id: customer.id,
+          name: customer.name,
+          loyaltyTierId: customer.loyaltyTierId,
+          loyaltyTierName: customer.loyaltyTierName,
+          loyaltyTierCashbackPercentage: customer.loyaltyTierCashbackPercentage,
+        });
+      });
+  }
+
+  protected createCustomer(request: CreateCustomerRequest): void {
+    this.awaitingCreatedCustomer = true;
+    this.customerFacade.createCustomer(request);
   }
 
   /** Kept in the cart store, so it survives a trip back to the POS. */
@@ -372,7 +402,10 @@ export class SaleCheckoutComponent implements OnInit {
    * usable balance of whoever is now selected. Clearing the customer brings the search back blank.
    */
   protected selectCustomer(id: string | null): void {
-    const customer = this.customers().find(item => item.id === id) ?? null;
+    this.applyCustomer(this.customers().find(item => item.id === id) ?? null);
+  }
+
+  private applyCustomer(customer: Customer | null): void {
     if (customer?.id === this.selectedCustomer()?.id) {
       return;
     }
