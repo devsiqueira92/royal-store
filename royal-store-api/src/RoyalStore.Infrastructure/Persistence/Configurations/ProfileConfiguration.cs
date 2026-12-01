@@ -9,7 +9,7 @@ namespace RoyalStore.Infrastructure.Persistence.Configurations;
 
 public sealed class ProfileConfiguration : IEntityTypeConfiguration<Profile>
 {
-    private static readonly string CpfHash = BlindIndex.PropertyName(nameof(Profile.Cpf));
+    private static readonly string DocumentHash = BlindIndex.PropertyName(nameof(Profile.Document));
     private static readonly string EmailHash = BlindIndex.PropertyName(nameof(Profile.Email));
 
     public void Configure(EntityTypeBuilder<Profile> builder)
@@ -26,12 +26,13 @@ public sealed class ProfileConfiguration : IEntityTypeConfiguration<Profile>
             .HasMaxLength(150)
             .IsRequired();
 
-        // PII, encrypted at rest. CPF and email are unique per tenant, enforced on their blind
-        // indexes (the ciphertext is randomized, so it can't be compared).
+        // PII, encrypted at rest. Document (CPF or CNPJ) and email are unique per tenant, enforced
+        // on their blind indexes (the ciphertext is randomized, so it can't be compared).
         builder.Property(p => p.Phone).IsEncrypted();
 
-        builder.Property(p => p.Cpf).IsEncrypted();
-        builder.HasBlindIndex(nameof(Profile.Cpf), BlindIndexKind.Digits);
+        // Alphanumeric: a CNPJ may carry letters. A CPF (digits only) hashes as it did under Digits.
+        builder.Property(p => p.Document).IsEncrypted();
+        builder.HasBlindIndex(nameof(Profile.Document), BlindIndexKind.Alphanumeric);
 
         builder.Property(p => p.Email).IsEncrypted();
         builder.HasBlindIndex(nameof(Profile.Email), BlindIndexKind.Email);
@@ -53,9 +54,9 @@ public sealed class ProfileConfiguration : IEntityTypeConfiguration<Profile>
 
         builder.HasIndex(p => p.UserId).IsUnique();
 
-        builder.HasIndex(nameof(Profile.TenantId), CpfHash)
+        builder.HasIndex(nameof(Profile.TenantId), DocumentHash)
             .IsUnique()
-            .HasFilter($"\"{CpfHash}\" IS NOT NULL");
+            .HasFilter($"\"{DocumentHash}\" IS NOT NULL");
 
         builder.HasIndex(nameof(Profile.TenantId), EmailHash)
             .IsUnique()

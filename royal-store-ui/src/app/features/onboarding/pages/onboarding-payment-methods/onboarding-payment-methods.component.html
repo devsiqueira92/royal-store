@@ -1,0 +1,81 @@
+<app-onboarding-step-page
+  icon="pi pi-credit-card"
+  titleKey="onboarding.paymentMethods.title"
+  subtitleKey="onboarding.paymentMethods.subtitle"
+>
+  <div class="option-list__head">
+    <span>{{ 'onboarding.paymentMethods.method' | translate }}</span>
+    <span class="option-list__count">
+      {{ 'onboarding.paymentMethods.activeCount' | translate: { count: activeCount() } }}
+    </span>
+  </div>
+
+  @if (isLoading() && paymentMethods().length === 0) {
+    <div class="option-list">
+      @for (row of [0, 1, 2, 3, 4]; track row) {
+        <p-skeleton height="3rem" borderRadius="0.625rem" />
+      }
+    </div>
+  } @else {
+    <ul class="option-list">
+      @for (paymentMethod of paymentMethods(); track paymentMethod.id) {
+        <li class="option-row" [class.option-row--active]="paymentMethod.active">
+          <span class="option-row__name">
+            {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+            <i
+              class="pi pi-info-circle option-row__info"
+              tabindex="0"
+              role="img"
+              [attr.aria-label]="paymentMethod.paymentMethod | paymentMethodTypeDescription | translate"
+              [pTooltip]="paymentMethod.paymentMethod | paymentMethodTypeDescription | translate"
+              tooltipPosition="top"
+              tooltipStyleClass="onboarding-tooltip"
+            ></i>
+          </span>
+          <app-switch
+            [checked]="paymentMethod.active"
+            [ariaLabel]="paymentMethod.paymentMethod | paymentMethodType | translate"
+            (changed)="onActiveChange(paymentMethod, $event)"
+          />
+        </li>
+      } @empty {
+        <li class="option-list__empty">{{ 'paymentMethod.empty' | translate }}</li>
+      }
+    </ul>
+  }
+
+  <div class="installments">
+    <span class="installments__icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
+    <label class="installments__text" for="onboardingMaxInstallments">
+      <span class="installments__title">{{ 'onboarding.paymentMethods.installments.title' | translate }}</span>
+      <span class="installments__hint">
+        {{ 'onboarding.paymentMethods.installments.hint' | translate: { count: maxInstallments() } }}
+      </span>
+    </label>
+    <p-inputnumber
+      inputId="onboardingMaxInstallments"
+      [ngModel]="maxInstallments()"
+      (ngModelChange)="onInstallmentsChange($event)"
+      [showButtons]="true"
+      buttonLayout="horizontal"
+      [min]="minInstallments"
+      [max]="maxInstallmentsLimit"
+      suffix="x"
+      [allowEmpty]="false"
+      [inputStyle]="{ width: '3.5rem', textAlign: 'center' }"
+    />
+  </div>
+
+  <p class="option-list__hint">
+    <i class="pi pi-sliders-h" aria-hidden="true"></i>
+    {{ 'onboarding.paymentMethods.hint' | translate }}
+  </p>
+
+  <app-onboarding-step-actions
+    actions
+    [isLast]="isLast()"
+    [loading]="finishing()"
+    (back)="onBack()"
+    (next)="onNext()"
+  />
+</app-onboarding-step-page>

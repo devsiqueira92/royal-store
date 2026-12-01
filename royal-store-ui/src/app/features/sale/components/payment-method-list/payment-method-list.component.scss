@@ -17,6 +17,14 @@
   gap: 0.375rem;
 }
 
+.methods__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-self: stretch;
+}
+
 .methods__icon {
   display: flex;
   align-items: center;
@@ -45,6 +53,15 @@
   border-radius: 999px;
   background: t.$success-bg;
   color: t.$success;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.methods__installments {
+  padding: 0.0625rem 0.375rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  color: t.$text-muted;
   font-size: 0.6875rem;
   font-weight: 700;
 }

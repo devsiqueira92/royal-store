@@ -10,4 +10,6 @@ public sealed record UpdateMyPreferencesCommand(
     ProductNotificationsDto Communication,
     string Theme,
     string Language,
-    string TimeZone) : IRequest<Result<PreferencesResponse>>, IPreferencesRequest;
+    string TimeZone,
+    bool? UseLoyalty = null,
+    int? MaxInstallments = null) : IRequest<Result<PreferencesResponse>>, IPreferencesRequest;

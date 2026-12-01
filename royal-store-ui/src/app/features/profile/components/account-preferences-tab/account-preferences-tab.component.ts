@@ -6,10 +6,11 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -20,8 +21,16 @@ import {
   PreferencesFormControls,
   ThemePreference,
 } from '../../interfaces/user-account.interface';
-import { TIME_ZONE_OPTIONS } from '../../mocks/user-profile.mock';
 import { AccountFacade } from '../../facade/account.facade';
+import {
+  DEFAULT_MAX_INSTALLMENTS,
+  defaultPreferences,
+  defaultTimeZone,
+  LANGUAGE_OPTIONS,
+  MAX_INSTALLMENTS_LIMIT,
+  MIN_INSTALLMENTS,
+  timeZoneOptions,
+} from '../../utils/preferences-options.util';
 
 interface ThemeOption {
   value: ThemePreference;
@@ -34,19 +43,6 @@ interface SwitchRow {
   icon: string;
   key: string;
 }
-
-/** Shown (and saved on the first POST) until the user has preferences of their own. */
-const DEFAULT_PREFERENCES: AccountPreferences = {
-  notifications: { email: true, whatsapp: false, browser: false },
-  communication: { newsletter: false, weeklyReports: false, offers: false },
-  theme: 'system',
-  language: 'pt',
-  timeZone: TIME_ZONE_OPTIONS.includes(
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-  )
-    ? Intl.DateTimeFormat().resolvedOptions().timeZone
-    : 'America/Sao_Paulo',
-};
 
 interface CheckRow {
   control: 'newsletter' | 'weeklyReports' | 'offers';
@@ -65,6 +61,7 @@ interface CheckRow {
     TranslatePipe,
     ButtonModule,
     CheckboxModule,
+    InputNumberModule,
     SelectButtonModule,
     SkeletonModule,
     ToggleSwitchModule,
@@ -79,7 +76,7 @@ export class AccountPreferencesTabComponent implements OnInit {
 
   /** Null while loading; defaults when the user never saved any (API answered 204). */
   protected readonly preferences = computed<AccountPreferences | null>(() =>
-    this.settled() ? (this.facade.preferences() ?? DEFAULT_PREFERENCES) : null,
+    this.settled() ? (this.facade.preferences() ?? defaultPreferences()) : null,
   );
   protected readonly saving = this.facade.pending('savePreferences');
 
@@ -109,17 +106,10 @@ export class AccountPreferencesTabComponent implements OnInit {
     // { value: 'system', icon: 'pi pi-desktop', labelKey: 'account.preferences.theme.system' },
   ];
 
-  protected readonly languageOptions: Options[] = [
-    { code: 'pt', description: 'Português (Brasil)' },
-    { code: 'en', description: 'English (US)' },
-  ];
-
-  protected readonly timeZoneOptions: Options[] = TIME_ZONE_OPTIONS.map(
-    zone => ({
-      code: zone,
-      description: `${zone.replace('America/', '').replace('_', ' ')} (${this.offsetOf(zone)})`,
-    }),
-  );
+  protected readonly languageOptions: Options[] = LANGUAGE_OPTIONS;
+  protected readonly timeZoneOptions: Options[] = timeZoneOptions();
+  protected readonly minInstallments = MIN_INSTALLMENTS;
+  protected readonly maxInstallmentsLimit = MAX_INSTALLMENTS_LIMIT;
 
   protected readonly form = new FormGroup<PreferencesFormControls>({
     emailAlerts: new FormControl(true, { nonNullable: true }),
@@ -130,7 +120,12 @@ export class AccountPreferencesTabComponent implements OnInit {
     offers: new FormControl(false, { nonNullable: true }),
     theme: new FormControl<ThemePreference>('system', { nonNullable: true }),
     language: new FormControl<'pt' | 'en'>('pt', { nonNullable: true }),
-    timeZone: new FormControl('America/Sao_Paulo', { nonNullable: true }),
+    timeZone: new FormControl(defaultTimeZone(), { nonNullable: true }),
+    useLoyalty: new FormControl(true, { nonNullable: true }),
+    maxInstallments: new FormControl(DEFAULT_MAX_INSTALLMENTS, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(MIN_INSTALLMENTS), Validators.max(MAX_INSTALLMENTS_LIMIT)],
+    }),
   });
 
   constructor() {
@@ -169,6 +164,8 @@ export class AccountPreferencesTabComponent implements OnInit {
       theme: value.theme,
       language: value.language,
       timeZone: value.timeZone,
+      useLoyalty: value.useLoyalty,
+      maxInstallments: value.maxInstallments,
     };
 
     this.facade.savePreferences(preferences);
@@ -185,17 +182,8 @@ export class AccountPreferencesTabComponent implements OnInit {
       theme: preferences.theme,
       language: preferences.language,
       timeZone: preferences.timeZone,
+      useLoyalty: preferences.useLoyalty,
+      maxInstallments: preferences.maxInstallments,
     });
-  }
-
-  /** `GMT-3` for the zone right now, from the browser's own tz database. */
-  private offsetOf(timeZone: string): string {
-    const part = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      timeZoneName: 'shortOffset',
-    })
-      .formatToParts(new Date())
-      .find(p => p.type === 'timeZoneName');
-    return part?.value ?? '';
   }
 }

@@ -1,0 +1,54 @@
+<app-onboarding-step-page
+  icon="pi pi-id-card"
+  titleKey="onboarding.profile.title"
+  subtitleKey="onboarding.profile.subtitle"
+  [optional]="true"
+>
+  <form class="profile-form" [formGroup]="form" (ngSubmit)="onNext()">
+    <app-input-field
+      class="profile-form__full"
+      id="onboardingFullName"
+      controlName="fullName"
+      [parentForm]="form"
+      label="onboarding.profile.fullName"
+      autocomplete="name"
+    />
+
+    <app-document-input-field
+      id="onboardingDocument"
+      controlName="document"
+      [parentForm]="form"
+      label="onboarding.profile.document"
+    />
+
+    <app-phone-input-field
+      id="onboardingPhone"
+      controlName="phone"
+      [parentForm]="form"
+      label="onboarding.profile.phone"
+      autocomplete="tel"
+    />
+
+    <app-datepicker-field
+      controlName="birthDate"
+      [parentForm]="form"
+      label="onboarding.profile.birthDate"
+      [maxDate]="today"
+    />
+  </form>
+
+  <p class="profile-hint">
+    <i class="pi pi-lock" aria-hidden="true"></i>
+    {{ 'onboarding.profile.hint' | translate }}
+  </p>
+
+  <app-onboarding-step-actions
+    actions
+    [showSkip]="true"
+    [isLast]="isLast()"
+    [loading]="saving() || finishing()"
+    (back)="onBack()"
+    (skip)="onSkip()"
+    (next)="onNext()"
+  />
+</app-onboarding-step-page>

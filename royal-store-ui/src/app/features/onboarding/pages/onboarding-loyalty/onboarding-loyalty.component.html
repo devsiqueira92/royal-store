@@ -1,0 +1,113 @@
+<app-onboarding-step-page
+  icon="pi pi-star"
+  titleKey="onboarding.loyalty.title"
+  subtitleKey="onboarding.loyalty.subtitle"
+>
+  <div class="loyalty-choices" role="radiogroup" [attr.aria-label]="'onboarding.loyalty.question' | translate">
+    @for (choice of choices; track choice.key) {
+      <label class="loyalty-choice" [class.loyalty-choice--selected]="useLoyalty() === choice.value">
+        <input
+          class="loyalty-choice__input"
+          type="radio"
+          name="useLoyalty"
+          [checked]="useLoyalty() === choice.value"
+          (change)="select(choice.value)"
+        />
+        <span class="loyalty-choice__icon" aria-hidden="true"><i [class]="choice.icon"></i></span>
+        <span class="loyalty-choice__text">
+          <span class="loyalty-choice__title">{{ 'onboarding.loyalty.' + choice.key + '.title' | translate }}</span>
+          <span class="loyalty-choice__hint">{{ 'onboarding.loyalty.' + choice.key + '.hint' | translate }}</span>
+        </span>
+        <i class="pi pi-check-circle loyalty-choice__check" aria-hidden="true"></i>
+      </label>
+    }
+  </div>
+
+  @if (useLoyalty()) {
+    <div class="loyalty-tiers">
+      <div class="option-list__head">
+        <span>{{ 'onboarding.loyalty.tier' | translate }}</span>
+        <span class="option-list__count">
+          {{ 'onboarding.loyalty.activeCount' | translate: { count: activeCount() } }}
+        </span>
+      </div>
+
+      @if (isLoading() && tiers().length === 0) {
+        <div class="option-list">
+          @for (row of [0, 1, 2, 3]; track row) {
+            <p-skeleton height="3.25rem" borderRadius="0.75rem" />
+          }
+        </div>
+      } @else {
+        <ul class="option-list">
+          @for (tier of tiers(); track tier.id) {
+            <li class="option-row" [class.option-row--active]="tier.isActive">
+              <span class="option-row__name">
+                {{ tier.name }}
+                <i
+                  class="pi pi-info-circle option-row__info"
+                  tabindex="0"
+                  role="img"
+                  [attr.aria-label]="
+                    'onboarding.loyalty.tierInfo'
+                      | translate: { name: tier.name, percentage: tier.cashbackPercentage, days: tier.cashbackValidityDays }
+                  "
+                  [pTooltip]="
+                    'onboarding.loyalty.tierInfo'
+                      | translate: { name: tier.name, percentage: tier.cashbackPercentage, days: tier.cashbackValidityDays }
+                  "
+                  tooltipPosition="top"
+                  tooltipStyleClass="onboarding-tooltip"
+                ></i>
+              </span>
+
+              <span class="option-row__controls">
+                <label class="cashback-field">
+                  <span class="cashback-field__label">{{ 'onboarding.loyalty.cashback' | translate }}</span>
+                  <p-inputnumber
+                    [ngModel]="cashbackOf(tier)"
+                    (ngModelChange)="onCashbackChange(tier, $event)"
+                    (onBlur)="saveCashback(tier)"
+                    suffix="%"
+                    mode="decimal"
+                    [minFractionDigits]="0"
+                    [maxFractionDigits]="2"
+                    [min]="minCashback"
+                    [max]="maxCashback"
+                    [inputStyle]="{ width: '5.5rem', textAlign: 'right' }"
+                    [ariaLabel]="('onboarding.loyalty.cashback' | translate) + ' — ' + tier.name"
+                  />
+                </label>
+                <app-switch
+                  [checked]="tier.isActive"
+                  [ariaLabel]="tier.name"
+                  (changed)="onActiveChange(tier, $event)"
+                />
+              </span>
+            </li>
+          } @empty {
+            <li class="option-list__empty">{{ 'onboarding.loyalty.empty' | translate }}</li>
+          }
+        </ul>
+      }
+
+      <p class="option-list__hint">
+        <i class="pi pi-sliders-h" aria-hidden="true"></i>
+        {{ 'onboarding.loyalty.hint' | translate }}
+      </p>
+    </div>
+  } @else {
+    <p class="option-list__hint">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      {{ 'onboarding.loyalty.offHint' | translate }}
+    </p>
+  }
+
+  <app-onboarding-step-actions
+    actions
+    [isLast]="isLast()"
+    [loading]="finishing()"
+    (back)="onBack()"
+    (next)="onNext()"
+  />
+</app-onboarding-step-page>

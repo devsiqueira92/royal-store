@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.step-actions__spacer {
+  flex: 1;
+}

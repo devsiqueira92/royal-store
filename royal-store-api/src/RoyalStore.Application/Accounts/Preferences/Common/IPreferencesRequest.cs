@@ -13,6 +13,13 @@ public interface IPreferencesRequest
     string Theme { get; }
     string Language { get; }
     string TimeZone { get; }
+
+    /// <summary>Optional so older clients keep working: null creates with it on, and an update keeps
+    /// what is stored.</summary>
+    bool? UseLoyalty { get; }
+
+    /// <summary>Optional like <see cref="UseLoyalty"/>: null creates with 12, an update keeps what is stored.</summary>
+    int? MaxInstallments { get; }
 }
 
 /// <summary>Turns the wire shape into domain values; validation already ran, so this only fails on bypass.</summary>
@@ -21,7 +28,9 @@ internal sealed record PreferencesValues(
     ProductNotifications ProductNotifications,
     ThemePreference Theme,
     LanguagePreference Language,
-    string TimeZone)
+    string TimeZone,
+    bool? UseLoyalty,
+    int? MaxInstallments)
 {
     public static Result<PreferencesValues> From(IPreferencesRequest request)
     {
@@ -36,6 +45,8 @@ internal sealed record PreferencesValues(
             new ProductNotifications(request.Communication.Newsletter, request.Communication.WeeklyReports, request.Communication.Offers),
             theme,
             language,
-            request.TimeZone);
+            request.TimeZone,
+            request.UseLoyalty,
+            request.MaxInstallments);
     }
 }

@@ -33,7 +33,7 @@
       </div>
 
       <div class="sidenav__scroll">
-        @for (group of groups; track group.id) {
+        @for (group of visibleGroups(); track group.id) {
           <p class="sidenav__group-label" [attr.id]="'nav-group-' + group.id">
             {{ group.labelKey | translate }}
           </p>
@@ -44,6 +44,7 @@
                 <a
                   class="sidenav__item"
                   [routerLink]="item.route"
+                  [queryParams]="item.queryParams"
                   routerLinkActive="sidenav__item--active"
                   #itemLink="routerLinkActive"
                   [routerLinkActiveOptions]="{ exact: !!item.exact }"

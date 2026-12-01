@@ -1,0 +1,22 @@
+<section class="step-page">
+  <header class="step-page__header">
+    <span class="step-page__icon" aria-hidden="true"><i [class]="icon()"></i></span>
+    <div>
+      <h1 class="step-page__title">
+        {{ titleKey() | translate }}
+        @if (optional()) {
+          <span class="step-page__badge">{{ 'onboarding.optional' | translate }}</span>
+        }
+      </h1>
+      <p class="step-page__subtitle">{{ subtitleKey() | translate }}</p>
+    </div>
+  </header>
+
+  <div class="step-page__card">
+    <ng-content />
+  </div>
+
+  <footer class="step-page__footer">
+    <ng-content select="[actions]" />
+  </footer>
+</section>

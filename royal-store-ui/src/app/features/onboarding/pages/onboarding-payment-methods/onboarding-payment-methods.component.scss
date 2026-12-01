@@ -1,0 +1,47 @@
+@use '../../styles/option-list';
+
+:host {
+  display: block;
+}
+
+.installments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 1.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-50), var(--p-surface-800));
+}
+
+.installments__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  color: var(--p-primary-color);
+}
+
+.installments__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 12rem;
+}
+
+.installments__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.installments__hint {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}

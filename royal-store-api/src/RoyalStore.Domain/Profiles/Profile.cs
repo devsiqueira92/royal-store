@@ -1,4 +1,5 @@
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Customers;
 using RoyalStore.Domain.Primitives;
 using RoyalStore.Domain.Sellers;
 
@@ -10,7 +11,12 @@ public sealed class Profile : Entity, IAuditableEntity
     public string UserId { get; private set; } = string.Empty;
     public string FullName { get; private set; } = string.Empty;
     public string? Phone { get; private set; }
-    public string? Cpf { get; private set; }
+    /// <summary>
+    /// CPF (11 digits) or CNPJ (14 characters, alphanumeric format included), normalized. Seller
+    /// onboarding only takes a CPF; the account page ("Dados cadastrais") takes either, since an
+    /// owner may register the store's CNPJ.
+    /// </summary>
+    public string? Document { get; private set; }
     public string? Email { get; private set; }
     public string? DisplayName { get; private set; }
     public DateOnly? BirthDate { get; private set; }
@@ -118,13 +124,13 @@ public sealed class Profile : Entity, IAuditableEntity
 
         email = email.Trim().ToLowerInvariant();
 
-        // CPF is immutable once set: ignore the incoming value if we already have one.
-        if (string.IsNullOrWhiteSpace(Cpf))
+        // The document is immutable once set: ignore the incoming CPF if we already have one.
+        if (string.IsNullOrWhiteSpace(Document))
         {
             var normalizedCpf = CpfValidator.Normalize(cpf ?? string.Empty);
             if (!CpfValidator.IsValid(normalizedCpf))
                 return Result.Failure(Error.Validation("profile.invalid_cpf", "CPF is invalid."));
-            Cpf = normalizedCpf;
+            Document = normalizedCpf;
         }
 
         FullName = fullName;
@@ -182,14 +188,14 @@ public sealed class Profile : Entity, IAuditableEntity
     public const int PhoneMaxLength = 20;
 
     /// <summary>
-    /// Account page "Dados pessoais" (068). Unlike <see cref="CompleteOnboarding"/>, the CPF may be
-    /// replaced here: the account page exposes an explicit "edit document" action. Uniqueness inside
-    /// the tenant is checked by the caller (it needs the repository).
+    /// Account page "Dados cadastrais" (068). Unlike <see cref="CompleteOnboarding"/>, the document
+    /// may be replaced here — a CPF or a CNPJ: the account page exposes an explicit "edit document"
+    /// action. Uniqueness inside the tenant is checked by the caller (it needs the repository).
     /// </summary>
     public Result UpdatePersonalData(
         string fullName,
         string? displayName,
-        string? cpf,
+        string? document,
         string? phone,
         DateOnly? birthDate,
         DateOnly today)
@@ -207,12 +213,12 @@ public sealed class Profile : Entity, IAuditableEntity
             return Result.Failure(Error.Validation("profile.display_name_too_long",
                 $"Display name must not exceed {DisplayNameMaxLength} characters."));
 
-        string? normalizedCpf = null;
-        if (!string.IsNullOrWhiteSpace(cpf))
+        string? normalizedDocument = null;
+        if (!string.IsNullOrWhiteSpace(document))
         {
-            normalizedCpf = CpfValidator.Normalize(cpf);
-            if (!CpfValidator.IsValid(normalizedCpf))
-                return Result.Failure(Error.Validation("profile.invalid_cpf", "CPF is invalid."));
+            normalizedDocument = DocumentValidator.Normalize(document);
+            if (!DocumentValidator.IsValid(normalizedDocument))
+                return Result.Failure(Error.Validation("profile.invalid_document", "CPF or CNPJ is invalid."));
         }
 
         string? normalizedPhone = null;
@@ -229,8 +235,8 @@ public sealed class Profile : Entity, IAuditableEntity
 
         FullName = fullName;
         DisplayName = displayName;
-        // Never clear a CPF already on file: a blank value means "unchanged".
-        Cpf = normalizedCpf ?? Cpf;
+        // Never clear a document already on file: a blank value means "unchanged".
+        Document = normalizedDocument ?? Document;
         Phone = normalizedPhone;
         BirthDate = birthDate;
 

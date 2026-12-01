@@ -1,0 +1,55 @@
+<div class="theme-step">
+  <section class="theme-step__panel theme-step__panel--form">
+    <div class="theme-step__intro">
+      <span class="theme-step__eyebrow">{{ 'onboarding.theme.eyebrow' | translate }}</span>
+      <h1 class="theme-step__title">{{ 'onboarding.theme.title' | translate }}</h1>
+      <p class="theme-step__subtitle">{{ 'onboarding.theme.subtitle' | translate }}</p>
+    </div>
+
+    <div class="theme-step__choices" role="radiogroup" [attr.aria-label]="'onboarding.theme.title' | translate">
+      @for (choice of choices; track choice.value) {
+        <label class="theme-choice" [class.theme-choice--selected]="theme() === choice.value">
+          <input
+            class="theme-choice__input"
+            type="radio"
+            name="theme"
+            [value]="choice.value"
+            [checked]="theme() === choice.value"
+            (change)="select(choice.value)"
+          />
+          <span class="theme-choice__swatch" [class.theme-choice__swatch--dark]="choice.value === 'dark'">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="theme-choice__text">
+            <span class="theme-choice__title">
+              <i [class]="choice.icon" aria-hidden="true"></i>
+              {{ 'onboarding.theme.' + choice.key + '.title' | translate }}
+            </span>
+            <span class="theme-choice__hint">{{ 'onboarding.theme.' + choice.key + '.hint' | translate }}</span>
+          </span>
+          <i class="pi pi-check-circle theme-choice__check" aria-hidden="true"></i>
+        </label>
+      }
+    </div>
+
+    <p class="theme-step__note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      {{ 'onboarding.theme.note' | translate }}
+    </p>
+
+    <app-onboarding-step-actions
+      [showBack]="false"
+      [isLast]="isLast()"
+      [loading]="finishing()"
+      (next)="onNext()"
+    />
+  </section>
+
+  <section class="theme-step__panel theme-step__panel--preview" [class.theme-step__panel--dark]="isDark()">
+    <span class="theme-step__preview-label">
+      <i class="pi pi-eye" aria-hidden="true"></i>
+      {{ 'onboarding.theme.preview' | translate }}
+    </span>
+    <app-theme-sketch class="theme-step__sketch" [dark]="isDark()" />
+  </section>
+</div>

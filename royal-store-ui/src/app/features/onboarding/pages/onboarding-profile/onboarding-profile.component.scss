@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.profile-form__full {
+  grid-column: 1 / -1;
+}
+
+.profile-hint {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+
+  i {
+    margin-top: 0.1875rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+}

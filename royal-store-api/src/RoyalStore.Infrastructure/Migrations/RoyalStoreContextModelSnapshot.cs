@@ -237,6 +237,11 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
+                    b.Property<int>("MaxInstallments")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(12);
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
@@ -257,6 +262,11 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
+
+                    b.Property<bool>("UseLoyalty")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -2651,16 +2661,6 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Cpf")
-                        .HasColumnType("text")
-                        .HasAnnotation("RoyalStore:Encrypted", true);
-
-                    b.Property<string>("CpfHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
-                        .HasAnnotation("RoyalStore:BlindIndexSource", "Cpf");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2672,6 +2672,16 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<string>("DisplayName")
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Document")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("DocumentHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Alphanumeric)
+                        .HasAnnotation("RoyalStore:BlindIndexSource", "Document");
 
                     b.Property<string>("Email")
                         .HasColumnType("text")
@@ -2715,9 +2725,9 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.HasIndex("TenantId", "CpfHash")
+                    b.HasIndex("TenantId", "DocumentHash")
                         .IsUnique()
-                        .HasFilter("\"CpfHash\" IS NOT NULL");
+                        .HasFilter("\"DocumentHash\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "EmailHash")
                         .IsUnique()

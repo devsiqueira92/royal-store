@@ -1,0 +1,64 @@
+<div class="onboarding">
+  <header class="onboarding__header">
+    <span class="onboarding__brand">
+      <span class="onboarding__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="9" class="onboarding__mark-bg" />
+          <path
+            d="M10 21.5V13c0-2.2 1.8-4 4-4h4.5c2.2 0 4 1.8 4 4s-1.8 4-4 4H14l8.5 4.5"
+            class="onboarding__mark-glyph"
+          />
+        </svg>
+      </span>
+      <span class="onboarding__brand-text">Axius Store</span>
+    </span>
+
+    @if (ready() && currentIndex() >= 0) {
+      <nav class="onboarding__steps" [attr.aria-label]="'onboarding.progressLabel' | translate">
+        <ol>
+          @for (step of steps(); track step.id; let index = $index) {
+            <li
+              class="onboarding__step"
+              [class.onboarding__step--done]="index < currentIndex()"
+              [class.onboarding__step--current]="index === currentIndex()"
+              [attr.aria-current]="index === currentIndex() ? 'step' : null"
+            >
+              <span class="onboarding__step-dot" aria-hidden="true">
+                @if (index < currentIndex()) {
+                  <i class="pi pi-check"></i>
+                } @else {
+                  <i [class]="step.icon"></i>
+                }
+              </span>
+              <span class="onboarding__step-label">{{ step.labelKey | translate }}</span>
+            </li>
+          }
+        </ol>
+      </nav>
+
+      <span class="onboarding__counter">
+        {{ 'onboarding.counter' | translate: { current: currentIndex() + 1, total: steps().length } }}
+      </span>
+    }
+  </header>
+
+  <div
+    class="onboarding__progress"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="progress()"
+  >
+    <span class="onboarding__progress-bar" [style.width.%]="progress()"></span>
+  </div>
+
+  <main class="onboarding__main">
+    @if (ready()) {
+      <router-outlet />
+    } @else {
+      <div class="onboarding__loading">
+        <p-progressspinner strokeWidth="4" [style]="{ width: '2.5rem', height: '2.5rem' }" />
+      </div>
+    }
+  </main>
+</div>

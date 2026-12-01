@@ -1,5 +1,5 @@
 using FluentValidation;
-using RoyalStore.Domain.Sellers;
+using RoyalStore.Domain.Customers;
 using ProfileEntity = RoyalStore.Domain.Profiles.Profile;
 
 namespace RoyalStore.Application.Accounts.Profile.Commands.UpdateMyPersonalData;
@@ -18,8 +18,8 @@ public sealed class UpdateMyPersonalDataValidator : AbstractValidator<UpdateMyPe
             .WithMessage($"Display name must not exceed {ProfileEntity.DisplayNameMaxLength} characters.");
 
         RuleFor(x => x.Document)
-            .Must(document => CpfValidator.IsValid(document!))
-            .WithErrorCode("profile.invalid_cpf").WithMessage("CPF is invalid.")
+            .Must(document => DocumentValidator.IsValid(document!))
+            .WithErrorCode("profile.invalid_document").WithMessage("CPF or CNPJ is invalid.")
             .When(x => !string.IsNullOrWhiteSpace(x.Document));
 
         RuleFor(x => x.Phone)

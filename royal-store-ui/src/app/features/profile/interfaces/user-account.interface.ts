@@ -32,7 +32,7 @@ export interface UserProfile {
   fullName: string;
   displayName: string | null;
   email: string;
-  /** Digits only. 11 = CPF, 14 = CNPJ. Null until the user fills it in. */
+  /** Unmasked: 11 digits = CPF, 14 characters = CNPJ (may carry letters). Null until filled in. */
   document: string | null;
   /** Digits only, DDD included. */
   phone: string | null;
@@ -196,6 +196,10 @@ export interface AccountPreferences {
   theme: ThemePreference;
   language: LanguagePreference;
   timeZone: string;
+  /** Off hides the "Fidelidade" menu entry. Chosen in the initial setup. */
+  useLoyalty: boolean;
+  /** Most installments accepted on a credit card sale (1–24); the checkout offers 1x up to it. */
+  maxInstallments: number;
 }
 
 export interface UserAccount {
@@ -208,7 +212,7 @@ export interface UserAccount {
 export interface UpdateProfileRequest {
   fullName: string;
   displayName: string | null;
-  /** CPF digits; null keeps the one on file. */
+  /** CPF or CNPJ (alphanumeric format included), unmasked; null keeps the one on file. */
   document: string | null;
   phone: string | null;
   birthDate: string | null;
@@ -271,4 +275,6 @@ export interface PreferencesFormControls {
   theme: FormControl<ThemePreference>;
   language: FormControl<LanguagePreference>;
   timeZone: FormControl<string>;
+  useLoyalty: FormControl<boolean>;
+  maxInstallments: FormControl<number>;
 }

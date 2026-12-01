@@ -4,7 +4,7 @@ using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Accounts.DTOs;
 using RoyalStore.Domain.Common;
-using RoyalStore.Domain.Sellers;
+using RoyalStore.Domain.Customers;
 using ProfileEntity = RoyalStore.Domain.Profiles.Profile;
 
 namespace RoyalStore.Application.Accounts.Profile.Commands.UpdateMyPersonalData;
@@ -43,9 +43,10 @@ public sealed class UpdateMyPersonalDataCommandHandler(
 
         if (!string.IsNullOrWhiteSpace(command.Document))
         {
-            var cpf = CpfValidator.Normalize(command.Document);
-            if (cpf != profile.Cpf && await profileRepository.ExistsByCpfAsync(cpf, profile.Id, cancellationToken))
-                return Error.Conflict("profile.cpf_in_use", "This CPF is already registered in the store.");
+            var document = DocumentValidator.Normalize(command.Document);
+            if (document != profile.Document
+                && await profileRepository.ExistsByDocumentAsync(document, profile.Id, cancellationToken))
+                return Error.Conflict("profile.document_in_use", "This CPF or CNPJ is already registered in the store.");
         }
 
         var update = profile.UpdatePersonalData(

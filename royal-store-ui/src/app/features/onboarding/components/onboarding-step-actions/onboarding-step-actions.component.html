@@ -1,0 +1,33 @@
+<div class="step-actions">
+  @if (showBack()) {
+    <p-button
+      [label]="'onboarding.actions.back' | translate"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [text]="true"
+      [disabled]="loading()"
+      (onClick)="back.emit()"
+    />
+  }
+
+  <span class="step-actions__spacer"></span>
+
+  @if (showSkip()) {
+    <p-button
+      [label]="'onboarding.actions.skip' | translate"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="loading()"
+      (onClick)="skip.emit()"
+    />
+  }
+
+  <p-button
+    [label]="(isLast() ? 'onboarding.actions.finish' : 'onboarding.actions.next') | translate"
+    [icon]="isLast() ? 'pi pi-check' : 'pi pi-arrow-right'"
+    iconPos="right"
+    [loading]="loading()"
+    [disabled]="nextDisabled()"
+    (onClick)="next.emit()"
+  />
+</div>

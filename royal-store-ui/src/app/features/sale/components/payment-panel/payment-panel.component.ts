@@ -18,6 +18,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { map, startWith } from 'rxjs';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import {
   CardFlag,
   PaymentDetails,
@@ -50,9 +51,11 @@ export class PaymentPanelComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
+  private readonly accountFacade = inject(AccountFacade);
+
+  protected readonly maxInstallments = this.accountFacade.maxInstallments;
 
   total = input<number>(0);
-  base = input<number>(0);
   /** Accessible name of the method picker, owned by the section heading around it. */
   labelledBy = input<string | null>(null);
 

@@ -87,7 +87,7 @@ public sealed class AccountDomainTests
     public void Preferences_reject_unknown_time_zones()
     {
         var result = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
-            ThemePreference.Dark, LanguagePreference.Pt, "Mars/Olympus_Mons");
+            ThemePreference.Dark, LanguagePreference.Pt, "Mars/Olympus_Mons", useLoyalty: true, maxInstallments: 12);
 
         Assert.True(result.IsFailure);
     }
@@ -96,10 +96,10 @@ public sealed class AccountDomainTests
     public void Preferences_update_replaces_every_setting()
     {
         var preferences = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
-            ThemePreference.System, LanguagePreference.Pt, "America/Sao_Paulo").Value;
+            ThemePreference.System, LanguagePreference.Pt, "America/Sao_Paulo", useLoyalty: true, maxInstallments: 12).Value;
 
         var update = preferences.Update(new NotificationChannels(false, true, true), new ProductNotifications(true, true, false),
-            ThemePreference.Dark, LanguagePreference.En, "America/Manaus");
+            ThemePreference.Dark, LanguagePreference.En, "America/Manaus", useLoyalty: false, maxInstallments: 6);
 
         Assert.True(update.IsSuccess);
         Assert.Equal(ThemePreference.Dark, preferences.Theme);
@@ -107,6 +107,19 @@ public sealed class AccountDomainTests
         Assert.True(preferences.NotificationChannels.Whatsapp);
         Assert.True(preferences.ProductNotifications.WeeklyReports);
         Assert.Equal("America/Manaus", preferences.TimeZone);
+        Assert.False(preferences.UseLoyalty);
+        Assert.Equal(6, preferences.MaxInstallments);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(25)]
+    public void Preferences_reject_installments_out_of_range(int maxInstallments)
+    {
+        var result = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
+            ThemePreference.Light, LanguagePreference.Pt, "America/Sao_Paulo", useLoyalty: true, maxInstallments);
+
+        Assert.True(result.IsFailure);
     }
 
     // --- UserSession ---
@@ -127,7 +140,7 @@ public sealed class AccountDomainTests
     // --- Profile ---
 
     [Fact]
-    public void Personal_data_keeps_the_cpf_when_none_is_sent()
+    public void Personal_data_keeps_the_document_when_none_is_sent()
     {
         var profile = Profile.CreateStub(Tenant, "user-1").Value;
         var today = DateOnly.FromDateTime(Now.UtcDateTime);
@@ -135,9 +148,21 @@ public sealed class AccountDomainTests
         Assert.True(profile.UpdatePersonalData("Ana Souza", "Ana", "529.982.247-25", "(11) 98765-4321", new DateOnly(1990, 5, 1), today).IsSuccess);
         Assert.True(profile.UpdatePersonalData("Ana Souza", null, null, null, null, today).IsSuccess);
 
-        Assert.Equal("52998224725", profile.Cpf);
+        Assert.Equal("52998224725", profile.Document);
         Assert.Null(profile.Phone);
         Assert.Null(profile.DisplayName);
+    }
+
+    [Fact]
+    public void Personal_data_accepts_a_cnpj_alphanumeric_included()
+    {
+        var profile = Profile.CreateStub(Tenant, "user-1").Value;
+        var today = DateOnly.FromDateTime(Now.UtcDateTime);
+
+        Assert.True(profile.UpdatePersonalData("Loja Ana", null, "12.abc.345/01de-35", null, null, today).IsSuccess);
+        Assert.Equal("12ABC34501DE35", profile.Document);
+
+        Assert.True(profile.UpdatePersonalData("Loja Ana", null, "12.345.678/0001-00", null, null, today).IsFailure);
     }
 
     [Fact]

@@ -109,11 +109,20 @@ public sealed class LoyaltyTier : Entity, IAuditableEntity
     /// FR-011). Called both when a new tenant registers and, once, to backfill every tenant that
     /// already existed when this feature shipped.
     /// </summary>
+    /// <summary>A new store's tiers. They start inactive: the loyalty program is opt-in, turned on
+    /// in the initial setup (or later on the loyalty screen).</summary>
     public static IReadOnlyList<LoyaltyTier> SeedDefaults(Guid tenantId) =>
     [
-        Create(tenantId, "VIP", 10.0m, 90).Value,
-        Create(tenantId, "Gold", 7.0m, 90).Value,
-        Create(tenantId, "Silver", 4.0m, 90).Value,
-        Create(tenantId, "Standard", 2.0m, 90).Value,
+        SeedInactive(tenantId, "VIP", 10.0m),
+        SeedInactive(tenantId, "Gold", 7.0m),
+        SeedInactive(tenantId, "Silver", 4.0m),
+        SeedInactive(tenantId, "Standard", 2.0m),
     ];
+
+    private static LoyaltyTier SeedInactive(Guid tenantId, string name, decimal cashbackPercentage)
+    {
+        var tier = Create(tenantId, name, cashbackPercentage, 90).Value;
+        tier.Deactivate();
+        return tier;
+    }
 }

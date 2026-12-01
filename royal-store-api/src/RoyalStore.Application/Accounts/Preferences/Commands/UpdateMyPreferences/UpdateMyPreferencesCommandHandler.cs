@@ -34,7 +34,9 @@ public sealed class UpdateMyPreferencesCommandHandler(
             values.Value.ProductNotifications,
             values.Value.Theme,
             values.Value.Language,
-            values.Value.TimeZone);
+            values.Value.TimeZone,
+            values.Value.UseLoyalty ?? preferences.UseLoyalty,
+            values.Value.MaxInstallments ?? preferences.MaxInstallments);
         if (update.IsFailure)
             return update.Error;
 

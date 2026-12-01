@@ -1,0 +1,156 @@
+:host {
+  display: block;
+}
+
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: light-dark(var(--p-surface-50), var(--p-surface-950));
+  color: var(--p-text-color);
+}
+
+.onboarding__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.875rem 1.5rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+}
+
+.onboarding__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.onboarding__mark {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.onboarding__mark-bg {
+  fill: var(--p-primary-color);
+}
+
+.onboarding__mark-glyph {
+  fill: none;
+  stroke: var(--p-primary-contrast-color);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.onboarding__brand-text {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.onboarding__steps ol {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem 0.3125rem 0.3125rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.onboarding__step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.onboarding__step--done .onboarding__step-dot {
+  background: color-mix(in srgb, var(--p-primary-color) 15%, transparent);
+  color: var(--p-primary-color);
+}
+
+.onboarding__step--current {
+  background: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
+  color: var(--p-text-color);
+  font-weight: 600;
+
+  .onboarding__step-dot {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+  }
+}
+
+.onboarding__counter {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.onboarding__progress {
+  height: 3px;
+  background: light-dark(var(--p-surface-200), var(--p-surface-800));
+}
+
+.onboarding__progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--p-primary-color);
+  transition: width 0.35s ease;
+}
+
+.onboarding__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.onboarding__loading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+// Labels make the bar too wide on tablets: keep the dots, drop the words but the current one.
+@media (max-width: 64rem) {
+  .onboarding__step:not(.onboarding__step--current) .onboarding__step-label {
+    display: none;
+  }
+
+  .onboarding__step:not(.onboarding__step--current) {
+    padding-right: 0.3125rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .onboarding__header {
+    padding: 0.75rem 1rem;
+  }
+
+  .onboarding__steps {
+    display: none;
+  }
+}

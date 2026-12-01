@@ -18,6 +18,9 @@ public sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<User
         builder.Property(p => p.Theme).HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(p => p.Language).HasConversion<string>().HasMaxLength(8).IsRequired();
         builder.Property(p => p.TimeZone).HasMaxLength(UserPreferences.TimeZoneMaxLength).IsRequired();
+        // Default only fills rows saved before the column existed: they keep the menu entry.
+        builder.Property(p => p.UseLoyalty).HasDefaultValue(true).IsRequired();
+        builder.Property(p => p.MaxInstallments).HasDefaultValue(UserPreferences.DefaultMaxInstallments).IsRequired();
 
         builder.OwnsOne(p => p.NotificationChannels, channels =>
         {

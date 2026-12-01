@@ -1,0 +1,279 @@
+// The sketch paints its own palette, independent of the app's current theme: the user previews
+// a theme before choosing it.
+:host {
+  --sk-page: var(--p-surface-50);
+  --sk-panel: var(--p-surface-0);
+  --sk-border: var(--p-surface-200);
+  --sk-line: var(--p-surface-200);
+  --sk-line-strong: var(--p-surface-300);
+  --sk-text: var(--p-surface-700);
+  --sk-chrome: var(--p-surface-100);
+  --sk-accent: var(--p-primary-500);
+  --sk-accent-soft: color-mix(in srgb, var(--p-primary-500) 14%, transparent);
+  --sk-success: var(--p-green-500);
+  --sk-warn: var(--p-amber-500);
+  --sk-shadow: 0 1.5rem 3rem -1rem rgb(15 23 42 / 0.25);
+
+  display: block;
+  width: 100%;
+}
+
+:host(.sketch--dark) {
+  --sk-page: var(--p-surface-950);
+  --sk-panel: var(--p-surface-900);
+  --sk-border: var(--p-surface-800);
+  --sk-line: var(--p-surface-700);
+  --sk-line-strong: var(--p-surface-600);
+  --sk-text: var(--p-surface-200);
+  --sk-chrome: var(--p-surface-800);
+  --sk-accent: var(--p-primary-400);
+  --sk-accent-soft: color-mix(in srgb, var(--p-primary-400) 18%, transparent);
+  --sk-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.6);
+}
+
+.sketch,
+.sketch * {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.sketch {
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid var(--sk-border);
+  background: var(--sk-page);
+  box-shadow: var(--sk-shadow);
+}
+
+.sketch__chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--sk-chrome);
+  border-bottom: 1px solid var(--sk-border);
+}
+
+.sketch__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--sk-line-strong);
+}
+
+.sketch__url {
+  flex: 1;
+  max-width: 40%;
+  height: 0.5rem;
+  margin-left: 0.75rem;
+  border-radius: 999px;
+  background: var(--sk-line);
+}
+
+.sketch__app {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  min-height: 22rem;
+}
+
+.sketch__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.875rem 0.625rem;
+  background: var(--sk-panel);
+  border-right: 1px solid var(--sk-border);
+}
+
+.sketch__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sketch__logo {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.375rem;
+  background: var(--sk-accent);
+}
+
+.sketch__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.sketch__nav--active {
+  background: var(--sk-accent-soft);
+
+  .sketch__nav-icon,
+  .sketch__line {
+    background: var(--sk-accent);
+  }
+}
+
+.sketch__nav-icon {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  background: var(--sk-line-strong);
+}
+
+.sketch__line {
+  display: block;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--sk-line);
+}
+
+.sketch__line--sm {
+  width: 45%;
+}
+
+.sketch__line--md {
+  width: 60%;
+}
+
+.sketch__line--title {
+  width: 30%;
+  height: 0.625rem;
+  background: var(--sk-text);
+  opacity: 0.8;
+}
+
+.sketch__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  min-width: 0;
+}
+
+.sketch__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.125rem;
+}
+
+.sketch__avatar {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--sk-line-strong);
+}
+
+.sketch__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
+}
+
+.sketch__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  padding: 0.625rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--sk-border);
+  background: var(--sk-panel);
+}
+
+.sketch__value {
+  width: 55%;
+  height: 0.75rem;
+  border-radius: 0.25rem;
+  background: var(--sk-text);
+  opacity: 0.85;
+}
+
+.sketch__trend {
+  width: 35%;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--sk-success);
+}
+
+.sketch__trend--down {
+  background: var(--sk-warn);
+}
+
+.sketch__chart {
+  flex: 1;
+}
+
+.sketch__bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-height: 4.5rem;
+  padding-top: 0.25rem;
+}
+
+.sketch__bar {
+  flex: 1;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--sk-accent);
+  opacity: 0.85;
+
+  &:nth-child(odd) {
+    background: var(--sk-accent-soft);
+    opacity: 1;
+  }
+}
+
+.sketch__table {
+  gap: 0;
+  padding: 0.25rem 0.625rem;
+}
+
+.sketch__row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0;
+
+  & + & {
+    border-top: 1px solid var(--sk-border);
+  }
+
+  .sketch__line {
+    flex-shrink: 0;
+  }
+}
+
+.sketch__cell--thumb {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.25rem;
+  background: var(--sk-line-strong);
+}
+
+.sketch__tag {
+  width: 2.25rem;
+  height: 0.625rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sk-success) 30%, transparent);
+}
+
+.sketch__tag--warn {
+  background: color-mix(in srgb, var(--sk-warn) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch,
+  .sketch * {
+    transition: none;
+  }
+}

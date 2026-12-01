@@ -16,7 +16,9 @@ public sealed record PreferencesResponse(
     ProductNotificationsDto Communication,
     string Theme,
     string Language,
-    string TimeZone)
+    string TimeZone,
+    bool UseLoyalty,
+    int MaxInstallments)
 {
     public static PreferencesResponse From(UserPreferences preferences) =>
         new(
@@ -30,7 +32,9 @@ public sealed record PreferencesResponse(
                 preferences.ProductNotifications.Offers),
             ApiNames.Of(preferences.Theme),
             ApiNames.Of(preferences.Language),
-            preferences.TimeZone);
+            preferences.TimeZone,
+            preferences.UseLoyalty,
+            preferences.MaxInstallments);
 }
 
 /// <summary>"user" or "tenant" (the whole store).</summary>

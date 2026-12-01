@@ -1,0 +1,96 @@
+// Rows of the payment methods and loyalty steps: a name with its explanation, controls on the right.
+
+.option-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.option-list__count {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option-list__empty {
+  padding: 1rem;
+  text-align: center;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.option-row--active {
+  border-color: color-mix(in srgb, var(--p-primary-color) 45%, transparent);
+  background: color-mix(in srgb, var(--p-primary-color) 5%, transparent);
+}
+
+.option-row__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.option-row__info {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  cursor: help;
+  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+
+  &:hover,
+  &:focus-visible {
+    color: var(--p-primary-color);
+  }
+}
+
+.option-row__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.option-list__hint {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+
+  i {
+    margin-top: 0.1875rem;
+  }
+}
+
+// Tooltips render in the body, outside the component's style scope.
+:host ::ng-deep .onboarding-tooltip {
+  max-width: 20rem;
+}

@@ -37,7 +37,7 @@ public sealed class RoyalStoreModelEncryptionTests
         { typeof(CustomerAddress), nameof(CustomerAddress.Number) },
         { typeof(CustomerAddress), nameof(CustomerAddress.Complement) },
         { typeof(CustomerAddress), nameof(CustomerAddress.AdditionalInfo) },
-        { typeof(Profile), nameof(Profile.Cpf) },
+        { typeof(Profile), nameof(Profile.Document) },
         { typeof(Profile), nameof(Profile.Email) },
         { typeof(Profile), nameof(Profile.Phone) },
         { typeof(Supplier), nameof(Supplier.Cnpj) },
@@ -64,7 +64,7 @@ public sealed class RoyalStoreModelEncryptionTests
     public static TheoryData<Type, string, string[]> BlindIndexes => new()
     {
         { typeof(Customer), "DocumentHash", [nameof(Customer.TenantId), "DocumentHash"] },
-        { typeof(Profile), "CpfHash", [nameof(Profile.TenantId), "CpfHash"] },
+        { typeof(Profile), "DocumentHash", [nameof(Profile.TenantId), "DocumentHash"] },
         { typeof(Profile), "EmailHash", [nameof(Profile.TenantId), "EmailHash"] },
         { typeof(Supplier), "CnpjHash", [nameof(Supplier.TenantId), "CnpjHash"] },
         { typeof(Tenant), "DocumentHash", ["DocumentHash"] },

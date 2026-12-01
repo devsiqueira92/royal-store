@@ -1,0 +1,59 @@
+<div class="sketch">
+  <div class="sketch__chrome">
+    <span class="sketch__dot"></span>
+    <span class="sketch__dot"></span>
+    <span class="sketch__dot"></span>
+    <span class="sketch__url"></span>
+  </div>
+
+  <div class="sketch__app">
+    <aside class="sketch__menu">
+      <div class="sketch__brand">
+        <span class="sketch__logo"></span>
+        <span class="sketch__line sketch__line--md"></span>
+      </div>
+      @for (item of navItems; track item) {
+        <div class="sketch__nav" [class.sketch__nav--active]="item === 1">
+          <span class="sketch__nav-icon"></span>
+          <span class="sketch__line" [style.width.%]="45 + item * 7"></span>
+        </div>
+      }
+    </aside>
+
+    <section class="sketch__content">
+      <div class="sketch__topbar">
+        <span class="sketch__line sketch__line--title"></span>
+        <span class="sketch__avatar"></span>
+      </div>
+
+      <div class="sketch__stats">
+        @for (stat of [0, 1, 2]; track stat) {
+          <div class="sketch__card">
+            <span class="sketch__line sketch__line--sm"></span>
+            <span class="sketch__value"></span>
+            <span class="sketch__trend" [class.sketch__trend--down]="stat === 1"></span>
+          </div>
+        }
+      </div>
+
+      <div class="sketch__card sketch__chart">
+        <span class="sketch__line sketch__line--md"></span>
+        <div class="sketch__bars">
+          @for (bar of bars; track $index) {
+            <span class="sketch__bar" [style.height.%]="bar"></span>
+          }
+        </div>
+      </div>
+
+      <div class="sketch__card sketch__table">
+        @for (row of rows; track row) {
+          <div class="sketch__row">
+            <span class="sketch__cell sketch__cell--thumb"></span>
+            <span class="sketch__line" [style.width.%]="30 + row * 6"></span>
+            <span class="sketch__tag" [class.sketch__tag--warn]="row === 2"></span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

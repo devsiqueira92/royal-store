@@ -24,8 +24,6 @@ const FLAG_OPTIONS: PaymentOption<CardFlag>[] = [
   { label: 'Hipercard', value: 'hipercard' },
 ];
 
-const MAX_INSTALLMENTS = 12;
-
 interface InstallmentOption {
   value: number;
   /** What each installment charges, for the cashier to read back to the customer. */
@@ -46,11 +44,13 @@ export class CardPaymentFormComponent {
   showInstallments = input<boolean>(false);
   /** Amount charged on the card, split across the installments. */
   total = input<number>(0);
+  /** Most installments the store accepts (user preference); 1x up to it is offered. */
+  maxInstallments = input<number>(12);
 
   protected readonly flagOptions = FLAG_OPTIONS;
 
   protected readonly installmentOptions = computed<InstallmentOption[]>(() =>
-    Array.from({ length: MAX_INSTALLMENTS }, (_, index) => ({
+    Array.from({ length: Math.max(1, this.maxInstallments()) }, (_, index) => ({
       value: index + 1,
       amount: Math.round((this.total() / (index + 1)) * 100) / 100,
     })),

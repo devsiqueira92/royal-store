@@ -7,7 +7,7 @@ namespace RoyalStore.Infrastructure.Persistence.Repositories;
 
 public sealed class ProfileRepository : IProfileRepository
 {
-    private const string CpfHash = nameof(Profile.Cpf) + "Hash";
+    private const string DocumentHash = nameof(Profile.Document) + "Hash";
     private const string EmailHash = nameof(Profile.Email) + "Hash";
 
     private readonly RoyalStoreContext _context;
@@ -45,12 +45,12 @@ public sealed class ProfileRepository : IProfileRepository
         return profiles.ToDictionary(p => p.UserId);
     }
 
-    // CPF and email are encrypted with a random nonce, so they're matched on their blind indexes.
-    public async Task<bool> ExistsByCpfAsync(string cpf, Guid? excludeId, CancellationToken ct = default)
+    // Document and email are encrypted with a random nonce, so they're matched on their blind indexes.
+    public async Task<bool> ExistsByDocumentAsync(string document, Guid? excludeId, CancellationToken ct = default)
     {
-        var hash = _context.ComputeBlindIndex<Profile>(nameof(Profile.Cpf), cpf);
+        var hash = _context.ComputeBlindIndex<Profile>(nameof(Profile.Document), document);
         return await _context.Profiles.AnyAsync(
-            p => EF.Property<string?>(p, CpfHash) == hash && (excludeId == null || p.Id != excludeId),
+            p => EF.Property<string?>(p, DocumentHash) == hash && (excludeId == null || p.Id != excludeId),
             ct);
     }
 

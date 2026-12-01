@@ -13,16 +13,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { FloatLabelModule } from 'primeng/floatlabel';
-import { InputMaskModule } from 'primeng/inputmask';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
+import { DocumentInputFieldComponent } from '@app/shared/components/form-fields/document-input-field/document-input-field.component';
+import { documentValidator } from '@app/shared/validators/document.validator';
 import { phoneValidator } from '@app/shared/validators/phone.validator';
 import { DatepickerFieldComponent } from '@app/shared/components/form-fields/datepicker-field/datepicker-field.component';
-import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
 import { PlainDatePipe } from '@app/shared/pipes/plain-date.pipe';
 import { formatDateOnly, parseDateOnly } from '@app/shared/utils/date-only.util';
 import {
@@ -34,7 +33,7 @@ import { AccountFacade } from '../../facade/account.facade';
 import { AccountActionService } from '../../services/account-action.service';
 import { UserAccountMockService } from '../../services/user-account-mock.service';
 import { formatDocument, initialsOf, maskDocument } from '../../utils/account-format.util';
-import { digitsValidator, focusFirstInvalid } from '../../utils/account-validators';
+import { focusFirstInvalid } from '../../utils/account-validators';
 
 type DocumentMode = 'masked' | 'visible' | 'editing';
 
@@ -54,15 +53,13 @@ const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     AvatarModule,
     ButtonModule,
     DialogModule,
-    FloatLabelModule,
-    InputMaskModule,
     SkeletonModule,
     TagModule,
     TooltipModule,
     InputFieldComponent,
     PhoneInputFieldComponent,
+    DocumentInputFieldComponent,
     DatepickerFieldComponent,
-    FormErrorComponent,
     PlainDatePipe,
   ],
   providers: [AccountActionService],
@@ -93,7 +90,7 @@ export class AccountProfileTabComponent implements OnInit {
     displayName: new FormControl(null, [Validators.maxLength(60)]),
     document: new FormControl(
       { value: null, disabled: true },
-      [Validators.required, digitsValidator([11], 'invalidCpf')],
+      [Validators.required, documentValidator],
     ),
     phone: new FormControl(null, [phoneValidator]),
     birthDate: new FormControl<Date | null>(null),
@@ -151,7 +148,7 @@ export class AccountProfileTabComponent implements OnInit {
     const request: UpdateProfileRequest = {
       fullName: (fullName ?? '').trim(),
       displayName: displayName?.trim() || null,
-      // Blank keeps the CPF on file (the API never clears it).
+      // Blank keeps the document on file (the API never clears it).
       document: document || null,
       phone: phone || null,
       birthDate: formatDateOnly(birthDate),

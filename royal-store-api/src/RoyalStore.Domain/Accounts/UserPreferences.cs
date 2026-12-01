@@ -32,6 +32,9 @@ public sealed record ProductNotifications(bool Newsletter, bool WeeklyReports, b
 public sealed class UserPreferences : Entity, IAuditableEntity
 {
     public const int TimeZoneMaxLength = 64;
+    public const int DefaultMaxInstallments = 12;
+    public const int MinInstallments = 1;
+    public const int MaxInstallmentsLimit = 24;
 
     public Guid TenantId { get; private set; }
     public string UserId { get; private set; } = string.Empty;
@@ -42,6 +45,14 @@ public sealed class UserPreferences : Entity, IAuditableEntity
 
     /// <summary>IANA id, e.g. <c>America/Sao_Paulo</c>.</summary>
     public string TimeZone { get; private set; } = string.Empty;
+
+    /// <summary>Whether this user works with the loyalty program: off hides the "Fidelidade" entry
+    /// from the side menu. Chosen in the initial setup; preferences saved before it existed keep it on.</summary>
+    public bool UseLoyalty { get; private set; } = true;
+
+    /// <summary>Most installments the store accepts on a credit card sale (1 = paid in full only).
+    /// The checkout offers 1x up to this. Defaults to 12.</summary>
+    public int MaxInstallments { get; private set; } = DefaultMaxInstallments;
 
     public DateTimeOffset CreatedAt { get; set; }
     public string CreatedBy { get; set; } = string.Empty;
@@ -58,7 +69,8 @@ public sealed class UserPreferences : Entity, IAuditableEntity
 
     public static Result<UserPreferences> Create(Guid tenantId, string userId,
         NotificationChannels channels, ProductNotifications productNotifications,
-        ThemePreference theme, LanguagePreference language, string timeZone)
+        ThemePreference theme, LanguagePreference language, string timeZone, bool useLoyalty,
+        int maxInstallments)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("preferences.tenant_required", "Tenant identifier is required.");
@@ -67,12 +79,14 @@ public sealed class UserPreferences : Entity, IAuditableEntity
             return Error.Validation("preferences.user_required", "User identifier is required.");
 
         var preferences = new UserPreferences(tenantId, userId);
-        var update = preferences.Update(channels, productNotifications, theme, language, timeZone);
+        var update = preferences.Update(channels, productNotifications, theme, language, timeZone, useLoyalty,
+            maxInstallments);
         return update.IsSuccess ? preferences : update.Error;
     }
 
     public Result Update(NotificationChannels channels, ProductNotifications productNotifications,
-        ThemePreference theme, LanguagePreference language, string timeZone)
+        ThemePreference theme, LanguagePreference language, string timeZone, bool useLoyalty,
+        int maxInstallments)
     {
         if (channels is null)
             return Result.Failure(Error.Validation("preferences.channels_required", "Notification channels are required."));
@@ -91,11 +105,17 @@ public sealed class UserPreferences : Entity, IAuditableEntity
         if (zone.Length is 0 or > TimeZoneMaxLength || !TimeZoneInfo.TryFindSystemTimeZoneById(zone, out _))
             return Result.Failure(Error.Validation("preferences.invalid_time_zone", "Time zone is invalid."));
 
+        if (maxInstallments is < MinInstallments or > MaxInstallmentsLimit)
+            return Result.Failure(Error.Validation("preferences.invalid_max_installments",
+                $"Max installments must be between {MinInstallments} and {MaxInstallmentsLimit}."));
+
         NotificationChannels = channels;
         ProductNotifications = productNotifications;
         Theme = theme;
         Language = language;
         TimeZone = zone;
+        UseLoyalty = useLoyalty;
+        MaxInstallments = maxInstallments;
 
         return Result.Success();
     }

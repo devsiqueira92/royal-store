@@ -1,3 +1,5 @@
+import { applyMask, documentMask, onlyAlphanumeric } from '@app/shared/utils/mask.util';
+
 /**
  * Display helpers for the account page. Inputs are digits-only strings, the
  * way the API stores documents and phones.
@@ -5,17 +7,15 @@
 
 const digitsOf = (value: string | null | undefined): string => (value ?? '').replace(/\D/g, '');
 
-/** `52312345678` → `523.123.456-78`; `12345678000190` → `12.345.678/0001-90`. */
+/**
+ * `52312345678` → `523.123.456-78`; `12345678000190` → `12.345.678/0001-90`;
+ * alphanumeric CNPJ `12ABC34501DE35` → `12.ABC.345/01DE-35`.
+ */
 export const formatDocument = (value: string | null | undefined): string => {
-  const digits = digitsOf(value);
-
-  if (digits.length === 11) {
-    return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  }
-  if (digits.length === 14) {
-    return digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
-  }
-  return digits;
+  const document = onlyAlphanumeric(value);
+  return document.length === 11 || document.length === 14
+    ? applyMask(document, documentMask(document))
+    : document;
 };
 
 /**
@@ -24,12 +24,12 @@ export const formatDocument = (value: string | null | undefined): string => {
  */
 export const maskDocument = (value: string | null | undefined): string => {
   const formatted = formatDocument(value);
-  const digits = digitsOf(value);
+  const length = onlyAlphanumeric(value).length;
 
-  if (digits.length === 11) {
+  if (length === 11) {
     return `***${formatted.slice(3, 12)}**`;
   }
-  if (digits.length === 14) {
+  if (length === 14) {
     return `**${formatted.slice(2, 16)}**`;
   }
   return formatted ? '•'.repeat(formatted.length) : '';

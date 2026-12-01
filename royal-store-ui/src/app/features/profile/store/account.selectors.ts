@@ -21,5 +21,11 @@ export const selectSliceStatus = (slice: AccountSlice) =>
 export const selectSliceSettled = (slice: AccountSlice) =>
   createSelector(selectStatus, status => status[slice] === 'loaded' || status[slice] === 'error');
 
+/** Preferences with where their load stands: `loaded` + null = the user never saved any. */
+export const selectPreferencesLoad = createSelector(selectStatus, selectPreferences, (status, preferences) => ({
+  status: status.preferences,
+  preferences,
+}));
+
 export const selectIsPending = (request: AccountRequest) =>
   createSelector(selectPending, pending => pending.includes(request));

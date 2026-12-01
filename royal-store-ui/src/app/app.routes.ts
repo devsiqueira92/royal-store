@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './core/layout/components/admin-layout/admin-layout.component';
 import { authGuard } from './core/auth/guards/auth.guard';
+import { onboardingGuard, onboardingPendingGuard } from './features/onboarding/guards/onboarding.guard';
 
 export const routes: Routes = [
   // Public marketing page. `pathMatch: 'full'` keeps it on the root URL only,
@@ -14,10 +15,18 @@ export const routes: Routes = [
     path: 'auth',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+  // Initial setup: full screen, outside the admin shell. Only while the user has no saved preferences.
+  {
+    path: 'onboarding',
+    canActivate: [authGuard, onboardingPendingGuard],
+    loadChildren: () =>
+      import('./features/onboarding/onboarding.routes').then((m) => m.ONBOARDING_ROUTES),
+  },
   {
     path: '',
     component: AdminLayoutComponent,
-    canActivate: [authGuard], // Se não estiver logado, o guard barra aqui
+    // Signed out → homepage; signed in without preferences yet → the initial setup.
+    canActivate: [authGuard, onboardingGuard],
     children: [
       // Default screen of the authenticated area. It lives here instead of a
       // `router.navigate` in the layout constructor, so deep links and the back

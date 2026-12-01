@@ -46,7 +46,8 @@
       "costCompositions": "Cost compositions",
       "labels": "Labels",
       "overview": "Overview",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "onboarding": "Initial setup"
     }
   },
   "auth": {
@@ -796,7 +797,8 @@
         "cashChange": "Change",
         "cashNoChange": "Exact amount — no change.",
         "cashHint": "Enter the amount handed over by the customer to work out the change.",
-        "cashShort": "{{amount}} short of the total."
+        "cashShort": "{{amount}} short of the total.",
+        "upToInstallments": "Up to {{count}}x"
       },
       "summary": {
         "title": "Order summary",
@@ -972,6 +974,78 @@
     "PixStatic": "Pix (static)",
     "StoreCredit": "Store credit",
     "Unknown": "Unknown payment method"
+  },
+  "onboarding": {
+    "progressLabel": "Initial setup steps",
+    "counter": "Step {{current}} of {{total}}",
+    "optional": "Optional",
+    "steps": {
+      "theme": "Appearance",
+      "profile": "Your details",
+      "paymentMethods": "Payments",
+      "loyalty": "Loyalty"
+    },
+    "actions": {
+      "back": "Back",
+      "skip": "Skip",
+      "next": "Continue",
+      "finish": "Finish"
+    },
+    "theme": {
+      "eyebrow": "Welcome to Axius Store",
+      "title": "How do you prefer to see the app?",
+      "subtitle": "Let's get everything ready in a few steps. Start by choosing the appearance: the preview shows how it looks.",
+      "light": {
+        "title": "Light",
+        "hint": "A light background, best for well-lit places."
+      },
+      "dark": {
+        "title": "Dark",
+        "hint": "Less glare, more comfortable on long days and in low light."
+      },
+      "note": "You can change the theme any time, under Profile › Preferences.",
+      "preview": "Preview"
+    },
+    "profile": {
+      "title": "Your registration details",
+      "subtitle": "Used on documents and when we contact you. Fill them in now or later, on your profile.",
+      "fullName": "Full name",
+      "document": "CPF or CNPJ",
+      "phone": "Phone / WhatsApp",
+      "birthDate": "Date of birth",
+      "hint": "Document and phone are stored encrypted."
+    },
+    "paymentMethods": {
+      "title": "Payment methods",
+      "subtitle": "Turn on the payment methods your store accepts and how many installments it allows on credit. Only active methods show at the checkout (POS).",
+      "method": "Method",
+      "activeCount": "{{count}} active",
+      "hint": "You can change this and set per-method discounts later, under Settings › Payment methods.",
+      "installments": {
+        "title": "Credit card installments",
+        "hint": "The checkout will offer from 1x (paid in full) up to {{count}}x. Use 1 to accept payment in full only."
+      }
+    },
+    "loyalty": {
+      "title": "Loyalty program",
+      "subtitle": "Reward returning customers: they get part of every purchase back as cashback, a balance to spend next time.",
+      "question": "Will your store use the loyalty program?",
+      "yes": {
+        "title": "Yes, use it",
+        "hint": "Customers earn cashback by tier. The Loyalty menu becomes available."
+      },
+      "no": {
+        "title": "Not now",
+        "hint": "The Loyalty menu stays hidden. You can turn it on later, under Profile › Preferences."
+      },
+      "tier": "Tier",
+      "cashback": "Cashback",
+      "activeCount": "{{count}} active",
+      "tierInfo": "{{name}} customers get {{percentage}}% of every purchase back as cashback, valid for {{days}} days.",
+      "hint": "Tiers start turned off: turn on the ones you will use. Cashback is saved when you leave the field.",
+      "offHint": "Nothing changes in your loyalty tiers: they stay turned off.",
+      "empty": "No loyalty tiers yet."
+    }
   },
   "paymentMethodTypeDescription": {
     "Cash": "Paid in notes and coins. The money goes into the cash drawer and is counted when the shift is closed.",
@@ -1936,7 +2010,7 @@
         "subtitle": "Used on tax documents and when we contact you.",
         "fullName": "Full name",
         "displayName": "Display name",
-        "document": "CPF",
+        "document": "CPF or CNPJ",
         "showDocument": "Show document",
         "hideDocument": "Hide document",
         "editDocument": "Edit document",
@@ -2131,6 +2205,18 @@
       "region": {
         "title": "Appearance & region",
         "subtitle": "Theme, language and time zone used in dates and reports."
+      },
+      "modules": {
+        "title": "Modules",
+        "subtitle": "Choose which features show up for you.",
+        "loyalty": {
+          "title": "Loyalty program",
+          "hint": "Shows the Loyalty entry in the side menu."
+        },
+        "installments": {
+          "title": "Maximum installments",
+          "hint": "How many installments your store accepts on credit cards. The checkout offers 1x up to this number."
+        }
       },
       "theme": {
         "label": "Theme",

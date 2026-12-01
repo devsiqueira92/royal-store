@@ -69,7 +69,6 @@
           <app-payment-panel
             labelledBy="checkout-payment"
             [total]="totals().total"
-            [base]="totals().base"
             (paymentChange)="payment.set($event)"
           />
         </section>

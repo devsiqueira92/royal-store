@@ -17,21 +17,26 @@
         [attr.aria-checked]="selected() === option.id"
         (click)="methodSelected.emit(option.id)"
       >
-        <span class="methods__icon" aria-hidden="true">
-          <i [class]="option.icon"></i>
+        <!-- Icon on the left, what sets the method apart (installments, discount) at the end of the line. -->
+        <span class="methods__head">
+          <span class="methods__icon" aria-hidden="true">
+            <i [class]="option.icon"></i>
+          </span>
+
+          @if (option.cardType === 'credit') {
+            <span class="methods__installments">
+              {{ 'sale.checkout.payment.upToInstallments' | translate: { count: maxInstallments() } }}
+            </span>
+          }
+
+          @if (option.discount > 0) {
+            <span class="methods__discount">−{{ option.discount }}%</span>
+          }
         </span>
 
         <span class="methods__label">
           {{ option.labelIsKey ? (option.label | translate) : option.label }}
         </span>
-
-        @if (option.discount > 0) {
-          <span class="methods__discount">
-            −{{ option.discount }}% · −{{
-              discountAmount(option.discount) | currency
-            }}
-          </span>
-        }
       </button>
     }
   </div>

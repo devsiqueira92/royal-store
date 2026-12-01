@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DrawerModule } from 'primeng/drawer';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LayoutService } from '../../services/layout.service';
 import { DeviceService } from '../../services/device.service';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
+import { ONBOARDING_REPLAY_PARAM } from '@app/features/onboarding/guards/onboarding.guard';
+
+const LOYALTY_ROUTE = '/loyalty';
 
 interface NavItem {
   readonly labelKey: string;
@@ -11,6 +15,7 @@ interface NavItem {
   readonly route: string;
   /** `true` keeps the item highlighted only on an exact URL match. */
   readonly exact?: boolean;
+  readonly queryParams?: Readonly<Record<string, string>>;
 }
 
 interface NavGroup {
@@ -42,11 +47,12 @@ interface NavGroup {
 export class SidebarMenuComponent {
   private readonly layoutService = inject(LayoutService);
   private readonly device = inject(DeviceService);
+  private readonly accountFacade = inject(AccountFacade);
 
   protected readonly isMobile = this.device.isMobile;
   protected readonly visible = this.layoutService.sidebarVisible;
 
-  protected readonly groups: readonly NavGroup[] = [
+  private readonly groups: readonly NavGroup[] = [
     {
       id: 'overview',
       labelKey: 'layout.nav.overview',
@@ -125,9 +131,26 @@ export class SidebarMenuComponent {
           route: '/tax-profile-templates',
         },
         { labelKey: 'layout.nav.profile', icon: 'pi pi-user', route: '/profile' },
+        // Testing aid: replays the initial setup for a user who already finished it.
+        {
+          labelKey: 'layout.nav.onboarding',
+          icon: 'pi pi-sparkles',
+          route: '/onboarding',
+          queryParams: { [ONBOARDING_REPLAY_PARAM]: 'true' },
+        },
       ],
     },
   ];
+
+  /** The menu as shown: "Fidelidade" leaves when the user's preferences turn loyalty off. */
+  protected readonly visibleGroups = computed<readonly NavGroup[]>(() => {
+    return this.accountFacade.useLoyalty()
+      ? this.groups
+      : this.groups.map(group => ({
+          ...group,
+          items: group.items.filter(item => item.route !== LOYALTY_ROUTE),
+        }));
+  });
 
   protected updateVisibility(isVisible: boolean): void {
     this.layoutService.setSidebarState(isVisible);

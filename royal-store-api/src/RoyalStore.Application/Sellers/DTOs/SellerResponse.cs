@@ -18,6 +18,6 @@ public record SellerResponse(
 {
     public static SellerResponse From(Seller seller, Profile? profile) =>
         new(seller.Id, seller.TenantId,
-            profile?.FullName ?? string.Empty, profile?.Phone, profile?.Cpf, profile?.Email,
+            profile?.FullName ?? string.Empty, profile?.Phone, profile?.Document, profile?.Email,
             seller.IsActive, seller.UserId, profile?.CompletedAt);
 }

@@ -1,0 +1,137 @@
+@use '../../styles/option-list';
+
+:host {
+  display: block;
+}
+
+.loyalty-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.loyalty-choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  border: 1.5px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+
+  &:hover {
+    border-color: light-dark(var(--p-surface-300), var(--p-surface-600));
+  }
+
+  &:has(.loyalty-choice__input:focus-visible) {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.loyalty-choice--selected {
+  border-color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 6%, transparent);
+
+  &:hover {
+    border-color: var(--p-primary-color);
+  }
+
+  .loyalty-choice__icon {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+  }
+
+  .loyalty-choice__check {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.loyalty-choice__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loyalty-choice__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.loyalty-choice__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.loyalty-choice__title {
+  font-weight: 600;
+}
+
+.loyalty-choice__hint {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.loyalty-choice__check {
+  font-size: 1.125rem;
+  color: var(--p-primary-color);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.loyalty-tiers {
+  margin-top: 1.5rem;
+  animation: tiers-in 0.25s ease both;
+}
+
+.cashback-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cashback-field__label {
+  font-size: 0.75rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+@keyframes tiers-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-tiers {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .loyalty-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .option-row {
+    flex-wrap: wrap;
+  }
+
+  .cashback-field__label {
+    display: none;
+  }
+}

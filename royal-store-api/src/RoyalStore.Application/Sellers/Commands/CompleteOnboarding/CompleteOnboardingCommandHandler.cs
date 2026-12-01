@@ -64,10 +64,10 @@ public sealed class CompleteOnboardingCommandHandler
 
         var normalizedEmail = command.Email.Trim().ToLowerInvariant();
 
-        if (string.IsNullOrWhiteSpace(profile.Cpf))
+        if (string.IsNullOrWhiteSpace(profile.Document))
         {
             var normalizedCpf = CpfValidator.Normalize(command.Cpf ?? string.Empty);
-            if (await _profileRepository.ExistsByCpfAsync(normalizedCpf, profile.Id, cancellationToken))
+            if (await _profileRepository.ExistsByDocumentAsync(normalizedCpf, profile.Id, cancellationToken))
                 return Error.Conflict("profile.cpf_already_exists", $"A profile with CPF '{normalizedCpf}' already exists.");
         }
 
@@ -110,7 +110,7 @@ public sealed class CompleteOnboardingCommandHandler
                 "seller.onboarding_completed",
                 _tenantContext.TenantId,
                 string.Empty,
-                profile.Cpf ?? string.Empty,
+                profile.Document ?? string.Empty,
                 ct);
 
             return SellerResponse.From(seller, profile);

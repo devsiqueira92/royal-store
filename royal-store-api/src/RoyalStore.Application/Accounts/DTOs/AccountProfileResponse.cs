@@ -23,7 +23,7 @@ public sealed record AccountProfileResponse(
             profile?.FullName ?? string.Empty,
             profile?.DisplayName,
             profile?.Email ?? user.Email,
-            profile?.Cpf,
+            profile?.Document,
             profile?.Phone,
             profile?.BirthDate,
             ApiNames.RoleOf(role),

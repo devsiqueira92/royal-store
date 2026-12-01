@@ -46,7 +46,8 @@
       "costCompositions": "Composição de custos",
       "labels": "Etiquetas",
       "overview": "Visão geral",
-      "dashboard": "Painel"
+      "dashboard": "Painel",
+      "onboarding": "Configuração inicial"
     }
   },
   "auth": {
@@ -796,7 +797,8 @@
         "cashChange": "Troco",
         "cashNoChange": "Valor exato — sem troco.",
         "cashHint": "Informe o valor entregue pelo cliente para calcular o troco.",
-        "cashShort": "Faltam {{amount}} para cobrir o total."
+        "cashShort": "Faltam {{amount}} para cobrir o total.",
+        "upToInstallments": "Até {{count}}x"
       },
       "summary": {
         "title": "Resumo da compra",
@@ -972,6 +974,78 @@
     "PixStatic": "Pix (estático)",
     "StoreCredit": "Crédito na loja",
     "Unknown": "Forma de pagamento desconhecida"
+  },
+  "onboarding": {
+    "progressLabel": "Etapas da configuração inicial",
+    "counter": "Passo {{current}} de {{total}}",
+    "optional": "Opcional",
+    "steps": {
+      "theme": "Aparência",
+      "profile": "Seus dados",
+      "paymentMethods": "Pagamentos",
+      "loyalty": "Fidelidade"
+    },
+    "actions": {
+      "back": "Voltar",
+      "skip": "Pular",
+      "next": "Continuar",
+      "finish": "Concluir"
+    },
+    "theme": {
+      "eyebrow": "Bem-vindo(a) à Axius Store",
+      "title": "Como você prefere ver a aplicação?",
+      "subtitle": "Vamos deixar tudo pronto em poucos passos. Comece escolhendo a aparência: a prévia ao lado mostra como fica.",
+      "light": {
+        "title": "Claro",
+        "hint": "Fundo claro, ideal para ambientes bem iluminados."
+      },
+      "dark": {
+        "title": "Escuro",
+        "hint": "Menos brilho, mais conforto em longas jornadas e pouca luz."
+      },
+      "note": "Você pode trocar o tema quando quiser, em Perfil › Preferências.",
+      "preview": "Prévia"
+    },
+    "profile": {
+      "title": "Seus dados cadastrais",
+      "subtitle": "Usados nos documentos e na comunicação com você. Preencha agora ou depois, no seu perfil.",
+      "fullName": "Nome completo",
+      "document": "CPF ou CNPJ",
+      "phone": "Telefone / WhatsApp",
+      "birthDate": "Data de nascimento",
+      "hint": "Documento e telefone são guardados criptografados."
+    },
+    "paymentMethods": {
+      "title": "Formas de pagamento",
+      "subtitle": "Ative as formas de pagamento que sua loja aceita e até quantas vezes divide no crédito. Só as formas ativas aparecem no caixa (PDV).",
+      "method": "Forma",
+      "activeCount": "{{count}} ativa(s)",
+      "hint": "Você pode mudar isso e definir descontos por forma depois, em Configurações › Formas de pagamento.",
+      "installments": {
+        "title": "Parcelamento no crédito",
+        "hint": "O caixa vai oferecer de 1x (à vista) até {{count}}x. Use 1 para aceitar só à vista."
+      }
+    },
+    "loyalty": {
+      "title": "Programa de fidelidade",
+      "subtitle": "Recompense quem volta: o cliente recebe uma parte de cada compra como cashback, um saldo para usar nas próximas.",
+      "question": "Sua loja vai usar o programa de fidelidade?",
+      "yes": {
+        "title": "Sim, quero usar",
+        "hint": "Clientes acumulam cashback conforme o nível. O menu Fidelidade fica disponível."
+      },
+      "no": {
+        "title": "Agora não",
+        "hint": "O menu Fidelidade fica oculto. Dá para ativar depois, em Perfil › Preferências."
+      },
+      "tier": "Nível",
+      "cashback": "Cashback",
+      "activeCount": "{{count}} ativo(s)",
+      "tierInfo": "Clientes do nível {{name}} recebem {{percentage}}% do valor de cada compra como cashback, válido por {{days}} dias.",
+      "hint": "Os níveis começam desativados: ative os que vai usar. O cashback é salvo quando você sai do campo.",
+      "offHint": "Nada muda nos seus níveis de fidelidade: eles continuam desativados.",
+      "empty": "Nenhum nível de fidelidade cadastrado."
+    }
   },
   "paymentMethodTypeDescription": {
     "Cash": "Pagamento em notas e moedas. O valor recebido fica na gaveta do caixa e entra na conferência do fechamento do turno.",
@@ -1936,7 +2010,7 @@
         "subtitle": "Usados nos documentos fiscais e na comunicação com você.",
         "fullName": "Nome completo",
         "displayName": "Nome social / exibição",
-        "document": "CPF",
+        "document": "CPF ou CNPJ",
         "showDocument": "Mostrar documento",
         "hideDocument": "Ocultar documento",
         "editDocument": "Editar documento",
@@ -2131,6 +2205,18 @@
       "region": {
         "title": "Aparência e região",
         "subtitle": "Tema, idioma e fuso usados em datas e relatórios."
+      },
+      "modules": {
+        "title": "Módulos",
+        "subtitle": "Escolha quais recursos aparecem para você.",
+        "loyalty": {
+          "title": "Programa de fidelidade",
+          "hint": "Mostra a entrada Fidelidade no menu lateral."
+        },
+        "installments": {
+          "title": "Parcelamento máximo",
+          "hint": "Até quantas vezes sua loja aceita dividir no cartão de crédito. O caixa oferece de 1x até esse número."
+        }
       },
       "theme": {
         "label": "Tema",
