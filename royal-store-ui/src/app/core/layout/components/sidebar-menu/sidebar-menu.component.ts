@@ -48,6 +48,13 @@ export class SidebarMenuComponent {
 
   protected readonly groups: readonly NavGroup[] = [
     {
+      id: 'overview',
+      labelKey: 'layout.nav.overview',
+      items: [
+        { labelKey: 'layout.nav.dashboard', icon: 'pi pi-chart-bar', route: '/dashboard' },
+      ],
+    },
+    {
       id: 'operation',
       labelKey: 'layout.nav.operation',
       items: [

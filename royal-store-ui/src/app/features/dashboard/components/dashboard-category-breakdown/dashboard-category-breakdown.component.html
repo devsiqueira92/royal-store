@@ -1,0 +1,75 @@
+<section class="panel" aria-labelledby="category-title">
+  <header class="panel__head">
+    <div>
+      <h2 id="category-title" class="panel__title">{{ 'dashboard.categories.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.categories.subtitle' | translate }}</p>
+    </div>
+
+    <ul class="legend">
+      <li>
+        <span class="legend__bar" aria-hidden="true"></span>
+        {{ monthLabel() }}
+      </li>
+      <li>
+        <span class="legend__marker" aria-hidden="true"></span>
+        {{ compareLabel() }}
+      </li>
+    </ul>
+  </header>
+
+  @if (!categories()) {
+    <p-skeleton width="100%" height="12rem" />
+  } @else if (!rows().length) {
+    <p class="panel__empty">{{ 'dashboard.empty' | translate }}</p>
+  } @else {
+    <table class="table">
+      <caption class="sr-only">{{ 'dashboard.categories.title' | translate }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'dashboard.categories.category' | translate }}</th>
+          <th scope="col" class="table__bar-head"><span class="sr-only">{{ 'dashboard.categories.chart' | translate }}</span></th>
+          <th scope="col" class="num">{{ 'dashboard.categories.revenue' | translate }}</th>
+          <th scope="col" class="num">{{ 'dashboard.categories.items' | translate }}</th>
+          <th scope="col" class="num">{{ 'dashboard.categories.change' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.key) {
+          <tr>
+            <th scope="row" class="table__name">
+              @switch (row.kind) {
+                @case ('uncategorized') {
+                  {{ 'dashboard.categories.uncategorized' | translate }}
+                }
+                @case ('others') {
+                  {{ 'dashboard.categories.others' | translate }}
+                }
+                @default {
+                  {{ row.name }}
+                }
+              }
+              <span class="table__share">{{ row.share | number: '1.0-1' }}%</span>
+            </th>
+            <td class="table__bar-cell" aria-hidden="true">
+              <span class="bar">
+                <span class="bar__fill" [style.width.%]="row.barPercentage"></span>
+                @if (row.compareRevenue > 0) {
+                  <span class="bar__marker" [style.left.%]="row.markerPercentage"></span>
+                }
+              </span>
+            </td>
+            <td class="num">{{ row.revenue | currency }}</td>
+            <td class="num">{{ row.items | number: '1.0-2' }}</td>
+            <td class="num table__delta" [attr.data-direction]="row.delta.direction">
+              @if (row.delta.percentage === null) {
+                {{ row.revenue > 0 ? ('dashboard.kpi.new' | translate) : '–' }}
+              } @else {
+                {{ row.delta.percentage > 0 ? '+' : '' }}{{ row.delta.percentage | number: '1.0-1' }}%
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

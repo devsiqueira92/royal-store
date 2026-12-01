@@ -1,0 +1,115 @@
+@use '../../dashboard' as d;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  @include d.panel;
+  height: 100%;
+}
+
+.panel__head {
+  @include d.panel-head;
+}
+
+.panel__title {
+  @include d.panel-title;
+}
+
+.panel__subtitle {
+  @include d.panel-subtitle;
+}
+
+.panel__empty {
+  @include d.empty;
+}
+
+.bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px; // surface gap between adjacent bars
+  height: 10rem;
+  margin: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid d.$grid;
+}
+
+.bars__slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.bars__bar {
+  width: 100%;
+  max-width: 1.75rem;
+  min-height: 2px;
+  // Rounded data-end, square on the baseline.
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--dash-s1) 32%, transparent);
+  transition: background-color 120ms ease-out;
+
+  &--peak,
+  &--active {
+    background: var(--dash-s1);
+  }
+}
+
+.bars__label {
+  position: absolute;
+  margin-bottom: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: d.$ink;
+}
+
+.bars__tick {
+  position: absolute;
+  bottom: -1.375rem;
+  font-size: 0.6875rem;
+  color: d.$ink-3;
+}
+
+.bars__tooltip {
+  @include d.tooltip;
+  top: -0.5rem;
+  transform: translateX(-50%);
+
+  &[data-align='start'] {
+    transform: translateX(0.5rem);
+  }
+
+  &[data-align='end'] {
+    transform: translateX(calc(-100% - 0.5rem));
+  }
+
+  p {
+    margin: 0.125rem 0 0;
+  }
+}
+
+.bars__tooltip-title {
+  margin: 0 0 0.25rem !important;
+  font-weight: 650;
+  color: d.$ink;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars__bar {
+    transition: none;
+  }
+}

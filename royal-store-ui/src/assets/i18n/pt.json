@@ -42,7 +42,9 @@
       "pricing": "Precificação",
       "priceLists": "Listas de preço",
       "costCompositions": "Composição de custos",
-      "labels": "Etiquetas"
+      "labels": "Etiquetas",
+      "overview": "Visão geral",
+      "dashboard": "Painel"
     }
   },
   "auth": {
@@ -2224,6 +2226,77 @@
         "invalidCurrentPassword": "A senha atual está incorreta.",
         "invalidCode": "Código inválido."
       }
+    }
+  },
+  "dashboard": {
+    "title": "Painel de resultados",
+    "empty": "Nenhuma venda no período.",
+    "loadError": "Não foi possível carregar o painel.",
+    "retry": "Tentar novamente",
+    "period": {
+      "month": "Mês",
+      "compareWith": "Comparar com",
+      "inProgress": "Mês em andamento: dias 1 a {{day}} de {{month}} comparados com os mesmos dias de {{compare}}.",
+      "full": "{{month}} comparado com {{compare}}."
+    },
+    "kpi": {
+      "revenue": "Faturamento",
+      "sales": "Vendas",
+      "averageTicket": "Ticket médio",
+      "itemsSold": "Itens vendidos",
+      "grossProfit": "Lucro bruto",
+      "discounts": "Descontos concedidos",
+      "vs": "vs {{month}}",
+      "noBase": "sem base de comparação",
+      "new": "novo",
+      "identifiedCustomers": "{{count}} clientes identificados",
+      "itemsPerSale": "{{value}} itens por venda",
+      "margin": "Margem de {{value}}%",
+      "discountRate": "{{value}}% do valor bruto"
+    },
+    "revenue": {
+      "title": "Faturamento acumulado",
+      "subtitle": "Quanto a loja já vendeu no mês, dia a dia",
+      "aria": "Gráfico de faturamento acumulado. Use as setas para percorrer os dias.",
+      "day": "Dia {{day}}",
+      "dayColumn": "Dia"
+    },
+    "payments": {
+      "title": "Formas de pagamento",
+      "subtitle": "Valor recebido por forma de pagamento",
+      "others": "Outras formas",
+      "count": "{{count}} vendas"
+    },
+    "categories": {
+      "title": "Vendas por categoria",
+      "subtitle": "Valor dos itens vendidos (antes dos descontos da venda) e unidades",
+      "category": "Categoria",
+      "chart": "Gráfico",
+      "revenue": "Valor",
+      "items": "Itens",
+      "change": "Variação",
+      "uncategorized": "Sem categoria",
+      "others": "Outras categorias"
+    },
+    "hourly": {
+      "title": "Vendas por hora",
+      "subtitle": "Número de vendas por hora do dia, no mês",
+      "aria": "{{hour}}h: {{count}} vendas",
+      "sales": "Vendas",
+      "revenue": "Faturamento"
+    },
+    "topProducts": {
+      "title": "Mais vendidos",
+      "subtitle": "Produtos com maior faturamento no mês",
+      "units": "{{count}} un."
+    },
+    "stock": {
+      "title": "Alertas de estoque",
+      "subtitle": "Variações no estoque mínimo ou abaixo",
+      "viewProducts": "Ver produtos",
+      "allGood": "Nenhum produto abaixo do estoque mínimo.",
+      "outOfStock": "Esgotado",
+      "lowStock": "Baixo"
     }
   }
 }

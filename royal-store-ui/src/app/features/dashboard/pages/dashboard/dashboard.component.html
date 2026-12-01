@@ -1,0 +1,95 @@
+<section class="dashboard" [attr.aria-busy]="isLoading()">
+  <header class="dashboard__header">
+    <div class="dashboard__intro">
+      <h1 class="dashboard__title">{{ 'dashboard.title' | translate }}</h1>
+      <p class="dashboard__subtitle" aria-live="polite">{{ periodNote() }}</p>
+    </div>
+
+    <div class="dashboard__period">
+      <label class="dashboard__picker">
+        <span>{{ 'dashboard.period.month' | translate }}</span>
+        <p-datepicker
+          view="month"
+          dateFormat="mm/yy"
+          [readonlyInput]="true"
+          [maxDate]="today"
+          [ngModel]="monthDate()"
+          (ngModelChange)="onMonthChange($event)"
+          [showIcon]="true"
+          iconDisplay="input"
+          inputStyleClass="dashboard__picker-input"
+        />
+      </label>
+
+      <label class="dashboard__picker">
+        <span>{{ 'dashboard.period.compareWith' | translate }}</span>
+        <p-datepicker
+          view="month"
+          dateFormat="mm/yy"
+          [readonlyInput]="true"
+          [maxDate]="today"
+          [ngModel]="compareDate()"
+          (ngModelChange)="onCompareChange($event)"
+          [showIcon]="true"
+          iconDisplay="input"
+          inputStyleClass="dashboard__picker-input"
+        />
+      </label>
+    </div>
+  </header>
+
+  @if (error() && !sales()) {
+    <p-message severity="error" styleClass="dashboard__error">
+      <span>{{ 'dashboard.loadError' | translate }}</span>
+      <p-button
+        [label]="'dashboard.retry' | translate"
+        icon="pi pi-refresh"
+        size="small"
+        [text]="true"
+        (onClick)="reload()"
+      />
+    </p-message>
+  }
+
+  <div class="dashboard__kpis">
+    @for (kpi of kpis(); track kpi.id) {
+      <app-dashboard-kpi-card
+        [label]="kpi.labelKey | translate"
+        [icon]="kpi.icon"
+        [value]="kpi.value"
+        [delta]="kpi.delta"
+        [polarity]="kpi.polarity"
+        [hint]="kpi.hint"
+        [sparkline]="kpi.sparkline"
+        [compareLabel]="vsLabel()"
+        [loading]="isLoading()"
+      />
+    }
+  </div>
+
+  <div class="dashboard__row">
+    <app-dashboard-revenue-chart
+      class="dashboard__wide"
+      [daily]="sales()?.daily ?? null"
+      [monthLabel]="monthLabel()"
+      [compareLabel]="compareLabel()"
+      [loading]="isLoading()"
+    />
+    <app-dashboard-payment-mix [methods]="sales()?.byPaymentMethod ?? null" [compareLabel]="vsLabel()" />
+  </div>
+
+  <div class="dashboard__row">
+    <app-dashboard-category-breakdown
+      class="dashboard__wide"
+      [categories]="sales()?.byCategory ?? null"
+      [monthLabel]="monthLabel()"
+      [compareLabel]="compareLabel()"
+    />
+    <app-dashboard-top-products [products]="sales()?.topProducts ?? null" />
+  </div>
+
+  <div class="dashboard__row">
+    <app-dashboard-hourly-chart class="dashboard__wide" [hours]="sales()?.byHour ?? null" />
+    <app-dashboard-stock-alerts [alerts]="sales()?.stockAlerts ?? null" />
+  </div>
+</section>

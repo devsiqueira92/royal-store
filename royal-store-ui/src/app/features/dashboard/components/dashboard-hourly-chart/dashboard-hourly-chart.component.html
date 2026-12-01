@@ -1,0 +1,48 @@
+<section class="panel" aria-labelledby="hourly-title">
+  <header class="panel__head">
+    <div>
+      <h2 id="hourly-title" class="panel__title">{{ 'dashboard.hourly.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.hourly.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  @if (!hours()) {
+    <p-skeleton width="100%" height="10rem" />
+  } @else if (!hasSales()) {
+    <p class="panel__empty">{{ 'dashboard.empty' | translate }}</p>
+  } @else {
+    <div class="bars" (mouseleave)="hovered.set(null)">
+      @for (bar of bars(); track bar.hour; let i = $index) {
+        <span
+          class="bars__slot"
+          tabindex="0"
+          [attr.aria-label]="'dashboard.hourly.aria' | translate: { hour: bar.hour, count: bar.count }"
+          (mouseenter)="hovered.set(i)"
+          (focus)="hovered.set(i)"
+          (blur)="hovered.set(null)"
+        >
+          @if (bar.peak) {
+            <span class="bars__label" [style.bottom.%]="bar.heightPercentage">{{ bar.count }}</span>
+          }
+          <span
+            class="bars__bar"
+            [class.bars__bar--peak]="bar.peak"
+            [class.bars__bar--active]="hovered() === i"
+            [style.height.%]="bar.heightPercentage"
+          ></span>
+          @if (i % tickEvery() === 0) {
+            <span class="bars__tick" aria-hidden="true">{{ bar.hour }}h</span>
+          }
+        </span>
+      }
+
+      @if (active(); as a) {
+        <div class="bars__tooltip" [attr.data-align]="a.align" [style.left.%]="a.left" aria-hidden="true">
+          <p class="bars__tooltip-title">{{ a.bar.hour }}h – {{ a.bar.hour + 1 }}h</p>
+          <p>{{ 'dashboard.hourly.sales' | translate }}: <strong>{{ a.bar.count }}</strong></p>
+          <p>{{ 'dashboard.hourly.revenue' | translate }}: <strong>{{ a.bar.revenue | currency }}</strong></p>
+        </div>
+      }
+    </div>
+  }
+</section>

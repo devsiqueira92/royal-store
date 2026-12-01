@@ -42,7 +42,9 @@
       "pricing": "Pricing",
       "priceLists": "Price lists",
       "costCompositions": "Cost compositions",
-      "labels": "Labels"
+      "labels": "Labels",
+      "overview": "Overview",
+      "dashboard": "Dashboard"
     }
   },
   "auth": {
@@ -2224,6 +2226,77 @@
         "invalidCurrentPassword": "The current password is incorrect.",
         "invalidCode": "Invalid code."
       }
+    }
+  },
+  "dashboard": {
+    "title": "Results dashboard",
+    "empty": "No sales in this period.",
+    "loadError": "The dashboard could not be loaded.",
+    "retry": "Try again",
+    "period": {
+      "month": "Month",
+      "compareWith": "Compare with",
+      "inProgress": "Month in progress: days 1 to {{day}} of {{month}} compared with the same days of {{compare}}.",
+      "full": "{{month}} compared with {{compare}}."
+    },
+    "kpi": {
+      "revenue": "Revenue",
+      "sales": "Sales",
+      "averageTicket": "Average ticket",
+      "itemsSold": "Items sold",
+      "grossProfit": "Gross profit",
+      "discounts": "Discounts given",
+      "vs": "vs {{month}}",
+      "noBase": "no comparison base",
+      "new": "new",
+      "identifiedCustomers": "{{count}} identified customers",
+      "itemsPerSale": "{{value}} items per sale",
+      "margin": "{{value}}% margin",
+      "discountRate": "{{value}}% of gross value"
+    },
+    "revenue": {
+      "title": "Running revenue",
+      "subtitle": "How much the store has sold this month, day by day",
+      "aria": "Running revenue chart. Use the arrow keys to move through the days.",
+      "day": "Day {{day}}",
+      "dayColumn": "Day"
+    },
+    "payments": {
+      "title": "Payment methods",
+      "subtitle": "Amount received per payment method",
+      "others": "Other methods",
+      "count": "{{count}} sales"
+    },
+    "categories": {
+      "title": "Sales by category",
+      "subtitle": "Value of the items sold (before sale discounts) and units",
+      "category": "Category",
+      "chart": "Chart",
+      "revenue": "Value",
+      "items": "Items",
+      "change": "Change",
+      "uncategorized": "Uncategorized",
+      "others": "Other categories"
+    },
+    "hourly": {
+      "title": "Sales by hour",
+      "subtitle": "Number of sales per hour of the day, in the month",
+      "aria": "{{hour}}h: {{count}} sales",
+      "sales": "Sales",
+      "revenue": "Revenue"
+    },
+    "topProducts": {
+      "title": "Best sellers",
+      "subtitle": "Products with the highest revenue this month",
+      "units": "{{count}} units"
+    },
+    "stock": {
+      "title": "Stock alerts",
+      "subtitle": "Variants at or below minimum stock",
+      "viewProducts": "View products",
+      "allGood": "No product below minimum stock.",
+      "outOfStock": "Out of stock",
+      "lowStock": "Low"
     }
   }
 }

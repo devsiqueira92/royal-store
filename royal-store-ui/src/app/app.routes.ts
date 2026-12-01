@@ -24,6 +24,11 @@ export const routes: Routes = [
       // button keep working.
       { path: '', redirectTo: 'products', pathMatch: 'full' },
       {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+      },
+      {
         path: 'products',
         loadChildren: () =>
           import('./features/product/product.routes').then((m) => m.PRODUCT_ROUTES),

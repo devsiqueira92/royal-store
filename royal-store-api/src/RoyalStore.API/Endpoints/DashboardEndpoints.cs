@@ -1,0 +1,58 @@
+using System.Globalization;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using RoyalStore.API.Extensions;
+using RoyalStore.Application.Dashboard.Queries.GetSalesDashboard;
+using RoyalStore.Domain.Const;
+using RoyalStore.Domain.Permissions;
+
+namespace RoyalStore.API.Endpoints;
+
+/// <summary>Management dashboard (069): the store's results, gated like the other financial reports.</summary>
+public sealed class DashboardEndpoints : IEndpointDefinition
+{
+    public void RegisterEndpoints(WebApplication app)
+    {
+        var routes = app.MapGroup("api/dashboard").WithTags("Dashboard");
+
+        routes.MapGet("sales", GetSales)
+            .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
+    }
+
+    private static async Task<IResult> GetSales(
+        [FromQuery(Name = "month")] string? month,
+        [FromQuery(Name = "compare-month")] string? compareMonth,
+        [FromQuery(Name = "time-zone")] string? timeZone,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        if (!TryParseMonth(month, out var parsedMonth) || !TryParseMonth(compareMonth, out var parsedCompare))
+        {
+            return Results.BadRequest(new
+            {
+                Code = "dashboard.month_invalid",
+                Message = "Months must be in yyyy-MM format.",
+            });
+        }
+
+        var result = await mediator.Send(
+            new GetSalesDashboardQuery(parsedMonth, parsedCompare, string.IsNullOrWhiteSpace(timeZone) ? null : timeZone), ct);
+
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>Blank is valid (the default month applies); anything else must be <c>yyyy-MM</c>.</summary>
+    private static bool TryParseMonth(string? value, out DateOnly? month)
+    {
+        month = null;
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        if (!DateOnly.TryParseExact(value + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var parsed))
+            return false;
+
+        month = parsed;
+        return true;
+    }
+}

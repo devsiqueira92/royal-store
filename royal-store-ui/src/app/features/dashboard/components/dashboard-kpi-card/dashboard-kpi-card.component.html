@@ -1,0 +1,39 @@
+<article class="kpi" [attr.aria-busy]="loading()">
+  <p class="kpi__label">
+    @if (icon()) {
+      <i [class]="icon()" aria-hidden="true"></i>
+    }
+    {{ label() }}
+  </p>
+
+  @if (value() === null) {
+    <p-skeleton width="60%" height="1.75rem" styleClass="kpi__skeleton" />
+    <p-skeleton width="40%" height="0.875rem" />
+  } @else {
+    <p class="kpi__value">{{ value() }}</p>
+
+    @if (hint()) {
+      <p class="kpi__hint">{{ hint() }}</p>
+    }
+
+    @if (delta(); as d) {
+      <p class="kpi__delta" [attr.data-tone]="tone()">
+        <i [class]="arrow()" aria-hidden="true"></i>
+        @if (d.percentage === null) {
+          <span>{{ 'dashboard.kpi.noBase' | translate }}</span>
+        } @else {
+          <strong>
+            {{ d.percentage > 0 ? '+' : '' }}{{ d.percentage | number: '1.1-1' }}%
+          </strong>
+        }
+        <span class="kpi__compare">{{ compareLabel() }}</span>
+      </p>
+    }
+
+    @if (sparkPath(); as path) {
+      <svg class="kpi__spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path [attr.d]="path" />
+      </svg>
+    }
+  }
+</article>

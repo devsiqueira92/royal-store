@@ -1,0 +1,111 @@
+@use '../../dashboard' as d;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  @include d.panel;
+  height: 100%;
+}
+
+.panel__head {
+  @include d.panel-head;
+}
+
+.panel__title {
+  @include d.panel-title;
+}
+
+.panel__subtitle {
+  @include d.panel-subtitle;
+}
+
+.panel__link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--p-primary-color);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.panel__empty {
+  @include d.empty;
+
+  i {
+    margin-right: 0.25rem;
+    color: d.$good;
+  }
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid d.$border;
+  font-size: 0.8125rem;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  > i {
+    font-size: 0.8125rem;
+    color: d.$warn;
+  }
+
+  &[data-status='outOfStock'] > i,
+  &[data-status='outOfStock'] .alerts__status {
+    color: d.$bad;
+  }
+}
+
+.alerts__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  color: d.$ink;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alerts__variant {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: d.$ink-3;
+}
+
+.alerts__status {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: d.$warn;
+}
+
+.alerts__qty {
+  min-width: 4rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: d.$ink;
+
+  span {
+    font-weight: 400;
+    color: d.$ink-3;
+  }
+}

@@ -1,0 +1,126 @@
+<section class="panel" aria-labelledby="revenue-chart-title">
+  <header class="panel__head">
+    <div>
+      <h2 id="revenue-chart-title" class="panel__title">{{ 'dashboard.revenue.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.revenue.subtitle' | translate }}</p>
+    </div>
+
+    <!-- Two series: a legend is always present, so identity never rests on colour. -->
+    <ul class="legend">
+      <li>
+        <span class="legend__line" aria-hidden="true"></span>
+        {{ monthLabel() }}
+      </li>
+      <li>
+        <span class="legend__line legend__line--compare" aria-hidden="true"></span>
+        {{ compareLabel() }}
+      </li>
+    </ul>
+  </header>
+
+  @if (!daily()) {
+    <p-skeleton width="100%" height="13rem" />
+  } @else if (isEmpty()) {
+    <p class="panel__empty">{{ 'dashboard.empty' | translate }}</p>
+  } @else {
+    <div class="chart">
+      <div class="chart__y" aria-hidden="true">
+        @for (line of gridLines(); track line.top) {
+          <span class="chart__y-label" [style.top.%]="line.top">{{ line.label }}</span>
+        }
+      </div>
+
+      <div
+        class="chart__plot"
+        tabindex="0"
+        role="img"
+        [attr.aria-label]="'dashboard.revenue.aria' | translate"
+        (keydown)="onKeydown($event)"
+        (mouseleave)="hovered.set(null)"
+        (blur)="hovered.set(null)"
+      >
+        <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          @for (line of gridLines(); track line.top) {
+            <line class="chart__grid" x1="0" [attr.x2]="width" [attr.y1]="(line.top / 100) * height" [attr.y2]="(line.top / 100) * height" />
+          }
+          @if (currentArea(); as area) {
+            <path class="chart__area" [attr.d]="area" />
+          }
+          <path class="chart__line chart__line--compare" [attr.d]="comparePath()" />
+          <path class="chart__line chart__line--current" [attr.d]="currentPath()" />
+        </svg>
+
+        @if (endLabel(); as end) {
+          <span class="chart__end-label" [style.left.%]="end.left" [style.top.%]="end.top">{{ end.label }}</span>
+        }
+
+        @if (active(); as a) {
+          <span class="chart__crosshair" [style.left.%]="a.left" aria-hidden="true"></span>
+          @if (a.compareTop !== null) {
+            <span class="chart__dot chart__dot--compare" [style.left.%]="a.left" [style.top.%]="a.compareTop"></span>
+          }
+          @if (a.currentTop !== null) {
+            <span class="chart__dot" [style.left.%]="a.left" [style.top.%]="a.currentTop"></span>
+          }
+
+          <div class="chart__tooltip" [attr.data-align]="a.align" [style.left.%]="a.left" role="status">
+            <p class="chart__tooltip-title">{{ 'dashboard.revenue.day' | translate: { day: a.point.day } }}</p>
+            <p>
+              <span class="legend__line" aria-hidden="true"></span>
+              {{ monthLabel() }}:
+              @if (a.point.cumulative === null) {
+                <span>–</span>
+              } @else {
+                <strong>{{ a.point.cumulative | currency }}</strong>
+                <span class="chart__tooltip-day">(+{{ a.point.daily | currency }})</span>
+              }
+            </p>
+            <p>
+              <span class="legend__line legend__line--compare" aria-hidden="true"></span>
+              {{ compareLabel() }}:
+              @if (a.point.compareCumulative === null) {
+                <span>–</span>
+              } @else {
+                <strong>{{ a.point.compareCumulative | currency }}</strong>
+                <span class="chart__tooltip-day">(+{{ a.point.compareDaily | currency }})</span>
+              }
+            </p>
+          </div>
+        }
+
+        <!-- Hit targets: one full-height column per day, wider than the line itself. -->
+        <div class="chart__hits">
+          @for (point of points(); track point.day; let i = $index) {
+            <span class="chart__hit" (mouseenter)="hovered.set(i)"></span>
+          }
+        </div>
+      </div>
+
+      <div class="chart__x" aria-hidden="true">
+        @for (tick of xTicks(); track tick.day) {
+          <span [style.left.%]="tick.left">{{ tick.day }}</span>
+        }
+      </div>
+    </div>
+
+    <table class="sr-only">
+      <caption>{{ 'dashboard.revenue.title' | translate }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'dashboard.revenue.dayColumn' | translate }}</th>
+          <th scope="col">{{ monthLabel() }}</th>
+          <th scope="col">{{ compareLabel() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (point of points(); track point.day) {
+          <tr>
+            <th scope="row">{{ point.day }}</th>
+            <td>{{ point.daily === null ? '–' : (point.daily | currency) }}</td>
+            <td>{{ point.compareDaily === null ? '–' : (point.compareDaily | currency) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

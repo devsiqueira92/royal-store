@@ -1,0 +1,51 @@
+<section class="panel" aria-labelledby="payment-mix-title">
+  <header class="panel__head">
+    <div>
+      <h2 id="payment-mix-title" class="panel__title">{{ 'dashboard.payments.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.payments.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  @if (!methods()) {
+    <div class="skeletons">
+      <p-skeleton width="100%" height="0.75rem" />
+      <p-skeleton width="100%" height="9rem" />
+    </div>
+  } @else if (!total()) {
+    <p class="panel__empty">{{ 'dashboard.empty' | translate }}</p>
+  } @else {
+    <div class="mix" aria-hidden="true">
+      @for (row of rows(); track row.id) {
+        @if (row.share > 0) {
+          <span class="mix__segment" [style.flex-grow]="row.share" [style.background]="row.color"></span>
+        }
+      }
+    </div>
+
+    <ul class="methods">
+      @for (row of rows(); track row.id) {
+        <li class="methods__row">
+          <span class="methods__swatch" [style.background]="row.color" aria-hidden="true"></span>
+          <span class="methods__name">
+            <i [class]="row.icon" aria-hidden="true"></i>
+            {{ row.name ?? ('dashboard.payments.others' | translate) }}
+          </span>
+          <span class="methods__share">{{ row.share | number: '1.0-1' }}%</span>
+          <span class="methods__amount">{{ row.amount | currency }}</span>
+          <span class="methods__meta">
+            {{ 'dashboard.payments.count' | translate: { count: row.count } }}
+            ·
+            @if (row.delta.percentage === null) {
+              {{ 'dashboard.kpi.noBase' | translate }}
+            } @else {
+              <span [attr.data-direction]="row.delta.direction">
+                {{ row.delta.percentage > 0 ? '+' : '' }}{{ row.delta.percentage | number: '1.0-1' }}%
+              </span>
+              {{ compareLabel() }}
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>

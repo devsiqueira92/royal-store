@@ -1,0 +1,94 @@
+@use '../../dashboard' as d;
+
+// Categorical series slots, validated in this order for both themes (see utils/dashboard.util.ts):
+// light on #ffffff, dark on #18181b — adjacent CVD ΔE ≥ 10, normal-vision ΔE ≥ 29, contrast ≥ 3:1.
+:host {
+  --dash-s1: light-dark(#047857, #10b981);
+  --dash-s2: light-dark(#6d28d9, #8b5cf6);
+  --dash-s3: light-dark(#b45309, #d97706);
+  --dash-s4: light-dark(#1d4ed8, #3b82f6);
+  --dash-s5: light-dark(#be185d, #ec4899);
+  --dash-others: light-dark(#71717a, #a1a1aa);
+
+  display: block;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.dashboard__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard__intro {
+  max-width: 40rem;
+}
+
+.dashboard__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: d.$ink;
+}
+
+.dashboard__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: d.$ink-3;
+}
+
+.dashboard__period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dashboard__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: d.$ink-3;
+}
+
+:host ::ng-deep .dashboard__picker-input {
+  width: 8.5rem;
+}
+
+:host ::ng-deep .dashboard__error .p-message-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dashboard__kpis {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+
+.dashboard__row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.dashboard__wide {
+  min-width: 0;
+}
