@@ -76,6 +76,12 @@ public sealed class DependencyInjection : IInstallService
             // (RegisterTenant / CompleteOnboarding), which is what a shared-DB
             // multitenant app needs anyway.
             options.User.RequireUniqueEmail = false;
+
+            // Brute-force protection (LGPD Art. 46): 5 wrong passwords lock the account for 15 min.
+            options.Lockout.AllowedForNewUsers = true;
+            options.Lockout.MaxFailedAccessAttempts = configuration.GetValue("Lockout:MaxFailedAttempts", 5);
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(
+                configuration.GetValue("Lockout:LockoutMinutes", 15));
         })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<RoyalStoreContext>()
@@ -248,7 +254,9 @@ public sealed class DependencyInjection : IInstallService
                 policy.WithOrigins(configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
                     .AllowCredentials()
                     .AllowAnyHeader()
-                    .AllowAnyMethod());
+                    .AllowAnyMethod()
+                    // Lets the front read the export's file name (api/account/data-export).
+                    .WithExposedHeaders("Content-Disposition"));
         });
 
         services.Configure<DataProtectionTokenProviderOptions>(o =>
@@ -267,6 +275,17 @@ public sealed class DependencyInjection : IInstallService
                         PermitLimit = configuration.GetValue("ResendConfirmation:IpPermitLimit", 20),
                         Window = TimeSpan.FromMinutes(
                             configuration.GetValue("ResendConfirmation:IpWindowMinutes", 1))
+                    }));
+
+            // Anonymous credential endpoints (login, register, password reset): per-IP ceiling against
+            // credential stuffing and mass enumeration. Complements the per-account lockout.
+            rateLimiterOptions.AddPolicy(RateLimitPolicies.AuthCredentials, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = configuration.GetValue("AuthRateLimit:IpPermitLimit", 10),
+                        Window = TimeSpan.FromMinutes(configuration.GetValue("AuthRateLimit:IpWindowMinutes", 1))
                     }));
 
             rateLimiterOptions.AddPolicy("change-pending-email", httpContext =>

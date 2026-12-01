@@ -14,6 +14,13 @@ public sealed class AccountDeletionRequestRepository(RoyalStoreContext context) 
     public async Task<AccountDeletionRequest?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await context.AccountDeletionRequests.FirstOrDefaultAsync(r => r.Id == id, ct);
 
+    public async Task<IReadOnlyList<AccountDeletionRequest>> GetByUserAsync(string userId, CancellationToken ct = default) =>
+        await context.AccountDeletionRequests
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.RequestedAt)
+            .ToListAsync(ct);
+
     public async Task<AccountDeletionRequest?> GetPendingBlockingAsync(
         string userId, Guid tenantId, CancellationToken ct = default) =>
         await context.AccountDeletionRequests

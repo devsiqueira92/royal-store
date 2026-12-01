@@ -10,7 +10,7 @@
     @if (error$ | async; as error) {
       <!-- role="alert" so the failure is announced, not only shown. -->
       <p-message severity="error" styleClass="auth-form__error" role="alert">
-        {{ error }}
+        {{ error | translate }}
       </p-message>
     }
 

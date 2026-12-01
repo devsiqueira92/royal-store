@@ -45,13 +45,17 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<T
         if (user is null)
             return Error.Unauthorized("auth.invalid_credentials", "Invalid credentials.");
 
-        var passwordValid = await _identityService.CheckPasswordAsync(user, command.Password);
-        if (!passwordValid)
+        var check = await _identityService.CheckPasswordForSignInAsync(user, command.Password);
+        if (check != PasswordCheckResult.Succeeded)
         {
             // Only known accounts get a log line: there is no one to show it to otherwise.
             await _sessionTracker.RecordAsync(user.TenantId, user.Id, SecurityEventType.FailedLogin, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return Error.Unauthorized("auth.invalid_credentials", "Invalid credentials.");
+
+            return check == PasswordCheckResult.LockedOut
+                ? Error.RateLimit("auth.account_locked",
+                    "Too many failed sign-in attempts. Try again in a few minutes.")
+                : Error.Unauthorized("auth.invalid_credentials", "Invalid credentials.");
         }
 
         var roles = await _identityService.GetRolesAsync(user);

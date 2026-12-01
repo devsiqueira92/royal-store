@@ -8,6 +8,8 @@ public interface IUserSessionRepository
     Task<UserSession?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>The user's sessions that are neither revoked nor expired, most recent first.</summary>
+    /// <summary>Every session of the user, revoked and expired ones included (data export).</summary>
+    Task<IReadOnlyList<UserSession>> GetAllByUserAsync(string userId, CancellationToken ct = default);
     Task<IReadOnlyList<UserSession>> GetActiveByUserAsync(string userId, DateTimeOffset now, CancellationToken ct = default);
 
     /// <summary>Every active session of the current tenant (query filter scoped).</summary>

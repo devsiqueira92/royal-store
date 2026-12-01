@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -25,6 +25,11 @@ export class AccountService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/api/account`;
   private readonly quiet = { context: new HttpContext().set(BYPASS_GLOBAL_ERROR, true) };
+
+  /** `GET api/account/data-export` — the user's data as a JSON file (LGPD Art. 18, II and V). */
+  exportMyData(): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.apiUrl}/data-export`, { observe: 'response', responseType: 'blob' });
+  }
 
   getProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.apiUrl}/profile`);

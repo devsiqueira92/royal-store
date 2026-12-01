@@ -17,4 +17,11 @@ public sealed class UserSecurityEventRepository(RoyalStoreContext context) : IUs
             .OrderByDescending(e => e.OccurredAt)
             .Take(limit)
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<UserSecurityEvent>> GetAllByUserAsync(string userId, CancellationToken ct = default) =>
+        await context.UserSecurityEvents
+            .AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderByDescending(e => e.OccurredAt)
+            .ToListAsync(ct);
 }

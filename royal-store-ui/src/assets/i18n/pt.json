@@ -115,7 +115,8 @@
       "bullet3": "Suporte de gente que entende de loja",
       "note": "Mais de 2.500 lojas usam o Axius Store todos os dias.",
       "backToSite": "Voltar para o site"
-    }
+    },
+    "tooManyAttempts": "Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente."
   },
   "formValidation": {
     "required": "Este campo é obrigatório.",
@@ -2232,14 +2233,14 @@
     "privacy": {
       "export": {
         "title": "Exportar meus dados (LGPD)",
-        "subtitle": "Receba uma cópia de tudo que guardamos sobre você. O link de download chega por e-mail em até 48 horas.",
+        "subtitle": "Baixe agora uma cópia dos dados pessoais que guardamos sobre você, em um arquivo JSON. Dados de clientes e vendas pertencem à loja e não entram neste arquivo.",
         "items": {
           "profile": "Dados cadastrais",
-          "sales": "Histórico de vendas",
-          "security": "Registros de acesso",
-          "billing": "Faturas e pagamentos"
+          "preferences": "Preferências",
+          "security": "Sessões e registros de acesso",
+          "billing": "Dados de cobrança da loja (administradores)"
         },
-        "action": "Solicitar download dos meus dados (.ZIP)"
+        "action": "Baixar meus dados (.JSON)"
       },
       "danger": {
         "title": "Zona de perigo",
@@ -2328,9 +2329,9 @@
         "summary": "Preferências salvas",
         "detail": "Tema e idioma já foram aplicados."
       },
-      "exportRequested": {
-        "summary": "Exportação solicitada",
-        "detail": "Enviaremos o link do arquivo .ZIP para o seu e-mail."
+      "exportReady": {
+        "summary": "Download concluído",
+        "detail": "O arquivo com seus dados foi salvo no seu dispositivo."
       },
       "accountDeleted": {
         "summary": "Exclusão agendada",
@@ -2343,7 +2344,8 @@
       "error": {
         "summary": "Não foi possível concluir",
         "invalidCurrentPassword": "A senha atual está incorreta.",
-        "invalidCode": "Código inválido."
+        "invalidCode": "Código inválido.",
+        "exportFailed": "Não foi possível gerar o arquivo com seus dados. Tente novamente."
       }
     }
   },

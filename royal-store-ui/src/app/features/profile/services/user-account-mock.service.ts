@@ -136,10 +136,6 @@ export class UserAccountMockService {
     return this.respond(this.state.preferences);
   }
 
-  requestDataExport(): Observable<void> {
-    return this.respond(undefined, LATENCY_MS * 2);
-  }
-
   deleteAccount(password: string): Observable<void> {
     return password === MOCK_CURRENT_PASSWORD
       ? this.respond(undefined, LATENCY_MS * 2)

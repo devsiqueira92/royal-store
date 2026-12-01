@@ -34,6 +34,7 @@ export const logoutRedirect = createEffect(
 );
 
 const EMAIL_NOT_VERIFIED_CODE = 'auth.email_not_verified';
+const TOO_MANY_ATTEMPTS_KEY = 'auth.tooManyAttempts';
 
 export const checkAuthProfile = createEffect(
   (actions$ = inject(Actions), authService = inject(AuthService)) => {
@@ -64,6 +65,12 @@ export const login = createEffect(
               return of(
                 AuthActions.loginUnverified({ email: request.identifier }),
               );
+            }
+
+            // 429: the account is locked after repeated wrong passwords, or this IP hit the
+            // sign-in rate limit. Either way, a translated "wait a few minutes" message.
+            if (error.status === 429) {
+              return of(AuthActions.loginFailure({ error: TOO_MANY_ATTEMPTS_KEY }));
             }
 
             return of(

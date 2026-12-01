@@ -27,6 +27,23 @@ public sealed class IdentityService : IIdentityService
     public async Task<bool> CheckPasswordAsync(UserEntity user, string password) =>
         await _userManager.CheckPasswordAsync(user, password);
 
+    public async Task<PasswordCheckResult> CheckPasswordForSignInAsync(UserEntity user, string password)
+    {
+        if (await _userManager.IsLockedOutAsync(user))
+            return PasswordCheckResult.LockedOut;
+
+        if (await _userManager.CheckPasswordAsync(user, password))
+        {
+            if (await _userManager.GetAccessFailedCountAsync(user) > 0)
+                await _userManager.ResetAccessFailedCountAsync(user);
+            return PasswordCheckResult.Succeeded;
+        }
+
+        // Counts the failure and, on reaching Lockout.MaxFailedAccessAttempts, locks the account.
+        await _userManager.AccessFailedAsync(user);
+        return await _userManager.IsLockedOutAsync(user) ? PasswordCheckResult.LockedOut : PasswordCheckResult.Failed;
+    }
+
     public Task<IList<string>> GetRolesAsync(UserEntity user) =>
         _userManager.GetRolesAsync(user);
 

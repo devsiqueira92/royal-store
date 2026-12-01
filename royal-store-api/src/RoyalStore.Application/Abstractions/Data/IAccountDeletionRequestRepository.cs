@@ -10,6 +10,8 @@ public interface IAccountDeletionRequestRepository
 {
     Task AddAsync(AccountDeletionRequest request, CancellationToken ct = default);
     Task<AccountDeletionRequest?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    /// <summary>Every deletion request the user made (data export).</summary>
+    Task<IReadOnlyList<AccountDeletionRequest>> GetByUserAsync(string userId, CancellationToken ct = default);
 
     /// <summary>The pending request that locks <paramref name="userId"/> out, if any — their own, or
     /// a whole-store request of their tenant.</summary>

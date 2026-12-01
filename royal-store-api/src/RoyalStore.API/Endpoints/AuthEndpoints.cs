@@ -1,3 +1,4 @@
+using RoyalStore.Application.Abstractions.Authentication;
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -27,11 +28,15 @@ public sealed class AuthEndpoints : IEndpointDefinition
         // "session" as the group's only authenticated route.
         var routes = app.MapGroup("api/auth").WithTags("Auth");
 
-        routes.MapPost("register", Register).AllowAnonymous();
+        routes.MapPost("register", Register).AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthCredentials);
         routes.MapGet("verify-email", VerifyEmail).AllowAnonymous();
-        routes.MapPost("login", Login).AllowAnonymous();
-        routes.MapPost("forgot-password", ForgotPassword).AllowAnonymous();
-        routes.MapPost("reset-password", ResetPassword).AllowAnonymous();
+        routes.MapPost("login", Login).AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthCredentials);
+        routes.MapPost("forgot-password", ForgotPassword).AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthCredentials);
+        routes.MapPost("reset-password", ResetPassword).AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthCredentials);
         routes.MapPost("resend-confirmation-email", ResendConfirmationEmail)
             .AllowAnonymous()
             .RequireRateLimiting("resend-confirmation-email");

@@ -44,7 +44,7 @@ public sealed class UpdateSupplierCommandHandler
             var normalizedCnpj = DocumentValidator.Normalize(command.Cnpj);
             var cnpjExists = await _supplierRepository.ExistsByCnpjAsync(normalizedCnpj, command.Id, cancellationToken);
             if (cnpjExists)
-                return Error.Conflict("supplier.cnpj_conflict", $"A supplier with CNPJ '{normalizedCnpj}' already exists.");
+                return Error.Conflict("supplier.cnpj_conflict", "A supplier with this CNPJ already exists.");
         }
 
         var updateResult = supplier.Update(

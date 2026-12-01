@@ -7,6 +7,12 @@ public interface IIdentityService
 {
     Task<UserEntity?> FindByEmailAsync(string email);
     Task<bool> CheckPasswordAsync(UserEntity user, string password);
+
+    /// <summary>
+    /// Sign-in check with lockout: a locked account is refused without checking the password, a
+    /// failure counts towards the lockout and a success resets the count (LGPD Art. 46).
+    /// </summary>
+    Task<PasswordCheckResult> CheckPasswordForSignInAsync(UserEntity user, string password);
     Task<IList<string>> GetRolesAsync(UserEntity user);
     Task<UserEntity?> FindByIdAsync(string userId);
     Task<UserEntity?> FindByNameAsync(string userName);

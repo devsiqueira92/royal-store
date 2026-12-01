@@ -12,6 +12,13 @@ public sealed class UserSessionRepository(RoyalStoreContext context) : IUserSess
     public async Task<UserSession?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await context.UserSessions.FirstOrDefaultAsync(s => s.Id == id, ct);
 
+    public async Task<IReadOnlyList<UserSession>> GetAllByUserAsync(string userId, CancellationToken ct = default) =>
+        await context.UserSessions
+            .AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.StartedAt)
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<UserSession>> GetActiveByUserAsync(
         string userId, DateTimeOffset now, CancellationToken ct = default) =>
         await context.UserSessions

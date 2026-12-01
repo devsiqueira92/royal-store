@@ -68,11 +68,11 @@ public sealed class CompleteOnboardingCommandHandler
         {
             var normalizedCpf = CpfValidator.Normalize(command.Cpf ?? string.Empty);
             if (await _profileRepository.ExistsByDocumentAsync(normalizedCpf, profile.Id, cancellationToken))
-                return Error.Conflict("profile.cpf_already_exists", $"A profile with CPF '{normalizedCpf}' already exists.");
+                return Error.Conflict("profile.cpf_already_exists", "This CPF is already registered in the store.");
         }
 
         if (await _profileRepository.ExistsByEmailAsync(normalizedEmail, profile.Id, cancellationToken))
-            return Error.Conflict("profile.email_already_exists", $"A profile with email '{normalizedEmail}' already exists.");
+            return Error.Conflict("profile.email_already_exists", "This email is already registered in the store.");
 
         var mustChangePassword = user.RequiresPasswordChange;
         var willChangePassword = !string.IsNullOrWhiteSpace(command.NewPassword);

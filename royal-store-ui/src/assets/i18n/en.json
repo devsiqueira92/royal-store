@@ -115,7 +115,8 @@
       "bullet3": "Support from people who know retail",
       "note": "Over 2,500 stores run Axius Store every day.",
       "backToSite": "Back to the site"
-    }
+    },
+    "tooManyAttempts": "Too many sign-in attempts. Wait a few minutes and try again."
   },
   "formValidation": {
     "required": "This field is required.",
@@ -2232,14 +2233,14 @@
     "privacy": {
       "export": {
         "title": "Export my data (LGPD)",
-        "subtitle": "Get a copy of everything we keep about you. The download link arrives by e-mail within 48 hours.",
+        "subtitle": "Download a copy of the personal data we keep about you right now, as a JSON file. Customer and sales data belong to the store and are not part of it.",
         "items": {
           "profile": "Personal details",
-          "sales": "Sales history",
-          "security": "Access logs",
-          "billing": "Invoices and payments"
+          "preferences": "Preferences",
+          "security": "Sessions and access logs",
+          "billing": "Store billing details (admins)"
         },
-        "action": "Request my data download (.ZIP)"
+        "action": "Download my data (.JSON)"
       },
       "danger": {
         "title": "Danger zone",
@@ -2328,9 +2329,9 @@
         "summary": "Preferences saved",
         "detail": "Theme and language have been applied."
       },
-      "exportRequested": {
-        "summary": "Export requested",
-        "detail": "We'll e-mail you the .ZIP download link."
+      "exportReady": {
+        "summary": "Download complete",
+        "detail": "The file with your data was saved to your device."
       },
       "accountDeleted": {
         "summary": "Deletion scheduled",
@@ -2343,7 +2344,8 @@
       "error": {
         "summary": "Could not complete",
         "invalidCurrentPassword": "The current password is incorrect.",
-        "invalidCode": "Invalid code."
+        "invalidCode": "Invalid code.",
+        "exportFailed": "We could not generate the file with your data. Try again."
       }
     }
   },

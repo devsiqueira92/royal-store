@@ -1,9 +1,11 @@
+using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Options;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Accounts.Billing.Commands.SaveBillingProfile;
 using RoyalStore.Application.Accounts.Billing.Queries.GetBillingProfile;
 using RoyalStore.Application.Accounts.Billing.Queries.GetInvoices;
+using RoyalStore.Application.Accounts.DataExport.Queries.GetMyDataExport;
 using RoyalStore.Application.Accounts.Deletion.Commands.RequestAccountDeletion;
 using RoyalStore.Application.Accounts.Preferences.Commands.CreateMyPreferences;
 using RoyalStore.Application.Accounts.Preferences.Commands.UpdateMyPreferences;
@@ -29,6 +31,9 @@ public sealed class AccountEndpoints : IEndpointDefinition
         routes.MapGet("profile", GetProfile);
         routes.MapPut("profile", UpdateProfile);
 
+        // Data subject access / portability (LGPD Art. 18, II and V): a JSON file, generated on request.
+        routes.MapGet("data-export", ExportMyData);
+
         // Security
         routes.MapGet("sessions", GetSessions);
         routes.MapPost("sessions/end-others", EndOtherSessions);
@@ -46,6 +51,20 @@ public sealed class AccountEndpoints : IEndpointDefinition
 
         // Account
         routes.MapPost("deletion", RequestDeletion);
+    }
+
+    private static readonly JsonSerializerOptions ExportJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+    };
+
+    private static async Task<IResult> ExportMyData(IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetMyDataExportQuery(), ct);
+        return result.ToHttpResult(export => TypedResults.File(
+            JsonSerializer.SerializeToUtf8Bytes(export, ExportJsonOptions),
+            "application/json",
+            $"meus-dados-{export.ExportedAt:yyyy-MM-dd}.json"));
     }
 
     private static async Task<IResult> GetProfile(IMediator mediator, CancellationToken ct)
