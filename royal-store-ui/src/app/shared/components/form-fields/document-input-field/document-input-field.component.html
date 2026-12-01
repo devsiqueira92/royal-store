@@ -1,0 +1,29 @@
+<form [formGroup]="parentForm()" class="mb-4 form-field">
+  <p-floatlabel variant="on">
+    <input
+      [attr.id]="id() ?? controlName()"
+      class="w-100"
+      pInputText
+      [appMask]="mask"
+      [formControlName]="controlName()"
+      [invalid]="control().touched && !!control().errors"
+      [attr.placeholder]="placeholder()"
+      [attr.autocomplete]="autocomplete()"
+      autocapitalize="characters"
+      spellcheck="false"
+      (blur)="blurred.emit()"
+    />
+    <label [for]="id() ?? controlName()"
+      >{{ label() ?? '' | translate }}
+
+      @if (control().hasValidator(Validators.required)) {
+        <i class="pi pi-asterisk required-icon"></i>
+      }
+    </label>
+  </p-floatlabel>
+
+  <app-form-error
+    [parentForm]="parentForm()"
+    [controlName]="controlName()"
+  ></app-form-error>
+</form>

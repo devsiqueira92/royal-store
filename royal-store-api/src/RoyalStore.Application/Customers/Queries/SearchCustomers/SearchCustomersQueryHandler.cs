@@ -23,10 +23,14 @@ public sealed class SearchCustomersQueryHandler(ICustomerRepository customerRepo
     {
         var normalizedName = TextSearchNormalizer.Normalize(request.Search);
         var digits = new string((request.Search ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
+        // Letters and digits: an alphanumeric CNPJ (IN RFB 2.229/2024) may have fewer than
+        // MinLookupDigits digits, but it is always 14 characters long.
+        var documentOrPhone = CnpjValidator.Normalize(request.Search ?? string.Empty);
+        var lookup = digits.Length >= MinLookupDigits || documentOrPhone.Length == CnpjValidator.Length;
 
         var customers = await customerRepository.SearchActiveAsync(
             normalizedName.Length > 0 ? normalizedName : null,
-            digits.Length >= MinLookupDigits ? digits : null,
+            lookup ? documentOrPhone : null,
             PageSize,
             cancellationToken);
 

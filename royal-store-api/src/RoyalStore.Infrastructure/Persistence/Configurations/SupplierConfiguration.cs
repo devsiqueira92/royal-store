@@ -25,7 +25,8 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         // encrypted, with uniqueness on its blind index. Phone and the street-level address fields
         // likewise; zip code, neighborhood, city and state stay plaintext (as on CustomerAddress).
         builder.Property(s => s.Cnpj).IsEncrypted();
-        builder.HasBlindIndex(nameof(Supplier.Cnpj), BlindIndexKind.Digits);
+        // Alphanumeric: a CNPJ may hold letters (IN RFB 2.229/2024).
+        builder.HasBlindIndex(nameof(Supplier.Cnpj), BlindIndexKind.Alphanumeric);
 
         builder.Property(s => s.Phone).IsEncrypted();
 

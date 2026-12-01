@@ -8,6 +8,8 @@ import { SupplierFacade } from '../../facade/supplier.facade';
 import { Supplier, SupplierFormControls } from '../../interfaces/supplier.interface';
 import { SupplierRequest } from '../../interfaces/supplier-request.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { DocumentInputFieldComponent } from '@app/shared/components/form-fields/document-input-field/document-input-field.component';
+import { documentValidator } from '@app/shared/validators/document.validator';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
@@ -33,6 +35,7 @@ import {
     ReactiveFormsModule,
     TranslatePipe,
     InputFieldComponent,
+    DocumentInputFieldComponent,
     SelectFieldComponent,
     ZipcodeInputFieldComponent,
     FormLayoutComponent,
@@ -164,7 +167,7 @@ export class SupplierFormComponent {
     const group = new FormGroup<SupplierFormControls>({
       id: new FormControl(null),
       name: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
-      cnpj: new FormControl(null, [Validators.maxLength(14)]),
+      cnpj: new FormControl(null, [documentValidator]),
       phone: new FormControl(null, [Validators.maxLength(20)]),
       zipCode: new FormControl(null, [Validators.pattern(ZIP_CODE_PATTERN)]),
       street: new FormControl(null, [Validators.maxLength(200)]),

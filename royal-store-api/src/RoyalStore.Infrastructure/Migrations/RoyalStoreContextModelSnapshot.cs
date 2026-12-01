@@ -1048,7 +1048,7 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<string>("DocumentHash")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
-                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
+                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Alphanumeric)
                         .HasAnnotation("RoyalStore:BlindIndexSource", "Document");
 
                     b.Property<bool>("IsActive")
@@ -3147,7 +3147,7 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<string>("CnpjHash")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
-                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
+                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Alphanumeric)
                         .HasAnnotation("RoyalStore:BlindIndexSource", "Cnpj");
 
                     b.Property<string>("Complement")

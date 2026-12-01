@@ -16,6 +16,31 @@ export const ZIP_CODE_MASK = '99999-999';
  */
 export const CNPJ_MASK = 'AA.AAA.AAA/AAAA-99';
 
+export const CPF_MASK = '999.999.999-99';
+
+const CPF_LENGTH = 11;
+
+/**
+ * A fixed pattern, or one picked from what was typed so far (letters and
+ * digits, upper-cased) — e.g. `documentMask`.
+ */
+export type MaskPattern = string | ((typed: string) => string);
+
+export function resolveMask(
+  mask: MaskPattern,
+  value: string | null | undefined,
+): string {
+  return typeof mask === 'string' ? mask : mask(onlyAlphanumeric(value));
+}
+
+/**
+ * CPF or CNPJ, from what was typed: up to 11 digits it reads as a CPF; a
+ * 12th character, or any letter (alphanumeric CNPJ), switches to CNPJ.
+ */
+export function documentMask(typed: string): string {
+  return typed.length > CPF_LENGTH || /[A-Z]/.test(typed) ? CNPJ_MASK : CPF_MASK;
+}
+
 export function onlyDigits(value: string | null | undefined): string {
   return value?.replace(/\D/g, '') ?? '';
 }

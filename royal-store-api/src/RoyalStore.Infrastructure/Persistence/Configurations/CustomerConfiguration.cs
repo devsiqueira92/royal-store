@@ -24,7 +24,8 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         // is normalised to digits (CPF 11 / CNPJ 14) and optional; lookups and the per-tenant
         // uniqueness rule go through its blind index, never the ciphertext.
         builder.Property(e => e.Document).IsEncrypted();
-        builder.HasBlindIndex(nameof(Customer.Document), BlindIndexKind.Digits);
+        // Alphanumeric: a CNPJ may hold letters (IN RFB 2.229/2024).
+        builder.HasBlindIndex(nameof(Customer.Document), BlindIndexKind.Alphanumeric);
 
         // Blind-indexed (digits only) so the checkout can find a customer by phone; not unique —
         // relatives often share one.

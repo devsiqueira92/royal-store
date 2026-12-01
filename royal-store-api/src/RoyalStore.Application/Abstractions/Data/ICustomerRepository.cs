@@ -19,12 +19,14 @@ public interface ICustomerRepository
     /// <summary>
     /// Active customers, ordered by name, with <c>LoyaltyTier</c> loaded and untracked. Each filter
     /// is optional and they combine with OR: <paramref name="normalizedName"/> is a substring of the
-    /// normalized name (<see cref="Common.TextSearchNormalizer"/>); <paramref name="digits"/> equals
-    /// the full document or phone (both encrypted, so only an exact match through their blind index).
+    /// normalized name (<see cref="Common.TextSearchNormalizer"/>); <paramref name="documentOrPhone"/>
+    /// equals the full document or phone (both encrypted, so only an exact match through their blind
+    /// index — each normalizes the term its own way: letters and digits for the document, digits for
+    /// the phone).
     /// With no filter at all, the first <paramref name="take"/> customers by name.
     /// </summary>
     Task<IReadOnlyList<Customer>> SearchActiveAsync(
-        string? normalizedName, string? digits, int take, CancellationToken ct = default);
+        string? normalizedName, string? documentOrPhone, int take, CancellationToken ct = default);
     Task<bool> ExistsByDocumentAsync(string normalizedDocument, Guid? excludeId, CancellationToken ct = default);
     Task UpdateAsync(Customer customer, CancellationToken ct = default);
 }

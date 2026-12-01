@@ -56,7 +56,7 @@ public sealed class CustomerRepository : ICustomerRepository
     }
 
     public async Task<IReadOnlyList<Customer>> SearchActiveAsync(
-        string? normalizedName, string? digits, int take, CancellationToken ct = default)
+        string? normalizedName, string? documentOrPhone, int take, CancellationToken ct = default)
     {
         var query = _context.Customers
             .AsNoTracking()
@@ -65,7 +65,7 @@ public sealed class CustomerRepository : ICustomerRepository
 
         var byName = !string.IsNullOrEmpty(normalizedName);
 
-        if (string.IsNullOrEmpty(digits))
+        if (string.IsNullOrEmpty(documentOrPhone))
         {
             if (byName)
                 query = query.Where(c => RoyalStoreContext.NormalizeSearchText(c.Name).Contains(normalizedName!));
@@ -73,8 +73,9 @@ public sealed class CustomerRepository : ICustomerRepository
         else
         {
             // Document and phone are encrypted with a random nonce: only their blind indexes compare.
-            var documentHash = _context.ComputeBlindIndex<Customer>(nameof(Customer.Document), digits);
-            var phoneHash = _context.ComputeBlindIndex<Customer>(nameof(Customer.Phone), digits);
+            // Each index normalizes the term its own way (alphanumeric document, digits-only phone).
+            var documentHash = _context.ComputeBlindIndex<Customer>(nameof(Customer.Document), documentOrPhone);
+            var phoneHash = _context.ComputeBlindIndex<Customer>(nameof(Customer.Phone), documentOrPhone);
 
             query = byName
                 ? query.Where(c =>

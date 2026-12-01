@@ -28,6 +28,8 @@ import {
 import { CustomerFacade } from '../../facade/customer.facade';
 import { LoyaltyTierFacade } from '@app/core/loyalty-tier/facade/loyalty-tier.facade';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { DocumentInputFieldComponent } from '@app/shared/components/form-fields/document-input-field/document-input-field.component';
+import { documentValidator } from '@app/shared/validators/document.validator';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
@@ -42,6 +44,7 @@ import { formatDateOnly, parseDateOnly } from '@app/shared/utils/date-only.util'
   imports: [
     ReactiveFormsModule,
     InputFieldComponent,
+    DocumentInputFieldComponent,
     SelectFieldComponent,
     FormLayoutComponent,
     ButtonComponent,
@@ -173,7 +176,7 @@ export class CustomerFormComponent {
         Validators.required,
         Validators.maxLength(150),
       ]),
-      document: new FormControl(null),
+      document: new FormControl(null, [documentValidator]),
       phone: new FormControl(null, [Validators.maxLength(20)]),
       birthDate: new FormControl(null),
       loyaltyTierId: new FormControl(null),
