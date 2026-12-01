@@ -9,7 +9,6 @@ import {
   map,
   Observable,
   of,
-  switchMap,
 } from 'rxjs';
 import { BYPASS_GLOBAL_ERROR } from '@app/core/auth/interceptor/bypass-error.context';
 import { ViaCepAddress, ViaCepResponse } from '../interfaces/via-cep.interface';
@@ -38,19 +37,16 @@ export class ViaCepService {
   }
 
   /**
-   * Looks up each complete, well-formed zip code the user settles on in
+   * Each complete, well-formed zip code (8 digits) the user settles on in
    * `control`. Disabled controls are skipped, so values set by code while the
    * field is read-only never trigger a request.
    */
-  lookupChanges(
-    control: AbstractControl<string | null>,
-  ): Observable<ViaCepAddress | null> {
+  settledZipCodes(control: AbstractControl<string | null>): Observable<string> {
     return control.valueChanges.pipe(
       debounceTime(300),
       map(value => value?.replace(/\D/g, '') ?? ''),
       distinctUntilChanged(),
       filter(digits => digits.length === 8 && control.enabled && control.valid),
-      switchMap(digits => this.lookup(digits)),
     );
   }
 }

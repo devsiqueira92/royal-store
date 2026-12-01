@@ -1,0 +1,48 @@
+<form [formGroup]="parentForm()" class="mb-4 form-field">
+  <p-floatlabel variant="on">
+    <p-iconfield>
+      <input
+        [attr.id]="id() ?? controlName()"
+        class="w-100"
+        pInputText
+        [formControlName]="controlName()"
+        [invalid]="control().touched && !!control().errors"
+        [attr.placeholder]="placeholder()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.aria-busy]="status() === 'loading'"
+        inputmode="numeric"
+        (input)="onInput($event)"
+        (blur)="onBlur()"
+      />
+      @switch (status()) {
+        @case ('loading') {
+          <p-inputicon class="pi pi-spin pi-spinner" aria-hidden="true" />
+        }
+        @case ('found') {
+          <p-inputicon
+            class="pi pi-check-circle zipcode-status--found"
+            aria-hidden="true"
+          />
+        }
+        @case ('notFound') {
+          <p-inputicon
+            class="pi pi-exclamation-triangle zipcode-status--not-found"
+            aria-hidden="true"
+          />
+        }
+      }
+    </p-iconfield>
+    <label [for]="id() ?? controlName()"
+      >{{ label() ?? '' | translate }}
+
+      @if (control().hasValidator(Validators.required)) {
+        <i class="pi pi-asterisk required-icon"></i>
+      }
+    </label>
+  </p-floatlabel>
+
+  <app-form-error
+    [parentForm]="parentForm()"
+    [controlName]="controlName()"
+  ></app-form-error>
+</form>

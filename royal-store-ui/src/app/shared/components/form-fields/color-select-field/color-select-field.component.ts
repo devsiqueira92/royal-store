@@ -5,11 +5,12 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { ColorPaletteService } from '@app/shared/services/color-palette.service';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-color-select-field',
-  imports: [ReactiveFormsModule, SelectModule, MessageModule, FloatLabelModule, TranslatePipe],
+  imports: [ReactiveFormsModule, ControlViewSyncDirective, SelectModule, MessageModule, FloatLabelModule, TranslatePipe],
   templateUrl: './color-select-field.component.html',
   styleUrl: './color-select-field.component.scss',
 })

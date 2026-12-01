@@ -4,6 +4,9 @@
       [addressGroup]="group"
       [index]="i"
       (remove)="removeAddress(i)"
+      (addressFound)="applyAddress(group, $event)"
+      (addressNotFound)="handleZipCodeNotFound(group)"
+      (invalidZipCode)="clearAddress(group)"
     ></app-customer-address-form>
   } @empty {
     <p class="customer-addresses__empty">

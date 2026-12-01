@@ -1,0 +1,13 @@
+:host {
+  input {
+    width: 100%;
+  }
+
+  .zipcode-status--found {
+    color: var(--p-green-500);
+  }
+
+  .zipcode-status--not-found {
+    color: var(--p-yellow-500);
+  }
+}

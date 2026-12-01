@@ -57,6 +57,20 @@ const TEXT_FIELDS = [
   'additionalInfo',
 ] as const;
 
+/**
+ * Filled in from the zip code (ViaCEP). They start disabled, on new and
+ * persisted addresses alike, and only open up for typing when a zip code
+ * lookup fails.
+ */
+export const ZIP_CODE_LOOKUP_FIELDS = [
+  'street',
+  'neighborhood',
+  'city',
+  'state',
+] as const;
+
+export type ZipCodeLookupField = (typeof ZIP_CODE_LOOKUP_FIELDS)[number];
+
 export type CustomerAddressFormArray = FormArray<
   FormGroup<CustomerAddressFormControls>
 >;
@@ -104,6 +118,10 @@ export function buildCustomerAddressGroup(
   // and bringing one back is its own reactivate endpoint.
   if (address.isActive === false) {
     group.disable();
+  } else {
+    for (const field of ZIP_CODE_LOOKUP_FIELDS) {
+      group.controls[field].disable();
+    }
   }
 
   return group;

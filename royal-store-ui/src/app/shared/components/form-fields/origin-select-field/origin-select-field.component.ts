@@ -11,12 +11,14 @@ import { OriginOptionFacade } from '@app/core/origin-option/facade/origin-option
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-origin-select-field',
   imports: [
     ReactiveFormsModule,
+    ControlViewSyncDirective,
     SelectModule,
     FloatLabelModule,
     TranslatePipe,

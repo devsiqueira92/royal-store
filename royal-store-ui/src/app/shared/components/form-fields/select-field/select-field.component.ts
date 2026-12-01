@@ -5,11 +5,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
 import { FormErrorComponent } from '../form-error/form-error.component';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-select-field',
-  imports: [ReactiveFormsModule, SelectModule, FloatLabelModule, TranslatePipe, FormErrorComponent],
+  imports: [ReactiveFormsModule, ControlViewSyncDirective, SelectModule, FloatLabelModule, TranslatePipe, FormErrorComponent],
   templateUrl: './select-field.component.html',
   styleUrl: './select-field.component.scss',
 })

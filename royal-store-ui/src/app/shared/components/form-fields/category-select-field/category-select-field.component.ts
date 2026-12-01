@@ -14,12 +14,14 @@ import { ButtonComponent } from '../../button/button.component';
 import { DividerModule } from 'primeng/divider';
 import { DialogManagerService } from '@app/shared/services/dialog.service';
 import { CreateCategoryComponent } from '@app/features/category/components/create-category/create-category.component';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-category-select-field',
   imports: [
     ReactiveFormsModule,
+    ControlViewSyncDirective,
     SelectModule,
     FloatLabelModule,
     TranslatePipe,

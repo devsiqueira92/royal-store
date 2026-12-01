@@ -5,11 +5,13 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-password-field',
   imports: [
     ReactiveFormsModule,
+    ControlViewSyncDirective,
     InputTextModule,
     MessageModule,
     FloatLabelModule,

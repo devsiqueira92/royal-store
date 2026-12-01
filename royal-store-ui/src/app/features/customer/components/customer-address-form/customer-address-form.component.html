@@ -32,11 +32,15 @@
   </div>
 
   <div class="form__row form__row--3">
-    <app-input-field
+    <app-zipcode-input-field
       controlName="zipCode"
       [parentForm]="addressGroup()"
       label="customer.address.zipCode"
-    ></app-input-field>
+      (addressFound)="addressFound.emit($event)"
+      (addressNotFound)="addressNotFound.emit($event)"
+      (invalidZipCode)="invalidZipCode.emit()"
+      placeholder="CEP"
+    ></app-zipcode-input-field>
 
     <app-input-field
       controlName="city"

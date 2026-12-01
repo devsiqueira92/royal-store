@@ -17,12 +17,14 @@ import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormErrorComponent } from '../form-error/form-error.component';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   // changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-input-number-field',
   imports: [
     ReactiveFormsModule,
+    ControlViewSyncDirective,
     MessageModule,
     FloatLabelModule,
     TranslatePipe,

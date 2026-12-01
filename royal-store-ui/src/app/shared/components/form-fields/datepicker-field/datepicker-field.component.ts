@@ -16,12 +16,14 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { FormErrorComponent } from '../form-error/form-error.component';
 import { DatePickerModule } from 'primeng/datepicker';
+import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-datepicker-field',
   imports: [
     ReactiveFormsModule,
+    ControlViewSyncDirective,
     InputTextModule,
     MessageModule,
     FloatLabelModule,
