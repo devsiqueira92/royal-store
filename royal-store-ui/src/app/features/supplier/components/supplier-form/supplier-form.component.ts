@@ -8,6 +8,8 @@ import { SupplierFacade } from '../../facade/supplier.facade';
 import { Supplier, SupplierFormControls } from '../../interfaces/supplier.interface';
 import { SupplierRequest } from '../../interfaces/supplier-request.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
+import { phoneValidator } from '@app/shared/validators/phone.validator';
 import { DocumentInputFieldComponent } from '@app/shared/components/form-fields/document-input-field/document-input-field.component';
 import { documentValidator } from '@app/shared/validators/document.validator';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
@@ -35,6 +37,7 @@ import {
     ReactiveFormsModule,
     TranslatePipe,
     InputFieldComponent,
+    PhoneInputFieldComponent,
     DocumentInputFieldComponent,
     SelectFieldComponent,
     ZipcodeInputFieldComponent,
@@ -168,7 +171,7 @@ export class SupplierFormComponent {
       id: new FormControl(null),
       name: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
       cnpj: new FormControl(null, [documentValidator]),
-      phone: new FormControl(null, [Validators.maxLength(20)]),
+      phone: new FormControl(null, [phoneValidator]),
       zipCode: new FormControl(null, [Validators.pattern(ZIP_CODE_PATTERN)]),
       street: new FormControl(null, [Validators.maxLength(200)]),
       number: new FormControl(null, [Validators.maxLength(20)]),

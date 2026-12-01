@@ -33,6 +33,25 @@ export function resolveMask(
   return typeof mask === 'string' ? mask : mask(onlyAlphanumeric(value));
 }
 
+/** Landline: DDD + 8 digits. */
+export const LANDLINE_PHONE_MASK = '(99) 9999-9999';
+
+/** Mobile: DDD + 9 digits. */
+export const MOBILE_PHONE_MASK = '(99) 99999-9999';
+
+const LANDLINE_PHONE_LENGTH = 10;
+
+/**
+ * Brazilian phone, from what was typed: the landline mask up to 10 digits,
+ * the mobile one from the 11th — so "(11) 3456-7890" grows into
+ * "(11) 93456-7890" as the last digit is typed.
+ */
+export function phoneMask(typed: string): string {
+  return onlyDigits(typed).length > LANDLINE_PHONE_LENGTH
+    ? MOBILE_PHONE_MASK
+    : LANDLINE_PHONE_MASK;
+}
+
 /**
  * CPF or CNPJ, from what was typed: up to 11 digits it reads as a CPF; a
  * 12th character, or any letter (alphanumeric CNPJ), switches to CNPJ.

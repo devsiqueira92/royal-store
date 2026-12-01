@@ -21,6 +21,8 @@ import {
   ProfileFormControls,
 } from '@app/core/current-seller/interfaces/current-seller.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
+import { phoneValidator } from '@app/shared/validators/phone.validator';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 
@@ -33,6 +35,7 @@ import { ButtonComponent } from '@app/shared/components/button/button.component'
     AvatarModule,
     ReactiveFormsModule,
     InputFieldComponent,
+    PhoneInputFieldComponent,
     FormLayoutComponent,
     ButtonComponent,
   ],
@@ -112,7 +115,7 @@ export class ProfileComponent implements OnInit {
         Validators.maxLength(150),
       ]),
       email: new FormControl(null, [Validators.email]),
-      phone: new FormControl(null, [Validators.maxLength(20)]),
+      phone: new FormControl(null, [phoneValidator]),
     });
   }
 }

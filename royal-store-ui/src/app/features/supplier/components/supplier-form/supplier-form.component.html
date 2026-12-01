@@ -13,12 +13,11 @@
       label="supplier.form.cnpj"
     ></app-document-input-field>
 
-    <app-input-field
+    <app-phone-input-field
       controlName="phone"
       [parentForm]="formGroup"
       label="supplier.form.phone"
-      placeholder="supplier.form.phonePlaceholder"
-    ></app-input-field>
+    ></app-phone-input-field>
 
     @if (selectedSupplier$ | async; as supplier) {
       <div class="supplier-form__field">

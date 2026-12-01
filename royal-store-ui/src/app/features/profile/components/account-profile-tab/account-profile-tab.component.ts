@@ -19,6 +19,8 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
+import { phoneValidator } from '@app/shared/validators/phone.validator';
 import { DatepickerFieldComponent } from '@app/shared/components/form-fields/datepicker-field/datepicker-field.component';
 import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
 import { PlainDatePipe } from '@app/shared/pipes/plain-date.pipe';
@@ -58,6 +60,7 @@ const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     TagModule,
     TooltipModule,
     InputFieldComponent,
+    PhoneInputFieldComponent,
     DatepickerFieldComponent,
     FormErrorComponent,
     PlainDatePipe,
@@ -92,7 +95,7 @@ export class AccountProfileTabComponent implements OnInit {
       { value: null, disabled: true },
       [Validators.required, digitsValidator([11], 'invalidCpf')],
     ),
-    phone: new FormControl(null, [digitsValidator([10, 11], 'invalidPhone')]),
+    phone: new FormControl(null, [phoneValidator]),
     birthDate: new FormControl<Date | null>(null),
   });
 

@@ -28,6 +28,8 @@ import {
 import { CustomerFacade } from '../../facade/customer.facade';
 import { LoyaltyTierFacade } from '@app/core/loyalty-tier/facade/loyalty-tier.facade';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
+import { phoneValidator } from '@app/shared/validators/phone.validator';
 import { DocumentInputFieldComponent } from '@app/shared/components/form-fields/document-input-field/document-input-field.component';
 import { documentValidator } from '@app/shared/validators/document.validator';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
@@ -38,12 +40,16 @@ import { CustomerCashbackHistoryComponent } from '../customer-cashback-history/c
 import { CustomerAddressesComponent } from '../customer-addresses/customer-addresses.component';
 import { AsyncPipe } from '@angular/common';
 import { DatepickerFieldComponent } from '@app/shared/components/form-fields/datepicker-field/datepicker-field.component';
-import { formatDateOnly, parseDateOnly } from '@app/shared/utils/date-only.util';
+import {
+  formatDateOnly,
+  parseDateOnly,
+} from '@app/shared/utils/date-only.util';
 
 @Component({
   imports: [
     ReactiveFormsModule,
     InputFieldComponent,
+    PhoneInputFieldComponent,
     DocumentInputFieldComponent,
     SelectFieldComponent,
     FormLayoutComponent,
@@ -65,7 +71,7 @@ export class CustomerFormComponent {
   protected readonly selectedCustomer$ =
     this.customerFacade.selectedCustomer$.pipe(
       filter(customer => !!customer),
-      take(1),
+      takeUntilDestroyed(),
       tap(customer => {
         this.formGroup.patchValue({
           ...customer,
@@ -177,7 +183,7 @@ export class CustomerFormComponent {
         Validators.maxLength(150),
       ]),
       document: new FormControl(null, [documentValidator]),
-      phone: new FormControl(null, [Validators.maxLength(20)]),
+      phone: new FormControl(null, [phoneValidator]),
       birthDate: new FormControl(null),
       loyaltyTierId: new FormControl(null),
       addresses: new FormArray<FormGroup<CustomerAddressFormControls>>([]),

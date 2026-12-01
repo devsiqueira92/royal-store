@@ -152,21 +152,13 @@
         </div>
       }
 
-      <div class="account-field sm-6 lg-4">
-        <p-floatlabel variant="on">
-          <p-inputmask
-            inputId="phone"
-            mask="(99) 99999-9999"
-            [unmask]="true"
-            [autoClear]="false"
-            styleClass="w-100"
-            autocomplete="tel-national"
-            formControlName="phone"
-          />
-          <label for="phone">{{ 'account.profile.form.phone' | translate }}</label>
-        </p-floatlabel>
-        <app-form-error [parentForm]="formGroup" controlName="phone" />
-      </div>
+      <app-phone-input-field
+        class="sm-6 lg-4"
+        controlName="phone"
+        [parentForm]="formGroup"
+        label="account.profile.form.phone"
+        autocomplete="tel-national"
+      />
 
       <app-datepicker-field
         class="sm-6 lg-4"
