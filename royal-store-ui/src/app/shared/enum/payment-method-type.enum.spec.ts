@@ -1,4 +1,8 @@
-import { PaymentMethodType, paymentMethodTypeKey } from './payment-method-type.enum';
+import {
+  PaymentMethodType,
+  paymentMethodTypeDescriptionKey,
+  paymentMethodTypeKey,
+} from './payment-method-type.enum';
 import { toSelectableOptions } from '@app/features/sale/interfaces/payment-method-option.const';
 
 describe('PaymentMethodType', () => {
@@ -10,6 +14,13 @@ describe('PaymentMethodType', () => {
   it('falls back to Unknown for a missing or unrecognized value', () => {
     expect(paymentMethodTypeKey(null)).toBe('paymentMethodType.Unknown');
     expect(paymentMethodTypeKey(99 as PaymentMethodType)).toBe('paymentMethodType.Unknown');
+  });
+
+  it('maps each method to its description key, Unknown when missing', () => {
+    expect(paymentMethodTypeDescriptionKey(PaymentMethodType.StoreCredit)).toBe(
+      'paymentMethodTypeDescription.StoreCredit',
+    );
+    expect(paymentMethodTypeDescriptionKey(undefined)).toBe('paymentMethodTypeDescription.Unknown');
   });
 
   it('labels checkout options with the translation key and skips cashback', () => {

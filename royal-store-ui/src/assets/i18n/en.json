@@ -973,6 +973,18 @@
     "StoreCredit": "Store credit",
     "Unknown": "Unknown payment method"
   },
+  "paymentMethodTypeDescription": {
+    "Cash": "Paid in notes and coins. The money goes into the cash drawer and is counted when the shift is closed.",
+    "CreditCard": "Paid on the card machine with a credit card, in full or in instalments. The card company pays the store within the agreed term, minus its fee.",
+    "DebitCard": "Paid on the card machine with a debit card. The money leaves the customer's account right away and usually reaches the store within 1 business day.",
+    "StoreCard": "The store's own card (private label) or in-store financing. The customer takes the product now and pays later, to the store or the card issuer.",
+    "GiftCard": "A gift card someone bought in advance. The sale is deducted from the card's balance, with no new charge to the customer.",
+    "PixDynamic": "Pix with a QR code generated for this sale, already holding the exact amount. The customer just scans and confirms in the bank app, typing nothing.",
+    "CashbackOrLoyalty": "Uses the cashback balance the customer earned on earlier purchases. Only available when a customer is identified on the sale.",
+    "PixStatic": "Pix to the store's key or fixed QR code. The customer types the amount in the bank app, so check the receipt before completing the sale.",
+    "StoreCredit": "A balance the customer already holds at the store, such as credit from an exchange or return. The sale is paid by deducting that balance.",
+    "Unknown": "Unrecognized payment method."
+  },
   "cashShift": {
     "eyebrow": "Cash Shift",
     "closeShift": "Close shift",

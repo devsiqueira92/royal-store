@@ -24,8 +24,19 @@
       <ng-template #body let-paymentMethod>
         <tr>
           <td>
-            <span class="payment-method-cell__name">
-              {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+            <span class="payment-method-cell">
+              <span class="payment-method-cell__name">
+                {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+              </span>
+              <i
+                class="pi pi-info-circle payment-method-cell__info"
+                tabindex="0"
+                role="img"
+                [attr.aria-label]="paymentMethod.paymentMethod | paymentMethodTypeDescription | translate"
+                [pTooltip]="paymentMethod.paymentMethod | paymentMethodTypeDescription | translate"
+                tooltipPosition="right"
+                tooltipStyleClass="payment-method-cell__tooltip"
+              ></i>
             </span>
           </td>
           <td>{{ paymentMethod.paymentType }}</td>

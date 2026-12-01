@@ -20,6 +20,16 @@ export enum PaymentMethodType {
 export function paymentMethodTypeKey(
   type: PaymentMethodType | null | undefined,
 ): string {
-  const name = type == null ? undefined : PaymentMethodType[type];
-  return `paymentMethodType.${name ?? 'Unknown'}`;
+  return `paymentMethodType.${paymentMethodTypeName(type)}`;
+}
+
+/** Translation key of what a payment method is and how it works (`paymentMethodTypeDescription.PixDynamic`). */
+export function paymentMethodTypeDescriptionKey(
+  type: PaymentMethodType | null | undefined,
+): string {
+  return `paymentMethodTypeDescription.${paymentMethodTypeName(type)}`;
+}
+
+function paymentMethodTypeName(type: PaymentMethodType | null | undefined): string {
+  return (type == null ? undefined : PaymentMethodType[type]) ?? 'Unknown';
 }

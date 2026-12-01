@@ -973,6 +973,18 @@
     "StoreCredit": "Crédito na loja",
     "Unknown": "Forma de pagamento desconhecida"
   },
+  "paymentMethodTypeDescription": {
+    "Cash": "Pagamento em notas e moedas. O valor recebido fica na gaveta do caixa e entra na conferência do fechamento do turno.",
+    "CreditCard": "Pago na maquininha com cartão de crédito, à vista ou parcelado. A operadora repassa o valor à loja no prazo contratado, descontando a taxa.",
+    "DebitCard": "Pago na maquininha com cartão de débito. O valor sai na hora da conta do cliente e costuma cair para a loja em até 1 dia útil.",
+    "StoreCard": "Cartão próprio da loja (private label) ou crediário. O cliente leva o produto agora e paga depois, direto à loja ou à administradora do cartão.",
+    "GiftCard": "Vale-presente comprado antes por alguém. Na venda, o valor é abatido do saldo do vale, sem nova cobrança ao cliente.",
+    "PixDynamic": "Pix com QR Code gerado para esta venda, já com o valor exato. O cliente só escaneia e confirma no app do banco, sem digitar nada.",
+    "CashbackOrLoyalty": "Usa o saldo de cashback que o cliente acumulou em compras anteriores. Só pode ser usado quando há cliente identificado na venda.",
+    "PixStatic": "Pix pela chave ou QR Code fixo da loja. O cliente digita o valor no app do banco, então confira o comprovante antes de concluir a venda.",
+    "StoreCredit": "Saldo que o cliente já tem na loja, como o crédito de uma troca ou devolução. A venda é paga abatendo esse saldo.",
+    "Unknown": "Forma de pagamento não reconhecida."
+  },
   "cashShift": {
     "eyebrow": "Turno de caixa",
     "closeShift": "Fechar turno",
