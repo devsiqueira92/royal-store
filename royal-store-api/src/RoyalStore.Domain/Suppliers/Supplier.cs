@@ -10,9 +10,22 @@ public sealed class Supplier : Entity, IAuditableEntity
     public string Name { get; private set; } = string.Empty;
     public string? Cnpj { get; private set; }
     public string? Phone { get; private set; }
-    public string? Address { get; private set; }
-    public string? City { get; private set; }
+
+    /// <summary>Digits only — "80010-000" is stored as "80010000".</summary>
     public string? ZipCode { get; private set; }
+
+    public string? Street { get; private set; }
+
+    /// <summary>Free text, so "S/N" and suffixes like "12A" are valid.</summary>
+    public string? Number { get; private set; }
+
+    public string? Neighborhood { get; private set; }
+    public string? City { get; private set; }
+
+    /// <summary>Upper-case UF code, e.g. "PR".</summary>
+    public string? State { get; private set; }
+
+    public string? Complement { get; private set; }
     public bool IsActive { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -30,8 +43,8 @@ public sealed class Supplier : Entity, IAuditableEntity
         IsActive = true;
     }
 
-    private static Result<(string Name, string? Cnpj, string? Phone, string? Address, string? City, string? ZipCode)>
-        ValidateFields(string name, string? cnpj, string? phone, string? address, string? city, string? zipCode)
+    private static Result<(string Name, string? Cnpj, string? Phone, PostalAddress Address)> ValidateFields(
+        string name, string? cnpj, string? phone, SupplierAddress address)
     {
         if (string.IsNullOrWhiteSpace(name))
             return Error.Validation("supplier.name_required", "Supplier name is required.");
@@ -63,80 +76,49 @@ public sealed class Supplier : Entity, IAuditableEntity
             phone = null;
         }
 
-        if (!string.IsNullOrWhiteSpace(address))
-        {
-            address = address.Trim();
-            if (address.Length > 200)
-                return Error.Validation("supplier.address_too_long", "Address must not exceed 200 characters.");
-        }
-        else
-        {
-            address = null;
-        }
+        // Same Brazilian address rules as a customer's (zip code digits, UF, field limits).
+        var postalAddress = PostalAddress.Create(address.ZipCode, address.Street, address.Number,
+            address.Neighborhood, address.City, address.State, address.Complement, additionalInfo: null);
+        if (!postalAddress.IsSuccess)
+            return postalAddress.Error;
 
-        if (!string.IsNullOrWhiteSpace(city))
-        {
-            city = city.Trim();
-            if (city.Length > 100)
-                return Error.Validation("supplier.city_too_long", "City must not exceed 100 characters.");
-        }
-        else
-        {
-            city = null;
-        }
-
-        if (!string.IsNullOrWhiteSpace(zipCode))
-        {
-            zipCode = zipCode.Trim();
-            if (zipCode.Length > 10)
-                return Error.Validation("supplier.zip_code_too_long", "Zip code must not exceed 10 characters.");
-        }
-        else
-        {
-            zipCode = null;
-        }
-
-        return (name, cnpj, phone, address, city, zipCode);
+        return (name, cnpj, phone, postalAddress.Value);
     }
 
     public static Result<Supplier> Create(
-        Guid tenantId, string name, string? cnpj, string? phone, string? address, string? city, string? zipCode)
+        Guid tenantId, string name, string? cnpj, string? phone, SupplierAddress address)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("supplier.tenant_required", "Tenant identifier is required.");
 
-        var fields = ValidateFields(name, cnpj, phone, address, city, zipCode);
+        var fields = ValidateFields(name, cnpj, phone, address);
         if (!fields.IsSuccess)
             return fields.Error;
 
-        var (n, c, p, a, ci, z) = fields.Value;
+        var (n, c, p, a) = fields.Value;
 
         var supplier = new Supplier(Guid.NewGuid(), tenantId, n)
         {
             Cnpj = c,
-            Phone = p,
-            Address = a,
-            City = ci,
-            ZipCode = z
+            Phone = p
         };
+        supplier.Apply(a);
 
         return supplier;
     }
 
-    public Result Update(string name, string? cnpj, string? phone, string? address, string? city, string? zipCode)
+    public Result Update(string name, string? cnpj, string? phone, SupplierAddress address)
     {
-        var fields = ValidateFields(name, cnpj, phone, address, city, zipCode);
+        var fields = ValidateFields(name, cnpj, phone, address);
         if (!fields.IsSuccess)
             return Result.Failure(fields.Error);
 
-        var (n, c, p, a, ci, z) = fields.Value;
+        var (n, c, p, a) = fields.Value;
 
         Name = n;
         Cnpj = c;
         Phone = p;
-        Address = a;
-        City = ci;
-        ZipCode = z;
+        Apply(a);
 
         return Result.Success();
     }
@@ -158,4 +140,26 @@ public sealed class Supplier : Entity, IAuditableEntity
         IsActive = false;
         return Result.Success();
     }
+
+    private void Apply(PostalAddress address)
+    {
+        ZipCode = address.ZipCode;
+        Street = address.Street;
+        Number = address.Number;
+        Neighborhood = address.Neighborhood;
+        City = address.City;
+        State = address.State;
+        Complement = address.Complement;
+    }
 }
+
+/// <summary>Raw address input for <see cref="Supplier"/>; every field is optional and is validated
+/// and normalized by <see cref="PostalAddress.Create"/>.</summary>
+public sealed record SupplierAddress(
+    string? ZipCode,
+    string? Street,
+    string? Number,
+    string? Neighborhood,
+    string? City,
+    string? State,
+    string? Complement);

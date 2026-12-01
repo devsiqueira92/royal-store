@@ -1,5 +1,8 @@
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Options } from '@app/shared/interceptors/options.interface';
+import {
+  lockZipCodeLookupFields,
+  ZIP_CODE_PATTERN,
+} from '@app/shared/utils/postal-address-form.util';
 import {
   CustomerAddress,
   CustomerAddressFormControls,
@@ -8,43 +11,6 @@ import {
   CustomerAddressChangeRequest,
   CustomerAddressRequest,
 } from '../interfaces/customer-address-request.interface';
-
-const BRAZILIAN_STATES = [
-  'AC',
-  'AL',
-  'AP',
-  'AM',
-  'BA',
-  'CE',
-  'DF',
-  'ES',
-  'GO',
-  'MA',
-  'MT',
-  'MS',
-  'MG',
-  'PA',
-  'PB',
-  'PR',
-  'PE',
-  'PI',
-  'RJ',
-  'RN',
-  'RS',
-  'RO',
-  'RR',
-  'SC',
-  'SP',
-  'SE',
-  'TO',
-];
-
-export const STATE_OPTIONS: Options[] = BRAZILIAN_STATES.map(state => ({
-  code: state,
-  description: state,
-}));
-
-const ZIP_CODE_PATTERN = /^\d{5}-?\d{3}$/;
 
 const TEXT_FIELDS = [
   'zipCode',
@@ -56,20 +22,6 @@ const TEXT_FIELDS = [
   'complement',
   'additionalInfo',
 ] as const;
-
-/**
- * Filled in from the zip code (ViaCEP). They start disabled, on new and
- * persisted addresses alike, and only open up for typing when a zip code
- * lookup fails.
- */
-export const ZIP_CODE_LOOKUP_FIELDS = [
-  'street',
-  'neighborhood',
-  'city',
-  'state',
-] as const;
-
-export type ZipCodeLookupField = (typeof ZIP_CODE_LOOKUP_FIELDS)[number];
 
 export type CustomerAddressFormArray = FormArray<
   FormGroup<CustomerAddressFormControls>
@@ -119,9 +71,7 @@ export function buildCustomerAddressGroup(
   if (address.isActive === false) {
     group.disable();
   } else {
-    for (const field of ZIP_CODE_LOOKUP_FIELDS) {
-      group.controls[field].disable();
-    }
+    lockZipCodeLookupFields(group.controls);
   }
 
   return group;

@@ -47,7 +47,7 @@ public sealed class CreateSupplierCommandHandler
         }
 
         var supplierResult = Supplier.Create(
-            tenantId, command.Name, command.Cnpj, command.Phone, command.Address, command.City, command.ZipCode);
+            tenantId, command.Name, command.Cnpj, command.Phone, command.ToSupplierAddress());
         if (!supplierResult.IsSuccess)
             return supplierResult.Error;
 

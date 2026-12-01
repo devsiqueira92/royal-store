@@ -29,7 +29,6 @@ import {
   Observable,
   startWith,
   switchMap,
-  tap,
 } from 'rxjs';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -133,7 +132,18 @@ export class ZipcodeInputFieldComponent {
     // Re-subscribes if the parent swaps the form or control name.
     toObservable(this.control)
       .pipe(
-        tap(control => this.maskInitialValue(control)),
+        switchMap(control =>
+          control.valueChanges.pipe(
+            startWith(control.value),
+            map(() => control),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(control => this.maskValue(control));
+
+    toObservable(this.control)
+      .pipe(
         switchMap(control => this.viaCepService.settledZipCodes(control)),
         switchMap(digits =>
           this.lookup(digits).pipe(map(address => ({ digits, address }))),
@@ -178,8 +188,11 @@ export class ZipcodeInputFieldComponent {
     }).pipe(finalize(() => this.loading.set(false)));
   }
 
-  /** Persisted zip codes come from the API as bare digits. */
-  private maskInitialValue(control: AbstractControl<string | null>): void {
+  /**
+   * Values written by code (a persisted record loaded with `reset`/`patchValue`)
+   * come from the API as bare digits; typed ones are already masked by `onInput`.
+   */
+  private maskValue(control: AbstractControl<string | null>): void {
     const masked = applyMask(control.value, ZIP_CODE_MASK);
     if (control.value && masked !== control.value) {
       control.setValue(masked, { emitEvent: false });

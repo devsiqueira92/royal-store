@@ -38,12 +38,14 @@ export class ViaCepService {
 
   /**
    * Each complete, well-formed zip code (8 digits) the user settles on in
-   * `control`. Disabled controls are skipped, so values set by code while the
-   * field is read-only never trigger a request.
+   * `control`. Only values the user typed count: a pristine control (a record
+   * loaded with `reset`) or a disabled one never triggers a request, so
+   * opening a saved record doesn't overwrite its address.
    */
   settledZipCodes(control: AbstractControl<string | null>): Observable<string> {
     return control.valueChanges.pipe(
       debounceTime(300),
+      filter(() => control.dirty),
       map(value => value?.replace(/\D/g, '') ?? ''),
       distinctUntilChanged(),
       filter(digits => digits.length === 8 && control.enabled && control.valid),

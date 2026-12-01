@@ -48,7 +48,7 @@ public sealed class UpdateSupplierCommandHandler
         }
 
         var updateResult = supplier.Update(
-            command.Name, command.Cnpj, command.Phone, command.Address, command.City, command.ZipCode);
+            command.Name, command.Cnpj, command.Phone, command.ToSupplierAddress());
         if (!updateResult.IsSuccess)
             return updateResult.Error;
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RoyalStore.Application.Abstractions.Security;
+using RoyalStore.Domain.Customers;
 using RoyalStore.Domain.Suppliers;
 using RoyalStore.Infrastructure.Persistence.Encryption;
 
@@ -21,19 +22,20 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .IsRequired();
 
         // The document accepts a CPF too (DocumentValidator), so a sole-trader supplier's is PII:
-        // encrypted, with uniqueness on its blind index. Phone and street address likewise.
+        // encrypted, with uniqueness on its blind index. Phone and the street-level address fields
+        // likewise; zip code, neighborhood, city and state stay plaintext (as on CustomerAddress).
         builder.Property(s => s.Cnpj).IsEncrypted();
         builder.HasBlindIndex(nameof(Supplier.Cnpj), BlindIndexKind.Digits);
 
         builder.Property(s => s.Phone).IsEncrypted();
 
-        builder.Property(s => s.Address).IsEncrypted();
-
-        builder.Property(s => s.City)
-            .HasMaxLength(100);
-
-        builder.Property(s => s.ZipCode)
-            .HasMaxLength(10);
+        builder.Property(s => s.ZipCode).HasMaxLength(PostalAddress.ZipCodeLength);
+        builder.Property(s => s.Street).IsEncrypted();
+        builder.Property(s => s.Number).IsEncrypted();
+        builder.Property(s => s.Neighborhood).HasMaxLength(PostalAddress.NeighborhoodMaxLength);
+        builder.Property(s => s.City).HasMaxLength(PostalAddress.CityMaxLength);
+        builder.Property(s => s.State).HasMaxLength(PostalAddress.StateLength);
+        builder.Property(s => s.Complement).IsEncrypted();
 
         builder.Property(s => s.IsActive).IsRequired();
 

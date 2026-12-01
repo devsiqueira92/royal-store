@@ -3136,10 +3136,6 @@ namespace RoyalStore.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Address")
-                        .HasColumnType("text")
-                        .HasAnnotation("RoyalStore:Encrypted", true);
-
                     b.Property<string>("City")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -3153,6 +3149,10 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasColumnType("character varying(64)")
                         .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
                         .HasAnnotation("RoyalStore:BlindIndexSource", "Cnpj");
+
+                    b.Property<string>("Complement")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -3170,7 +3170,23 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("Neighborhood")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
                     b.Property<string>("Phone")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Street")
                         .HasColumnType("text")
                         .HasAnnotation("RoyalStore:Encrypted", true);
 
@@ -3186,8 +3202,8 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasColumnType("character varying(450)");
 
                     b.Property<string>("ZipCode")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
 
                     b.HasKey("Id");
 

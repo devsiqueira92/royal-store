@@ -21,7 +21,18 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
-import { Options } from '@app/shared/interceptors/options.interface';
+import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
+import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { NotificationService } from '@app/shared/services/notification.service';
+import { onlyDigits } from '@app/shared/utils/mask.util';
+import {
+  applyZipCodeLookup,
+  clearZipCodeLookupFields,
+  lockZipCodeLookupFields,
+  openZipCodeLookupFields,
+  STATE_OPTIONS,
+  ZipCodeLookupControls,
+} from '@app/shared/utils/postal-address-form.util';
 import { PlainDatePipe } from '@app/shared/pipes/plain-date.pipe';
 import {
   AccountBilling,
@@ -39,6 +50,7 @@ import {
   digitsValidator,
   focusFirstInvalid,
   stateRegistrationValidator,
+  zipCodeValidator,
 } from '../../utils/account-validators';
 
 export interface InvoiceDownload {
@@ -47,11 +59,6 @@ export interface InvoiceDownload {
 }
 
 type TagSeverity = 'success' | 'warn' | 'danger' | 'secondary' | 'info';
-
-const BRAZIL_STATES = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-];
 
 const INVOICE_SEVERITY: Record<InvoiceStatus, TagSeverity> = {
   paid: 'success',
@@ -86,6 +93,7 @@ const PLAN_SEVERITY: Record<PlanStatus, TagSeverity> = {
     TooltipModule,
     InputFieldComponent,
     SelectFieldComponent,
+    ZipcodeInputFieldComponent,
     FormErrorComponent,
     PlainDatePipe,
   ],
@@ -99,6 +107,7 @@ export class AccountBillingTabComponent implements OnInit {
   private readonly actions = inject(AccountActionService);
   private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly notificationService = inject(NotificationService);
 
   /** Plan (mock). Its details/invoices are ignored: those come from the API. */
   private readonly mockBilling = signal<AccountBilling | null>(null);
@@ -115,14 +124,14 @@ export class AccountBillingTabComponent implements OnInit {
   protected readonly saving = this.facade.pending('saveBilling');
 
   protected readonly planSeverity = PLAN_SEVERITY;
-  protected readonly stateOptions: Options[] = BRAZIL_STATES.map(uf => ({ code: uf, description: uf }));
+  protected readonly stateOptions = STATE_OPTIONS;
 
   protected readonly form = new FormGroup<BillingDetailsFormControls>({
     legalName: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
     cnpj: new FormControl(null, [Validators.required, digitsValidator([14], 'invalidCnpj')]),
     stateRegistration: new FormControl(null, [Validators.required, stateRegistrationValidator]),
     financeEmail: new FormControl(null, [Validators.required, Validators.email]),
-    zipCode: new FormControl(null, [Validators.required, digitsValidator([8], 'invalidZipCode')]),
+    zipCode: new FormControl(null, [Validators.required, zipCodeValidator]),
     street: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
     number: new FormControl(null, [Validators.required, Validators.maxLength(10)]),
     complement: new FormControl(null, [Validators.maxLength(60)]),
@@ -130,6 +139,14 @@ export class AccountBillingTabComponent implements OnInit {
     city: new FormControl(null, [Validators.required, Validators.maxLength(80)]),
     state: new FormControl(null, [Validators.required]),
   });
+
+  /** Filled from the zip code (ViaCEP); this form calls the neighborhood `district`. */
+  private readonly lookupControls: ZipCodeLookupControls = {
+    street: this.form.controls.street,
+    neighborhood: this.form.controls.district,
+    city: this.form.controls.city,
+    state: this.form.controls.state,
+  };
 
   constructor() {
     // Only the details feed the form: a plan or invoice refresh must not wipe unsaved edits.
@@ -147,6 +164,21 @@ export class AccountBillingTabComponent implements OnInit {
 
   protected invoiceSeverityOf(invoice: Invoice): TagSeverity {
     return INVOICE_SEVERITY[invoice.status];
+  }
+
+  protected onAddressFound(address: ViaCepAddress): void {
+    applyZipCodeLookup(this.lookupControls, address);
+  }
+
+  protected onZipCodeNotFound(): void {
+    openZipCodeLookupFields(this.lookupControls);
+    this.notificationService.warn({
+      detail: this.translate.instant('account.billing.details.zipCodeNotFound'),
+    });
+  }
+
+  protected onInvalidZipCode(): void {
+    clearZipCodeLookupFields(this.lookupControls);
   }
 
   protected onReset(): void {
@@ -167,13 +199,14 @@ export class AccountBillingTabComponent implements OnInit {
       stateRegistration: value.stateRegistration!.trim().toUpperCase(),
       financeEmail: value.financeEmail!.trim(),
       address: {
-        zipCode: value.zipCode!,
-        street: value.street!.trim(),
+        zipCode: onlyDigits(value.zipCode),
+        // Locked lookup fields skip `required` (disabled): a blank one is left for the API to reject.
+        street: (value.street ?? '').trim(),
         number: value.number!.trim(),
         complement: value.complement?.trim() || null,
-        district: value.district!.trim(),
-        city: value.city!.trim(),
-        state: value.state!,
+        district: (value.district ?? '').trim(),
+        city: (value.city ?? '').trim(),
+        state: value.state ?? '',
       },
     };
 
@@ -197,17 +230,20 @@ export class AccountBillingTabComponent implements OnInit {
 
   /** Null = the store never filled its fiscal data in (optional at onboarding): empty form. */
   private populate(details: BillingDetails | null): void {
-    if (!details) {
+    if (details) {
+      this.form.reset({
+        legalName: details.legalName,
+        cnpj: details.cnpj,
+        stateRegistration: details.stateRegistration,
+        financeEmail: details.financeEmail,
+        ...details.address,
+      });
+    } else {
       this.form.reset();
-      return;
     }
 
-    this.form.reset({
-      legalName: details.legalName,
-      cnpj: details.cnpj,
-      stateRegistration: details.stateRegistration,
-      financeEmail: details.financeEmail,
-      ...details.address,
-    });
+    // `reset` keeps each control's enabled state: discarding after a failed
+    // lookup must lock the address fields again.
+    lockZipCodeLookupFields(this.lookupControls);
   }
 }

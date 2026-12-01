@@ -1,6 +1,7 @@
 using MediatR;
 using RoyalStore.Application.Suppliers.DTOs;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Suppliers;
 
 namespace RoyalStore.Application.Suppliers.Commands.CreateSupplier;
 
@@ -8,6 +9,14 @@ public record CreateSupplierCommand(
     string Name,
     string? Cnpj,
     string? Phone,
-    string? Address,
+    string? ZipCode,
+    string? Street,
+    string? Number,
+    string? Neighborhood,
     string? City,
-    string? ZipCode) : IRequest<Result<SupplierResponse>>;
+    string? State,
+    string? Complement) : IRequest<Result<SupplierResponse>>
+{
+    public SupplierAddress ToSupplierAddress() =>
+        new(ZipCode, Street, Number, Neighborhood, City, State, Complement);
+}

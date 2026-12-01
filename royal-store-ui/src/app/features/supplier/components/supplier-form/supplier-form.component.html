@@ -21,27 +21,6 @@
       placeholder="supplier.form.phonePlaceholder"
     ></app-input-field>
 
-    <app-input-field
-      controlName="address"
-      [parentForm]="formGroup"
-      label="supplier.form.address"
-      placeholder="supplier.form.addressPlaceholder"
-    ></app-input-field>
-
-    <app-input-field
-      controlName="city"
-      [parentForm]="formGroup"
-      label="supplier.form.city"
-      placeholder="supplier.form.cityPlaceholder"
-    ></app-input-field>
-
-    <app-input-field
-      controlName="zipCode"
-      [parentForm]="formGroup"
-      label="supplier.form.zipCode"
-      placeholder="supplier.form.zipCodePlaceholder"
-    ></app-input-field>
-
     @if (selectedSupplier$ | async; as supplier) {
       <div class="supplier-form__field">
         <span class="supplier-form__label">{{ 'supplier.form.status' | translate }}</span>
@@ -52,6 +31,62 @@
         />
       </div>
     }
+  </app-form-layout>
+
+  <app-form-layout title="supplier.form.section.address" [index]="2" [collapsedPanel]="false">
+    <app-zipcode-input-field
+      controlName="zipCode"
+      [parentForm]="formGroup"
+      label="supplier.form.zipCode"
+      (addressFound)="onAddressFound($event)"
+      (addressNotFound)="onZipCodeNotFound()"
+      (invalidZipCode)="onInvalidZipCode()"
+    ></app-zipcode-input-field>
+
+    <div class="form__row form__row--2">
+      <app-input-field
+        controlName="street"
+        [parentForm]="formGroup"
+        label="supplier.form.street"
+      ></app-input-field>
+
+      <app-input-field
+        controlName="number"
+        [parentForm]="formGroup"
+        label="supplier.form.number"
+      ></app-input-field>
+    </div>
+
+    <div class="form__row form__row--2">
+      <app-input-field
+        controlName="neighborhood"
+        [parentForm]="formGroup"
+        label="supplier.form.neighborhood"
+      ></app-input-field>
+
+      <app-input-field
+        controlName="complement"
+        [parentForm]="formGroup"
+        label="supplier.form.complement"
+      ></app-input-field>
+    </div>
+
+    <div class="form__row form__row--2">
+      <app-input-field
+        controlName="city"
+        [parentForm]="formGroup"
+        label="supplier.form.city"
+      ></app-input-field>
+
+      <app-select-field
+        controlName="state"
+        [parentForm]="formGroup"
+        label="supplier.form.state"
+        [options]="stateOptions"
+        [showClear]="true"
+        [filter]="true"
+      ></app-select-field>
+    </div>
   </app-form-layout>
 
   <div class="supplier-form__footer">

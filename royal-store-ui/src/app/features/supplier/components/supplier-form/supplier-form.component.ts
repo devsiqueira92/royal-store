@@ -3,14 +3,28 @@ import { AsyncPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SupplierFacade } from '../../facade/supplier.facade';
 import { Supplier, SupplierFormControls } from '../../interfaces/supplier.interface';
+import { SupplierRequest } from '../../interfaces/supplier-request.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
+import { NotificationService } from '@app/shared/services/notification.service';
+import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
+import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
+import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { onlyDigits } from '@app/shared/utils/mask.util';
+import {
+  applyZipCodeLookup,
+  clearZipCodeLookupFields,
+  lockZipCodeLookupFields,
+  openZipCodeLookupFields,
+  STATE_OPTIONS,
+  ZIP_CODE_PATTERN,
+} from '@app/shared/utils/postal-address-form.util';
 
 @Component({
   selector: 'app-supplier-form',
@@ -19,6 +33,8 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
     ReactiveFormsModule,
     TranslatePipe,
     InputFieldComponent,
+    SelectFieldComponent,
+    ZipcodeInputFieldComponent,
     FormLayoutComponent,
     ButtonComponent,
     SwitchComponent,
@@ -30,6 +46,10 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
 export class SupplierFormComponent {
   private readonly supplierFacade = inject(SupplierFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly translateService = inject(TranslateService);
+
+  protected readonly stateOptions = STATE_OPTIONS;
 
   protected readonly formGroup = this.buildFormGroup();
 
@@ -72,24 +92,44 @@ export class SupplierFormComponent {
     }
   }
 
+  protected onAddressFound(address: ViaCepAddress): void {
+    applyZipCodeLookup(this.formGroup.controls, address);
+  }
+
+  protected onZipCodeNotFound(): void {
+    openZipCodeLookupFields(this.formGroup.controls);
+    this.notificationService.warn({
+      detail: this.translateService.instant('supplier.form.zipCodeNotFound'),
+    });
+  }
+
+  protected onInvalidZipCode(): void {
+    clearZipCodeLookupFields(this.formGroup.controls);
+  }
+
   protected onSubmit(): void {
     if (this.formGroup.invalid) {
       this.formGroup.markAllAsTouched();
       return;
     }
 
-    const { id, name, cnpj, phone, address, city, zipCode } = this.formGroup.getRawValue();
-    const request = {
-      name: (name ?? '').trim(),
-      cnpj: this.normalize(cnpj),
-      phone: this.normalize(phone),
-      address: this.normalize(address),
-      city: this.normalize(city),
-      zipCode: this.normalize(zipCode),
+    // Raw value: the address fields filled by the zip code lookup are disabled.
+    const value = this.formGroup.getRawValue();
+    const request: SupplierRequest = {
+      name: (value.name ?? '').trim(),
+      cnpj: this.normalize(value.cnpj),
+      phone: this.normalize(value.phone),
+      zipCode: onlyDigits(value.zipCode) || null,
+      street: this.normalize(value.street),
+      number: this.normalize(value.number),
+      neighborhood: this.normalize(value.neighborhood),
+      city: this.normalize(value.city),
+      state: this.normalize(value.state),
+      complement: this.normalize(value.complement),
     };
 
-    if (id) {
-      this.supplierFacade.updateSupplier(id, request);
+    if (value.id) {
+      this.supplierFacade.updateSupplier(value.id, request);
     } else {
       this.supplierFacade.createSupplier(request);
     }
@@ -106,21 +146,35 @@ export class SupplierFormComponent {
       name: supplier.name,
       cnpj: supplier.cnpj,
       phone: supplier.phone,
-      address: supplier.address,
-      city: supplier.city,
       zipCode: supplier.zipCode,
+      street: supplier.street,
+      number: supplier.number,
+      neighborhood: supplier.neighborhood,
+      city: supplier.city,
+      state: supplier.state,
+      complement: supplier.complement,
     });
+    // `reset` keeps each control's enabled state; a supplier picked after a
+    // failed lookup on another one must start locked again.
+    lockZipCodeLookupFields(this.formGroup.controls);
   }
 
+  /** Every address field is optional; the limits mirror `PostalAddress` on the API. */
   private buildFormGroup(): FormGroup<SupplierFormControls> {
-    return new FormGroup<SupplierFormControls>({
+    const group = new FormGroup<SupplierFormControls>({
       id: new FormControl(null),
       name: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
       cnpj: new FormControl(null, [Validators.maxLength(14)]),
       phone: new FormControl(null, [Validators.maxLength(20)]),
-      address: new FormControl(null, [Validators.maxLength(200)]),
+      zipCode: new FormControl(null, [Validators.pattern(ZIP_CODE_PATTERN)]),
+      street: new FormControl(null, [Validators.maxLength(200)]),
+      number: new FormControl(null, [Validators.maxLength(20)]),
+      neighborhood: new FormControl(null, [Validators.maxLength(100)]),
       city: new FormControl(null, [Validators.maxLength(100)]),
-      zipCode: new FormControl(null, [Validators.maxLength(10)]),
+      state: new FormControl(null),
+      complement: new FormControl(null, [Validators.maxLength(100)]),
     });
+    lockZipCodeLookupFields(group.controls);
+    return group;
   }
 }

@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { ZIP_CODE_PATTERN } from '@app/shared/utils/postal-address-form.util';
 
 /**
  * Named validators for the account forms. Each returns its own error key so
@@ -16,6 +17,17 @@ export const digitsValidator =
     }
     return /^\d+$/.test(value) && lengths.includes(value.length) ? null : { [errorKey]: true };
   };
+
+/** Masked ("01310-100") or bare ("01310100") zip code. Empty passes: pair with `required`. */
+export const zipCodeValidator: ValidatorFn = (
+  control: AbstractControl<string | null>,
+): ValidationErrors | null => {
+  const value = control.value ?? '';
+  if (!value) {
+    return null;
+  }
+  return ZIP_CODE_PATTERN.test(value) ? null : { invalidZipCode: true };
+};
 
 /** 8–14 digits, or the literal `ISENTO`. */
 export const stateRegistrationValidator: ValidatorFn = (

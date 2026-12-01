@@ -96,24 +96,16 @@
 
         <h3 class="form-section-title">{{ 'account.billing.details.address' | translate }}</h3>
 
-        <div class="account-field sm-6 lg-3">
-          <p-floatlabel variant="on">
-            <p-inputmask
-              inputId="zipCode"
-              mask="99999-999"
-              [unmask]="true"
-              [autoClear]="false"
-              styleClass="w-100"
-              autocomplete="postal-code"
-              formControlName="zipCode"
-            />
-            <label for="zipCode">
-              {{ 'account.billing.details.zipCode' | translate }}
-              <i class="pi pi-asterisk required-icon" aria-hidden="true"></i>
-            </label>
-          </p-floatlabel>
-          <app-form-error [parentForm]="form" controlName="zipCode" />
-        </div>
+        <app-zipcode-input-field
+          class="sm-6 lg-3"
+          controlName="zipCode"
+          [parentForm]="form"
+          label="account.billing.details.zipCode"
+          autocomplete="postal-code"
+          (addressFound)="onAddressFound($event)"
+          (addressNotFound)="onZipCodeNotFound()"
+          (invalidZipCode)="onInvalidZipCode()"
+        />
 
         <!-- CEP 3 | street 6 | number 3  /  complement 3 | district 3 | city 4 | UF 2 -->
         <app-input-field

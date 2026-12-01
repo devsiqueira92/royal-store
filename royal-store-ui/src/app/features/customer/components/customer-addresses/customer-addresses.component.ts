@@ -24,12 +24,15 @@ import { CustomerAddressFormControls } from '../../interfaces/customer-address.i
 import {
   buildCustomerAddressGroup,
   CustomerAddressFormArray,
-  ZIP_CODE_LOOKUP_FIELDS,
-  ZipCodeLookupField,
 } from '../../utils/customer-address-form.util';
 import { CustomerAddressFormComponent } from '../customer-address-form/customer-address-form.component';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import {
+  applyZipCodeLookup,
+  clearZipCodeLookupFields,
+  openZipCodeLookupFields,
+} from '@app/shared/utils/postal-address-form.util';
 
 type AddressGroup = FormGroup<CustomerAddressFormControls>;
 
@@ -100,55 +103,19 @@ export class CustomerAddressesComponent {
     this.addresses().removeAt(index);
   }
 
-  /**
-   * Clears what a previous zip code may have filled in, so an address from
-   * another zip code isn't saved under this one, and opens the fields for the
-   * user to type. Number, complement and notes are the user's own and stay.
-   */
   protected handleZipCodeNotFound(group: AddressGroup): void {
-    for (const field of ZIP_CODE_LOOKUP_FIELDS) {
-      const control = group.controls[field];
-      control.setValue(null);
-      control.enable();
-    }
-
+    openZipCodeLookupFields(group.controls);
     this.notificationService.warn({
       detail: this.translateService.instant('customer.address.zipCodeNotFound'),
     });
   }
 
-  /**
-   * The zip code was left empty or invalid: nothing backs the address fields
-   * anymore, so they are cleared and locked until a lookup answers.
-   */
   protected clearAddress(group: AddressGroup): void {
-    for (const field of ZIP_CODE_LOOKUP_FIELDS) {
-      const control = group.controls[field];
-      control.setValue(null);
-      control.disable();
-    }
+    clearZipCodeLookupFields(group.controls);
   }
 
-  /**
-   * Fills in what ViaCEP answered and locks the fields again, so they always
-   * match the zip code. Blank answers (zip codes covering a whole town have no
-   * street or neighborhood) clear the field instead of keeping a value from
-   * another zip code. ViaCEP's `complemento` describes the zip code's range
-   * ("lado ímpar"), not the customer's unit, so it is left alone.
-   */
   protected applyAddress(group: AddressGroup, address: ViaCepAddress): void {
-    const answers: Record<ZipCodeLookupField, string> = {
-      street: address.logradouro,
-      neighborhood: address.bairro,
-      city: address.localidade,
-      state: address.uf,
-    };
-
-    for (const field of ZIP_CODE_LOOKUP_FIELDS) {
-      const control = group.controls[field];
-      control.setValue(answers[field] || null);
-      control.disable();
-    }
+    applyZipCodeLookup(group.controls, address);
   }
 
   private clearOtherDefaults(selected: AddressGroup): void {
