@@ -37,12 +37,20 @@
       />
     </fieldset>
 
-    <app-input-field
-      [parentForm]="formGroup"
-      controlName="document"
-      inputmode="numeric"
-      [label]="'auth.document'"
-    />
+    @if (isCnpj()) {
+      <app-cnpj-input-field
+        [parentForm]="formGroup"
+        controlName="document"
+        [label]="'auth.document'"
+      />
+    } @else {
+      <app-input-field
+        [parentForm]="formGroup"
+        controlName="document"
+        inputmode="numeric"
+        [label]="'auth.document'"
+      />
+    }
 
     <!-- `new-password` on both fields lets a password manager offer to
          generate and then save the credential. -->

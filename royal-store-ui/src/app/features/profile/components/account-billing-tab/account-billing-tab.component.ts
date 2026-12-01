@@ -12,15 +12,14 @@ import { CurrencyPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
-import { FloatLabelModule } from 'primeng/floatlabel';
-import { InputMaskModule } from 'primeng/inputmask';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
-import { FormErrorComponent } from '@app/shared/components/form-fields/form-error/form-error.component';
+import { CnpjInputFieldComponent } from '@app/shared/components/form-fields/cnpj-input-field/cnpj-input-field.component';
+import { cnpjValidator } from '@app/shared/validators/cnpj.validator';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
 import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
 import { NotificationService } from '@app/shared/services/notification.service';
@@ -47,7 +46,6 @@ import { AccountFacade } from '../../facade/account.facade';
 import { AccountActionService } from '../../services/account-action.service';
 import { UserAccountMockService } from '../../services/user-account-mock.service';
 import {
-  digitsValidator,
   focusFirstInvalid,
   stateRegistrationValidator,
   zipCodeValidator,
@@ -85,8 +83,6 @@ const PLAN_SEVERITY: Record<PlanStatus, TagSeverity> = {
     ReactiveFormsModule,
     TranslatePipe,
     ButtonModule,
-    FloatLabelModule,
-    InputMaskModule,
     SkeletonModule,
     TableModule,
     TagModule,
@@ -94,7 +90,7 @@ const PLAN_SEVERITY: Record<PlanStatus, TagSeverity> = {
     InputFieldComponent,
     SelectFieldComponent,
     ZipcodeInputFieldComponent,
-    FormErrorComponent,
+    CnpjInputFieldComponent,
     PlainDatePipe,
   ],
   providers: [AccountActionService],
@@ -128,7 +124,7 @@ export class AccountBillingTabComponent implements OnInit {
 
   protected readonly form = new FormGroup<BillingDetailsFormControls>({
     legalName: new FormControl(null, [Validators.required, Validators.maxLength(150)]),
-    cnpj: new FormControl(null, [Validators.required, digitsValidator([14], 'invalidCnpj')]),
+    cnpj: new FormControl(null, [Validators.required, cnpjValidator]),
     stateRegistration: new FormControl(null, [Validators.required, stateRegistrationValidator]),
     financeEmail: new FormControl(null, [Validators.required, Validators.email]),
     zipCode: new FormControl(null, [Validators.required, zipCodeValidator]),

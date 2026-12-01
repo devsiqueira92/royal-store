@@ -127,6 +127,7 @@ public sealed class AesGcmEncryptionService : IEncryptionService
         BlindIndexKind.Text => value.Trim().Normalize(NormalizationForm.FormC),
         BlindIndexKind.Email => value.Trim().Normalize(NormalizationForm.FormC).ToLowerInvariant(),
         BlindIndexKind.Digits => string.Concat(value.Where(char.IsAsciiDigit)),
+        BlindIndexKind.Alphanumeric => string.Concat(value.Where(char.IsAsciiLetterOrDigit)).ToUpperInvariant(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown blind index kind."),
     };
 

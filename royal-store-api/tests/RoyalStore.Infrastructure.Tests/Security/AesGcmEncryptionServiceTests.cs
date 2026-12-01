@@ -102,10 +102,24 @@ public sealed class AesGcmEncryptionServiceTests
     [Theory]
     [InlineData(BlindIndexKind.Digits, "123.456.789-09", "12345678909")]
     [InlineData(BlindIndexKind.Digits, "(41) 99999-0000", "41999990000")]
+    [InlineData(BlindIndexKind.Alphanumeric, "12.abc.345/01de-35", "12ABC34501DE35")]
     [InlineData(BlindIndexKind.Email, "  John.Doe@Example.COM ", "john.doe@example.com")]
     [InlineData(BlindIndexKind.Text, "  value ", "value")]
     public void Blind_index_normalizes_equivalent_inputs(BlindIndexKind kind, string formatted, string canonical) =>
         Assert.Equal(_sut.ComputeBlindIndex(canonical, kind), _sut.ComputeBlindIndex(formatted, kind));
+
+    // Tenant.Document moved from Digits to Alphanumeric: numeric documents must keep their hashes.
+    [Theory]
+    [InlineData("11.222.333/0001-81")]
+    [InlineData("123.456.789-09")]
+    public void Alphanumeric_blind_index_matches_digits_for_numeric_documents(string document) =>
+        Assert.Equal(_sut.ComputeBlindIndex(document, BlindIndexKind.Digits),
+            _sut.ComputeBlindIndex(document, BlindIndexKind.Alphanumeric));
+
+    [Fact]
+    public void Alphanumeric_blind_index_tells_letters_apart() =>
+        Assert.NotEqual(_sut.ComputeBlindIndex("12ABC34501DE35", BlindIndexKind.Alphanumeric),
+            _sut.ComputeBlindIndex("12XYZ34501DE35", BlindIndexKind.Alphanumeric));
 
     [Fact]
     public void Blind_index_distinguishes_values_and_keys()

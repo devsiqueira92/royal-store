@@ -59,23 +59,12 @@
           label="account.billing.details.legalName"
         />
 
-        <div class="account-field sm-6 lg-4">
-          <p-floatlabel variant="on">
-            <p-inputmask
-              inputId="cnpj"
-              mask="99.999.999/9999-99"
-              [unmask]="true"
-              [autoClear]="false"
-              styleClass="w-100"
-              formControlName="cnpj"
-            />
-            <label for="cnpj">
-              {{ 'account.billing.details.cnpj' | translate }}
-              <i class="pi pi-asterisk required-icon" aria-hidden="true"></i>
-            </label>
-          </p-floatlabel>
-          <app-form-error [parentForm]="form" controlName="cnpj" />
-        </div>
+        <app-cnpj-input-field
+          class="sm-6 lg-4"
+          controlName="cnpj"
+          [parentForm]="form"
+          label="account.billing.details.cnpj"
+        />
 
         <app-input-field
           class="sm-6 lg-4"

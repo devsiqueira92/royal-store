@@ -122,7 +122,7 @@
     "pattern": "Invalid format.",
     "passwordMismatch": "Passwords do not match.",
     "invalidCpf": "The CPF must have 11 digits.",
-    "invalidCnpj": "The CNPJ must have 14 digits.",
+    "invalidCnpj": "Invalid CNPJ. Enter 12 letters or digits followed by the 2 check digits.",
     "invalidPhone": "Enter area code + number (10 or 11 digits).",
     "invalidZipCode": "The ZIP code must have 8 digits.",
     "invalidStateRegistration": "Use 8 to 14 digits, or ISENTO.",

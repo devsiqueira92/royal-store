@@ -122,7 +122,7 @@
     "pattern": "Formato inválido.",
     "passwordMismatch": "As senhas não coincidem.",
     "invalidCpf": "O CPF precisa ter 11 dígitos.",
-    "invalidCnpj": "O CNPJ precisa ter 14 dígitos.",
+    "invalidCnpj": "CNPJ inválido. Informe 12 letras ou números seguidos dos 2 dígitos verificadores.",
     "invalidPhone": "Informe DDD + número (10 ou 11 dígitos).",
     "invalidZipCode": "O CEP precisa ter 8 dígitos.",
     "invalidStateRegistration": "Use de 8 a 14 dígitos, ou ISENTO.",

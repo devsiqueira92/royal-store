@@ -24,7 +24,8 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.Document)
             .IsEncrypted()
             .IsRequired();
-        builder.HasBlindIndex(nameof(Tenant.Document), BlindIndexKind.Digits);
+        // Alphanumeric: a CNPJ may hold letters (IN RFB 2.229/2024).
+        builder.HasBlindIndex(nameof(Tenant.Document), BlindIndexKind.Alphanumeric);
 
         builder.Property(t => t.DocumentType)
             .IsRequired();

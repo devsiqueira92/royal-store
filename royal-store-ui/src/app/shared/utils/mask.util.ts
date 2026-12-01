@@ -1,52 +1,85 @@
-/** Digit slot in a mask pattern; any other character is a literal. */
-const DIGIT_SLOT = '9';
+/**
+ * Slots in a mask pattern; any other character is a literal.
+ * - `9`: a digit
+ * - `A`: a letter or a digit (letters are upper-cased)
+ */
+const SLOTS: Readonly<Record<string, RegExp>> = {
+  '9': /\d/,
+  A: /[0-9A-Z]/,
+};
 
 export const ZIP_CODE_MASK = '99999-999';
+
+/**
+ * Alphanumeric CNPJ (Receita Federal, IN RFB 2.229/2024): 12 letters or
+ * digits followed by 2 numeric check digits. Purely numeric CNPJs still fit.
+ */
+export const CNPJ_MASK = 'AA.AAA.AAA/AAAA-99';
 
 export function onlyDigits(value: string | null | undefined): string {
   return value?.replace(/\D/g, '') ?? '';
 }
 
+/** Upper-cased letters and digits only: what a mask's slots can hold. */
+export function onlyAlphanumeric(value: string | null | undefined): string {
+  return value?.toUpperCase().replace(/[^0-9A-Z]/g, '') ?? '';
+}
+
 /**
- * Formats `value` with `mask` (`9` = digit, anything else = literal).
- * Non-digits typed by the user are dropped, extra digits are cut off and
- * literals are only written once a digit follows them, so backspace over a
- * separator never gets stuck: `applyMask('12345', '99999-999') === '12345'`.
+ * Formats `value` with `mask` (see `SLOTS`). Characters a slot doesn't accept
+ * (a letter where a digit goes, punctuation, …) are dropped, extra ones are
+ * cut off and literals are only written once a slot after them is filled, so
+ * backspace over a separator never gets stuck:
+ * `applyMask('12345', '99999-999') === '12345'`.
  */
 export function applyMask(value: string | null | undefined, mask: string): string {
-  const digits = onlyDigits(value);
+  const chars = onlyAlphanumeric(value);
   let result = '';
-  let digitIndex = 0;
+  let filledLength = 0;
+  let charIndex = 0;
 
   for (const slot of mask) {
-    if (digitIndex >= digits.length) {
+    const accepts = SLOTS[slot];
+    if (!accepts) {
+      result += slot;
+      continue;
+    }
+
+    while (charIndex < chars.length && !accepts.test(chars[charIndex])) {
+      charIndex++;
+    }
+    if (charIndex >= chars.length) {
       break;
     }
-    if (slot === DIGIT_SLOT) {
-      result += digits[digitIndex++];
-    } else {
-      result += slot;
-    }
+
+    result += chars[charIndex++];
+    filledLength = result.length;
   }
 
-  return result;
+  return result.slice(0, filledLength);
+}
+
+/** The characters `masked` holds in its slots, without the literals. */
+export function unmask(masked: string | null | undefined): string {
+  return onlyAlphanumeric(masked);
 }
 
 /**
  * Where the caret belongs in `masked` so that it stays right after the same
- * digit it followed before masking (`digitsBeforeCaret` digits to its left).
+ * character it followed before masking (`slotsBeforeCaret` filled slots to
+ * its left).
  */
 export function maskedCaretPosition(
   masked: string,
-  digitsBeforeCaret: number,
+  slotsBeforeCaret: number,
 ): number {
-  if (digitsBeforeCaret <= 0) {
+  if (slotsBeforeCaret <= 0) {
     return 0;
   }
 
   let seen = 0;
   for (let index = 0; index < masked.length; index++) {
-    if (/\d/.test(masked[index]) && ++seen === digitsBeforeCaret) {
+    if (/[0-9A-Z]/.test(masked[index]) && ++seen === slotsBeforeCaret) {
       return index + 1;
     }
   }
@@ -64,9 +97,11 @@ export function maskInputElement(input: HTMLInputElement, mask: string): string 
 
   if (masked !== raw) {
     const caret = input.selectionStart ?? raw.length;
-    const digitsBeforeCaret = onlyDigits(raw.slice(0, caret)).length;
+    // Masking the text before the caret tells how many of its characters
+    // survive, so a rejected one doesn't push the caret forward.
+    const slotsBeforeCaret = unmask(applyMask(raw.slice(0, caret), mask)).length;
     input.value = masked;
-    const position = maskedCaretPosition(masked, digitsBeforeCaret);
+    const position = maskedCaretPosition(masked, slotsBeforeCaret);
     input.setSelectionRange(position, position);
   }
 

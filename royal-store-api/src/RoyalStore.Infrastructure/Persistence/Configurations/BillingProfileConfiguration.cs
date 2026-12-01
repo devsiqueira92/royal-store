@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RoyalStore.Domain.Billing;
+using RoyalStore.Domain.Common;
 
 namespace RoyalStore.Infrastructure.Persistence.Configurations;
 

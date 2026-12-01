@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
@@ -8,6 +9,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthFacade } from '@app-core/auth/facade/auth.facade';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputFieldComponent } from '../../../../shared/components/form-fields/input-field/input-field.component';
+import { CnpjInputFieldComponent } from '@app/shared/components/form-fields/cnpj-input-field/cnpj-input-field.component';
+import { cnpjValidator } from '@app/shared/validators/cnpj.validator';
 import { PasswordFieldComponent } from '../../../../shared/components/form-fields/password-field/password-field.component';
 import { LinkComponent } from '../../../../shared/components/form-fields/link/link.component';
 import { RegisterRequest } from '@app/core/auth/interfaces/register-request.interface';
@@ -25,6 +28,7 @@ import { AuthShellComponent } from '../../components/auth-shell/auth-shell.compo
     ButtonComponent,
     AsyncPipe,
     InputFieldComponent,
+    CnpjInputFieldComponent,
     PasswordFieldComponent,
     LinkComponent,
     TranslatePipe,
@@ -37,7 +41,7 @@ import { AuthShellComponent } from '../../components/auth-shell/auth-shell.compo
 export class RegisterComponent {
   private authFacade = inject(AuthFacade);
 
-  protected readonly formGroup: FormGroup<RegisterForm>;
+  protected readonly formGroup: FormGroup<RegisterForm> = this.buildForm();
 
   protected readonly documentTypeOptions = [
     { label: 'CNPJ', value: DocumentType.CNPJ },
@@ -48,8 +52,35 @@ export class RegisterComponent {
 
   protected readonly registerError$ = this.authFacade.error$;
 
+  private readonly documentType = toSignal(
+    this.formGroup.controls.documentType.valueChanges,
+    { initialValue: this.formGroup.controls.documentType.value },
+  );
+
+  /** CNPJ gets the masked field (alphanumeric format included); CPF a plain input. */
+  protected readonly isCnpj = computed(() => this.documentType() === DocumentType.CNPJ);
+
   constructor() {
-    this.formGroup = this.buildForm();
+    this.applyDocumentRules(this.formGroup.controls.documentType.value);
+
+    // A document typed for one type means nothing for the other: start over
+    // with the new type's rules.
+    this.formGroup.controls.documentType.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(type => {
+        this.applyDocumentRules(type);
+        this.formGroup.controls.document.reset();
+      });
+  }
+
+  private applyDocumentRules(type: DocumentType | null): void {
+    const document = this.formGroup.controls.document;
+    document.setValidators(
+      type === DocumentType.CNPJ
+        ? [Validators.required, cnpjValidator]
+        : [Validators.required],
+    );
+    document.updateValueAndValidity({ emitEvent: false });
   }
 
   private buildForm(): FormGroup<RegisterForm> {

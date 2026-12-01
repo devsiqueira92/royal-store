@@ -1,5 +1,6 @@
 using FluentValidation;
 using RoyalStore.Domain.Billing;
+using RoyalStore.Domain.Common;
 
 namespace RoyalStore.Application.Accounts.Billing.Commands.SaveBillingProfile;
 
