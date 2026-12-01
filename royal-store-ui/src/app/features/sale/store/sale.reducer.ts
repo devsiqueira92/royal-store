@@ -1,5 +1,4 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { SyncSalesResponse } from '../interfaces/sync-sales-response.interface';
 import { PosProduct } from '../interfaces/pos-product.interface';
 import { RegisterSaleResponse } from '../interfaces/register-sale-response.interface';
 import { SaleListItem } from '../interfaces/sale-list-item.interface';
@@ -16,8 +15,6 @@ import { EMPTY_SALE_CART, SaleCart } from '../interfaces/sale-cart.interface';
 import { SaleActions } from './sale.actions';
 
 export interface SaleState {
-  isSyncing: boolean;
-  lastSyncResult: SyncSalesResponse | null;
   posProducts: PosProduct[];
   isLoadingProducts: boolean;
   /** Sales history, cursor-paged for infinite scroll (067). */
@@ -37,8 +34,6 @@ export interface SaleState {
 }
 
 export const initialSaleState: SaleState = {
-  isSyncing: false,
-  lastSyncResult: null,
   posProducts: [],
   isLoadingProducts: false,
   salesList: initialPagedListState<SaleListItem, GetSalesListParams>(),
@@ -58,25 +53,6 @@ export const saleFeature = createFeature({
   name: 'sale',
   reducer: createReducer(
     initialSaleState,
-    on(SaleActions.syncSales, (state): SaleState => ({
-      ...state,
-      isSyncing: true,
-      error: null,
-    })),
-    on(SaleActions.syncSalesSuccess, (state, { response }): SaleState => ({
-      ...state,
-      isSyncing: false,
-      lastSyncResult: response,
-    })),
-    on(SaleActions.syncSalesFailure, (state, { error }): SaleState => ({
-      ...state,
-      isSyncing: false,
-      error,
-    })),
-    on(SaleActions.clearSyncResult, (state): SaleState => ({
-      ...state,
-      lastSyncResult: null,
-    })),
     on(SaleActions.loadPosProducts, (state): SaleState => ({
       ...state,
       isLoadingProducts: true,

@@ -8,29 +8,6 @@ import { CashShiftActions } from '../../cash-shift/store/cash-shift.actions';
 import { SaleActions } from './sale.actions';
 import { selectSalesList } from './sale.selectors';
 
-export const syncSales = createEffect(
-  (actions$ = inject(Actions), saleService = inject(SaleService)) => {
-    return actions$.pipe(
-      ofType(SaleActions.syncSales),
-      switchMap(({ request }) =>
-        saleService.sync(request).pipe(
-          map(response => SaleActions.syncSalesSuccess({ response })),
-          catchError((error: HttpErrorResponse) =>
-            of(
-              SaleActions.syncSalesFailure({
-                error: error.error?.message ?? 'error.unknowError',
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
-  },
-  {
-    functional: true,
-  },
-);
-
 export const registerSale = createEffect(
   (actions$ = inject(Actions), saleService = inject(SaleService)) => {
     return actions$.pipe(

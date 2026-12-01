@@ -28,6 +28,11 @@ public sealed class CashMovementConfiguration : IEntityTypeConfiguration<CashMov
 
         builder.Property(e => e.Description).HasMaxLength(CashMovement.DescriptionMaxLength);
 
+        // Sale movements' payment methods, as an integer[] of PaymentMethodType values.
+        builder.PrimitiveCollection(e => e.PaymentMethods)
+            .ElementType(e => e.HasConversion<int>())
+            .IsRequired();
+
         builder.Property(e => e.MovedAt).IsRequired();
         builder.Property(e => e.SyncedAt).IsRequired();
 

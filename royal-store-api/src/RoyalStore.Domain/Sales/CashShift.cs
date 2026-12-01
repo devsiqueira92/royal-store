@@ -1,5 +1,6 @@
 using System.Globalization;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Primitives;
 
 namespace RoyalStore.Domain.Sales;
@@ -86,10 +87,11 @@ public sealed class CashShift : Entity, IAuditableEntity
         AddMovement(movementId, userId, MovementType.In, amount, description, movedAt);
 
     /// <summary>Records a completed sale in the movement history: the amount actually paid (after all
-    /// discounts, without cashback) and a <c>#{saleId} - {methods}</c> description. Informational only —
+    /// discounts, without cashback), a <c>#{saleId}</c> description and the payment methods used (the
+    /// enum — clients translate it). Informational only —
     /// <see cref="SumSupplements"/>/<see cref="SumWithdrawals"/> ignore it, since cash sales already reach
     /// <see cref="CalculateExpectedCash"/> from the sales themselves. Returns <c>null</c> for a zero-amount sale.</summary>
-    public Result<CashMovement?> RecordSale(Guid movementId, Sale sale, IReadOnlyList<string> paymentMethodNames)
+    public Result<CashMovement?> RecordSale(Guid movementId, Sale sale, IReadOnlyList<PaymentMethodType> paymentMethods)
     {
         if (sale.CashShiftId != Id)
             return Error.Validation("cashshift.sale_shift_mismatch", "The sale does not belong to this cash shift.");
@@ -97,12 +99,8 @@ public sealed class CashShift : Entity, IAuditableEntity
         if (sale.TotalAmount == 0)
             return Result<CashMovement?>.Success(null);
 
-        var names = paymentMethodNames.Distinct(StringComparer.Ordinal).ToList();
-        var description = names.Count > 0 ? $"#{sale.Id} - {string.Join(", ", names)}" : $"#{sale.Id}";
-        if (description.Length > CashMovement.DescriptionMaxLength)
-            description = description[..(CashMovement.DescriptionMaxLength - 1)] + "…";
-
-        var movementResult = AddMovement(movementId, sale.UserId, MovementType.Sale, sale.TotalAmount, description, sale.SoldAt);
+        var movementResult = AddMovement(movementId, sale.UserId, MovementType.Sale, sale.TotalAmount,
+            $"#{sale.Id}", sale.SoldAt, paymentMethods);
         if (movementResult.IsFailure)
             return movementResult.Error;
 
@@ -124,12 +122,14 @@ public sealed class CashShift : Entity, IAuditableEntity
     }
 
     private Result<CashMovement> AddMovement(Guid movementId, string? userId, MovementType type,
-        decimal amount, string? description, DateTime movedAt)
+        decimal amount, string? description, DateTime movedAt,
+        IReadOnlyCollection<PaymentMethodType>? paymentMethods = null)
     {
         if (ClosedAt is not null)
             return Error.Conflict("cashshift.already_closed", "Cash shift is already closed.");
 
-        var movementResult = CashMovement.Create(movementId, TenantId, Id, userId, type, amount, description, movedAt, movedAt);
+        var movementResult = CashMovement.Create(movementId, TenantId, Id, userId, type, amount, description, movedAt,
+            movedAt, paymentMethods);
         if (movementResult.IsFailure)
             return movementResult.Error;
 

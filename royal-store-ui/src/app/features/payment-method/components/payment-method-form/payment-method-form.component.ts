@@ -14,6 +14,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import {
   PaymentMethod,
   PaymentMethodFormControls,
@@ -30,6 +31,7 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
     ReactiveFormsModule,
     InputNumberModule,
     TranslatePipe,
+    PaymentMethodTypePipe,
     FormLayoutComponent,
     ButtonComponent,
     SwitchComponent,

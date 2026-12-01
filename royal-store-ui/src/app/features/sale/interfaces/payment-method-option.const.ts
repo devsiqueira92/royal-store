@@ -1,5 +1,9 @@
 import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
 import { CardPaymentType } from './payment.interface';
+import {
+  PaymentMethodType,
+  paymentMethodTypeKey,
+} from '@app/shared/enum/payment-method-type.enum';
 
 /** The fiscal payment code the backend's catalog seeds for cashback/loyalty redemption
  * (`FiscalPaymentType.CashbackOrLoyalty` on the API) — a payment line resolving to this code is a
@@ -22,11 +26,19 @@ const ICON_BY_CARD_TYPE: Readonly<Record<CardPaymentType, string>> = {
   store: 'pi pi-shop',
 };
 
+/** Icon of each non-card method; card methods take theirs from `ICON_BY_CARD_TYPE`. */
+const ICON_BY_METHOD: Readonly<Partial<Record<PaymentMethodType, string>>> = {
+  [PaymentMethodType.Cash]: 'pi pi-money-bill',
+  [PaymentMethodType.PixDynamic]: 'pi pi-bolt',
+  [PaymentMethodType.PixStatic]: 'pi pi-bolt',
+  [PaymentMethodType.GiftCard]: 'pi pi-gift',
+};
+
 /**
- * One row of the payment-method picker: a real, tenant-configured catalog entry (name and discount
- * as the backend defines them). `cardType` and `fiscalType` come from the catalog's fiscal
- * `paymentType` code — so a method renamed by the admin keeps behaving like the card it is — and
- * `icon` is derived client-side from both.
+ * One row of the payment-method picker: a real, tenant-configured catalog entry (method and
+ * discount as the backend defines them). The label is the method's translation key, so it shows in
+ * the user's language. `cardType` and `fiscalType` come from the catalog's fiscal `paymentType`
+ * code, and `icon` from the method.
  */
 export interface SelectablePaymentMethod {
   id: string;
@@ -60,41 +72,16 @@ function toSelectableOption(method: PaymentMethod): SelectablePaymentMethod {
 
   return {
     id: method.id,
-    label: method.paymentMethod,
-    labelIsKey: false,
+    label: paymentMethodTypeKey(method.paymentMethod),
+    labelIsKey: true,
     discount: method.discount,
     icon: cardType
       ? ICON_BY_CARD_TYPE[cardType]
-      : resolveIcon(method.paymentMethod, fiscalType),
+      : (ICON_BY_METHOD[method.paymentMethod] ?? 'pi pi-wallet'),
     cardType,
     isCash: fiscalType === CASH_FISCAL_TYPE,
     fiscalType,
   };
-}
-
-function resolveIcon(name: string, fiscalType: number): string {
-  if (fiscalType === CASH_FISCAL_TYPE) {
-    return 'pi pi-money-bill';
-  }
-
-  const normalized = name.toLowerCase();
-
-  if (normalized.includes('pix')) {
-    return 'pi pi-bolt';
-  }
-
-  if (normalized.includes('gift') || normalized.includes('presente')) {
-    return 'pi pi-gift';
-  }
-
-  if (
-    (normalized.includes('cash') && !normalized.includes('back')) ||
-    normalized.includes('dinheiro')
-  ) {
-    return 'pi pi-money-bill';
-  }
-
-  return 'pi pi-wallet';
 }
 
 /** The catalog's fiscal payment code (e.g. "01", "19") as the number the backend expects. */

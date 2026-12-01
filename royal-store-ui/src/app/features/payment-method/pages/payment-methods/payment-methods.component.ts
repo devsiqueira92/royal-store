@@ -8,6 +8,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { PaymentMethodFacade } from '../../facade/payment-method.facade';
 import { PaymentMethod } from '../../interfaces/payment-method.interface';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
@@ -15,7 +16,13 @@ import { SwitchComponent } from '@app/shared/components/switch/switch.component'
 import { PaymentMethodFormComponent } from '../../components/payment-method-form/payment-method-form.component';
 
 @Component({
-  imports: [TableModule, ButtonModule, TranslatePipe, SwitchComponent],
+  imports: [
+    TableModule,
+    ButtonModule,
+    TranslatePipe,
+    PaymentMethodTypePipe,
+    SwitchComponent,
+  ],
   templateUrl: './payment-methods.component.html',
   styleUrl: './payment-methods.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

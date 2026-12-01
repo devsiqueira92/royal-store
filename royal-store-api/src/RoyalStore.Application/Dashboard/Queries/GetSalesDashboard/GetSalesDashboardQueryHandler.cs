@@ -165,7 +165,7 @@ public sealed class GetSalesDashboardQueryHandler(
                 var method = names[id];
                 return new PaymentMethodBreakdown(
                     id,
-                    method.MethodName,
+                    method.Method,
                     FiscalTypeName(method.FiscalCode),
                     amount,
                     compareByMethod.GetValueOrDefault(id),

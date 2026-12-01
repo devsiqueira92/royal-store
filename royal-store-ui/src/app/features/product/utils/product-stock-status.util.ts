@@ -16,6 +16,13 @@ export function getVariantStatus(variant: ProductVariant): StockStatus {
   return 'inStock';
 }
 
+/** What the products table shows: the stock status, or `untracked` when the product doesn't control stock. */
+export type StockDisplayStatus = StockStatus | 'untracked';
+
+export function getStockDisplayStatus(product: Product): StockDisplayStatus {
+  return product.stockTrack ? getStockStatus(product) : 'untracked';
+}
+
 export function getStockStatus(product: Product): StockStatus {
   if (!product.stockTrack || product.variants.length === 0) {
     return 'inStock';

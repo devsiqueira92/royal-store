@@ -41,6 +41,19 @@
 
   <div class="sale-parties__card">
     <span class="sale-parties__label">{{
+      'sale.details.parties.paymentMethods' | translate
+    }}</span>
+    <span class="sale-parties__value">
+      @for (method of parties().paymentMethods; track method; let last = $last) {
+        {{ method | paymentMethodType | translate }}{{ last ? '' : ', ' }}
+      } @empty {
+        —
+      }
+    </span>
+  </div>
+
+  <div class="sale-parties__card">
+    <span class="sale-parties__label">{{
       'sale.details.parties.soldAt' | translate
     }}</span>
     <span class="sale-parties__value sale-parties__value--mono">{{

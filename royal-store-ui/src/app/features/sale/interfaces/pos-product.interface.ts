@@ -27,13 +27,3 @@ export interface PosProduct {
   source?: string | null;
   key?: string | null;
 }
-
-export interface SaleDetails {
-  total: number;
-  discount: number;
-  discountMode: string;
-  paymentMethod: string;
-  cardFlag?: string | null;
-  cardPaymentType?: string;
-  installments?: number;
-}

@@ -1,3 +1,4 @@
+import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 import { SaleItemDetails } from './sale-item-details.interface';
 
 export interface SaleDetails {
@@ -13,6 +14,8 @@ export interface SaleDetails {
   sellerName: string | null;
   customerName: string | null;
   customerLoyaltyTierName: string | null;
+  /** Methods the sale was paid with; several on a split payment. */
+  paymentMethods: PaymentMethodType[];
   soldAt: string;
   items: SaleItemDetails[];
 }

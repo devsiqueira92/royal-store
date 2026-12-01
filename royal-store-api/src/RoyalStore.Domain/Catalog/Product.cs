@@ -828,7 +828,10 @@ public sealed class Product : Entity, IAuditableEntity
         if (variant is null)
             return Result.Failure(Error.NotFound("variant.not_found", "Variant not found for this product."));
 
-        var result = variant.DecreaseStock(quantity);
+        if (!StockTrack)
+            return Result.Success();
+
+        var result = variant.DecreaseStock(quantity, StockTrack);
         if (result.IsSuccess)
             Version++;
 

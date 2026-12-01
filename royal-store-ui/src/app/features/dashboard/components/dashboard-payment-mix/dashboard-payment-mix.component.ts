@@ -1,6 +1,7 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { paymentMethodTypeKey } from '@app/shared/enum/payment-method-type.enum';
 import { SkeletonModule } from 'primeng/skeleton';
 import { FiscalPaymentType, PaymentMethodBreakdown } from '../../interfaces/sales-dashboard.interface';
 import { Delta, deltaOf, OTHERS_COLOR, SERIES_SLOTS, seriesColor } from '../../utils/dashboard.util';
@@ -19,8 +20,8 @@ const ICONS: Partial<Record<FiscalPaymentType, string>> = {
 
 interface MixRow {
   readonly id: string;
-  /** Null for the folded "Others" row (label comes from i18n). */
-  readonly name: string | null;
+  /** Translation key: the payment method's, or the folded "Others" row's. */
+  readonly nameKey: string;
   readonly icon: string;
   readonly color: string;
   readonly amount: number;
@@ -52,7 +53,7 @@ export class DashboardPaymentMixComponent {
 
     const rows: MixRow[] = visible.map((method, index) => ({
       id: method.paymentId,
-      name: method.name,
+      nameKey: paymentMethodTypeKey(method.paymentMethod),
       icon: ICONS[method.fiscalType] ?? 'pi pi-wallet',
       color: seriesColor(index),
       amount: method.amount,
@@ -65,7 +66,7 @@ export class DashboardPaymentMixComponent {
       const amount = folded.reduce((sum, m) => sum + m.amount, 0);
       rows.push({
         id: 'others',
-        name: null,
+        nameKey: 'dashboard.payments.others',
         icon: 'pi pi-ellipsis-h',
         color: OTHERS_COLOR,
         amount,

@@ -6,13 +6,14 @@ namespace RoyalStore.Domain.Payments;
 /// <summary>
 /// One way a tenant can receive payment (e.g., Cash, Pix, Credit Card). Tenant-scoped and never
 /// deleted — only activated/deactivated — so a sale that references one always resolves to a valid
-/// record, even years later (FR-004, FR-009). Display name and fiscal code are fixed at seed time;
+/// record, even years later (FR-004, FR-009). The method (<see cref="PaymentMethodType"/>, translated
+/// by clients) and fiscal code are fixed at seed time;
 /// only <see cref="Discount"/> and <see cref="Active"/> are ever editable (data-model.md §Payment).
 /// </summary>
 public sealed class Payment : Entity, IAuditableEntity
 {
     public Guid TenantId { get; private set; }
-    public string PaymentMethod { get; private set; } = string.Empty;
+    public PaymentMethodType PaymentMethod { get; private set; }
     public string PaymentType { get; private set; } = string.Empty;
     public int Discount { get; private set; }
     public bool Active { get; private set; }
@@ -24,7 +25,7 @@ public sealed class Payment : Entity, IAuditableEntity
 
     private Payment() : base(Guid.NewGuid()) { }
 
-    private Payment(Guid id, Guid tenantId, string paymentMethod, string paymentType, int discount, bool active)
+    private Payment(Guid id, Guid tenantId, PaymentMethodType paymentMethod, string paymentType, int discount, bool active)
         : base(id)
     {
         TenantId = tenantId;
@@ -34,17 +35,13 @@ public sealed class Payment : Entity, IAuditableEntity
         Active = active;
     }
 
-    public static Result<Payment> Create(Guid tenantId, string paymentMethod, string paymentType, int discount = 0)
+    public static Result<Payment> Create(Guid tenantId, PaymentMethodType paymentMethod, string paymentType, int discount = 0)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("payment.tenant_required", "Tenant identifier is required.");
 
-        if (string.IsNullOrWhiteSpace(paymentMethod))
-            return Error.Validation("payment.method_required", "Payment method name is required.");
-
-        paymentMethod = paymentMethod.Trim();
-        if (paymentMethod.Length > 50)
-            return Error.Validation("payment.method_too_long", "Payment method name must not exceed 50 characters.");
+        if (!Enum.IsDefined(paymentMethod))
+            return Error.Validation("payment.method_invalid", "Payment method is invalid.");
 
         if (string.IsNullOrWhiteSpace(paymentType))
             return Error.Validation("payment.type_required", "Fiscal payment type code is required.");
@@ -106,15 +103,15 @@ public sealed class Payment : Entity, IAuditableEntity
     /// </summary>
     public static IReadOnlyList<Payment> SeedDefaults(Guid tenantId) =>
     [
-        Create(tenantId, "Cash", Code(FiscalPaymentType.Cash)).Value,
-        Create(tenantId, "Credit Card", Code(FiscalPaymentType.CreditCard)).Value,
-        Create(tenantId, "Debit Card", Code(FiscalPaymentType.DebitCard)).Value,
-        Create(tenantId, "Store Card", Code(FiscalPaymentType.StoreCard)).Value,
-        Create(tenantId, "Gift Card", Code(FiscalPaymentType.GiftCard)).Value,
-        Create(tenantId, "Pix (Dynamic)", Code(FiscalPaymentType.PixDynamic)).Value,
-        Create(tenantId, "Cashback / Loyalty Credit", Code(FiscalPaymentType.CashbackOrLoyalty)).Value,
-        Create(tenantId, "Pix (Static)", Code(FiscalPaymentType.PixStatic)).Value,
-        Create(tenantId, "Store Credit", Code(FiscalPaymentType.StoreCredit)).Value,
+        Create(tenantId, PaymentMethodType.Cash, Code(FiscalPaymentType.Cash)).Value,
+        Create(tenantId, PaymentMethodType.CreditCard, Code(FiscalPaymentType.CreditCard)).Value,
+        Create(tenantId, PaymentMethodType.DebitCard, Code(FiscalPaymentType.DebitCard)).Value,
+        Create(tenantId, PaymentMethodType.StoreCard, Code(FiscalPaymentType.StoreCard)).Value,
+        Create(tenantId, PaymentMethodType.GiftCard, Code(FiscalPaymentType.GiftCard)).Value,
+        Create(tenantId, PaymentMethodType.PixDynamic, Code(FiscalPaymentType.PixDynamic)).Value,
+        Create(tenantId, PaymentMethodType.CashbackOrLoyalty, Code(FiscalPaymentType.CashbackOrLoyalty)).Value,
+        Create(tenantId, PaymentMethodType.PixStatic, Code(FiscalPaymentType.PixStatic)).Value,
+        Create(tenantId, PaymentMethodType.StoreCredit, Code(FiscalPaymentType.StoreCredit)).Value,
     ];
 
     private static string Code(FiscalPaymentType type) => ((int)type).ToString("D2");

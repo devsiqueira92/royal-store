@@ -48,9 +48,21 @@ public sealed class SaleRepository : ISaleRepository
         var sale = await _context.Sales
             .AsNoTracking()
             .Include(s => s.Items)
+            .Include(s => s.Payments)
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (sale is null)
             return null;
+
+        var paymentIds = sale.Payments.Select(p => p.PaymentId).Distinct().ToList();
+        var methodById = await _context.Payments
+            .AsNoTracking()
+            .Where(p => paymentIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.PaymentMethod, ct);
+        var paymentMethods = paymentIds
+            .Where(methodById.ContainsKey)
+            .Select(id => methodById[id])
+            .Distinct()
+            .ToList();
 
         var sellerName = sale.UserId is null
             ? null
@@ -63,7 +75,7 @@ public sealed class SaleRepository : ISaleRepository
                   .Select(u => u.UserName)
                   .FirstOrDefaultAsync(ct);
 
-        return new SaleWithSellerName(sale, sellerName);
+        return new SaleWithSellerName(sale, sellerName, paymentMethods);
     }
 
     // Same Include-the-aggregate shape as GetDetailsByIdAsync (059 research Decision 1), extended with
@@ -101,14 +113,15 @@ public sealed class SaleRepository : ISaleRepository
             .ToList();
 
         var paymentIds = sale.Payments.Select(p => p.PaymentId).Distinct().ToList();
-        var paymentMethodNames = await _context.Payments
+        var paymentMethods = await _context.Payments
             .AsNoTracking()
             .Where(p => paymentIds.Contains(p.Id))
             .Select(p => new { p.Id, p.PaymentMethod })
             .ToDictionaryAsync(x => x.Id, x => x.PaymentMethod, ct);
 
         var payments = sale.Payments
-            .Select(p => new ReceiptPaymentResponse(paymentMethodNames.GetValueOrDefault(p.PaymentId, string.Empty), p.Amount))
+            .Select(p => new ReceiptPaymentResponse(
+                paymentMethods.TryGetValue(p.PaymentId, out var method) ? method : null, p.Amount))
             .ToList();
 
         // Sale.DiscountAmount only holds the manual, cashier-entered discount — the receipt's

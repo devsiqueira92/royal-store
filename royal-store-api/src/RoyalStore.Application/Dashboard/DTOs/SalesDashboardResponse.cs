@@ -1,3 +1,4 @@
+using RoyalStore.Domain.Payments;
 namespace RoyalStore.Application.Dashboard.DTOs;
 
 /// <summary>
@@ -43,10 +44,11 @@ public sealed record DailyRevenuePoint(int Day, decimal? Revenue, decimal? Compa
 /// <summary>Store-local hour of day (0–23) for <c>Month</c>.</summary>
 public sealed record HourlySalesPoint(int Hour, int SalesCount, decimal Revenue);
 
-/// <summary><paramref name="FiscalType"/> is the camelCase fiscal payment kind (e.g. <c>pixDynamic</c>).</summary>
+/// <summary><paramref name="PaymentMethod"/> is the enum (a number in JSON; clients translate it).
+/// <paramref name="FiscalType"/> is the camelCase fiscal payment kind (e.g. <c>pixDynamic</c>).</summary>
 public sealed record PaymentMethodBreakdown(
     Guid PaymentId,
-    string Name,
+    PaymentMethodType PaymentMethod,
     string FiscalType,
     decimal Amount,
     decimal CompareAmount,

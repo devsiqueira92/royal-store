@@ -23,7 +23,12 @@
           <span class="movement__title">{{
             'cashShift.movements.type.' + movement.type | translate
           }}</span>
-          <span class="movement__description">{{ movement.description }}</span>
+          <span class="movement__description"
+            >{{ movement.description }}
+            @for (method of movement.paymentMethods ?? []; track method; let first = $first) {
+              {{ first ? ' - ' : ', ' }}{{ method | paymentMethodType | translate }}
+            }</span
+          >
         </div>
         <span class="movement__time">{{
           movement.movedAt | date: 'HH:mm'

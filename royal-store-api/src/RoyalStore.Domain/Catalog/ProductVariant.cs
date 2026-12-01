@@ -82,12 +82,14 @@ public sealed class ProductVariant : Entity
     }
 
     /// <summary>
-    /// Debits a sold quantity from stock. A null <see cref="StockQuantity"/> means this variant
-    /// doesn't track stock (owner product has <c>StockTrack = false</c>), so it's a no-op success.
+    /// Debits a sold quantity from stock. Only a product that controls stock
+    /// (<paramref name="ownerStockTrack"/>) can block a sale for lack of it; an untracked product
+    /// — or a variant with no quantity — sells freely and its stored quantity is left untouched,
+    /// even when a quantity is still kept from a time the product tracked stock.
     /// </summary>
-    public Result DecreaseStock(decimal quantity)
+    public Result DecreaseStock(decimal quantity, bool ownerStockTrack)
     {
-        if (!StockQuantity.HasValue)
+        if (!ownerStockTrack || !StockQuantity.HasValue)
             return Result.Success();
 
         if (StockQuantity.Value < quantity)

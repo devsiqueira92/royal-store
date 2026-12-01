@@ -3,6 +3,8 @@
   "no": "No",
   "or": "or",
   "back": "Back",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
   "layout": {
     "header": {
       "darkMode": "Switch to dark mode",
@@ -155,7 +157,8 @@
       "title": "Status",
       "inStock": "In stock",
       "lowStock": "Low stock",
-      "outOfStock": "Out of stock"
+      "outOfStock": "Out of stock",
+      "untracked": "Stock not tracked"
     },
     "columns": {
       "imageUrl": "Image",
@@ -679,6 +682,7 @@
         "sellerName": "Seller",
         "customerName": "Customer",
         "customerLoyaltyTierName": "Loyalty tier",
+        "paymentMethods": "Payment method",
         "soldAt": "Sold at"
       },
       "items": {
@@ -956,6 +960,18 @@
       "cancel": "Cancel",
       "submit": "Save discount"
     }
+  },
+  "paymentMethodType": {
+    "Cash": "Cash",
+    "CreditCard": "Credit card",
+    "DebitCard": "Debit card",
+    "StoreCard": "Store card",
+    "GiftCard": "Gift card",
+    "PixDynamic": "Pix (dynamic)",
+    "CashbackOrLoyalty": "Cashback / loyalty credit",
+    "PixStatic": "Pix (static)",
+    "StoreCredit": "Store credit",
+    "Unknown": "Unknown payment method"
   },
   "cashShift": {
     "eyebrow": "Cash Shift",

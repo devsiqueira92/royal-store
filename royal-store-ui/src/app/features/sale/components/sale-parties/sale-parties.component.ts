@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { SaleDetails } from '../../interfaces/sale-details.interface';
 
 export type SaleParties = Pick<
@@ -10,13 +11,14 @@ export type SaleParties = Pick<
   | 'sellerName'
   | 'customerName'
   | 'customerLoyaltyTierName'
+  | 'paymentMethods'
   | 'soldAt'
 >;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-sale-parties',
-  imports: [DatePipe, TagModule, TranslatePipe],
+  imports: [DatePipe, TagModule, TranslatePipe, PaymentMethodTypePipe],
   templateUrl: './sale-parties.component.html',
   styleUrl: './sale-parties.component.scss',
 })

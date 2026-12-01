@@ -10,7 +10,7 @@ import { SwitchComponent } from '@app/shared/components/switch/switch.component'
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { ProductFacade } from '../../facade/product.facade';
 import { ProductFormComponent } from '../product-form/product-form.component';
-import { getStockStatus } from '../../utils/product-stock-status.util';
+import { getStockDisplayStatus } from '../../utils/product-stock-status.util';
 import { defaultSalePrice } from '../../utils/product-price-form.util';
 
 const DEFAULT_CATEGORY_COLOR = 'var(--p-surface-400)';
@@ -59,7 +59,12 @@ export class ProductsTableComponent {
     }
   }
 
-  protected getTotalStock(product: Product): number {
+  /** Null when the product doesn't control stock: its stored quantities mean nothing. */
+  protected getTotalStock(product: Product): number | null {
+    if (!product.stockTrack) {
+      return null;
+    }
+
     return product.variants.reduce(
       (total, variant) => total + (variant.stockQuantity ?? 0),
       0,
@@ -84,8 +89,10 @@ export class ProductsTableComponent {
       : '';
   }
 
-  protected getStatusSeverity(product: Product): 'success' | 'warn' | 'danger' {
-    switch (getStockStatus(product)) {
+  protected getStatusSeverity(product: Product): 'success' | 'warn' | 'danger' | 'secondary' {
+    switch (getStockDisplayStatus(product)) {
+      case 'untracked':
+        return 'secondary';
       case 'outOfStock':
         return 'danger';
       case 'lowStock':
@@ -96,6 +103,6 @@ export class ProductsTableComponent {
   }
 
   protected getStatusLabelKey(product: Product): string {
-    return `product.status.${getStockStatus(product)}`;
+    return `product.status.${getStockDisplayStatus(product)}`;
   }
 }

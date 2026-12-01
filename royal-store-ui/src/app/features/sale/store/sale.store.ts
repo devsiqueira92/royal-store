@@ -1,5 +1,4 @@
 import {
-  syncSales,
   loadPosProducts,
   loadSales,
   loadSaleDetails,
@@ -10,7 +9,6 @@ import {
 } from './sale.effects';
 
 export const saleStore = {
-  syncSales,
   loadPosProducts,
   loadSales,
   loadSaleDetails,

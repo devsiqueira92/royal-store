@@ -1,3 +1,5 @@
+import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
+
 /** Wire shape of `GET api/dashboard/sales` (069). Months are `yyyy-MM`. */
 export interface SalesDashboard {
   month: string;
@@ -54,7 +56,8 @@ export type FiscalPaymentType =
 
 export interface PaymentMethodBreakdown {
   paymentId: string;
-  name: string;
+  /** Translate with the `paymentMethodType` pipe / `paymentMethodTypeKey`. */
+  paymentMethod: PaymentMethodType;
   fiscalType: FiscalPaymentType;
   amount: number;
   compareAmount: number;

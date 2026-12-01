@@ -1,3 +1,4 @@
+using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Sales.DTOs;
@@ -8,6 +9,8 @@ public record CashMovementResponse(
     string Type,
     decimal Amount,
     string? Description,
+    /// <summary>Payment methods of a sale movement (enum values); empty for the other types.</summary>
+    IReadOnlyList<PaymentMethodType> PaymentMethods,
     string? UserId,
     DateTime MovedAt)
 {
@@ -23,6 +26,7 @@ public record CashMovementResponse(
             },
             movement.Amount,
             movement.Description,
+            movement.PaymentMethods,
             movement.UserId,
             movement.MovedAt);
 }

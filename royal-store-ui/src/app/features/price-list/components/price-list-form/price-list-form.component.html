@@ -64,7 +64,7 @@
               [value]="method.id"
               formControlName="paymentMethodIds"
             />
-            <span>{{ method.paymentMethod }}</span>
+            <span>{{ method.paymentMethod | paymentMethodType | translate }}</span>
           </label>
         }
       </div>

@@ -59,7 +59,7 @@
           —
         }
       </td>
-      <td>{{ getTotalStock(product) }}</td>
+      <td>{{ getTotalStock(product) ?? '—' }}</td>
       <td>
         <p-tag
           [value]="getStatusLabelKey(product) | translate"

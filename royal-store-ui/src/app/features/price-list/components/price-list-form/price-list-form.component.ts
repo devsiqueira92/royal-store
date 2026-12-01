@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -47,6 +48,7 @@ interface PriceListFormControls {
     AsyncPipe,
     ReactiveFormsModule,
     TranslatePipe,
+    PaymentMethodTypePipe,
     ButtonModule,
     SelectModule,
     InputNumberModule,

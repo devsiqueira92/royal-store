@@ -2564,10 +2564,8 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<int>("Discount")
                         .HasColumnType("integer");
 
-                    b.Property<string>("PaymentMethod")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("integer");
 
                     b.Property<string>("PaymentType")
                         .IsRequired()
@@ -2746,6 +2744,10 @@ namespace RoyalStore.Infrastructure.Migrations
 
                     b.Property<DateTime>("MovedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<int[]>("PaymentMethods")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<DateTime>("SyncedAt")
                         .HasColumnType("timestamp with time zone");

@@ -1,3 +1,4 @@
+import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
 import {
   buildCheckoutTotals,
@@ -14,7 +15,7 @@ const customer = (cashbackPercentage: number): Customer => ({
   loyaltyTierCashbackPercentage: cashbackPercentage,
 });
 
-const method = (paymentMethod: string, paymentType: string): PaymentMethod => ({
+const method = (paymentMethod: PaymentMethodType, paymentType: string): PaymentMethod => ({
   id: paymentType,
   paymentMethod,
   paymentType,
@@ -88,11 +89,11 @@ describe('estimateCashbackEarned', () => {
 describe('toSelectableOptions', () => {
   it('derives the card type from the fiscal code and hides the cashback method', () => {
     const options = toSelectableOptions([
-      method('Cartão de Crédito', '03'),
-      method('Cartão de Débito', '04'),
-      method('Cartão da Loja', '05'),
-      method('Gift Card', '12'),
-      method('Cashback / Loyalty Credit', '19'),
+      method(PaymentMethodType.CreditCard, '03'),
+      method(PaymentMethodType.DebitCard, '04'),
+      method(PaymentMethodType.StoreCard, '05'),
+      method(PaymentMethodType.GiftCard, '12'),
+      method(PaymentMethodType.CashbackOrLoyalty, '19'),
     ]);
 
     expect(options.map(option => option.cardType)).toEqual([

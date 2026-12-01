@@ -1,3 +1,4 @@
+using RoyalStore.Domain.Payments;
 namespace RoyalStore.Application.Abstractions.Data;
 
 /// <summary>
@@ -41,7 +42,7 @@ public sealed record DashboardItemRow(
 public sealed record DashboardPaymentRow(
     Guid SaleId,
     Guid PaymentId,
-    string MethodName,
+    PaymentMethodType Method,
     string FiscalCode,
     decimal Amount);
 

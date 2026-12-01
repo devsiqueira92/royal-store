@@ -118,7 +118,7 @@
           }}</span>
           @for (payment of receipt.payments; track $index) {
             <div class="fiscal-receipt__row">
-              <span>{{ payment.paymentMethod }}</span>
+              <span>{{ payment.paymentMethod | paymentMethodType | translate }}</span>
               <span>{{ payment.amount | currency }}</span>
             </div>
           }

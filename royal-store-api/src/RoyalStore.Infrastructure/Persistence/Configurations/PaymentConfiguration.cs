@@ -14,8 +14,9 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(e => e.TenantId).IsRequired();
 
+        // Stored as the enum's number (equal to the fiscal code); clients translate it.
         builder.Property(e => e.PaymentMethod)
-            .HasMaxLength(50)
+            .HasConversion<int>()
             .IsRequired();
 
         builder.Property(e => e.PaymentType)

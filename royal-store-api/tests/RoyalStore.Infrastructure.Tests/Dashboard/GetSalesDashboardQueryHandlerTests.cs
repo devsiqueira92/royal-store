@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Dashboard.Queries.GetSalesDashboard;
+using RoyalStore.Domain.Payments;
 
 namespace RoyalStore.Infrastructure.Tests.Dashboard;
 
@@ -66,12 +67,12 @@ public sealed class GetSalesDashboardQueryHandlerTests
         var first = reader.Sale(Utc(2026, 11, 5, 15), 150m, discounts: 10m, customer: Guid.NewGuid());
         reader.Item(first, "Camiseta", Shirts, quantity: 2, total: 100m, cost: 20m);
         reader.Item(first, "Tênis", Shoes, quantity: 1, total: 60m, cost: 30m);
-        reader.Payment(first, Pix, "Pix", "17", 100m);
-        reader.Payment(first, Cash, "Dinheiro", "01", 50m);
+        reader.Payment(first, Pix, PaymentMethodType.PixDynamic, "17", 100m);
+        reader.Payment(first, Cash, PaymentMethodType.Cash, "01", 50m);
 
         var second = reader.Sale(Utc(2026, 11, 6, 15), 50m);
         reader.Item(second, "Brinde", categoryId: null, quantity: 1, total: 50m, cost: 10m);
-        reader.Payment(second, Pix, "Pix", "17", 50m);
+        reader.Payment(second, Pix, PaymentMethodType.PixDynamic, "17", 50m);
 
         var dashboard = (await Handler(reader).Handle(new GetSalesDashboardQuery(), CancellationToken.None)).Value;
 
@@ -82,7 +83,7 @@ public sealed class GetSalesDashboardQueryHandlerTests
         Assert.Equal(1, dashboard.Current.IdentifiedCustomers);
 
         var pix = dashboard.ByPaymentMethod[0];
-        Assert.Equal("Pix", pix.Name);
+        Assert.Equal(PaymentMethodType.PixDynamic, pix.PaymentMethod);
         Assert.Equal("pixDynamic", pix.FiscalType);
         Assert.Equal(150m, pix.Amount);
         Assert.Equal(2, pix.Count);
@@ -151,8 +152,8 @@ public sealed class GetSalesDashboardQueryHandlerTests
         public void Item(Guid saleId, string name, Guid? categoryId, decimal quantity, decimal total, decimal cost) =>
             _items.Add(new DashboardItemRow(saleId, Guid.NewGuid(), name, categoryId, quantity, total, cost));
 
-        public void Payment(Guid saleId, Guid paymentId, string name, string code, decimal amount) =>
-            _payments.Add(new DashboardPaymentRow(saleId, paymentId, name, code, amount));
+        public void Payment(Guid saleId, Guid paymentId, PaymentMethodType method, string code, decimal amount) =>
+            _payments.Add(new DashboardPaymentRow(saleId, paymentId, method, code, amount));
 
         public Task<IReadOnlyList<DashboardSaleRow>> GetSalesAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<DashboardSaleRow>>([.. _sales.Where(s => s.SoldAtUtc >= fromUtc && s.SoldAtUtc < toUtc)]);

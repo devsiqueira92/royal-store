@@ -3,6 +3,8 @@
   "no": "Não",
   "or": "ou",
   "back": "Voltar",
+  "enabled": "Ativado",
+  "disabled": "Desativado",
   "layout": {
     "header": {
       "darkMode": "Ativar modo escuro",
@@ -155,7 +157,8 @@
       "title": "Status",
       "inStock": "Em estoque",
       "lowStock": "Estoque baixo",
-      "outOfStock": "Sem estoque"
+      "outOfStock": "Sem estoque",
+      "untracked": "Estoque não controlado"
     },
     "columns": {
       "imageUrl": "Imagem",
@@ -679,6 +682,7 @@
         "sellerName": "Vendedor",
         "customerName": "Cliente",
         "customerLoyaltyTierName": "Nível de fidelidade",
+        "paymentMethods": "Forma de pagamento",
         "soldAt": "Vendido em"
       },
       "items": {
@@ -956,6 +960,18 @@
       "cancel": "Cancelar",
       "submit": "Salvar desconto"
     }
+  },
+  "paymentMethodType": {
+    "Cash": "Dinheiro",
+    "CreditCard": "Cartão de crédito",
+    "DebitCard": "Cartão de débito",
+    "StoreCard": "Cartão da loja",
+    "GiftCard": "Vale-presente",
+    "PixDynamic": "Pix (dinâmico)",
+    "CashbackOrLoyalty": "Cashback / crédito de fidelidade",
+    "PixStatic": "Pix (estático)",
+    "StoreCredit": "Crédito na loja",
+    "Unknown": "Forma de pagamento desconhecida"
   },
   "cashShift": {
     "eyebrow": "Turno de caixa",

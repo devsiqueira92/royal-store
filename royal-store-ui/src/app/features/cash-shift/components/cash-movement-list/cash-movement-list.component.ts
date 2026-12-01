@@ -5,6 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import {
   CashMovementResponse,
   RecordedCashMovementType,
@@ -15,7 +16,7 @@ const OUTGOING_TYPES: RecordedCashMovementType[] = ['withdrawal'];
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cash-movement-list',
-  imports: [DatePipe, DecimalPipe, TranslatePipe],
+  imports: [DatePipe, DecimalPipe, TranslatePipe, PaymentMethodTypePipe],
   templateUrl: './cash-movement-list.component.html',
   styleUrl: './cash-movement-list.component.scss',
 })

@@ -23,6 +23,6 @@ public sealed class GetSaleDetailsQueryHandler
         if (result is null)
             return Error.NotFound("sale.not_found", "Sale not found.");
 
-        return SaleDetailsResponse.From(result.Sale, result.SellerName);
+        return SaleDetailsResponse.From(result.Sale, result.SellerName, result.PaymentMethods);
     }
 }

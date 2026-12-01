@@ -13,6 +13,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { ButtonModule } from 'primeng/button';
 import { PrintService } from '@app/shared/services/print.service';
 import { SaleFacade } from '../../facade/sale.facade';
@@ -25,7 +26,13 @@ const RECEIPT_PAGE_SIZE = '80mm auto';
 /** The registered sale's non-fiscal receipt (cupom não fiscal), ready to print. */
 @Component({
   selector: 'app-fiscal-receipt-preview',
-  imports: [CurrencyPipe, DecimalPipe, TranslatePipe, ButtonModule],
+  imports: [
+    CurrencyPipe,
+    DecimalPipe,
+    TranslatePipe,
+    PaymentMethodTypePipe,
+    ButtonModule,
+  ],
   templateUrl: './fiscal-receipt-preview.component.html',
   styleUrl: './fiscal-receipt-preview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

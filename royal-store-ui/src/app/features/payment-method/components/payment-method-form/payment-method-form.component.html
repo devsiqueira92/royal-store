@@ -9,7 +9,7 @@
         {{ 'paymentMethod.form.method' | translate }}
       </span>
       <span class="payment-method-form__value">
-        {{ selectedPaymentMethod()?.paymentMethod }}
+        {{ selectedPaymentMethod()?.paymentMethod | paymentMethodType | translate }}
       </span>
     </div>
 

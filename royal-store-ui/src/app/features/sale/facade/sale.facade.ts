@@ -2,14 +2,11 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest, debounceTime, map, skip } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { SyncSalesRequest } from '../interfaces/sync-sales-request.interface';
 import { RegisterSaleRequest } from '../interfaces/register-sale-request.interface';
 import { GetSalesListParams } from '../interfaces/get-sales-list-params.interface';
 import { FulfillmentMode } from '../interfaces/checkout.interface';
 import { SaleActions } from '../store/sale.actions';
 import {
-  selectIsSyncing,
-  selectLastSyncResult,
   selectError,
   selectPosProducts,
   selectIsLoadingProducts,
@@ -40,8 +37,6 @@ import { filterPosProducts } from '../interfaces/pos-product-search.util';
 export class SaleFacade {
   private store = inject(Store);
 
-  isSyncing$ = this.store.select(selectIsSyncing);
-  lastSyncResult$ = this.store.select(selectLastSyncResult);
   error$ = this.store.select(selectError);
   posProducts$ = this.store.select(selectPosProducts);
   isLoadingProducts$ = this.store.select(selectIsLoadingProducts);
@@ -135,14 +130,6 @@ export class SaleFacade {
 
   setFulfillmentModeFilter(fulfillmentMode: FulfillmentMode | null): void {
     this._fulfillmentModeFilter.set(fulfillmentMode);
-  }
-
-  syncSales(request: SyncSalesRequest): void {
-    this.store.dispatch(SaleActions.syncSales({ request }));
-  }
-
-  clearSyncResult(): void {
-    this.store.dispatch(SaleActions.clearSyncResult());
   }
 
   loadPosProducts(categoryId?: string): void {

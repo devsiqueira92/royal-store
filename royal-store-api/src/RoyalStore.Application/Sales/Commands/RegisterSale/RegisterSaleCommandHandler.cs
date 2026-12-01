@@ -235,8 +235,8 @@ public sealed class RegisterSaleCommandHandler
 
         // Every sale also lands in the shift's movement history (041-sale-cash-movement). Cashback lines
         // are not money received, so only tender lines name the payment methods.
-        var paymentMethodNames = tenderLines.Select(p => p.CatalogPayment.PaymentMethod).ToList();
-        var saleMovementResult = openShift.RecordSale(Guid.NewGuid(), sale, paymentMethodNames);
+        var paymentMethods = tenderLines.Select(p => p.CatalogPayment.PaymentMethod).ToList();
+        var saleMovementResult = openShift.RecordSale(Guid.NewGuid(), sale, paymentMethods);
         if (saleMovementResult.IsFailure)
             return saleMovementResult.Error;
 
