@@ -142,10 +142,24 @@
     "subtitle": "{{count}} itens em {{categories}} categorias",
     "newProduct": "Novo produto",
     "empty": "Nenhum produto encontrado.",
+    "list": {
+      "loadingMore": "Carregando mais produtos...",
+      "loadMoreFailed": "Não foi possível carregar mais produtos.",
+      "retry": "Tentar novamente",
+      "endOfList": "Todos os produtos foram carregados."
+    },
     "edit": "Editar produto",
     "stats": {
-      "totalProducts": "Total de produtos",
       "inventoryValue": "Valor do estoque",
+      "inventoryCost": "Custo do estoque",
+      "summaryLabel": "Resumo do estoque",
+      "unitsInStock": "Unidades em estoque",
+      "productCount": "{{count}} produtos cadastrados",
+      "inventoryValueHint": "A preço de venda",
+      "inventoryCostHint": "A preço de custo",
+      "grossMargin": "Margem bruta de {{value}}",
+      "filterGroup": "Filtrar produtos por status do estoque",
+      "productsUnit": "produtos",
       "lowStock": "Estoque baixo",
       "outOfStock": "Sem estoque"
     },
@@ -161,6 +175,11 @@
     },
     "status": {
       "title": "Status",
+      "partialStock": "Esgotado parcial",
+      "detail": {
+        "soldOut": "{{count}} de {{total}} variantes esgotadas",
+        "low": "{{count}} de {{total}} abaixo do mínimo"
+      },
       "inStock": "Em estoque",
       "lowStock": "Estoque baixo",
       "outOfStock": "Sem estoque",
@@ -174,6 +193,7 @@
       "price": "Preço",
       "stockQuantity": "Estoque",
       "status": "Status",
+      "createdAt": "Criado em",
       "isActive": "Ativo"
     },
     "priceLists": {

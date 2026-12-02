@@ -1,47 +1,94 @@
-<div class="products-page__stats">
-  <div class="stat-card">
-    <span class="stat-card__label">{{
-      'product.stats.totalProducts' | translate
-    }}</span>
-    <span class="stat-card__value">{{ stats().totalProducts }}</span>
+<section
+  class="product-stats"
+  [attr.aria-label]="'product.stats.summaryLabel' | translate"
+  [attr.aria-busy]="isLoading()"
+>
+  <!-- Figures to read: a description list, not buttons. -->
+  <dl class="product-stats__metrics">
+    <div class="metric">
+      <dt class="metric__label">
+        <i class="pi pi-box" aria-hidden="true"></i>
+        {{ 'product.stats.unitsInStock' | translate }}
+      </dt>
+      @if (isLoading()) {
+        <dd class="metric__value"><p-skeleton width="4rem" height="1.75rem" /></dd>
+      } @else {
+        <dd class="metric__value">{{ metrics().units }}</dd>
+        <dd class="metric__hint">
+          {{ 'product.stats.productCount' | translate: { count: metrics().productCount } }}
+        </dd>
+      }
+    </div>
+
+    <div class="metric">
+      <dt class="metric__label">
+        <i class="pi pi-tag" aria-hidden="true"></i>
+        {{ 'product.stats.inventoryValue' | translate }}
+      </dt>
+      @if (isLoading()) {
+        <dd class="metric__value"><p-skeleton width="6rem" height="1.75rem" /></dd>
+      } @else {
+        <!-- Compact on screen; the exact amount for tooltips and screen readers. -->
+        <dd class="metric__value" [attr.title]="metrics().valueFull">
+          <span aria-hidden="true">{{ metrics().value }}</span>
+          <span class="sr-only">{{ metrics().valueFull }}</span>
+        </dd>
+        <dd class="metric__hint">{{ 'product.stats.inventoryValueHint' | translate }}</dd>
+      }
+    </div>
+
+    <div class="metric">
+      <dt class="metric__label">
+        <i class="pi pi-wallet" aria-hidden="true"></i>
+        {{ 'product.stats.inventoryCost' | translate }}
+      </dt>
+      @if (isLoading()) {
+        <dd class="metric__value"><p-skeleton width="6rem" height="1.75rem" /></dd>
+      } @else {
+        <dd class="metric__value" [attr.title]="metrics().costFull">
+          <span aria-hidden="true">{{ metrics().cost }}</span>
+          <span class="sr-only">{{ metrics().costFull }}</span>
+        </dd>
+        <dd class="metric__hint">
+          @if (metrics().grossMargin; as margin) {
+            {{ 'product.stats.grossMargin' | translate: { value: margin } }}
+          } @else {
+            {{ 'product.stats.inventoryCostHint' | translate }}
+          }
+        </dd>
+      }
+    </div>
+  </dl>
+
+  <!-- Filters: toggle buttons that narrow the table below. -->
+  <div
+    class="product-stats__filters"
+    role="group"
+    [attr.aria-label]="'product.stats.filterGroup' | translate"
+  >
+    @for (filter of statusFilters; track filter.status) {
+      @let active = activeStatus() === filter.status;
+      <button
+        type="button"
+        class="status-filter status-filter--{{ filter.tone }}"
+        [class.status-filter--active]="active"
+        [attr.aria-pressed]="active"
+        (click)="toggleStatus(filter.status)"
+      >
+        <span class="status-filter__head">
+          <i class="pi {{ filter.icon }} status-filter__icon" aria-hidden="true"></i>
+          <span class="status-filter__label">{{ filter.labelKey | translate }}</span>
+          @if (active) {
+            <i class="pi pi-filter-fill status-filter__active-mark" aria-hidden="true"></i>
+          }
+        </span>
+        @if (isLoading()) {
+          <p-skeleton width="2.5rem" height="1.75rem" />
+        } @else {
+          <span class="status-filter__count">{{ statusCounts()[filter.status] }}</span>
+        }
+        <span class="status-filter__hint">{{ 'product.stats.productsUnit' | translate }}</span>
+      </button>
+    }
   </div>
-  <div class="stat-card">
-    <span class="stat-card__label">{{
-      'product.stats.inventoryValue' | translate
-    }}</span>
-    <span class="stat-card__value">{{ stats().inventoryValueLabel }}</span>
-  </div>
-  <button
-    type="button"
-    class="stat-card stat-card--clickable stat-card--success"
-    [class.stat-card--active]="activeStatus() === 'inStock'"
-    (click)="toggleStatus('inStock')"
-  >
-    <span class="stat-card__label">{{ 'product.status.inStock' | translate }}</span>
-    <span class="stat-card__value stat-card__value--success">{{
-      stats().inStockCount
-    }}</span>
-  </button>
-  <button
-    type="button"
-    class="stat-card stat-card--clickable stat-card--warn"
-    [class.stat-card--active]="activeStatus() === 'lowStock'"
-    (click)="toggleStatus('lowStock')"
-  >
-    <span class="stat-card__label">{{ 'product.status.lowStock' | translate }}</span>
-    <span class="stat-card__value stat-card__value--warn">{{
-      stats().lowStockCount
-    }}</span>
-  </button>
-  <button
-    type="button"
-    class="stat-card stat-card--clickable stat-card--danger"
-    [class.stat-card--active]="activeStatus() === 'outOfStock'"
-    (click)="toggleStatus('outOfStock')"
-  >
-    <span class="stat-card__label">{{ 'product.status.outOfStock' | translate }}</span>
-    <span class="stat-card__value stat-card__value--danger">{{
-      stats().outOfStockCount
-    }}</span>
-  </button>
-</div>
+</section>

@@ -86,7 +86,8 @@ export class LabelPrintComponent {
     initialValue: [] as PriceList[],
   });
 
-  private readonly selectedProducts = toSignal(this.productFacade.selectedLabelProducts$, {
+  // Full products of the rows ticked in the table (the list rows lack barcodes and prices).
+  private readonly selectedProducts = toSignal(this.productFacade.labelProducts$, {
     initialValue: [] as Product[],
   });
 
@@ -111,6 +112,7 @@ export class LabelPrintComponent {
   );
 
   constructor() {
+    this.productFacade.loadLabelProducts();
     this.labelFacade.loadPrintOptions();
     this.priceListFacade.loadPriceLists();
 

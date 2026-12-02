@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Products.Commands.AddProductPhoto;
 using RoyalStore.Application.Products.Commands.AddProductVariant;
@@ -12,7 +13,9 @@ using RoyalStore.Application.Products.Commands.RemoveProductVariant;
 using RoyalStore.Application.Products.Commands.SetProductCoverPhoto;
 using RoyalStore.Application.Products.Commands.UpdateProductVariant;
 using RoyalStore.Application.Products.Queries.GetProductById;
+using RoyalStore.Application.Common.Pagination;
 using RoyalStore.Application.Products.Queries.GetProducts;
+using RoyalStore.Application.Products.Queries.GetProductsByIds;
 using RoyalStore.Application.Products.Queries.GetProductsSummary;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Const;
@@ -33,6 +36,7 @@ public sealed class ProductEndpoints : IEndpointDefinition
         routes.MapPatch("{id:guid}/enable", Enable);
         routes.MapGet("", GetAll);
         routes.MapGet("summary", GetSummary);
+        routes.MapGet("by-ids", GetByIds);
         routes.MapGet("{id:guid}", GetById);
 
         routes.MapPost("{id:guid}/variants", AddVariant);
@@ -90,11 +94,24 @@ public sealed class ProductEndpoints : IEndpointDefinition
         StockStatus? stockStatus,
         Guid? supplierId,
         string? search,
+        [FromQuery(Name = "cursor")] string? cursor,
+        [FromQuery(Name = "page-size")] int? pageSize,
         IMediator mediator,
         CancellationToken ct)
     {
         var result = await mediator.Send(
-            new GetProductsQuery(isActive, categoryId, stockStatus, supplierId, search), ct);
+            new GetProductsQuery(isActive, categoryId, stockStatus, supplierId, search,
+                new PageRequest(cursor, pageSize)), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>Full products for a selection (label printing): <c>?ids=a&amp;ids=b</c>.</summary>
+    private static async Task<IResult> GetByIds(
+        [FromQuery(Name = "ids")] Guid[] ids,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetProductsByIdsQuery(ids), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

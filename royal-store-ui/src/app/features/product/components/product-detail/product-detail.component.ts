@@ -93,9 +93,7 @@ export class ProductDetailComponent {
       .map(supplier => ({ code: supplier.id, description: supplier.name })),
   );
 
-  constructor() {
-    this.unitMeasureOptionFacade.loadUnitMeasureOptions();
-  }
+  constructor() {}
 
   protected onPhotoFilesChange(files: File[]): void {
     this.photoFiles.set(files);

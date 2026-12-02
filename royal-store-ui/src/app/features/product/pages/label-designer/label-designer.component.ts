@@ -65,7 +65,6 @@ const mm = (): FormControl<number | null> =>
 @Component({
   imports: [
     TranslatePipe,
-    RouterLink,
     ButtonComponent,
     LabelFormatPanelComponent,
     LabelSheetPreviewComponent,
@@ -166,8 +165,9 @@ export class LabelDesignerComponent {
     initialValue: [] as PriceList[],
   });
 
+  // Full products of the rows ticked in the table (the list rows lack barcodes and prices).
   private readonly selectedProducts = toSignal(
-    this.productFacade.selectedLabelProducts$,
+    this.productFacade.labelProducts$,
     {
       initialValue: [] as Product[],
     },
@@ -204,6 +204,7 @@ export class LabelDesignerComponent {
   );
 
   constructor() {
+    this.productFacade.loadLabelProducts();
     this.priceListFacade.loadPriceLists();
     // Drop a configuration left from a previous visit.
     this.labelFacade.clearSelectedConfiguration();

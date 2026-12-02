@@ -37,7 +37,8 @@ public record ProductResponse(
     string? SupplierName,
     IReadOnlyList<ProductPriceResponse> Prices,
     Guid? CostCompositionId,
-    IReadOnlyList<ProductCostItemResponse> CostItems)
+    IReadOnlyList<ProductCostItemResponse> CostItems,
+    DateTimeOffset CreatedAt)
 {
     public static ProductResponse From(Product product) =>
         new(product.Id, product.TenantId, product.CategoryId,
@@ -66,5 +67,6 @@ public record ProductResponse(
             (product.CostComposition?.Items ?? [])
                 .OrderBy(c => c.SortOrder)
                 .Select(ProductCostItemResponse.From)
-                .ToList());
+                .ToList(),
+            product.CreatedAt);
 }

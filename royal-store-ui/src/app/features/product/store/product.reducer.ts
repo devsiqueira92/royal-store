@@ -1,62 +1,95 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Product } from '../interfaces/product.interface';
+import { ProductListItem } from '../interfaces/product-list-item.interface';
+import { GetProductsParams } from '../interfaces/get-products-params.interface';
 import { ProductsSummary } from '../interfaces/products-summary.interface';
 import { ProductActions } from './product.actions';
 import { ServiceActions } from './service.actions';
-export interface ProductState extends EntityState<Product> {
+import {
+  initialPagedListState,
+  pagedList,
+  PagedListState,
+} from '@app/shared/utils/paged-list-state.util';
+import { toProductListItem } from '../utils/product-list-item.util';
+
+export interface ProductState {
+  /** Products list, cursor-paged for infinite scroll (067). */
+  list: PagedListState<ProductListItem, GetProductsParams>;
   selectedProduct: Product | null;
-  selectedLabelProducts: Product[];
+  /** Rows ticked in the products table. */
+  selectedLabelProducts: ProductListItem[];
+  /** Full products for the ticked rows, fetched when a label page opens. */
+  labelProducts: Product[];
+  isLoadingLabelProducts: boolean;
   summary: ProductsSummary | null;
+  /** Product drawer: loading one product or saving it. The list has its own flags. */
   isLoading: boolean;
   error: string | null;
 }
 
-export const productAdapter: EntityAdapter<Product> =
-  createEntityAdapter<Product>({});
+export const initialProductState: ProductState = {
+  list: initialPagedListState<ProductListItem, GetProductsParams>(),
+  selectedProduct: null,
+  selectedLabelProducts: [],
+  labelProducts: [],
+  isLoadingLabelProducts: false,
+  summary: null,
+  isLoading: false,
+  error: null,
+};
 
-export const initialProductState: ProductState = productAdapter.getInitialState(
-  {
-    selectedProduct: null,
-    selectedLabelProducts: [],
-    summary: null,
+/** Applies `change` to the list row of `id`, when it is loaded. */
+function updateListItem(
+  list: ProductState['list'],
+  id: string,
+  change: (item: ProductListItem) => ProductListItem,
+): ProductState['list'] {
+  return list.items.some(item => item.id === id)
+    ? { ...list, items: list.items.map(item => (item.id === id ? change(item) : item)) }
+    : list;
+}
+
+function setActive(state: ProductState, id: string, isActive: boolean): ProductState {
+  return {
+    ...state,
+    list: updateListItem(state.list, id, item => ({ ...item, isActive })),
+    selectedProduct:
+      state.selectedProduct?.id === id
+        ? { ...state.selectedProduct, isActive }
+        : state.selectedProduct,
     isLoading: false,
-    error: null,
-  },
-);
+  };
+}
 
 export const productFeature = createFeature({
   name: 'product',
   reducer: createReducer(
     initialProductState,
 
-    on(ProductActions.loadProducts, (state): ProductState => ({
+    on(ProductActions.loadProducts, (state, { params }): ProductState => ({
       ...state,
-      isLoading: true,
+      list: pagedList.firstPageRequested(state.list, params),
       error: null,
     })),
 
-    on(
-      ProductActions.loadProductsSuccess,
-      (state, { products }): ProductState => {
-        return productAdapter.setAll(products, {
-          ...state,
-          isLoading: false,
-        });
-      },
-    ),
+    on(ProductActions.loadMoreProducts, (state): ProductState => ({
+      ...state,
+      list: pagedList.nextPageRequested(state.list),
+    })),
 
-    on(
-      ProductActions.loadProductsFailure,
-      (state, { error }): ProductState => ({
-        ...state,
-        isLoading: false,
-        error,
-      }),
-    ),
+    on(ProductActions.loadProductsSuccess, (state, { page, append }): ProductState => ({
+      ...state,
+      list: pagedList.pageLoaded(state.list, page, append),
+    })),
+
+    on(ProductActions.loadProductsFailure, (state, { error, append }): ProductState => ({
+      ...state,
+      list: pagedList.pageFailed(state.list, append),
+      error,
+    })),
 
     // Summary is a lightweight counters widget — it doesn't share the list's
-    // isLoading flag, so refetching it never flips the table into a loading
+    // loading flags, so refetching it never flips the table into a loading
     // state.
     on(
       ProductActions.loadProductsSummarySuccess,
@@ -105,15 +138,18 @@ export const productFeature = createFeature({
       }),
     ),
 
+    // The list is sorted by creation, newest first: a new item goes on top.
     on(
       ProductActions.createProductSuccess,
       ServiceActions.createServiceSuccess,
-      (state, { product }): ProductState => {
-        return productAdapter.addOne(product, {
-          ...state,
-          isLoading: false,
-        });
-      },
+      (state, { product }): ProductState => ({
+        ...state,
+        list: {
+          ...state.list,
+          items: [toProductListItem(product), ...state.list.items],
+        },
+        isLoading: false,
+      }),
     ),
 
     on(
@@ -139,21 +175,16 @@ export const productFeature = createFeature({
     on(
       ProductActions.updateProductSuccess,
       ServiceActions.updateServiceSuccess,
-      (state, { product }): ProductState => {
-        const updatedState = productAdapter.updateOne(
-          { id: product.id, changes: product },
-          state,
-        );
-
-        return {
-          ...updatedState,
-          selectedProduct:
-            state.selectedProduct?.id === product.id
-              ? product
-              : state.selectedProduct,
-          isLoading: false,
-        };
-      },
+      (state, { product }): ProductState => ({
+        ...state,
+        // Sorted by creation: an edit keeps the row where it is.
+        list: updateListItem(state.list, product.id, () => toProductListItem(product)),
+        selectedProduct:
+          state.selectedProduct?.id === product.id
+            ? product
+            : state.selectedProduct,
+        isLoading: false,
+      }),
     ),
 
     on(
@@ -166,35 +197,22 @@ export const productFeature = createFeature({
       }),
     ),
 
+    // List rows carry no variant ids: the row is refreshed by the save that
+    // follows (updateProductSuccess).
     on(
       ProductActions.removeProductVariantSuccess,
-      (state, { variantId }): ProductState => {
-        const updatedState = productAdapter.map(
-          p => ({
-            ...p,
-            variants: p.variants
-              ? p.variants.filter(v => v.id !== variantId)
-              : [],
-          }),
-          state,
-        );
-
-        let newSelectedProduct: Product | null = null;
-        if (state.selectedProduct) {
-          newSelectedProduct = {
-            ...state.selectedProduct,
-            variants: state.selectedProduct.variants
-              ? state.selectedProduct.variants.filter(v => v.id !== variantId)
-              : [],
-          };
-        }
-
-        return {
-          ...updatedState,
-          selectedProduct: newSelectedProduct,
-          error: null,
-        };
-      },
+      (state, { variantId }): ProductState => ({
+        ...state,
+        selectedProduct: state.selectedProduct
+          ? {
+              ...state.selectedProduct,
+              variants: (state.selectedProduct.variants ?? []).filter(
+                v => v.id !== variantId,
+              ),
+            }
+          : null,
+        error: null,
+      }),
     ),
 
     on(
@@ -205,33 +223,13 @@ export const productFeature = createFeature({
       }),
     ),
 
-    on(ProductActions.disableProductSuccess, (state, { id }) => {
-      const updatedState = productAdapter.updateOne(
-        { id, changes: { isActive: false } },
-        state,
-      );
-      return {
-        ...updatedState,
-        selectedProduct: state.selectedProduct
-          ? { ...state.selectedProduct, isActive: false }
-          : null,
-        isLoading: false,
-      };
-    }),
+    on(ProductActions.disableProductSuccess, (state, { id }) =>
+      setActive(state, id, false),
+    ),
 
-    on(ProductActions.enableProductSuccess, (state, { id }) => {
-      const updatedState = productAdapter.updateOne(
-        { id, changes: { isActive: true } },
-        state,
-      );
-      return {
-        ...updatedState,
-        selectedProduct: state.selectedProduct
-          ? { ...state.selectedProduct, isActive: true }
-          : null,
-        isLoading: false,
-      };
-    }),
+    on(ProductActions.enableProductSuccess, (state, { id }) =>
+      setActive(state, id, true),
+    ),
 
     on(
       ProductActions.disableProductFailure,
@@ -261,6 +259,31 @@ export const productFeature = createFeature({
       (state): ProductState => ({
         ...state,
         selectedLabelProducts: [],
+        labelProducts: [],
+      }),
+    ),
+
+    on(ProductActions.loadLabelProducts, (state): ProductState => ({
+      ...state,
+      isLoadingLabelProducts: true,
+    })),
+
+    on(
+      ProductActions.loadLabelProductsSuccess,
+      (state, { products }): ProductState => ({
+        ...state,
+        labelProducts: products,
+        isLoadingLabelProducts: false,
+      }),
+    ),
+
+    on(
+      ProductActions.loadLabelProductsFailure,
+      (state, { error }): ProductState => ({
+        ...state,
+        labelProducts: [],
+        isLoadingLabelProducts: false,
+        error,
       }),
     ),
   ),

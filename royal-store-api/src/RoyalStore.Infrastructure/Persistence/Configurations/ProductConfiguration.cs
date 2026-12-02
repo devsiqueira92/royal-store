@@ -131,6 +131,9 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasIndex(p => new { p.TenantId, p.Sku }).IsUnique();
 
+        // Products list keyset: ORDER BY "CreatedAt" DESC, "Id" DESC within a store.
+        builder.HasIndex(p => new { p.TenantId, p.CreatedAt, p.Id });
+
         // Persistence-only normalized search columns (accent- and punctuation-insensitive).
         // Populated by the fn_normalize_search_text function created in the InitialCreate migration.
         builder.Property<string>("NormalizedName")

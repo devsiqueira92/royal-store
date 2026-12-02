@@ -699,6 +699,8 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasIndex("TenantId", "Sku")
                         .IsUnique();
 
+                    b.HasIndex("TenantId", "CreatedAt", "Id");
+
                     b.ToTable("Products", (string)null);
                 });
 

@@ -1,4 +1,5 @@
 using RoyalStore.Application.Products.DTOs;
+using RoyalStore.Application.Products.Queries.GetProducts;
 using RoyalStore.Domain.Catalog;
 
 namespace RoyalStore.Application.Abstractions.Data;
@@ -24,9 +25,16 @@ public interface IProductRepository
     /// store, other than <paramref name="excludeProductId"/>'s own variants.</summary>
     Task<IReadOnlyList<SkuOwner>> FindVariantSkuOwnersAsync(
         IReadOnlyCollection<string> skus, Guid? excludeProductId, CancellationToken ct = default);
-    Task<IReadOnlyList<Product>> GetAllAsync(
-        bool? isActive, Guid? categoryId, StockStatus? stockStatus, Guid? supplierId,
-        string? normalizedSearchTerm, CancellationToken ct = default);
+    /// <summary>
+    /// One page of the products list, newest first (CreatedAt, then Id, both descending),
+    /// strictly after <paramref name="after"/>
+    /// (null → first page). Read-only projection: no entity is loaded.
+    /// </summary>
+    Task<IReadOnlyList<ProductListItemResponse>> GetPageAsync(
+        ProductsListFilter filter, ProductsListCursor? after, int take, CancellationToken ct = default);
+
+    /// <summary>Full, read-only products for <paramref name="ids"/>; ids not found are left out.</summary>
+    Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
     Task<ProductsSummary> GetSummaryAsync(Guid? categoryId, Guid? supplierId, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
     Task<IReadOnlyList<Product>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default);

@@ -7,6 +7,12 @@ import { CreateProductRequest } from '../interfaces/create-product-request.inter
 import { UpdateProductRequest } from '../interfaces/update-product-request.interface';
 import { GetProductsParams } from '../interfaces/get-products-params.interface';
 import { STOCK_STATUS_API_VALUE } from '../interfaces/product.interface';
+import { ProductListItem } from '../interfaces/product-list-item.interface';
+import {
+  CursorPage,
+  CursorPageParams,
+} from '@app/shared/interfaces/cursor-page.interface';
+import { withCursorPageParams } from '@app/shared/utils/cursor-page-params.util';
 import {
   GetProductsSummaryParams,
   ProductsSummary,
@@ -39,8 +45,12 @@ export class ProductService {
     return this.http.patch<void>(`${this.apiUrl}/${id}/enable`, {});
   }
 
-  getAll(params?: GetProductsParams): Observable<Product[]> {
-    let httpParams = new HttpParams();
+  /** One page of the products list, alphabetical; `page` absent → first page. */
+  getAll(
+    params?: GetProductsParams,
+    page?: CursorPageParams,
+  ): Observable<CursorPage<ProductListItem>> {
+    let httpParams = withCursorPageParams(new HttpParams(), page);
     if (params?.isActive !== undefined) {
       httpParams = httpParams.set('isActive', params.isActive);
     }
@@ -60,7 +70,18 @@ export class ProductService {
       httpParams = httpParams.set('search', params.search);
     }
 
-    return this.http.get<Product[]>(this.apiUrl, { params: httpParams });
+    return this.http.get<CursorPage<ProductListItem>>(this.apiUrl, {
+      params: httpParams,
+    });
+  }
+
+  /** Full products for a selection (label printing); the API takes at most 100 ids per call. */
+  getByIds(ids: string[]): Observable<Product[]> {
+    let httpParams = new HttpParams();
+    for (const id of ids) {
+      httpParams = httpParams.append('ids', id);
+    }
+    return this.http.get<Product[]>(`${this.apiUrl}/by-ids`, { params: httpParams });
   }
 
   getSummary(params?: GetProductsSummaryParams): Observable<ProductsSummary> {

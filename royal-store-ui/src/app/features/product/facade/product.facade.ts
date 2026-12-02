@@ -12,13 +12,20 @@ import { Product, StockStatus } from '../interfaces/product.interface';
 import { ProductActions } from '../store/product.actions';
 import {
   selectAllProducts,
+  selectIsLoadingProducts,
+  selectIsLoadingMoreProducts,
+  selectProductsHasMore,
+  selectProductsLoadMoreFailed,
   selectSelectedProduct,
   selectSelectedLabelProducts,
+  selectLabelProducts,
+  selectIsLoadingLabelProducts,
   selectSummary,
   selectIsLoading,
   selectError,
   productVariants,
 } from '../store/product.selectors';
+import { ProductListItem } from '../interfaces/product-list-item.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -27,9 +34,18 @@ export class ProductFacade {
   private store = inject(Store);
   private readonly actions$ = inject(Actions);
 
+  /** Rows of the products list loaded so far (cursor-paged). */
   products$ = this.store.select(selectAllProducts);
+  isLoadingProducts$ = this.store.select(selectIsLoadingProducts);
+  isLoadingMoreProducts$ = this.store.select(selectIsLoadingMoreProducts);
+  productsHasMore$ = this.store.select(selectProductsHasMore);
+  productsLoadMoreFailed$ = this.store.select(selectProductsLoadMoreFailed);
   selectedProduct$ = this.store.select(selectSelectedProduct);
+  /** Rows ticked in the table. */
   selectedLabelProducts$ = this.store.select(selectSelectedLabelProducts);
+  /** Full products of the ticked rows; filled by `loadLabelProducts()`. */
+  labelProducts$ = this.store.select(selectLabelProducts);
+  isLoadingLabelProducts$ = this.store.select(selectIsLoadingLabelProducts);
   summary$ = this.store.select(selectSummary);
   productVariants$ = this.store.select(productVariants);
   isLoading$ = this.store.select(selectIsLoading);
@@ -119,8 +135,14 @@ export class ProductFacade {
     );
   }
 
+  /** (Re)starts the products list with these filters: first page. */
   loadProducts(params?: GetProductsParams): void {
     this.store.dispatch(ProductActions.loadProducts({ params }));
+  }
+
+  /** Next page of the products list; ignored while loading or when there is none. */
+  loadMoreProducts(): void {
+    this.store.dispatch(ProductActions.loadMoreProducts());
   }
 
   loadProductsSummary(params?: GetProductsSummaryParams): void {
@@ -155,11 +177,16 @@ export class ProductFacade {
     this.store.dispatch(ProductActions.clearSelectedProduct());
   }
 
-  setSelectedLabelProducts(products: Product[]): void {
+  setSelectedLabelProducts(products: ProductListItem[]): void {
     this.store.dispatch(ProductActions.setSelectedLabelProducts({ products }));
   }
 
   clearSelectedLabelProducts(): void {
     this.store.dispatch(ProductActions.clearSelectedLabelProducts());
+  }
+
+  /** Fetches the full products of the ticked rows for the label pages. */
+  loadLabelProducts(): void {
+    this.store.dispatch(ProductActions.loadLabelProducts());
   }
 }

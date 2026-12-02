@@ -1,23 +1,43 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Product } from '../../interfaces/product.interface';
+import { ProductListItem } from '../../interfaces/product-list-item.interface';
+import { InfiniteScrollDirective } from '@app/shared/directives/infinite-scroll.directive';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { ProductFacade } from '../../facade/product.facade';
 import { ProductFormComponent } from '../product-form/product-form.component';
-import { getStockDisplayStatus } from '../../utils/product-stock-status.util';
-import { defaultSalePrice } from '../../utils/product-price-form.util';
+import {
+  getStockBreakdown,
+  getStockDisplayStatus,
+  StockDisplayStatus,
+} from '../../utils/product-stock-status.util';
 
 const DEFAULT_CATEGORY_COLOR = 'var(--p-surface-400)';
 
+/** Icon per status: the tag never tells the status by color alone. */
+const STATUS_ICON: Record<StockDisplayStatus, string> = {
+  inStock: 'pi pi-check-circle',
+  lowStock: 'pi pi-exclamation-triangle',
+  partialStock: 'pi pi-minus-circle',
+  outOfStock: 'pi pi-times-circle',
+  untracked: 'pi pi-minus',
+};
+
 @Component({
   selector: 'app-products-table',
-  imports: [TableModule, ButtonModule, TagModule, CurrencyPipe, TranslatePipe, SwitchComponent],
+  imports: [
+    TableModule,
+    ButtonModule,
+    CurrencyPipe,
+    DatePipe,
+    TranslatePipe,
+    SwitchComponent,
+    InfiniteScrollDirective,
+  ],
   templateUrl: './products-table.component.html',
   styleUrl: './products-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,23 +47,41 @@ export class ProductsTableComponent {
   private readonly detailsSidebarService = inject(DetailsSidebarService);
 
   protected readonly products = toSignal(this.productFacade.products$, {
-    initialValue: [],
+    initialValue: [] as ProductListItem[],
   });
-  protected readonly loading = toSignal(this.productFacade.isLoading$, {
+  protected readonly loading = toSignal(this.productFacade.isLoadingProducts$, {
+    initialValue: false,
+  });
+  protected readonly loadingMore = toSignal(this.productFacade.isLoadingMoreProducts$, {
+    initialValue: false,
+  });
+  protected readonly hasMore = toSignal(this.productFacade.productsHasMore$, {
+    initialValue: false,
+  });
+  protected readonly loadMoreFailed = toSignal(this.productFacade.productsLoadMoreFailed$, {
     initialValue: false,
   });
   protected readonly selectedProducts = toSignal(
     this.productFacade.selectedLabelProducts$,
-    { initialValue: [] as Product[] },
+    { initialValue: [] as ProductListItem[] },
+  );
+
+  /** The sentinel stays quiet while a page is loading, after a failure (retry button) and at the end. */
+  protected readonly infiniteScrollDisabled = computed(
+    () => !this.hasMore() || this.loading() || this.loadingMore() || this.loadMoreFailed(),
   );
 
   protected readonly defaultCategoryColor = DEFAULT_CATEGORY_COLOR;
 
-  protected onSelectionChange(products: Product[]): void {
+  protected loadMore(): void {
+    this.productFacade.loadMoreProducts();
+  }
+
+  protected onSelectionChange(products: ProductListItem[]): void {
     this.productFacade.setSelectedLabelProducts(products);
   }
 
-  protected editProduct(product: Product): void {
+  protected editProduct(product: ProductListItem): void {
     this.productFacade.loadProduct(product.id);
     this.detailsSidebarService.openDrawer(ProductFormComponent, {
       title: 'product.form.edit',
@@ -51,7 +89,7 @@ export class ProductsTableComponent {
     });
   }
 
-  protected updateStatus(product: Product): void {
+  protected updateStatus(product: ProductListItem): void {
     if (product.isActive) {
       this.productFacade.disableProduct(product.id);
     } else {
@@ -60,7 +98,7 @@ export class ProductsTableComponent {
   }
 
   /** Null when the product doesn't control stock: its stored quantities mean nothing. */
-  protected getTotalStock(product: Product): number | null {
+  protected getTotalStock(product: ProductListItem): number | null {
     if (!product.stockTrack) {
       return null;
     }
@@ -71,17 +109,10 @@ export class ProductsTableComponent {
     );
   }
 
-  /** The product's price on the default list: variants have no price of their own. */
-  protected getPriceRange(
-    product: Product,
-  ): { min: number; max: number } | null {
-    const price = defaultSalePrice(product);
-    return price === null ? null : { min: price, max: price };
-  }
-
-  protected getVariantSummary(product: Product): string {
+  /** A single variant shows the product SKU; several show how many there are. */
+  protected getVariantSummary(product: ProductListItem): string {
     if (product.variants.length === 1) {
-      return product.variants[0].sku ?? '';
+      return product.sku;
     }
 
     return product.variants.length > 0
@@ -89,20 +120,33 @@ export class ProductsTableComponent {
       : '';
   }
 
-  protected getStatusSeverity(product: Product): 'success' | 'warn' | 'danger' | 'secondary' {
-    switch (getStockDisplayStatus(product)) {
-      case 'untracked':
-        return 'secondary';
-      case 'outOfStock':
-        return 'danger';
-      case 'lowStock':
-        return 'warn';
-      default:
-        return 'success';
-    }
+  protected getStatus(product: ProductListItem): StockDisplayStatus {
+    return getStockDisplayStatus(product);
   }
 
-  protected getStatusLabelKey(product: Product): string {
-    return `product.status.${getStockDisplayStatus(product)}`;
+  protected getStatusIcon(status: StockDisplayStatus): string {
+    return STATUS_ICON[status];
+  }
+
+  /**
+   * Which variants explain the status, for products with several: "2 of 4 sold out" or
+   * "1 of 3 below minimum". Null when there is nothing to add to the tag.
+   */
+  protected getStatusDetail(
+    product: ProductListItem,
+    status: StockDisplayStatus,
+  ): { key: string; params: Record<string, number> } | null {
+    if (product.variants.length < 2) {
+      return null;
+    }
+
+    const { total, soldOut, low } = getStockBreakdown(product);
+    if (status === 'partialStock') {
+      return { key: 'product.status.detail.soldOut', params: { count: soldOut, total } };
+    }
+    if (status === 'lowStock') {
+      return { key: 'product.status.detail.low', params: { count: low, total } };
+    }
+    return null;
   }
 }

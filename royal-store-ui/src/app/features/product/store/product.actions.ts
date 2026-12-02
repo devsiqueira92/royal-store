@@ -1,5 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { Product } from '../interfaces/product.interface';
+import { ProductListItem } from '../interfaces/product-list-item.interface';
+import { CursorPage } from '@app/shared/interfaces/cursor-page.interface';
 import { CreateProductRequest } from '../interfaces/create-product-request.interface';
 import { UpdateProductRequest } from '../interfaces/update-product-request.interface';
 import { GetProductsParams } from '../interfaces/get-products-params.interface';
@@ -11,9 +13,15 @@ import {
 export const ProductActions = createActionGroup({
   source: 'Product',
   events: {
+    // Cursor-paged list (067): Load Products (re)starts it with these filters, Load More Products
+    // appends the next page.
     'Load Products': props<{ params?: GetProductsParams }>(),
-    'Load Products Success': props<{ products: Product[] }>(),
-    'Load Products Failure': props<{ error: string }>(),
+    'Load More Products': emptyProps(),
+    'Load Products Success': props<{
+      page: CursorPage<ProductListItem>;
+      append: boolean;
+    }>(),
+    'Load Products Failure': props<{ error: string; append: boolean }>(),
     'Load Products Summary': props<{ params?: GetProductsSummaryParams }>(),
     'Load Products Summary Success': props<{ summary: ProductsSummary }>(),
     'Load Products Summary Failure': props<{ error: string }>(),
@@ -45,7 +53,11 @@ export const ProductActions = createActionGroup({
     'Remove Product Variant Success': props<{ variantId: string }>(),
     'Remove Product Variant Failure': props<{ error: string }>(),
     'Clear Selected Product': emptyProps(),
-    'Set Selected Label Products': props<{ products: Product[] }>(),
+    'Set Selected Label Products': props<{ products: ProductListItem[] }>(),
     'Clear Selected Label Products': emptyProps(),
+    // The label pages need full products (barcodes, every price list): fetched by id on entry.
+    'Load Label Products': emptyProps(),
+    'Load Label Products Success': props<{ products: Product[] }>(),
+    'Load Label Products Failure': props<{ error: string }>(),
   },
 });

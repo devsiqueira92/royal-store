@@ -1,26 +1,103 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concat, concatMap, from, map, of, switchMap } from 'rxjs';
+import { Store } from '@ngrx/store';
+import {
+  catchError,
+  concat,
+  concatMap,
+  filter,
+  forkJoin,
+  from,
+  map,
+  of,
+  switchMap,
+  withLatestFrom,
+} from 'rxjs';
+import { selectList, selectSelectedLabelProducts } from './product.selectors';
 import { ProductService } from '../services/product.service';
 import { ProductActions } from './product.actions';
 
+/**
+ * First page and next pages of the products list (067). One stream with switchMap: a restart (new
+ * filters) cancels a next page still in flight, so no page of the old filters is ever appended.
+ * The reducer has already run, so the slice read here holds the new filters / the pending cursor.
+ */
 export const loadProducts = createEffect(
-  (actions$ = inject(Actions), productService = inject(ProductService)) => {
+  (
+    actions$ = inject(Actions),
+    store = inject(Store),
+    productService = inject(ProductService),
+  ) => {
     return actions$.pipe(
-      ofType(ProductActions.loadProducts),
-      switchMap(({ params }) =>
-        productService.getAll(params).pipe(
-          map(products => ProductActions.loadProductsSuccess({ products })),
+      ofType(ProductActions.loadProducts, ProductActions.loadMoreProducts),
+      withLatestFrom(store.select(selectList)),
+      // A next page needs a pending cursor; the reducer leaves isLoadingMore false otherwise.
+      filter(
+        ([action, list]) =>
+          action.type === ProductActions.loadProducts.type || list.isLoadingMore,
+      ),
+      switchMap(([action, list]) => {
+        const append = action.type === ProductActions.loadMoreProducts.type;
+        const page = append ? { cursor: list.nextCursor ?? undefined } : undefined;
+        return productService.getAll(list.params, page).pipe(
+          map(result => ProductActions.loadProductsSuccess({ page: result, append })),
           catchError((error: HttpErrorResponse) =>
             of(
               ProductActions.loadProductsFailure({
                 error: error.error?.message ?? 'error.unknowError',
+                append,
               }),
             ),
           ),
-        ),
-      ),
+        );
+      }),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+/** The API takes at most this many ids per `by-ids` call. */
+const BY_IDS_CHUNK = 100;
+
+/** Full products for the rows ticked in the table, in the order they were ticked. */
+export const loadLabelProducts = createEffect(
+  (
+    actions$ = inject(Actions),
+    store = inject(Store),
+    productService = inject(ProductService),
+  ) => {
+    return actions$.pipe(
+      ofType(ProductActions.loadLabelProducts),
+      withLatestFrom(store.select(selectSelectedLabelProducts)),
+      switchMap(([, selected]) => {
+        const ids = selected.map(product => product.id);
+        if (ids.length === 0) {
+          return of(ProductActions.loadLabelProductsSuccess({ products: [] }));
+        }
+
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += BY_IDS_CHUNK) {
+          chunks.push(ids.slice(i, i + BY_IDS_CHUNK));
+        }
+
+        return forkJoin(chunks.map(chunk => productService.getByIds(chunk))).pipe(
+          map(pages => {
+            const byId = new Map(pages.flat().map(product => [product.id, product]));
+            const products = ids.flatMap(id => byId.get(id) ?? []);
+            return ProductActions.loadLabelProductsSuccess({ products });
+          }),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              ProductActions.loadLabelProductsFailure({
+                error: error.error?.message ?? 'error.unknowError',
+              }),
+            ),
+          ),
+        );
+      }),
     );
   },
   {

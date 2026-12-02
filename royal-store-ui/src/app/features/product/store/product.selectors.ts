@@ -1,26 +1,34 @@
 import { createSelector } from '@ngrx/store';
-import { productAdapter, productFeature } from './product.reducer';
+import { productFeature } from './product.reducer';
 
 export const {
   selectProductState,
+  selectList,
   selectSelectedProduct,
   selectSelectedLabelProducts,
+  selectLabelProducts,
+  selectIsLoadingLabelProducts,
   selectSummary,
   selectIsLoading,
   selectError,
 } = productFeature;
 
-const { selectAll, selectEntities, selectTotal } =
-  productAdapter.getSelectors();
-
-export const selectAllProducts = createSelector(
-  selectProductState,
-  selectAll, // O adapter se encarrega de transformar o dicionário (entities) de volta em um Array[]
+export const selectAllProducts = createSelector(selectList, list => list.items);
+export const selectIsLoadingProducts = createSelector(
+  selectList,
+  list => list.isLoading,
 );
-
-export const selectProductEntities = createSelector(
-  selectProductState,
-  selectEntities, // Retorna um dicionário { id1: {...}, id2: {...} } ótimo para buscas rápidas
+export const selectIsLoadingMoreProducts = createSelector(
+  selectList,
+  list => list.isLoadingMore,
+);
+export const selectProductsHasMore = createSelector(
+  selectList,
+  list => list.hasMore,
+);
+export const selectProductsLoadMoreFailed = createSelector(
+  selectList,
+  list => list.loadMoreFailed,
 );
 
 export const productVariants = createSelector(

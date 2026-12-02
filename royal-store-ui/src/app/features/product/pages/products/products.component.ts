@@ -15,6 +15,7 @@ import { ProductFormComponent } from '../../components/product-form/product-form
 import { ProductStatsComponent } from '../../components/product-stats/product-stats.component';
 import { ProductFiltersComponent } from '../../components/product-filters/product-filters.component';
 import { ProductsTableComponent } from '../../components/products-table/products-table.component';
+import { UnitMeasureOptionFacade } from '@app/core/unit-measure-option/facade/unit-measure-option.facade';
 
 @Component({
   imports: [
@@ -30,25 +31,30 @@ import { ProductsTableComponent } from '../../components/products-table/products
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsComponent implements OnInit {
-  private productFacade = inject(ProductFacade);
+  private readonly productFacade = inject(ProductFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly unitMeasureOptionFacade = inject(UnitMeasureOptionFacade);
 
-  private readonly products = toSignal(this.productFacade.products$, {
-    initialValue: [],
+  // The list is paged: counts come from the summary, not from the rows loaded so far.
+  private readonly summary = toSignal(this.productFacade.summary$, {
+    initialValue: null,
   });
   protected readonly selectedProducts = toSignal(
     this.productFacade.selectedLabelProducts$,
     { initialValue: [] },
   );
 
-  protected readonly totalProducts = computed(() => this.products().length);
+  protected readonly totalProducts = computed(
+    () => this.summary()?.result ?? 0,
+  );
   protected readonly categoriesCount = computed(
-    () => new Set(this.products().map(product => product.categoryId)).size,
+    () => this.summary()?.categoryCount ?? 0,
   );
 
   ngOnInit(): void {
     this.productFacade.loadProducts();
     this.productFacade.loadProductsSummary();
+    this.unitMeasureOptionFacade.loadUnitMeasureOptions();
   }
 
   protected createProduct() {

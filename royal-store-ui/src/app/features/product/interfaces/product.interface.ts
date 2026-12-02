@@ -7,13 +7,14 @@ export interface ProductCategoryOption {
   color?: string;
 }
 
-export type StockStatus = 'inStock' | 'lowStock' | 'outOfStock';
+export type StockStatus = 'inStock' | 'lowStock' | 'partialStock' | 'outOfStock';
 
 /** Maps the UI's StockStatus to the backend StockStatus enum (API/RoyalStore.Domain/Catalog/StockStatus.cs). */
 export const STOCK_STATUS_API_VALUE: Record<StockStatus, number> = {
   inStock: 0,
   lowStock: 1,
   outOfStock: 2,
+  partialStock: 3,
 };
 
 export interface SelectOption<T> {
@@ -60,6 +61,8 @@ export interface Product {
   prices?: ProductPrice[];
   /** Linked cost composition; its `totalValue` is part of `baseCostPrice`. */
   costCompositionId?: string | null;
+  /** ISO timestamp of creation. */
+  createdAt?: string;
 
   // Fiscal
   taxProfileTemplateId?: string;

@@ -1,16 +1,17 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { catchError, finalize, map, of, Subject, switchMap } from 'rxjs';
+import { catchError, debounceTime, finalize, map, of, Subject, switchMap, tap } from 'rxjs';
 import { IbptTaxService } from '@app/core/ibpt-tax/services/ibpt-tax.service';
 import { ExpenseRecurrenceService } from '@app/features/expense/services/expense-recurrence.service';
 import { Product } from '@app/features/product/interfaces/product.interface';
+import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
 import { ProductService } from '@app/features/product/services/product.service';
 import { PricingResultComponent } from '../../components/pricing-result/pricing-result.component';
 import { defaultSalePrice } from '@app/features/product/utils/product-price-form.util';
@@ -58,6 +59,9 @@ const readSettings = (): PricingSettings => {
 
 const digitsOf = (code: string): string => code.replace(/\D/g, '');
 
+/** Products offered per search: the list is paged, so the picker searches the API instead of loading it all. */
+const PRODUCT_OPTIONS_PAGE_SIZE = 50;
+
 type ImportStatus = 'idle' | 'loading' | 'empty' | 'failed';
 type TaxSource = 'manual' | 'product' | 'notFound';
 
@@ -95,19 +99,44 @@ export class PriceCalculatorComponent {
   private readonly initial = readSettings();
   private readonly taxLookup$ = new Subject<Product | null>();
 
+  private readonly productPick$ = new Subject<string | null>();
+
+  /** Text typed in the picker's filter; each change searches the API (debounced). */
+  protected readonly productSearch = signal('');
   protected readonly isLoadingProducts = signal(true);
-  protected readonly products = toSignal(
-    this.productService.getAll({ isActive: true }).pipe(
-      catchError(() => of([] as Product[])),
-      finalize(() => this.isLoadingProducts.set(false)),
+  private readonly searchResults = toSignal(
+    toObservable(this.productSearch).pipe(
+      debounceTime(300),
+      tap(() => this.isLoadingProducts.set(true)),
+      switchMap((term) =>
+        this.productService
+          .getAll(
+            { isActive: true, search: term.trim() || undefined },
+            { pageSize: PRODUCT_OPTIONS_PAGE_SIZE },
+          )
+          .pipe(
+            map((page) => page.items),
+            catchError(() => of([] as ProductListItem[])),
+            finalize(() => this.isLoadingProducts.set(false)),
+          ),
+      ),
     ),
-    { initialValue: [] as Product[] },
+    { initialValue: [] as ProductListItem[] },
   );
 
+  /** The picked option stays listed after a new search, so the select keeps showing its label. */
+  private readonly selectedOption = signal<ProductListItem | null>(null);
+  protected readonly products = computed(() => {
+    const results = this.searchResults();
+    const selected = this.selectedOption();
+    return selected && !results.some((product) => product.id === selected.id)
+      ? [selected, ...results]
+      : results;
+  });
+
   protected readonly selectedProductId = signal<string | null>(null);
-  protected readonly selectedProduct = computed(
-    () => this.products().find((product) => product.id === this.selectedProductId()) ?? null,
-  );
+  /** Full product (cost, NCM/NBS, prices), fetched once picked. */
+  protected readonly selectedProduct = signal<Product | null>(null);
   /** The selected product's price on the default list — its current sale price. */
   protected readonly selectedProductPrice = computed(() => defaultSalePrice(this.selectedProduct()));
 
@@ -155,6 +184,24 @@ export class PriceCalculatorComponent {
   );
 
   constructor() {
+    // switchMap: picking another product cancels the previous fetch.
+    this.productPick$
+      .pipe(
+        switchMap((id) =>
+          id
+            ? this.productService.getById(id).pipe(catchError(() => of<Product | null>(null)))
+            : of<Product | null>(null),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((product) => {
+        this.selectedProduct.set(product);
+        if (product) {
+          this.cost.set(product.baseCostPrice ?? null);
+        }
+        this.taxLookup$.next(product);
+      });
+
     this.taxLookup$
       .pipe(
         switchMap((product) => {
@@ -211,13 +258,8 @@ export class PriceCalculatorComponent {
 
   protected onProductChange(productId: string | null): void {
     this.selectedProductId.set(productId);
-
-    const product = this.selectedProduct();
-    if (product) {
-      this.cost.set(product.baseCostPrice ?? null);
-    }
-
-    this.taxLookup$.next(product);
+    this.selectedOption.set(this.products().find((product) => product.id === productId) ?? null);
+    this.productPick$.next(productId);
   }
 
   protected onTaxRateChange(rate: number | null): void {

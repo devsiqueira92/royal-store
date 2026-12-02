@@ -142,10 +142,24 @@
     "subtitle": "{{count}} items across {{categories}} categories",
     "newProduct": "New product",
     "empty": "No products found.",
+    "list": {
+      "loadingMore": "Loading more products...",
+      "loadMoreFailed": "Could not load more products.",
+      "retry": "Try again",
+      "endOfList": "All products are loaded."
+    },
     "edit": "Edit product",
     "stats": {
-      "totalProducts": "Total products",
       "inventoryValue": "Inventory value",
+      "inventoryCost": "Inventory cost",
+      "summaryLabel": "Inventory summary",
+      "unitsInStock": "Units in stock",
+      "productCount": "{{count}} products in the catalog",
+      "inventoryValueHint": "At sale price",
+      "inventoryCostHint": "At cost price",
+      "grossMargin": "{{value}} gross margin",
+      "filterGroup": "Filter products by stock status",
+      "productsUnit": "products",
       "lowStock": "Low stock",
       "outOfStock": "Out of stock"
     },
@@ -161,6 +175,11 @@
     },
     "status": {
       "title": "Status",
+      "partialStock": "Partially sold out",
+      "detail": {
+        "soldOut": "{{count}} of {{total}} variants sold out",
+        "low": "{{count}} of {{total}} below minimum"
+      },
       "inStock": "In stock",
       "lowStock": "Low stock",
       "outOfStock": "Out of stock",
@@ -174,6 +193,7 @@
       "price": "Price",
       "stockQuantity": "Stock",
       "status": "Status",
+      "createdAt": "Created at",
       "isActive": "Active"
     },
     "priceLists": {
@@ -357,7 +377,7 @@
         "size": "Label size",
         "columns": "Columns",
         "status": "Status",
-        "updatedAt": "Updated at"
+        "createdAt": "Created at"
       },
       "active": "Active",
       "inactive": "Inactive",

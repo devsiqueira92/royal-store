@@ -17,6 +17,7 @@
             [options]="products()"
             [ngModel]="selectedProductId()"
             (ngModelChange)="onProductChange($event)"
+            (onFilter)="productSearch.set($event.filter ?? '')"
             optionLabel="name"
             optionValue="id"
             filterBy="name,sku"

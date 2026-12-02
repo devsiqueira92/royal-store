@@ -48,7 +48,6 @@ interface PriceListFormControls {
     AsyncPipe,
     ReactiveFormsModule,
     TranslatePipe,
-    PaymentMethodTypePipe,
     ButtonModule,
     SelectModule,
     InputNumberModule,
@@ -59,7 +58,6 @@ interface PriceListFormControls {
     ButtonComponent,
     SelectFieldComponent,
     InputNumberFieldComponent,
-    ToggleFieldComponent,
   ],
   templateUrl: './price-list-form.component.html',
   styleUrl: './price-list-form.component.scss',
@@ -104,7 +102,9 @@ export class PriceListFormComponent {
     this.paymentFacade.loadPaymentMethods();
 
     // Closed only once the API accepted the change; on failure the drawer stays open with the input.
-    this.facade.saved$.pipe(takeUntilDestroyed()).subscribe(() => this.onClose());
+    this.facade.saved$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.onClose());
   }
 
   protected onClose(): void {

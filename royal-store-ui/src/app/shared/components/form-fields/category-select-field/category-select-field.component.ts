@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { ReactiveFormsModule, UntypedFormGroup, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import {
+  ReactiveFormsModule,
+  UntypedFormGroup,
+  Validators,
+} from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
@@ -62,10 +72,6 @@ export class CategorySelectFieldComponent {
 
   onSelect = output<SelectChangeEvent>();
   Validators = Validators;
-
-  constructor() {
-    this.categoryFacade.loadCategories();
-  }
 
   openCategoryModal() {
     this.dialogService.open(CreateCategoryComponent, {

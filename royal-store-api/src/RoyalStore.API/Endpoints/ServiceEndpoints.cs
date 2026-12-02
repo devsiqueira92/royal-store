@@ -1,5 +1,7 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
+using RoyalStore.Application.Common.Pagination;
 using RoyalStore.Application.Products.Commands.DisableProduct;
 using RoyalStore.Application.Products.DTOs;
 using RoyalStore.Application.Products.Queries.GetProductById;
@@ -59,11 +61,15 @@ public sealed class ServiceEndpoints : IEndpointDefinition
     private static async Task<IResult> GetAll(
         bool? isActive,
         Guid? categoryId,
+        [FromQuery(Name = "cursor")] string? cursor,
+        [FromQuery(Name = "page-size")] int? pageSize,
         IMediator mediator,
         CancellationToken ct)
     {
-        var result = await mediator.Send(new GetProductsQuery(isActive, categoryId), ct);
-        return result.ToHttpResult(r => TypedResults.Ok(FilterServices(r)));
+        var result = await mediator.Send(
+            new GetProductsQuery(isActive, categoryId, Page: new PageRequest(cursor, pageSize), Type: ItemType.Service),
+            ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 
     private static async Task<IResult> GetById(Guid id, IMediator mediator, CancellationToken ct)
@@ -74,6 +80,4 @@ public sealed class ServiceEndpoints : IEndpointDefinition
             : Results.NotFound());
     }
 
-    private static IReadOnlyList<ProductResponse> FilterServices(IReadOnlyList<ProductResponse> products) =>
-        products.Where(p => p.Type == (int)ItemType.Service).ToList();
 }

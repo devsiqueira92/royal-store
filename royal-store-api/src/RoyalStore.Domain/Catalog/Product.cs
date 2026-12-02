@@ -906,11 +906,12 @@ public sealed class Product : Entity, IAuditableEntity
 
     /// <summary>
     /// Classifies this product's stock health from its variants. A product that doesn't track
-    /// stock, or has no variants, is always <see cref="StockStatus.InStock"/>. Otherwise it takes
-    /// the most critical status across all variants (<see cref="StockStatus.OutOfStock"/> beats
-    /// <see cref="StockStatus.LowStock"/> beats <see cref="StockStatus.InStock"/>); a variant with a
-    /// null <see cref="ProductVariant.StockQuantity"/> is untracked and never makes the product
-    /// low/out of stock. This is the source-of-truth rule for the <c>stockStatus</c> query filter
+    /// stock, or has no variants, is always <see cref="StockStatus.InStock"/>. Otherwise, by
+    /// priority: every variant sold out → <see cref="StockStatus.OutOfStock"/>; some sold out →
+    /// <see cref="StockStatus.PartialStock"/>; some at or below the minimum →
+    /// <see cref="StockStatus.LowStock"/>; else <see cref="StockStatus.InStock"/>. A variant with a
+    /// null <see cref="ProductVariant.StockQuantity"/> is untracked: never sold out nor low, so it
+    /// keeps the product sellable. This is the source-of-truth rule for the <c>stockStatus</c> query filter
     /// on <c>GET /api/products</c>, which must express the same logic as an EF-translatable LINQ
     /// predicate in <c>ProductRepository.GetAllAsync</c> instead of calling this method, because EF
     /// Core cannot translate an arbitrary method call into SQL. Keep both in sync.
@@ -920,8 +921,12 @@ public sealed class Product : Entity, IAuditableEntity
         if (!StockTrack || Variants.Count == 0)
             return StockStatus.InStock;
 
-        if (Variants.Any(v => v.StockQuantity is <= 0))
+        var soldOut = Variants.Count(v => v.StockQuantity is <= 0);
+        if (soldOut == Variants.Count)
             return StockStatus.OutOfStock;
+
+        if (soldOut > 0)
+            return StockStatus.PartialStock;
 
         if (Variants.Any(v => v.StockQuantity.HasValue && v.MinStockQuantity.HasValue
             && v.StockQuantity.Value <= v.MinStockQuantity.Value))
