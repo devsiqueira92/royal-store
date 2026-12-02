@@ -2,8 +2,7 @@
  * Presentation models for the public landing page.
  *
  * Every user-facing string lives in `assets/i18n/*.json`; the models below carry
- * only translation KEYS plus structural/visual metadata. That keeps the landing
- * copy translatable (pt/en) without pushing text into component code.
+ * only translation KEYS plus structural/visual metadata.
  */
 
 /** Smooth-scroll anchor in the fixed navbar. `id` doubles as the section's DOM id. */
@@ -12,61 +11,53 @@ export interface LandingNavLink {
   readonly labelKey: string;
 }
 
-/** Social-proof number shown in the band under the hero. */
-export interface LandingStat {
-  readonly id: string;
-  readonly icon: string;
-  readonly valueKey: string;
-  readonly labelKey: string;
-}
-
-/** Span of a bento card on the 4-column desktop grid. */
-export type LandingFeatureSpan = 'hero' | 'wide' | 'normal';
-
 export interface LandingFeature {
   readonly id: string;
   readonly icon: string;
-  readonly span: LandingFeatureSpan;
   readonly titleKey: string;
   readonly descriptionKey: string;
-  /** Optional pill rendered above the title (e.g. "Mais usado"). */
-  readonly tagKey?: string;
-  /** Bullet list, only rendered for the hero card. */
-  readonly bulletKeys?: readonly string[];
+  /** Sold separately from the base subscription. */
+  readonly addon: boolean;
 }
 
-/** Which simulated product screen the dashboard mockup renders. */
-export type MockupVariant = 'overview' | 'pos' | 'inventory' | 'finance';
+/** One animated walkthrough in the "how it works" section. */
+export type LandingUsageVariant = 'pos' | 'dashboard';
 
-/** One tab of the "inside the system" section. */
-export interface LandingShowcaseTab {
+export interface LandingUsage {
   readonly id: string;
-  readonly icon: string;
-  readonly variant: MockupVariant;
-  readonly labelKey: string;
+  readonly variant: LandingUsageVariant;
   readonly titleKey: string;
-  readonly descriptionKey: string;
-  /** Alt text for the simulated screen shown in this tab. */
-  readonly mockupAltKey: string;
-  readonly bulletKeys: readonly string[];
+  readonly altKey: string;
+  readonly stepKeys: readonly string[];
 }
 
 export type BillingCycle = 'monthly' | 'annual';
 
-export interface LandingPlan {
+/** Modular pricing: one base subscription plus optional add-ons. */
+export interface LandingPricing {
+  /** Base subscription, per month, on the monthly cycle. */
+  readonly monthlyPrice: number;
+  /** Months charged for a 12-month annual subscription. */
+  readonly annualMonthsCharged: number;
+  readonly includedKeys: readonly string[];
+  readonly addons: readonly LandingAddon[];
+}
+
+export interface LandingAddon {
   readonly id: string;
+  readonly icon: string;
   readonly nameKey: string;
   readonly descriptionKey: string;
-  /** `null` renders the "custom pricing" treatment instead of a number. */
+  /** Monthly price; `null` while it is not announced yet. */
   readonly monthlyPrice: number | null;
-  /** Per-month price when billed annually. */
-  readonly annualPrice: number | null;
-  readonly featureKeys: readonly string[];
-  readonly ctaKey: string;
-  /** The recommended plan: visually promoted, one per pricing table. */
-  readonly highlighted: boolean;
-  /** Route the plan CTA sends the visitor to. */
-  readonly ctaRoute: readonly string[];
+}
+
+/** Prices already formatted for the active language. */
+export interface LandingPriceView {
+  readonly amount: string;
+  readonly periodKey: string;
+  /** Per-month equivalent, only on the annual cycle. */
+  readonly monthlyEquivalent: string | null;
 }
 
 export interface LandingFaq {
@@ -78,7 +69,7 @@ export interface LandingFaq {
 export interface LandingFooterLink {
   readonly id: string;
   readonly labelKey: string;
-  /** In-app route; external/anchor links use `anchor` instead. */
+  /** In-app route; in-page links use `anchor` instead. */
   readonly route?: readonly string[];
   readonly anchor?: string;
 }

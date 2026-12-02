@@ -1,35 +1,21 @@
-<section class="final" id="cta-final" tabindex="-1">
-  <div class="final__inner" appRevealOnScroll>
-    <div class="final__card">
-      <span class="final__grain" aria-hidden="true"></span>
+<section class="ls-section final" id="cta-final" tabindex="-1">
+  <div class="ls-container">
+    <div class="final__card ls-glass" appRevealOnScroll>
+      <img class="final__mark final__mark--light" src="assets/icons/symbol-color.svg" alt="" width="64" height="64" />
+      <img class="final__mark final__mark--dark" src="assets/icons/symbol-reversed.svg" alt="" width="64" height="64" />
 
       <h2 class="final__title">{{ 'landing.finalCta.title' | translate }}</h2>
       <p class="final__subtitle">{{ 'landing.finalCta.subtitle' | translate }}</p>
 
       <div class="final__actions">
-        <a class="final__cta" routerLink="/auth/register" pRipple>
+        <a class="ls-btn ls-btn--primary" routerLink="/auth/register">
           {{ 'landing.finalCta.cta' | translate }}
           <i class="pi pi-arrow-right" aria-hidden="true"></i>
         </a>
-        <button type="button" class="final__secondary" (click)="viewPlans.emit()">
+        <button type="button" class="ls-btn ls-btn--glass" (click)="viewPricing.emit()">
           {{ 'landing.finalCta.secondary' | translate }}
         </button>
       </div>
-
-      <ul class="final__notes">
-        <li>
-          <i class="pi pi-check" aria-hidden="true"></i>
-          {{ 'landing.finalCta.note1' | translate }}
-        </li>
-        <li>
-          <i class="pi pi-check" aria-hidden="true"></i>
-          {{ 'landing.finalCta.note2' | translate }}
-        </li>
-        <li>
-          <i class="pi pi-check" aria-hidden="true"></i>
-          {{ 'landing.finalCta.note3' | translate }}
-        </li>
-      </ul>
     </div>
   </div>
 </section>

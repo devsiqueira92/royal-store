@@ -3,240 +3,118 @@ import {
   LandingFeature,
   LandingFooterColumn,
   LandingNavLink,
-  LandingPlan,
-  LandingShowcaseTab,
-  LandingStat,
+  LandingPricing,
+  LandingUsage,
 } from '../models/landing.model';
 
 /** Section ids used for both the DOM anchors and the navbar links. */
 export const LANDING_SECTION_IDS = {
   features: 'funcionalidades',
-  showcase: 'como-funciona',
-  pricing: 'planos',
-  faq: 'faq',
+  usage: 'como-funciona',
+  pricing: 'preco',
+  faq: 'duvidas',
 } as const;
 
 export const LANDING_NAV_LINKS: readonly LandingNavLink[] = [
   { id: LANDING_SECTION_IDS.features, labelKey: 'landing.nav.features' },
-  { id: LANDING_SECTION_IDS.showcase, labelKey: 'landing.nav.howItWorks' },
+  { id: LANDING_SECTION_IDS.usage, labelKey: 'landing.nav.howItWorks' },
   { id: LANDING_SECTION_IDS.pricing, labelKey: 'landing.nav.pricing' },
   { id: LANDING_SECTION_IDS.faq, labelKey: 'landing.nav.faq' },
 ];
 
-export const LANDING_STATS: readonly LandingStat[] = [
-  {
-    id: 'stores',
-    icon: 'pi pi-shop',
-    valueKey: 'landing.stats.stores.value',
-    labelKey: 'landing.stats.stores.label',
-  },
-  {
-    id: 'uptime',
-    icon: 'pi pi-shield',
-    valueKey: 'landing.stats.uptime.value',
-    labelKey: 'landing.stats.uptime.label',
-  },
-  {
-    id: 'hours',
-    icon: 'pi pi-clock',
-    valueKey: 'landing.stats.hours.value',
-    labelKey: 'landing.stats.hours.label',
-  },
-  {
-    id: 'rating',
-    icon: 'pi pi-star-fill',
-    valueKey: 'landing.stats.rating.value',
-    labelKey: 'landing.stats.rating.label',
-  },
-];
+const feature = (id: string, icon: string, addon = false): LandingFeature => ({
+  id,
+  icon,
+  addon,
+  titleKey: `landing.features.${id}.title`,
+  descriptionKey: `landing.features.${id}.description`,
+});
 
 export const LANDING_FEATURES: readonly LandingFeature[] = [
-  {
-    id: 'pos',
-    icon: 'pi pi-barcode',
-    span: 'hero',
-    tagKey: 'landing.features.pos.tag',
-    titleKey: 'landing.features.pos.title',
-    descriptionKey: 'landing.features.pos.description',
-    bulletKeys: [
-      'landing.features.pos.bullets.b1',
-      'landing.features.pos.bullets.b2',
-      'landing.features.pos.bullets.b3',
-    ],
-  },
-  {
-    id: 'inventory',
-    icon: 'pi pi-box',
-    span: 'wide',
-    titleKey: 'landing.features.inventory.title',
-    descriptionKey: 'landing.features.inventory.description',
-  },
-  {
-    id: 'finance',
-    icon: 'pi pi-chart-line',
-    span: 'normal',
-    titleKey: 'landing.features.finance.title',
-    descriptionKey: 'landing.features.finance.description',
-  },
-  {
-    id: 'invoice',
-    icon: 'pi pi-file-check',
-    span: 'normal',
-    titleKey: 'landing.features.invoice.title',
-    descriptionKey: 'landing.features.invoice.description',
-  },
-  {
-    id: 'loyalty',
-    icon: 'pi pi-users',
-    span: 'wide',
-    titleKey: 'landing.features.loyalty.title',
-    descriptionKey: 'landing.features.loyalty.description',
-  },
-  {
-    id: 'cashShift',
-    icon: 'pi pi-wallet',
-    span: 'wide',
-    titleKey: 'landing.features.cashShift.title',
-    descriptionKey: 'landing.features.cashShift.description',
-  },
+  feature('pos', 'pi pi-shopping-cart'),
+  feature('cashShift', 'pi pi-wallet'),
+  feature('inventory', 'pi pi-box'),
+  feature('dashboard', 'pi pi-chart-bar'),
+  feature('customers', 'pi pi-users'),
+  feature('team', 'pi pi-shield'),
+  feature('loyalty', 'pi pi-star', true),
+  feature('pricingTools', 'pi pi-calculator', true),
+  feature('labels', 'pi pi-tags', true),
 ];
 
-export const LANDING_SHOWCASE_TABS: readonly LandingShowcaseTab[] = [
+export const LANDING_USAGES: readonly LandingUsage[] = [
   {
     id: 'pos',
-    icon: 'pi pi-barcode',
     variant: 'pos',
-    labelKey: 'landing.showcase.pos.label',
-    titleKey: 'landing.showcase.pos.title',
-    descriptionKey: 'landing.showcase.pos.description',
-    mockupAltKey: 'landing.showcase.pos.mockupAlt',
-    bulletKeys: [
-      'landing.showcase.pos.bullets.b1',
-      'landing.showcase.pos.bullets.b2',
-      'landing.showcase.pos.bullets.b3',
-    ],
+    titleKey: 'landing.usage.pos.title',
+    altKey: 'landing.usage.pos.alt',
+    stepKeys: ['landing.usage.pos.s1', 'landing.usage.pos.s2', 'landing.usage.pos.s3'],
   },
   {
-    id: 'inventory',
-    icon: 'pi pi-box',
-    variant: 'inventory',
-    labelKey: 'landing.showcase.inventory.label',
-    titleKey: 'landing.showcase.inventory.title',
-    descriptionKey: 'landing.showcase.inventory.description',
-    mockupAltKey: 'landing.showcase.inventory.mockupAlt',
-    bulletKeys: [
-      'landing.showcase.inventory.bullets.b1',
-      'landing.showcase.inventory.bullets.b2',
-      'landing.showcase.inventory.bullets.b3',
-    ],
-  },
-  {
-    id: 'finance',
-    icon: 'pi pi-chart-bar',
-    variant: 'finance',
-    labelKey: 'landing.showcase.finance.label',
-    titleKey: 'landing.showcase.finance.title',
-    descriptionKey: 'landing.showcase.finance.description',
-    mockupAltKey: 'landing.showcase.finance.mockupAlt',
-    bulletKeys: [
-      'landing.showcase.finance.bullets.b1',
-      'landing.showcase.finance.bullets.b2',
-      'landing.showcase.finance.bullets.b3',
+    id: 'dashboard',
+    variant: 'dashboard',
+    titleKey: 'landing.usage.dashboard.title',
+    altKey: 'landing.usage.dashboard.alt',
+    stepKeys: [
+      'landing.usage.dashboard.s1',
+      'landing.usage.dashboard.s2',
+      'landing.usage.dashboard.s3',
     ],
   },
 ];
 
-export const LANDING_PLANS: readonly LandingPlan[] = [
-  {
-    id: 'essential',
-    nameKey: 'landing.pricing.essential.name',
-    descriptionKey: 'landing.pricing.essential.description',
-    monthlyPrice: 79,
-    annualPrice: 63,
-    featureKeys: [
-      'landing.pricing.essential.features.f1',
-      'landing.pricing.essential.features.f2',
-      'landing.pricing.essential.features.f3',
-      'landing.pricing.essential.features.f4',
-      'landing.pricing.essential.features.f5',
-    ],
-    ctaKey: 'landing.pricing.essential.cta',
-    highlighted: false,
-    ctaRoute: ['/auth/register'],
-  },
-  {
-    id: 'professional',
-    nameKey: 'landing.pricing.professional.name',
-    descriptionKey: 'landing.pricing.professional.description',
-    monthlyPrice: 149,
-    annualPrice: 119,
-    featureKeys: [
-      'landing.pricing.professional.features.f1',
-      'landing.pricing.professional.features.f2',
-      'landing.pricing.professional.features.f3',
-      'landing.pricing.professional.features.f4',
-      'landing.pricing.professional.features.f5',
-      'landing.pricing.professional.features.f6',
-    ],
-    ctaKey: 'landing.pricing.professional.cta',
-    highlighted: true,
-    ctaRoute: ['/auth/register'],
-  },
-  {
-    id: 'enterprise',
-    nameKey: 'landing.pricing.enterprise.name',
-    descriptionKey: 'landing.pricing.enterprise.description',
-    monthlyPrice: null,
-    annualPrice: null,
-    featureKeys: [
-      'landing.pricing.enterprise.features.f1',
-      'landing.pricing.enterprise.features.f2',
-      'landing.pricing.enterprise.features.f3',
-      'landing.pricing.enterprise.features.f4',
-      'landing.pricing.enterprise.features.f5',
-    ],
-    ctaKey: 'landing.pricing.enterprise.cta',
-    highlighted: false,
-    ctaRoute: ['/auth/register'],
-  },
-];
+/**
+ * Modular pricing. Base price is fixed for now; add-on prices are announced at
+ * launch (`null` renders "price at launch").
+ */
+export const LANDING_PRICING: LandingPricing = {
+  monthlyPrice: 119,
+  annualMonthsCharged: 10,
+  includedKeys: [
+    'landing.pricing.included.pos',
+    'landing.pricing.included.cashShift',
+    'landing.pricing.included.inventory',
+    'landing.pricing.included.dashboard',
+    'landing.pricing.included.customers',
+    'landing.pricing.included.team',
+  ],
+  addons: [
+    {
+      id: 'loyalty',
+      icon: 'pi pi-star',
+      nameKey: 'landing.features.loyalty.title',
+      descriptionKey: 'landing.pricing.addons.loyalty',
+      monthlyPrice: null,
+    },
+    {
+      id: 'pricingTools',
+      icon: 'pi pi-calculator',
+      nameKey: 'landing.features.pricingTools.title',
+      descriptionKey: 'landing.pricing.addons.pricingTools',
+      monthlyPrice: null,
+    },
+    {
+      id: 'labels',
+      icon: 'pi pi-tags',
+      nameKey: 'landing.features.labels.title',
+      descriptionKey: 'landing.pricing.addons.labels',
+      monthlyPrice: null,
+    },
+  ],
+};
+
+const faq = (id: string): LandingFaq => ({
+  id,
+  questionKey: `landing.faq.${id}.question`,
+  answerKey: `landing.faq.${id}.answer`,
+});
 
 export const LANDING_FAQS: readonly LandingFaq[] = [
-  {
-    id: 'migration',
-    questionKey: 'landing.faq.migration.question',
-    answerKey: 'landing.faq.migration.answer',
-  },
-  {
-    id: 'trial',
-    questionKey: 'landing.faq.trial.question',
-    answerKey: 'landing.faq.trial.answer',
-  },
-  {
-    id: 'cancel',
-    questionKey: 'landing.faq.cancel.question',
-    answerKey: 'landing.faq.cancel.answer',
-  },
-  {
-    id: 'support',
-    questionKey: 'landing.faq.support.question',
-    answerKey: 'landing.faq.support.answer',
-  },
-  {
-    id: 'hardware',
-    questionKey: 'landing.faq.hardware.question',
-    answerKey: 'landing.faq.hardware.answer',
-  },
-  {
-    id: 'offline',
-    questionKey: 'landing.faq.offline.question',
-    answerKey: 'landing.faq.offline.answer',
-  },
-  {
-    id: 'invoice',
-    questionKey: 'landing.faq.invoice.question',
-    answerKey: 'landing.faq.invoice.answer',
-  },
+  faq('launch'),
+  faq('modular'),
+  faq('annual'),
+  faq('install'),
+  faq('data'),
 ];
 
 export const LANDING_FOOTER_COLUMNS: readonly LandingFooterColumn[] = [
@@ -246,41 +124,20 @@ export const LANDING_FOOTER_COLUMNS: readonly LandingFooterColumn[] = [
     links: [
       {
         id: 'features',
-        labelKey: 'landing.footer.product.features',
+        labelKey: 'landing.nav.features',
         anchor: LANDING_SECTION_IDS.features,
       },
-      {
-        id: 'showcase',
-        labelKey: 'landing.footer.product.showcase',
-        anchor: LANDING_SECTION_IDS.showcase,
-      },
-      {
-        id: 'pricing',
-        labelKey: 'landing.footer.product.pricing',
-        anchor: LANDING_SECTION_IDS.pricing,
-      },
-      { id: 'login', labelKey: 'landing.footer.product.login', route: ['/auth/login'] },
+      { id: 'usage', labelKey: 'landing.nav.howItWorks', anchor: LANDING_SECTION_IDS.usage },
+      { id: 'pricing', labelKey: 'landing.nav.pricing', anchor: LANDING_SECTION_IDS.pricing },
     ],
   },
   {
-    id: 'resources',
-    titleKey: 'landing.footer.resources.title',
+    id: 'account',
+    titleKey: 'landing.footer.account.title',
     links: [
-      { id: 'faq', labelKey: 'landing.footer.resources.faq', anchor: LANDING_SECTION_IDS.faq },
-      {
-        id: 'migration',
-        labelKey: 'landing.footer.resources.migration',
-        anchor: LANDING_SECTION_IDS.faq,
-      },
-      { id: 'register', labelKey: 'landing.footer.resources.register', route: ['/auth/register'] },
-    ],
-  },
-  {
-    id: 'company',
-    titleKey: 'landing.footer.company.title',
-    links: [
-      { id: 'about', labelKey: 'landing.footer.company.about', anchor: 'hero' },
-      { id: 'contact', labelKey: 'landing.footer.company.contact', anchor: 'cta-final' },
+      { id: 'register', labelKey: 'landing.nav.cta', route: ['/auth/register'] },
+      { id: 'login', labelKey: 'landing.nav.login', route: ['/auth/login'] },
+      { id: 'faq', labelKey: 'landing.nav.faq', anchor: LANDING_SECTION_IDS.faq },
     ],
   },
 ];

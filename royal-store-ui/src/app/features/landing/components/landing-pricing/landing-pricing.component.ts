@@ -1,33 +1,36 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RippleModule } from 'primeng/ripple';
-import { BillingCycle, LandingPlan } from '../../models/landing.model';
+import { BillingCycle, LandingPriceView, LandingPricing } from '../../models/landing.model';
 import { RevealOnScrollDirective } from '../../directives/reveal-on-scroll.directive';
+import { LandingSectionHeadComponent } from '../landing-section-head/landing-section-head.component';
+import { formatBrl } from '../../utils/landing-price.util';
 
 /**
- * Pricing table with a monthly/annual switch.
- *
- * The switch is a two-button group with `aria-pressed`, not a styled div: it
- * keeps a native control, a visible label per option and real keyboard
- * operation, and it announces which cycle is active instead of relying on the
- * highlight alone.
+ * Modular pricing: one base subscription card plus the add-on list.
+ * The cycle switch is a two-button group with `aria-pressed`.
  */
 @Component({
   selector: 'app-landing-pricing',
-  imports: [RouterLink, TranslatePipe, RippleModule, RevealOnScrollDirective],
+  imports: [RouterLink, TranslatePipe, RevealOnScrollDirective, LandingSectionHeadComponent],
   templateUrl: './landing-pricing.component.html',
   styleUrl: './landing-pricing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingPricingComponent {
   readonly sectionId = input.required<string>();
-  readonly plans = input.required<readonly LandingPlan[]>();
+  readonly pricing = input.required<LandingPricing>();
   readonly billingCycle = input.required<BillingCycle>();
+  /** Base price for the selected cycle, already formatted. */
+  readonly price = input.required<LandingPriceView>();
+  readonly lang = input.required<string>();
 
   readonly billingCycleChange = output<BillingCycle>();
 
-  protected priceOf(plan: LandingPlan): number | null {
-    return this.billingCycle() === 'annual' ? plan.annualPrice : plan.monthlyPrice;
-  }
+  protected readonly addons = computed(() =>
+    this.pricing().addons.map(addon => ({
+      ...addon,
+      priceText: addon.monthlyPrice === null ? null : formatBrl(addon.monthlyPrice, this.lang()),
+    })),
+  );
 }

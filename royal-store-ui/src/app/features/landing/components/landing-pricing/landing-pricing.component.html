@@ -1,19 +1,17 @@
-<section class="pricing" [id]="sectionId()" tabindex="-1">
-  <div class="pricing__inner">
-    <header class="pricing__head" appRevealOnScroll>
-      <span class="pricing__eyebrow">{{ 'landing.pricing.eyebrow' | translate }}</span>
-      <h2 class="pricing__title">{{ 'landing.pricing.title' | translate }}</h2>
-      <p class="pricing__subtitle">{{ 'landing.pricing.subtitle' | translate }}</p>
+<section class="ls-section" [id]="sectionId()" tabindex="-1">
+  <div class="ls-container">
+    <app-landing-section-head
+      eyebrowKey="landing.pricing.eyebrow"
+      titleKey="landing.pricing.title"
+      subtitleKey="landing.pricing.subtitle"
+    />
 
-      <div
-        class="pricing__toggle"
-        role="group"
-        [attr.aria-label]="'landing.pricing.cycleLabel' | translate"
-      >
+    <div class="toggle-wrap">
+      <div class="toggle ls-glass" role="group" [attr.aria-label]="'landing.pricing.cycleLabel' | translate">
         <button
           type="button"
-          class="pricing__toggle-btn"
-          [class.pricing__toggle-btn--active]="billingCycle() === 'monthly'"
+          class="toggle__btn"
+          [class.toggle__btn--on]="billingCycle() === 'monthly'"
           [attr.aria-pressed]="billingCycle() === 'monthly'"
           (click)="billingCycleChange.emit('monthly')"
         >
@@ -21,80 +19,82 @@
         </button>
         <button
           type="button"
-          class="pricing__toggle-btn"
-          [class.pricing__toggle-btn--active]="billingCycle() === 'annual'"
+          class="toggle__btn"
+          [class.toggle__btn--on]="billingCycle() === 'annual'"
           [attr.aria-pressed]="billingCycle() === 'annual'"
           (click)="billingCycleChange.emit('annual')"
         >
           {{ 'landing.pricing.annual' | translate }}
-          <span class="pricing__toggle-badge">{{
-            'landing.pricing.annualSaving' | translate
-          }}</span>
+          <span class="toggle__badge">{{ 'landing.pricing.annualBadge' | translate }}</span>
         </button>
       </div>
-    </header>
-
-    <div class="pricing__grid">
-      @for (plan of plans(); track plan.id; let i = $index) {
-        <article
-          class="plan"
-          [class.plan--highlighted]="plan.highlighted"
-          appRevealOnScroll
-          [revealDelay]="i * 80"
-        >
-          @if (plan.highlighted) {
-            <span class="plan__ribbon">{{ 'landing.pricing.mostPopular' | translate }}</span>
-          }
-
-          <h3 class="plan__name">{{ plan.nameKey | translate }}</h3>
-          <p class="plan__description">{{ plan.descriptionKey | translate }}</p>
-
-          <div class="plan__price">
-            @if (priceOf(plan) !== null) {
-              <span class="plan__currency">{{ 'landing.pricing.currency' | translate }}</span>
-              <span class="plan__amount">{{ priceOf(plan) }}</span>
-              <span class="plan__period">{{ 'landing.pricing.perMonth' | translate }}</span>
-            } @else {
-              <span class="plan__amount plan__amount--custom">
-                {{ 'landing.pricing.custom' | translate }}
-              </span>
-            }
-          </div>
-
-          <span class="plan__billing-note">
-            @if (priceOf(plan) === null) {
-              {{ 'landing.pricing.customNote' | translate }}
-            } @else if (billingCycle() === 'annual') {
-              {{ 'landing.pricing.billedAnnually' | translate }}
-            } @else {
-              {{ 'landing.pricing.billedMonthly' | translate }}
-            }
-          </span>
-
-          <a
-            class="plan__cta"
-            [class.plan__cta--primary]="plan.highlighted"
-            [routerLink]="plan.ctaRoute"
-            pRipple
-          >
-            {{ plan.ctaKey | translate }}
-          </a>
-
-          <ul class="plan__features">
-            @for (feature of plan.featureKeys; track feature) {
-              <li>
-                <i class="pi pi-check" aria-hidden="true"></i>
-                {{ feature | translate }}
-              </li>
-            }
-          </ul>
-        </article>
-      }
     </div>
 
-    <p class="pricing__guarantee">
-      <i class="pi pi-shield" aria-hidden="true"></i>
-      {{ 'landing.pricing.guarantee' | translate }}
-    </p>
+    <div class="pricing">
+      <article class="plan ls-glass" appRevealOnScroll>
+        <div class="plan__head">
+          <img class="plan__mark plan__mark--light" src="assets/icons/symbol-color.svg" alt="" width="44" height="44" />
+          <img class="plan__mark plan__mark--dark" src="assets/icons/symbol-reversed.svg" alt="" width="44" height="44" />
+          <div>
+            <h3 class="plan__name">{{ 'landing.pricing.planName' | translate }}</h3>
+            <p class="plan__description">{{ 'landing.pricing.planDescription' | translate }}</p>
+          </div>
+        </div>
+
+        <p class="plan__price" aria-live="polite">
+          <span class="plan__amount">{{ price().amount }}</span>
+          <span class="plan__period">{{ price().periodKey | translate }}</span>
+        </p>
+        <p class="plan__note">
+          @if (price().monthlyEquivalent; as monthly) {
+            {{ 'landing.pricing.annualNote' | translate: { price: monthly } }}
+          } @else {
+            {{ 'landing.pricing.monthlyNote' | translate }}
+          }
+        </p>
+
+        <a class="ls-btn ls-btn--primary plan__cta" routerLink="/auth/register">
+          {{ 'landing.pricing.cta' | translate }}
+          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </a>
+
+        <h4 class="plan__included-title">{{ 'landing.pricing.includedTitle' | translate }}</h4>
+        <ul class="plan__included">
+          @for (item of pricing().includedKeys; track item) {
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ item | translate }}
+            </li>
+          }
+        </ul>
+      </article>
+
+      <aside class="addons ls-glass" appRevealOnScroll [revealDelay]="90">
+        <h3 class="addons__title">
+          <i class="pi pi-plus-circle" aria-hidden="true"></i>
+          {{ 'landing.pricing.addonsTitle' | translate }}
+        </h3>
+        <p class="addons__subtitle">{{ 'landing.pricing.addonsSubtitle' | translate }}</p>
+
+        <ul class="addons__list">
+          @for (addon of addons(); track addon.id) {
+            <li class="addon">
+              <span class="addon__icon" aria-hidden="true"><i [class]="addon.icon"></i></span>
+              <span class="addon__body">
+                <strong class="addon__name">{{ addon.nameKey | translate }}</strong>
+                <span class="addon__description">{{ addon.descriptionKey | translate }}</span>
+              </span>
+              <span class="addon__price">
+                @if (addon.priceText; as priceText) {
+                  {{ 'landing.pricing.addonPerMonth' | translate: { price: priceText } }}
+                } @else {
+                  {{ 'landing.pricing.addonPending' | translate }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </aside>
+    </div>
   </div>
 </section>

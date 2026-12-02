@@ -1,16 +1,20 @@
 <header class="nav" [class.nav--scrolled]="scrolled()">
-  <div class="nav__inner">
-    <a class="nav__brand" routerLink="/" [attr.aria-label]="'landing.nav.home' | translate">
-      <span class="nav__mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" focusable="false">
-          <rect x="1.5" y="1.5" width="29" height="29" rx="9" class="nav__mark-bg" />
-          <path
-            d="M10 21.5V13c0-2.2 1.8-4 4-4h4.5c2.2 0 4 1.8 4 4s-1.8 4-4 4H14l8.5 4.5"
-            class="nav__mark-glyph"
-          />
-        </svg>
-      </span>
-      <span class="nav__brand-text"> Axius<span class="nav__brand-text-accent">Store</span> </span>
+  <div class="nav__bar ls-glass">
+    <a class="nav__brand" routerLink="/homepage" [attr.aria-label]="'landing.nav.home' | translate">
+      <img
+        class="nav__logo nav__logo--light"
+        src="assets/icons/horizontal-color.svg"
+        alt=""
+        width="113"
+        height="30"
+      />
+      <img
+        class="nav__logo nav__logo--dark"
+        src="assets/icons/horizontal-reversed.svg"
+        alt=""
+        width="113"
+        height="30"
+      />
     </a>
 
     <nav class="nav__links" [attr.aria-label]="'landing.nav.primary' | translate">
@@ -33,18 +37,15 @@
 
     <div class="nav__actions">
       <a class="nav__login" routerLink="/auth/login">{{ 'landing.nav.login' | translate }}</a>
-      <a class="nav__cta" routerLink="/auth/register" pRipple>
-        {{ 'landing.nav.trial' | translate }}
-        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      <a class="ls-btn ls-btn--primary nav__cta" routerLink="/auth/register">
+        {{ 'landing.nav.cta' | translate }}
       </a>
     </div>
 
     <button
       type="button"
       class="nav__burger"
-      [attr.aria-label]="
-        (menuOpen() ? 'landing.nav.closeMenu' : 'landing.nav.openMenu') | translate
-      "
+      [attr.aria-label]="(menuOpen() ? 'landing.nav.closeMenu' : 'landing.nav.openMenu') | translate"
       [attr.aria-expanded]="menuOpen()"
       aria-controls="landing-mobile-menu"
       (click)="toggleMenu()"
@@ -54,7 +55,7 @@
   </div>
 
   @if (menuOpen()) {
-    <div class="nav__mobile" id="landing-mobile-menu">
+    <div class="nav__mobile ls-glass" id="landing-mobile-menu">
       <ul>
         @for (link of links(); track link.id) {
           <li>
@@ -67,11 +68,11 @@
       </ul>
 
       <div class="nav__mobile-actions">
-        <a class="nav__login nav__login--block" routerLink="/auth/login">
+        <a class="ls-btn ls-btn--glass" routerLink="/auth/login">
           {{ 'landing.nav.login' | translate }}
         </a>
-        <a class="nav__cta nav__cta--block" routerLink="/auth/register">
-          {{ 'landing.nav.trial' | translate }}
+        <a class="ls-btn ls-btn--primary" routerLink="/auth/register">
+          {{ 'landing.nav.cta' | translate }}
         </a>
       </div>
     </div>

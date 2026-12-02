@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RippleModule } from 'primeng/ripple';
 import { RevealOnScrollDirective } from '../../directives/reveal-on-scroll.directive';
 
-/** Closing conversion block: one strong CTA plus a low-commitment alternative. */
+/** Closing call to action before the footer. */
 @Component({
   selector: 'app-landing-final-cta',
-  imports: [RouterLink, TranslatePipe, RippleModule, RevealOnScrollDirective],
+  imports: [RouterLink, TranslatePipe, RevealOnScrollDirective],
   templateUrl: './landing-final-cta.component.html',
   styleUrl: './landing-final-cta.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingFinalCtaComponent {
-  readonly viewPlans = output<void>();
+  /** Asks the page to scroll to the pricing section. */
+  readonly viewPricing = output<void>();
 }

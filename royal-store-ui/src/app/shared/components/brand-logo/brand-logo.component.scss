@@ -1,0 +1,36 @@
+/* Brand colours (assets/animated/geometry.mjs `C`): Obsidiana + Esmeralda Profunda,
+   reversed scheme on dark: Menta + Esmeralda. */
+:host {
+  --brand-ink: #101820;
+  --brand-accent: #059669;
+
+  display: inline-flex;
+  align-items: stretch;
+  height: 2rem;
+  color: var(--brand-ink);
+}
+
+:host-context(.app-dark) {
+  --brand-ink: #ecfdf5;
+  --brand-accent: #34d399;
+}
+
+.brand-logo__mark {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  --brand-roof: var(--brand-accent);
+}
+
+.brand-logo__word {
+  display: block;
+  height: 100%;
+}
+
+.brand-logo__bold {
+  fill: var(--brand-ink);
+}
+
+.brand-logo__light {
+  fill: var(--brand-accent);
+}

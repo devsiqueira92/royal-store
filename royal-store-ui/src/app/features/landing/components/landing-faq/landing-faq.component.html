@@ -1,12 +1,12 @@
-<section class="faq" [id]="sectionId()" tabindex="-1">
-  <div class="faq__inner">
-    <header class="faq__head" appRevealOnScroll>
-      <span class="faq__eyebrow">{{ 'landing.faq.eyebrow' | translate }}</span>
-      <h2 class="faq__title">{{ 'landing.faq.title' | translate }}</h2>
-      <p class="faq__subtitle">{{ 'landing.faq.subtitle' | translate }}</p>
-    </header>
+<section class="ls-section" [id]="sectionId()" tabindex="-1">
+  <div class="ls-container">
+    <app-landing-section-head
+      eyebrowKey="landing.faq.eyebrow"
+      titleKey="landing.faq.title"
+      subtitleKey="landing.faq.subtitle"
+    />
 
-    <div class="faq__list" appRevealOnScroll [revealDelay]="60">
+    <div class="faq ls-glass" appRevealOnScroll>
       <p-accordion [value]="faqs()[0].id">
         @for (faq of faqs(); track faq.id) {
           <p-accordion-panel [value]="faq.id">
@@ -14,7 +14,7 @@
               <span class="faq__question">{{ faq.questionKey | translate }}</span>
             </p-accordion-header>
             <p-accordion-content>
-              <p class="faq__answer">{{ faq.answerKey | translate }}</p>
+              <p class="faq__answer">{{ faq.answerKey | translate: { price: basePrice() } }}</p>
             </p-accordion-content>
           </p-accordion-panel>
         }

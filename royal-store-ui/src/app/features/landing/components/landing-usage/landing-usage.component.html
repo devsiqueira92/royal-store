@@ -1,0 +1,38 @@
+<section class="ls-section" [id]="sectionId()" tabindex="-1">
+  <div class="ls-container">
+    <app-landing-section-head
+      eyebrowKey="landing.usage.eyebrow"
+      titleKey="landing.usage.title"
+      subtitleKey="landing.usage.subtitle"
+    />
+
+    <div class="usage">
+      @for (usage of usages(); track usage.id; let odd = $odd) {
+        <article class="usage__row" [class.usage__row--flip]="odd" appRevealOnScroll>
+          <div class="usage__text">
+            <h3 class="usage__title">{{ usage.titleKey | translate }}</h3>
+            <ol class="usage__steps">
+              @for (step of usage.stepKeys; track step; let n = $index) {
+                <li>
+                  <span class="usage__num" aria-hidden="true">{{ n + 1 }}</span>
+                  {{ step | translate }}
+                </li>
+              }
+            </ol>
+          </div>
+
+          <div class="usage__frame ls-glass">
+            @switch (usage.variant) {
+              @case ('pos') {
+                <app-pos-usage-animation [lang]="lang()" [label]="usage.altKey | translate" />
+              }
+              @case ('dashboard') {
+                <app-dashboard-usage-animation [lang]="lang()" [label]="usage.altKey | translate" />
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

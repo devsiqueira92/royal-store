@@ -1,0 +1,477 @@
+/*
+  10 s loop. Taps at 9 / 21 / 33 % add products, 47 % picks PIX,
+  59 % completes the sale, 62–86 % shows the success panel, 88–100 % resets.
+  Base styles = finished sale (static frame for reduced motion).
+*/
+
+$dur: 10s;
+
+:host {
+  display: block;
+}
+
+:host(:not(.is-playing)) * {
+  animation-play-state: paused !important;
+}
+
+.pos {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+%loop {
+  animation-duration: $dur;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+/* -- chrome --------------------------------------------------------------- */
+
+.win {
+  fill: var(--ls-glass-bg-strong);
+  stroke: var(--ls-glass-border);
+}
+
+.win__dot {
+  fill: var(--ls-border-strong);
+}
+
+.win__rule {
+  stroke: var(--ls-border);
+}
+
+.field {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+}
+
+.field__icon {
+  fill: none;
+  stroke: var(--ls-ink-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.chip {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+
+  &--on {
+    fill: var(--ls-ink);
+    stroke: none;
+  }
+}
+
+.panel {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+}
+
+/* -- text ----------------------------------------------------------------- */
+
+.t {
+  fill: var(--ls-ink);
+  font-size: 12px;
+
+  &--muted {
+    fill: var(--ls-ink-3);
+  }
+
+  &--small {
+    font-size: 11px;
+  }
+
+  &--chip {
+    fill: var(--ls-ink-2);
+    font-size: 11px;
+  }
+
+  &--chip-on {
+    fill: var(--ls-surface);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &--title {
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  &--name {
+    font-weight: 600;
+  }
+
+  &--price {
+    fill: var(--ls-accent);
+    font-weight: 600;
+  }
+
+  &--row {
+    font-size: 11.5px;
+  }
+
+  &--strong {
+    font-weight: 600;
+  }
+
+  &--total {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &--pill {
+    fill: var(--ls-ink-2);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &--finish {
+    fill: var(--ls-on-accent);
+    font-size: 13px;
+    font-weight: 650;
+  }
+}
+
+/* -- product cards ------------------------------------------------------------ */
+
+.card {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.card__bg {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+}
+
+.card__glyph {
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+.tint--1 { fill: #a7f3d0; }
+.tint--2 { fill: #bfdbfe; }
+.tint--3 { fill: #fde68a; }
+.tint--4 { fill: #ddd6fe; }
+.tint--5 { fill: #fecaca; }
+.tint--6 { fill: #c7d2fe; }
+
+@each $n, $at in (1: 9%, 2: 21%, 3: 33%) {
+  .card--#{$n} {
+    @extend %loop;
+    animation-name: card-tap-#{$n};
+  }
+
+  @keyframes card-tap-#{$n} {
+    0%,
+    #{$at - 0.6%},
+    #{$at + 2%},
+    100% {
+      transform: scale(1);
+    }
+
+    #{$at + 0.4%} {
+      transform: scale(0.94);
+    }
+  }
+}
+
+/* -- cart ----------------------------------------------------------------------- */
+
+.empty {
+  opacity: 0;
+  @extend %loop;
+  animation-name: empty;
+}
+
+@keyframes empty {
+  0%,
+  9.9%,
+  90%,
+  100% {
+    opacity: 1;
+  }
+
+  10%,
+  89.9% {
+    opacity: 0;
+  }
+}
+
+.line__bg {
+  fill: var(--ls-accent-wash);
+}
+
+@each $n, $at in (1: 10%, 2: 22%, 3: 34%) {
+  .line--#{$n} {
+    @extend %loop;
+    animation-name: line-in-#{$n};
+  }
+
+  @keyframes line-in-#{$n} {
+    0%,
+    #{$at - 0.1%} {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+
+    #{$at + 2%},
+    86% {
+      opacity: 1;
+      transform: none;
+    }
+
+    90%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+/* Running total: one text per value, swapped at each tap. */
+.total {
+  opacity: 0;
+  @extend %loop;
+}
+
+.total--3 {
+  opacity: 1;
+}
+
+@each $n, $from, $to in (0, null, null), (1, 10%, 21.9%), (2, 22%, 33.9%), (3, 34%, 89.9%) {
+  .total--#{$n} {
+    animation-name: total-#{$n};
+  }
+
+  @keyframes total-#{$n} {
+    @if $n == 0 {
+      0%,
+      9.9%,
+      90%,
+      100% {
+        opacity: 1;
+      }
+
+      10%,
+      89.9% {
+        opacity: 0;
+      }
+    } @else {
+      0%,
+      #{$from - 0.1%},
+      #{$to + 0.1%},
+      100% {
+        opacity: 0;
+      }
+
+      #{$from},
+      #{$to} {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* -- payment ------------------------------------------------------------------ */
+
+.pill {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+
+  &--pix {
+    fill: var(--ls-accent-soft);
+    stroke: var(--ls-accent-soft);
+    @extend %loop;
+    animation-name: pix-pick;
+  }
+}
+
+.pill-text--pix {
+  fill: var(--ls-on-accent);
+  @extend %loop;
+  animation-name: pix-text;
+}
+
+@keyframes pix-pick {
+  0%,
+  47.4%,
+  90%,
+  100% {
+    fill: var(--ls-surface);
+    stroke: var(--ls-border);
+  }
+
+  47.5%,
+  89.9% {
+    fill: var(--ls-accent-soft);
+    stroke: var(--ls-accent-soft);
+  }
+}
+
+@keyframes pix-text {
+  0%,
+  47.4%,
+  90%,
+  100% {
+    fill: var(--ls-ink-2);
+  }
+
+  47.5%,
+  89.9% {
+    fill: var(--ls-on-accent);
+  }
+}
+
+.finish {
+  transform-box: fill-box;
+  transform-origin: center;
+  @extend %loop;
+  animation-name: finish-press;
+}
+
+.finish__bg {
+  fill: var(--ls-accent);
+}
+
+@keyframes finish-press {
+  0%,
+  58.4%,
+  61%,
+  100% {
+    transform: scale(1);
+  }
+
+  59.4% {
+    transform: scale(0.95);
+  }
+}
+
+/* -- success ------------------------------------------------------------------- */
+
+.done {
+  opacity: 0;
+  @extend %loop;
+  animation-name: done;
+}
+
+.done__bg {
+  fill: var(--ls-surface);
+  stroke: var(--ls-border);
+}
+
+.done__badge {
+  fill: var(--ls-accent-soft);
+}
+
+.done__check {
+  fill: none;
+  stroke: var(--ls-on-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  @extend %loop;
+  animation-name: check-draw;
+}
+
+@keyframes done {
+  0%,
+  61.5%,
+  89%,
+  100% {
+    opacity: 0;
+  }
+
+  63%,
+  86% {
+    opacity: 1;
+  }
+}
+
+@keyframes check-draw {
+  0%,
+  63% {
+    stroke-dashoffset: 1;
+  }
+
+  68%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* -- pointer ------------------------------------------------------------------- */
+
+.cursor {
+  opacity: 0;
+  @extend %loop;
+  animation-name: cursor-path, cursor-fade;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1), linear;
+}
+
+.cursor__arrow {
+  fill: var(--ls-ink);
+  stroke: var(--ls-surface);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.cursor__ring {
+  fill: none;
+  stroke: var(--ls-accent-soft);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  @extend %loop;
+  animation-name: tap;
+  animation-timing-function: ease-out;
+}
+
+@keyframes cursor-path {
+  0% { transform: translate(392px, 352px); }
+  6%, 12% { transform: translate(74px, 182px); }
+  18%, 24% { transform: translate(198px, 182px); }
+  30%, 36% { transform: translate(322px, 182px); }
+  44%, 50% { transform: translate(448px, 306px); }
+  56%, 62% { transform: translate(514px, 352px); }
+  72%, 100% { transform: translate(392px, 352px); }
+}
+
+@keyframes cursor-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  3%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes tap {
+  0%, 8.9%, 12%, 20.9%, 24%, 32.9%, 36%, 46.9%, 50%, 58.9%, 62%, 100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  9%, 21%, 33%, 47%, 59% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+
+  11.5%, 23.5%, 35.5%, 49.5%, 61.5% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

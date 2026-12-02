@@ -16,8 +16,7 @@
        duplicated on screen. -->
   @if (!isSidebarVisible()) {
     <span class="appbar__brand">
-      <i class="pi pi-shop" aria-hidden="true"></i>
-      Axius Store
+      <app-brand-logo class="appbar__logo" />
     </span>
   }
 
@@ -37,6 +36,23 @@
         </span>
         <span class="cash-shift-chip__value">
           {{ 'cashShift.chip.openSince' | translate: { time: formatOpenedAt(shift.openedAt) } }}
+        </span>
+      </span>
+    </button>
+  } @else if (cashShiftLoaded()) {
+    <button
+      type="button"
+      class="cash-shift-chip cash-shift-chip--closed"
+      [attr.aria-label]="'cashShift.chip.openAction' | translate"
+      (click)="openCashShiftDialog()"
+    >
+      <span class="cash-shift-chip__dot" aria-hidden="true"></span>
+      <span class="cash-shift-chip__text">
+        <span class="cash-shift-chip__label">
+          {{ 'cashShift.chip.label' | translate }}
+        </span>
+        <span class="cash-shift-chip__value">
+          {{ 'cashShift.chip.closed' | translate }}
         </span>
       </span>
     </button>

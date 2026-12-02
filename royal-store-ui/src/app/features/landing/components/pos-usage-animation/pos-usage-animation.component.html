@@ -1,0 +1,82 @@
+<svg class="pos" viewBox="0 0 640 400" role="img" [attr.aria-label]="label()">
+  <!-- window -->
+  <rect class="win" x="0.5" y="0.5" width="639" height="399" rx="18" />
+  <circle class="win__dot" cx="20" cy="16" r="4" />
+  <circle class="win__dot" cx="34" cy="16" r="4" />
+  <circle class="win__dot" cx="48" cy="16" r="4" />
+  <line class="win__rule" x1="0" y1="30" x2="640" y2="30" />
+
+  <!-- search + categories -->
+  <rect class="field" x="16" y="44" width="372" height="30" rx="10" />
+  <circle class="field__icon" cx="33" cy="58" r="5" />
+  <line class="field__icon" x1="37" y1="62" x2="41" y2="66" />
+  <text class="t t--muted" x="50" y="63">{{ 'landing.anim.search' | translate }}</text>
+
+  <rect class="chip chip--on" x="16" y="86" width="56" height="22" rx="11" />
+  <text class="t t--chip-on" x="44" y="101" text-anchor="middle">{{ 'landing.anim.catAll' | translate }}</text>
+  <rect class="chip" x="78" y="86" width="66" height="22" rx="11" />
+  <text class="t t--chip" x="111" y="101" text-anchor="middle">{{ 'landing.anim.catClothes' | translate }}</text>
+  <rect class="chip" x="150" y="86" width="72" height="22" rx="11" />
+  <text class="t t--chip" x="186" y="101" text-anchor="middle">{{ 'landing.anim.catShoes' | translate }}</text>
+  <rect class="chip" x="228" y="86" width="84" height="22" rx="11" />
+  <text class="t t--chip" x="270" y="101" text-anchor="middle">{{ 'landing.anim.catAccessories' | translate }}</text>
+
+  <!-- product grid -->
+  @for (p of products(); track p.key; let i = $index) {
+    <g [class]="'card card--' + (i + 1)">
+      <rect class="card__bg" [attr.x]="p.x" [attr.y]="p.y" [attr.width]="cardW" [attr.height]="cardH" rx="12" />
+      <rect [class]="'card__thumb tint--' + p.tint" [attr.x]="p.x + 8" [attr.y]="p.y + 8" width="100" height="62" rx="8" />
+      <circle class="card__glyph" [attr.cx]="p.x + 58" [attr.cy]="p.y + 39" r="14" />
+      <text class="t t--name" [attr.x]="p.x + 10" [attr.y]="p.y + 90">{{ p.key | translate }}</text>
+      <text class="t t--price" [attr.x]="p.x + 10" [attr.y]="p.y + 108">{{ p.priceText }}</text>
+    </g>
+  }
+
+  <!-- cart panel -->
+  <rect class="panel" x="404" y="40" width="220" height="348" rx="14" />
+  <text class="t t--title" x="420" y="64">{{ 'landing.anim.cart' | translate }}</text>
+
+  <text class="t t--muted empty" x="514" y="150" text-anchor="middle">{{ 'landing.anim.cartEmpty' | translate }}</text>
+
+  @for (row of cart(); track row.key; let i = $index) {
+    <g [class]="'line line--' + (i + 1)">
+      <rect class="line__bg" x="414" [attr.y]="row.y" width="200" height="26" rx="7" />
+      <text class="t t--row" x="424" [attr.y]="row.y + 17">1 × {{ row.key | translate }}</text>
+      <text class="t t--row t--strong" x="604" [attr.y]="row.y + 17" text-anchor="end">{{ row.priceText }}</text>
+    </g>
+  }
+
+  <line class="win__rule" x1="420" y1="236" x2="608" y2="236" />
+  <text class="t t--muted" x="420" y="260">{{ 'landing.anim.total' | translate }}</text>
+  @for (total of totals(); track $index) {
+    <text [class]="'t t--total total total--' + $index" x="608" y="262" text-anchor="end">{{ total }}</text>
+  }
+
+  <text class="t t--muted t--small" x="420" y="286">{{ 'landing.anim.payment' | translate }}</text>
+  <rect class="pill pill--pix" x="420" y="294" width="56" height="24" rx="8" />
+  <text class="t t--pill pill-text--pix" x="448" y="310" text-anchor="middle">{{ 'landing.anim.pix' | translate }}</text>
+  <rect class="pill" x="482" y="294" width="62" height="24" rx="8" />
+  <text class="t t--pill" x="513" y="310" text-anchor="middle">{{ 'landing.anim.card' | translate }}</text>
+  <rect class="pill" x="550" y="294" width="62" height="24" rx="8" />
+  <text class="t t--pill" x="581" y="310" text-anchor="middle">{{ 'landing.anim.cash' | translate }}</text>
+
+  <g class="finish">
+    <rect class="finish__bg" x="420" y="332" width="188" height="40" rx="10" />
+    <text class="t t--finish" x="514" y="357" text-anchor="middle">{{ 'landing.anim.finish' | translate }}</text>
+  </g>
+
+  <!-- success overlay -->
+  <g class="done">
+    <rect class="done__bg" x="404" y="40" width="220" height="348" rx="14" />
+    <circle class="done__badge" cx="514" cy="180" r="28" />
+    <path class="done__check" d="M501 180 l9 9 l17 -18" pathLength="1" />
+    <text class="t t--title" x="514" y="236" text-anchor="middle">{{ 'landing.anim.done' | translate }}</text>
+    <text class="t t--muted" x="514" y="258" text-anchor="middle">{{ totals()[3] }}</text>
+  </g>
+
+  <!-- pointer -->
+  <g class="cursor">
+    <circle class="cursor__ring" cx="0" cy="0" r="14" />
+    <path class="cursor__arrow" d="M0 0 L0 18 L5 13.5 L8.5 21 L11.5 19.6 L8 12.4 L14 12.4 Z" />
+  </g>
+</svg>

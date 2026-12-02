@@ -74,10 +74,10 @@ public static class SaleItemEnricher
             quantity: line.Quantity,
             // Resolved by the caller on the checkout's price list (Product.SalePriceOn).
             unitPrice: unitPrice,
-            // Behaviour preserved from before price lists: the line's cost is fed the sale price.
-            // That looks like a defect (cost price expected) and is deliberately NOT changed here —
-            // see specs/061-product-price-lists/research.md, "Finding outside scope".
-            costPrice: unitPrice,
+            // Snapshot of the product's cost at sale time: gross profit = revenue − Σ(cost × qty).
+            // Variants carry no cost of their own. (Before this, the sale price was recorded here,
+            // which pinned every margin at −discounts; see specs/061 research, "Finding outside scope".)
+            costPrice: product.BaseCostPrice,
             discountItem: 0m,
             catalog: catalog,
             fiscal: fiscal,

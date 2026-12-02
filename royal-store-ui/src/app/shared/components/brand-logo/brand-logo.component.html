@@ -1,0 +1,11 @@
+<app-brand-mark class="brand-logo__mark" />
+<svg
+  class="brand-logo__word"
+  [attr.viewBox]="wordViewBox"
+  [style.aspect-ratio]="wordRatio"
+  focusable="false"
+  aria-hidden="true"
+>
+  <path class="brand-logo__bold" [attr.d]="bold" />
+  <path class="brand-logo__light" [attr.d]="light" />
+</svg>

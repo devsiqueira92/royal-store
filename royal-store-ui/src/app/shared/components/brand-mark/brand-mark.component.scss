@@ -1,0 +1,31 @@
+:host {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.brand-mark__walls {
+  fill: currentColor;
+}
+
+/* Starts as a plain Ξ bar (wall colour), lights up mid-turn. */
+.brand-mark__roof {
+  fill: currentColor;
+  transition: fill 0.35s ease;
+
+  &--lit {
+    fill: var(--brand-roof, #059669);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark__roof {
+    transition: none;
+  }
+}

@@ -52,7 +52,7 @@
   },
   "auth": {
     "title": "Entrar no Axius Store",
-    "subtitle": "Gerencie pagamentos, repasses e sua loja.",
+    "subtitle": "Acesse o painel da sua loja.",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -63,7 +63,7 @@
     "alreadyHaveAccount": "Já tem uma conta?",
     "register": {
       "title": "Crie sua conta Axius Store",
-      "subtitle": "Configure sua loja e comece a vender em minutos."
+      "subtitle": "Informe os dados da loja para criar o acesso."
     },
     "verifyEmail": {
       "title": "Quase lá — confira sua caixa de entrada",
@@ -109,11 +109,12 @@
       "createAccount": "Criar conta"
     },
     "shell": {
-      "headline": "A gestão da sua loja, do caixa ao fechamento do mês.",
-      "bullet1": "PDV, estoque e financeiro no mesmo lugar",
-      "bullet2": "Seus dados importados pela nossa equipe",
-      "bullet3": "Suporte de gente que entende de loja",
-      "note": "Mais de 2.500 lojas usam o Axius Store todos os dias.",
+      "badge": "Lançamento em breve",
+      "headline": "Venda, estoque e caixa da sua loja no mesmo sistema.",
+      "bullet1": "PDV com PIX, cartão e dinheiro",
+      "bullet2": "Estoque atualizado a cada venda",
+      "bullet3": "Dashboard com o faturamento do dia",
+      "note": "Você paga o plano base e escolhe os adicionais que vai usar.",
       "backToSite": "Voltar para o site"
     },
     "tooManyAttempts": "Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente."
@@ -1097,7 +1098,9 @@
     "chip": {
       "label": "Turno de caixa",
       "openSince": "Aberto · desde {{time}}",
-      "manage": "Gerenciar turno de caixa"
+      "manage": "Gerenciar turno de caixa",
+      "closed": "Nenhum caixa aberto",
+      "openAction": "Nenhum caixa aberto. Abrir caixa"
     },
     "open": {
       "title": "Abra um turno de caixa para continuar",
@@ -1332,313 +1335,212 @@
   },
   "landing": {
     "meta": {
-      "title": "Axius Store — PDV, estoque e financeiro da sua loja em um só lugar"
+      "title": "Axius Store | PDV, estoque e dashboard para lojas"
+    },
+    "brand": {
+      "logoAlt": "Axius Store",
+      "symbolAlt": "Símbolo do Axius Store"
     },
     "nav": {
-      "home": "Axius Store — início",
+      "home": "Axius Store, página inicial",
       "primary": "Navegação principal",
       "features": "Funcionalidades",
       "howItWorks": "Como funciona",
-      "pricing": "Planos",
+      "pricing": "Preço",
       "faq": "Dúvidas",
       "login": "Entrar",
-      "trial": "Testar grátis",
+      "cta": "Criar conta",
       "openMenu": "Abrir menu de navegação",
       "closeMenu": "Fechar menu de navegação",
       "skipToContent": "Ir para o conteúdo principal"
     },
     "hero": {
-      "badge": "Novo: NF-e e NFC-e emitidas direto do caixa",
-      "titleLead": "Pare de perder vendas e",
-      "titleHighlight": "controle sua loja em um só lugar",
-      "subtitle": "PDV que não trava na fila, estoque que avisa antes de faltar e financeiro que fecha sozinho. O Axius Store junta tudo que sua loja precisa — sem planilha, sem retrabalho, sem susto no fim do mês.",
-      "ctaPrimary": "Começar teste grátis de 14 dias",
-      "ctaPrimaryHint": "Sem cartão de crédito",
-      "ctaSecondary": "Ver demonstração interativa",
-      "trust1": "No ar em 10 minutos",
-      "trust2": "Importamos seu estoque atual",
-      "trust3": "Cancele quando quiser",
-      "mockupAlt": "Prévia do painel do Axius Store: faturamento do dia de R$ 12.480, 184 vendas, ticket médio de R$ 67,80, gráfico de vendas por hora com pico às 18h, alertas de estoque baixo e divisão de pagamentos entre PIX, cartão e dinheiro.",
-      "floatSaleTitle": "Venda finalizada",
-      "floatSaleText": "Cupom emitido em 1,8s",
-      "floatStockTitle": "Estoque atualizado",
-      "floatStockText": "Baixa automática por item"
-    },
-    "stats": {
-      "title": "Números do Axius Store",
-      "stores": {
-        "value": "+2.500",
-        "label": "lojas ativas usando todos os dias"
+      "badge": "Lançamento em breve",
+      "titleLead": "Venda, controle o estoque e acompanhe o caixa",
+      "titleHighlight": "no mesmo sistema",
+      "subtitle": "O Axius Store é um sistema de gestão para lojas físicas que roda no navegador. Cada venda feita no PDV dá baixa no estoque e aparece no dashboard na mesma hora.",
+      "ctaPrimary": "Criar minha conta",
+      "ctaSecondary": "Ver como funciona",
+      "point1": "Roda no navegador, sem instalação",
+      "point2": "Você paga só pelos módulos que usar",
+      "visualAlt": "Ilustração animada: o símbolo do Axius Store se forma no centro e os módulos de PDV, estoque, dashboard e clientes se conectam a ele.",
+      "modules": {
+        "pos": "PDV",
+        "inventory": "Estoque",
+        "dashboard": "Dashboard",
+        "customers": "Clientes"
       },
-      "uptime": {
-        "value": "99,9%",
-        "label": "de estabilidade no horário comercial"
-      },
-      "hours": {
-        "value": "12h",
-        "label": "economizadas por semana, na média"
-      },
-      "rating": {
-        "value": "4,8/5",
-        "label": "nota média dos lojistas no suporte"
-      }
+      "toastSaleTitle": "Venda registrada",
+      "toastSaleText": "R$ 86,90 no PIX",
+      "toastStockTitle": "Estoque atualizado",
+      "toastStockText": "Tênis casual 40: 11 unidades"
     },
     "features": {
-      "eyebrow": "Tudo integrado",
-      "title": "Uma plataforma, quatro problemas resolvidos",
-      "subtitle": "Caixa, estoque, financeiro e fiscal conversando entre si. Uma venda registrada no PDV já baixa o estoque, entra no fluxo de caixa e vira nota fiscal — sem você digitar nada duas vezes.",
+      "eyebrow": "Funcionalidades",
+      "title": "O que vem no Axius Store",
+      "subtitle": "Os módulos usam o mesmo cadastro de produtos e clientes. Uma venda registrada no PDV atualiza o estoque, o caixa e o dashboard.",
+      "addonTag": "Adicional",
       "pos": {
-        "tag": "Mais usado",
-        "title": "PDV de frente de caixa feito para fila cheia",
-        "description": "Leitor de código de barras, atalhos de teclado e fechamento em poucos segundos. Funciona em qualquer computador, com mouse ou só com o teclado.",
-        "bullets": {
-          "b1": "Venda concluída em menos de 10 segundos",
-          "b2": "PIX, cartão, dinheiro e pagamento dividido",
-          "b3": "Desconto, troca e devolução com registro de quem fez"
-        },
-        "keys": {
-          "finish": "Finalizar",
-          "discount": "Desconto",
-          "withdraw": "Sangria"
-        }
-      },
-      "inventory": {
-        "title": "Estoque inteligente com alerta antes de faltar",
-        "description": "Defina o mínimo por produto e receba o aviso no painel quando a reposição estiver na hora. Nada de descobrir a falta com o cliente na frente."
-      },
-      "finance": {
-        "title": "Financeiro em tempo real",
-        "description": "Faturamento, margem, a receber e a pagar atualizados a cada venda."
-      },
-      "invoice": {
-        "title": "Nota fiscal sem dor de cabeça",
-        "description": "NF-e e NFC-e com perfis de imposto prontos por tipo de produto."
-      },
-      "loyalty": {
-        "title": "Clientes e fidelidade no mesmo cadastro",
-        "description": "Histórico de compras, pontos e níveis de fidelidade por cliente — pronto para trazer de volta quem já comprou."
+        "title": "PDV",
+        "description": "Busque o produto pelo código de barras ou pelo nome, filtre por categoria e receba em PIX, cartão ou dinheiro."
       },
       "cashShift": {
-        "title": "Abertura e fechamento de caixa com conferência",
-        "description": "Sangria, suprimento e conferência cega por operador. No fim do turno você sabe exatamente quanto deveria ter na gaveta."
-      }
-    },
-    "showcase": {
-      "eyebrow": "Por dentro do sistema",
-      "title": "Veja as telas que sua equipe vai usar todo dia",
-      "subtitle": "Sem vídeo de 20 minutos e sem agendar reunião. Alterne entre as telas e veja como o sistema se comporta na operação real.",
-      "tryIt": "Testar essa tela na minha loja",
-      "pos": {
-        "label": "Frente de caixa",
-        "title": "Frente de caixa: bipe, cobre, entregue",
-        "description": "O operador bipa o produto, escolhe a forma de pagamento e finaliza no F2. O cupom sai, o estoque baixa e o caixa registra — tudo na mesma ação.",
-        "mockupAlt": "Prévia da tela de frente de caixa: código de barras lido, quatro itens no carrinho, total de R$ 186,80, PIX selecionado e atalho F2 para finalizar.",
-        "bullets": {
-          "b1": "Busca por código de barras, nome ou atalho",
-          "b2": "Pagamento dividido em mais de uma forma",
-          "b3": "Funciona com teclado, sem depender do mouse"
-        }
+        "title": "Controle de caixa",
+        "description": "Cada operador abre o caixa, registra sangria e suprimento e fecha o turno conferindo os valores."
       },
       "inventory": {
-        "label": "Gestão de estoque",
-        "title": "Estoque: você sabe o que falta antes do cliente",
-        "description": "Cada produto tem mínimo, saldo atual e situação visível de longe. O sistema sugere a reposição com base no que vendeu nas últimas semanas.",
-        "mockupAlt": "Prévia da tela de estoque: lista de produtos com barra de saldo, quantidade restante e etiquetas de situação crítica, baixa e normal, além de sugestão de reposição.",
-        "bullets": {
-          "b1": "Situação crítica, baixa e normal com ícone e texto",
-          "b2": "Entrada por nota do fornecedor, sem digitar item por item",
-          "b3": "Etiquetas de preço e código de barras para imprimir"
-        }
+        "title": "Produtos e estoque",
+        "description": "Defina o estoque mínimo de cada produto. O dashboard lista os itens que ficaram abaixo dele."
       },
-      "finance": {
-        "label": "Dashboard financeiro",
-        "title": "Financeiro: a conta fecha sem planilha",
-        "description": "Receita e despesa na mesma escala, margem real do período e o que entra nos próximos 30 dias. O número que você olha é o número que aconteceu no caixa.",
-        "mockupAlt": "Prévia do dashboard financeiro: faturamento de R$ 148.320 com alta de 12,4%, margem de 31,8%, R$ 23.940 a receber e gráfico de receita contra despesa dos últimos 30 dias.",
-        "bullets": {
-          "b1": "Receita x despesa no mesmo gráfico e na mesma escala",
-          "b2": "Margem por período, produto e forma de pagamento",
-          "b3": "Fechamento de caixa conciliado por operador"
-        }
+      "dashboard": {
+        "title": "Dashboard de vendas",
+        "description": "Faturamento do dia, vendas por hora, formas de pagamento e produtos mais vendidos, atualizados a cada venda."
+      },
+      "customers": {
+        "title": "Clientes",
+        "description": "Cadastre o cliente no momento da venda e consulte o histórico de compras dele."
+      },
+      "team": {
+        "title": "Equipe e permissões",
+        "description": "Crie um usuário para cada pessoa da equipe e defina o que cada cargo pode ver e alterar."
+      },
+      "loyalty": {
+        "title": "Fidelidade",
+        "description": "Pontos por compra e níveis de fidelidade configurados por você."
+      },
+      "pricingTools": {
+        "title": "Precificação",
+        "description": "Monte o custo do produto, calcule a margem e crie listas de preço para varejo e atacado."
+      },
+      "labels": {
+        "title": "Etiquetas",
+        "description": "Desenhe a etiqueta de preço com código de barras e imprima para vários produtos."
       }
     },
+    "usage": {
+      "eyebrow": "Como funciona",
+      "title": "Veja o sistema em uso",
+      "subtitle": "As animações abaixo reproduzem as telas do PDV e do dashboard.",
+      "pos": {
+        "title": "Uma venda no PDV",
+        "alt": "Animação da tela do PDV: três produtos entram no carrinho, o total chega a R$ 109,70, o PIX é escolhido e a venda é concluída.",
+        "s1": "O operador toca no produto ou lê o código de barras.",
+        "s2": "O item entra no carrinho e o total é atualizado.",
+        "s3": "O operador escolhe a forma de pagamento e finaliza a venda."
+      },
+      "dashboard": {
+        "title": "O dashboard depois da venda",
+        "alt": "Animação do dashboard: o faturamento do dia sobe para R$ 2.596,10, o gráfico de vendas por hora cresce e um alerta de estoque baixo aparece.",
+        "s1": "O faturamento do dia e o número de vendas sobem.",
+        "s2": "O gráfico de vendas por hora recebe a nova venda.",
+        "s3": "Produtos abaixo do estoque mínimo aparecem nos alertas."
+      }
+    },
+    "anim": {
+      "search": "Buscar produto ou código",
+      "catAll": "Todos",
+      "catClothes": "Roupas",
+      "catShoes": "Calçados",
+      "catAccessories": "Acessórios",
+      "p1": "Camiseta",
+      "p2": "Boné",
+      "p3": "Meia",
+      "p4": "Tênis",
+      "p5": "Cinto",
+      "p6": "Mochila",
+      "cart": "Venda atual",
+      "cartEmpty": "Nenhum item",
+      "total": "Total",
+      "payment": "Pagamento",
+      "pix": "PIX",
+      "card": "Cartão",
+      "cash": "Dinheiro",
+      "finish": "Finalizar venda",
+      "done": "Venda concluída",
+      "revenue": "Faturamento hoje",
+      "sales": "Vendas hoje",
+      "ticket": "Ticket médio",
+      "byHour": "Vendas por hora",
+      "paymentMix": "Formas de pagamento",
+      "lowStock": "Estoque baixo",
+      "lowStockItem": "Meia esportiva: 3 unidades"
+    },
     "pricing": {
-      "eyebrow": "Planos",
-      "title": "Preço claro, sem taxa escondida",
-      "subtitle": "Todos os planos incluem os 14 dias de teste, atualizações e suporte humano. Você só paga quando decidir ficar.",
+      "eyebrow": "Preço",
+      "title": "Um preço pelo sistema, adicionais à parte",
+      "subtitle": "A assinatura inclui os módulos principais. Cada adicional tem preço próprio e você contrata quando precisar.",
       "cycleLabel": "Forma de cobrança",
       "monthly": "Mensal",
       "annual": "Anual",
-      "annualSaving": "2 meses grátis",
-      "currency": "R$ ",
+      "annualBadge": "2 meses grátis",
+      "planName": "Axius Store",
+      "planDescription": "Os módulos principais para vender e controlar uma loja.",
       "perMonth": "/mês",
-      "billedAnnually": "cobrado anualmente",
-      "billedMonthly": "cobrado mensalmente",
-      "custom": "Sob consulta",
-      "customNote": "proposta conforme número de lojas",
-      "mostPopular": "Mais escolhido",
-      "guarantee": "14 dias de teste sem cartão. Se cancelar, exportamos seus dados em CSV.",
-      "essential": {
-        "name": "Essencial",
-        "description": "Para quem está saindo da planilha e do caderno.",
-        "features": {
-          "f1": "1 loja e 1 caixa simultâneo",
-          "f2": "PDV completo com código de barras",
-          "f3": "Controle de estoque com alerta de mínimo",
-          "f4": "Relatórios de vendas e fechamento de caixa",
-          "f5": "Suporte por e-mail em até 1 dia útil"
-        },
-        "cta": "Começar com o Essencial"
+      "perYear": "/ano",
+      "monthlyNote": "Cobrança mensal.",
+      "annualNote": "Equivale a {{price}} por mês, em uma cobrança por ano.",
+      "includedTitle": "Inclui",
+      "included": {
+        "pos": "PDV",
+        "cashShift": "Controle de caixa por operador",
+        "inventory": "Produtos e estoque com alerta de mínimo",
+        "dashboard": "Dashboard de vendas",
+        "customers": "Cadastro de clientes",
+        "team": "Usuários e permissões por cargo"
       },
-      "professional": {
-        "name": "Profissional",
-        "description": "Para a loja que já vende todo dia e quer margem.",
-        "features": {
-          "f1": "1 loja e até 3 caixas simultâneos",
-          "f2": "Tudo do Essencial, sem limite de produtos",
-          "f3": "NF-e e NFC-e com perfis de imposto",
-          "f4": "Dashboard financeiro e margem por produto",
-          "f5": "Fidelidade, níveis e histórico de clientes",
-          "f6": "Suporte por WhatsApp em horário comercial"
-        },
-        "cta": "Testar o Profissional grátis"
-      },
-      "enterprise": {
-        "name": "Enterprise",
-        "description": "Para rede com várias lojas e time de operação.",
-        "features": {
-          "f1": "Lojas e caixas ilimitados",
-          "f2": "Tudo do Profissional, consolidado por loja",
-          "f3": "Permissões por cargo e auditoria de ações",
-          "f4": "Integração por API e importação assistida",
-          "f5": "Gerente de conta e SLA dedicado"
-        },
-        "cta": "Falar com especialista"
+      "cta": "Criar minha conta",
+      "addonsTitle": "Adicionais",
+      "addonsSubtitle": "Contrate só os que fizerem sentido para a sua loja.",
+      "addonPerMonth": "{{price}} por mês",
+      "addonPending": "Preço no lançamento",
+      "addons": {
+        "loyalty": "Pontos e níveis de fidelidade para os seus clientes.",
+        "pricingTools": "Composição de custo, margem e listas de preço.",
+        "labels": "Editor de etiquetas de preço com código de barras."
       }
     },
     "faq": {
-      "eyebrow": "Dúvidas frequentes",
-      "title": "O que todo lojista pergunta antes de testar",
-      "subtitle": "Se a sua dúvida não estiver aqui, o suporte responde no WhatsApp em horário comercial — antes de você assinar qualquer coisa.",
-      "migration": {
-        "question": "Vou ter que cadastrar meus produtos um por um?",
-        "answer": "Não. Você envia a sua planilha de produtos (ou o arquivo do sistema atual) e a nossa equipe faz a importação com você, incluindo saldo de estoque, preço de custo e preço de venda. A migração está inclusa em todos os planos e não custa nada a mais."
+      "eyebrow": "Dúvidas",
+      "title": "Perguntas frequentes",
+      "subtitle": "Não achou a sua dúvida? Escreva para contato@axiusstore.com.",
+      "launch": {
+        "question": "Quando o Axius Store será lançado?",
+        "answer": "A data de lançamento ainda não foi definida. Enquanto isso, você já pode criar a sua conta e configurar a loja."
       },
-      "trial": {
-        "question": "Como funcionam os 14 dias de teste?",
-        "answer": "Você cria a conta sem informar cartão e usa a plataforma inteira — PDV, estoque, financeiro e emissão de nota. Nada é bloqueado durante o teste. No último dia a gente avisa, e o que você cadastrou continua lá se decidir assinar."
+      "modular": {
+        "question": "Como funciona a cobrança por módulos?",
+        "answer": "A assinatura de {{price}} por mês inclui PDV, controle de caixa, estoque, dashboard, clientes e equipe. Fidelidade, precificação e etiquetas são adicionais. Cada adicional tem um valor mensal próprio e pode ser contratado depois."
       },
-      "cancel": {
-        "question": "Se eu cancelar, perco meus dados?",
-        "answer": "Não. O cancelamento é feito pelo próprio painel, sem multa e sem ligação. Antes de encerrar, você exporta produtos, clientes e vendas em CSV. Mantemos os dados disponíveis por 30 dias após o cancelamento, caso você mude de ideia."
+      "annual": {
+        "question": "Qual a diferença do plano anual?",
+        "answer": "No plano anual você paga 10 meses e usa 12. A cobrança é feita uma vez por ano."
       },
-      "support": {
-        "question": "Que tipo de suporte eu tenho?",
-        "answer": "No Essencial, suporte por e-mail com resposta em até 1 dia útil. No Profissional, WhatsApp em horário comercial com pessoas que conhecem operação de loja. No Enterprise, gerente de conta e SLA definido em contrato. Em todos os planos, a implantação inicial é acompanhada."
+      "install": {
+        "question": "Preciso instalar alguma coisa?",
+        "answer": "Não. O Axius Store roda no navegador. Leitores de código de barras que funcionam como teclado já funcionam no PDV."
       },
-      "hardware": {
-        "question": "Preciso comprar equipamento novo?",
-        "answer": "Na maioria dos casos, não. O Axius Store roda no navegador em qualquer computador e funciona com os leitores de código de barras e impressoras térmicas mais comuns do mercado. Se tiver dúvida sobre o seu equipamento, mande o modelo que a gente confirma antes de você assinar."
-      },
-      "offline": {
-        "question": "E se a internet cair no meio do movimento?",
-        "answer": "O caixa avisa na hora que a conexão caiu e mostra o status da venda em andamento, para você não cobrar duas vezes nem perder o registro. Quando a conexão volta, a sincronização é feita automaticamente e você confere o que foi enviado."
-      },
-      "invoice": {
-        "question": "A emissão de nota fiscal está inclusa?",
-        "answer": "Sim, nos planos Profissional e Enterprise, com NF-e e NFC-e emitidas direto do caixa. Você configura o perfil de imposto por tipo de produto uma vez e o sistema aplica CFOP e CST a cada venda. O certificado digital A1 fica por sua conta."
+      "data": {
+        "question": "Posso excluir a minha conta e os meus dados?",
+        "answer": "Sim. Na página de perfil, a aba de privacidade tem a opção de excluir a conta e os dados pessoais."
       }
     },
     "finalCta": {
-      "title": "Sua próxima venda pode já estar organizada",
-      "subtitle": "Crie a conta, importe seus produtos e rode o caixa hoje mesmo. 14 dias grátis, sem cartão e sem compromisso.",
-      "cta": "Começar teste grátis de 14 dias",
-      "secondary": "Comparar planos",
-      "note1": "Sem cartão de crédito",
-      "note2": "Importação de dados inclusa",
-      "note3": "Cancele quando quiser"
+      "title": "Comece a configurar a sua loja",
+      "subtitle": "Crie a conta, cadastre os produtos e faça uma venda de teste no PDV.",
+      "cta": "Criar minha conta",
+      "secondary": "Ver o preço"
     },
     "footer": {
-      "tagline": "Gestão completa para lojas: PDV, estoque, financeiro e fiscal em uma única plataforma.",
-      "supportHours": "Suporte de seg. a sáb., 8h às 20h",
+      "tagline": "Sistema de gestão para lojas físicas, com PDV, estoque e dashboard de vendas.",
       "navLabel": "Navegação do rodapé",
       "rights": "© {{year}} Axius Store. Todos os direitos reservados.",
       "terms": "Termos de uso",
       "privacy": "Privacidade",
       "product": {
-        "title": "Produto",
-        "features": "Funcionalidades",
-        "showcase": "Por dentro do sistema",
-        "pricing": "Planos e preços",
-        "login": "Entrar na minha conta"
+        "title": "Produto"
       },
-      "resources": {
-        "title": "Recursos",
-        "faq": "Perguntas frequentes",
-        "migration": "Migração de dados",
-        "register": "Criar conta grátis"
-      },
-      "company": {
-        "title": "Empresa",
-        "about": "Sobre o Axius Store",
-        "contact": "Falar com a gente"
-      }
-    },
-    "mockup": {
-      "window": {
-        "overview": "Visão geral",
-        "pos": "Frente de caixa",
-        "inventory": "Estoque",
-        "finance": "Financeiro"
-      },
-      "products": {
-        "p1": "Camiseta básica branca M",
-        "p2": "Tênis casual preto 40",
-        "p3": "Boné aba curva",
-        "p4": "Meia esportiva par",
-        "p5": "Cinto de couro marrom",
-        "p6": "Chaveiro metálico"
-      },
-      "stock": {
-        "critical": "Crítico",
-        "low": "Baixo",
-        "ok": "Normal"
-      },
-      "payments": {
-        "pix": "PIX",
-        "card": "Cartão",
-        "cash": "Dinheiro"
-      },
-      "pos": {
-        "scanHint": "Produto lido",
-        "item": "Item",
-        "qty": "Qtd",
-        "total": "Total",
-        "amountDue": "Valor a cobrar",
-        "finish": "Finalizar venda",
-        "timer": "Tempo no caixa: 00:08"
-      },
-      "inventory": {
-        "title": "Produtos abaixo do mínimo",
-        "filter": "Situação",
-        "suggestion": "Reposição sugerida para 3 produtos",
-        "suggestionCta": "Gerar pedido"
-      },
-      "finance": {
-        "revenue": "Receita",
-        "expense": "Despesa",
-        "margin": "Margem",
-        "receivable": "A receber",
-        "next30": "próximos 30 dias",
-        "chartTitle": "Receita x despesa — últimos 30 dias"
-      },
-      "overview": {
-        "today": "Faturamento hoje",
-        "sales": "Vendas hoje",
-        "ticket": "Ticket médio",
-        "byHour": "Vendas por hora",
-        "alerts": "Alertas de estoque",
-        "paymentMix": "Formas de pagamento"
+      "account": {
+        "title": "Conta"
       }
     }
   },

@@ -1,3 +1,7 @@
+<div class="landing__backdrop" aria-hidden="true">
+  <div class="landing__grid"></div>
+</div>
+
 <a class="landing__skip" href="#conteudo">{{ 'landing.nav.skipToContent' | translate }}</a>
 
 <app-landing-navbar
@@ -7,33 +11,29 @@
 />
 
 <main class="landing__main" id="conteudo">
-  <app-landing-hero (showDemo)="scrollToSection(sectionIds.showcase)" />
-
-  <app-landing-stats [stats]="stats" />
+  <app-landing-hero (seeHowItWorks)="scrollToSection(sectionIds.usage)" />
 
   <app-landing-features [sectionId]="sectionIds.features" [features]="features" />
 
-  <!--
-    The showcase carries three full product mockups and the PrimeNG tabs code.
-    It is below the fold, so it loads on approach; the placeholder reserves the
-    section height up front so nothing shifts when it arrives.
-  -->
+  <!-- Two looping SVG animations below the fold: load on approach. -->
   @defer (on viewport; prefetch on idle) {
-    <app-landing-showcase [sectionId]="sectionIds.showcase" [tabs]="showcaseTabs" />
+    <app-landing-usage [sectionId]="sectionIds.usage" [usages]="usages" [lang]="lang()" />
   } @placeholder (minimum 100ms) {
-    <div class="landing__placeholder" [id]="sectionIds.showcase" tabindex="-1"></div>
+    <div class="landing__placeholder" [id]="sectionIds.usage" tabindex="-1"></div>
   }
 
   <app-landing-pricing
     [sectionId]="sectionIds.pricing"
-    [plans]="plans"
+    [pricing]="pricing"
     [billingCycle]="billingCycle()"
-    (billingCycleChange)="setBillingCycle($event)"
+    [price]="priceView()"
+    [lang]="lang()"
+    (billingCycleChange)="billingCycle.set($event)"
   />
 
-  <app-landing-faq [sectionId]="sectionIds.faq" [faqs]="faqs" />
+  <app-landing-faq [sectionId]="sectionIds.faq" [faqs]="faqs" [basePrice]="basePrice()" />
 
-  <app-landing-final-cta (viewPlans)="scrollToSection(sectionIds.pricing)" />
+  <app-landing-final-cta (viewPricing)="scrollToSection(sectionIds.pricing)" />
 </main>
 
 <app-landing-footer

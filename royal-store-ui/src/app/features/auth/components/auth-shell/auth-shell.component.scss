@@ -1,41 +1,165 @@
+@use 'landing-tokens' as ls;
+
+/*
+  Auth shell: same tokens, backdrop and glass as the landing page
+  (assets/scss/_landing-tokens.scss). PrimeNG fields keep their Aura tokens;
+  the preset's primary already matches `--ls-accent` in both schemes.
+*/
+
 :host {
+  @include ls.light;
+
   display: block;
 }
 
-.auth {
-  display: grid;
-  grid-template-columns: 1fr;
-  min-height: 100dvh;
-  background: light-dark(var(--p-surface-50), var(--p-surface-950));
+:host-context(.app-dark) {
+  @include ls.dark;
+}
 
-  @media (min-width: 64rem) {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+.auth {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--ls-page);
+  color: var(--ls-ink);
+  font-family: var(--ls-font, 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+
+.auth__backdrop {
+  @include ls.backdrop;
+}
+
+.auth__grid {
+  @include ls.backdrop-grid;
+}
+
+:host ::ng-deep .ls-container {
+  width: 100%;
+  max-width: var(--ls-container);
+  margin: 0 auto;
+  padding: 0 var(--ls-gutter);
+}
+
+/* The hero illustration in the panel also relies on this class. */
+:host ::ng-deep .ls-glass {
+  @include ls.glass;
+}
+
+/* ------------------------------------------------------------------- top -- */
+
+.auth__top {
+  --ls-container: 68rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.auth__logo {
+  display: inline-flex;
+}
+
+.auth__logo-img {
+  display: block;
+  width: auto;
+  height: 2rem;
+
+  &--dark {
+    display: none;
   }
 }
 
-/* ------------------------------------------------------------ brand panel -- */
+:host-context(.app-dark) {
+  .auth__logo-img--light {
+    display: none;
+  }
+
+  .auth__logo-img--dark {
+    display: block;
+  }
+}
+
+.auth__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: var(--ls-ink-2);
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-decoration: none;
+
+  i {
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    color: var(--ls-accent);
+  }
+}
+
+/* ------------------------------------------------------------------ body -- */
+
+.auth__body {
+  --ls-container: 68rem;
+
+  display: grid;
+  flex: 1;
+  align-items: center;
+  gap: 4rem;
+  padding-bottom: 3rem;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  }
+}
+
+/* ----------------------------------------------------------------- panel -- */
 
 .auth__panel {
   display: none;
   flex-direction: column;
-  padding: 3rem;
-  background:
-    radial-gradient(28rem 18rem at 20% 10%, rgba(16, 185, 129, 0.35), transparent 70%),
-    linear-gradient(150deg, #064e3b 0%, #0f172a 100%);
-  color: #fff;
+  align-items: flex-start;
 
   @media (min-width: 64rem) {
     display: flex;
   }
 }
 
+.auth__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  color: var(--ls-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.auth__badge-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ls-accent-soft);
+  box-shadow: 0 0 0 4px var(--ls-accent-wash);
+}
+
 .auth__headline {
-  max-width: 24rem;
-  margin-top: auto;
-  font-size: 1.75rem;
+  max-width: 28rem;
+  margin: 1.25rem 0 0;
+  color: var(--ls-ink);
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -49,120 +173,63 @@
   li {
     display: flex;
     align-items: flex-start;
-    gap: 0.55rem;
-    color: rgba(255, 255, 255, 0.85);
+    gap: 0.6rem;
+    color: var(--ls-ink-2);
     font-size: 0.9375rem;
-    line-height: 1.5;
   }
 
   i {
-    margin-top: 0.3rem;
-    color: #6ee7b7;
-    font-size: 0.75rem;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background: var(--ls-accent-wash);
+    color: var(--ls-accent);
+    font-size: 0.625rem;
   }
 }
 
-.auth__note {
-  /* Second `auto` margin: the free space splits between the brand and the
-     note, which centres the headline block instead of dropping it to the
-     bottom edge. */
-  margin-top: auto;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
+.auth__visual {
+  width: 100%;
+  max-width: 25rem;
+  margin: 2rem 0 0 1rem;
 
-/* ------------------------------------------------------------------ brand -- */
-
-.auth__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  align-self: flex-start;
-}
-
-.auth__mark {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
-
-  svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.auth__panel .auth__mark-bg {
-  fill: #fff;
-}
-
-.auth__panel .auth__mark-glyph {
-  stroke: #064e3b;
-}
-
-.auth__mark-bg {
-  fill: var(--p-primary-color);
-}
-
-.auth__mark-glyph {
-  fill: none;
-  stroke: var(--p-primary-contrast-color);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.auth__brand-text {
-  font-size: 1.0625rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.auth__panel .auth__brand-text {
-  color: #fff;
-}
-
-.auth__brand--mobile {
-  margin-bottom: 1.5rem;
-  color: var(--p-text-color);
-
-  @media (min-width: 64rem) {
+  /* Short screens: keep the form and the copy, drop the illustration. */
+  @media (max-height: 52rem) {
     display: none;
   }
 }
 
-/* ------------------------------------------------------------------- form -- */
+.auth__note {
+  margin: 2rem 0 0;
+  color: var(--ls-ink-3);
+  font-size: 0.8125rem;
+}
+
+/* ------------------------------------------------------------------ card -- */
 
 .auth__main {
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  padding: 2rem 1rem 2.5rem;
-
-  @media (min-width: 48rem) {
-    padding: 3rem 2rem;
-  }
 }
 
 .auth__card {
   width: 100%;
-  max-width: 26rem;
+  max-width: 27rem;
   padding: 2rem 1.75rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  background: light-dark(var(--p-surface-0), var(--p-surface-900));
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 16px 40px -24px rgba(15, 23, 42, 0.25);
+  border-radius: var(--ls-radius-xl);
+
+  @media (min-width: 48rem) {
+    padding: 2.25rem 2rem;
+  }
 }
 
 /*
   Form styles live here, next to the card that holds them, and reach the
-  projected content with ::ng-deep. The five auth pages previously repeated
-  these rules in five stylesheets, which is how they drifted apart.
+  projected content with ::ng-deep, so the five auth pages share one set.
 */
 :host ::ng-deep {
   .auth-form {
@@ -174,7 +241,7 @@
   }
 
   .auth-form__title {
-    color: var(--p-text-color);
+    color: var(--ls-ink);
     font-size: 1.5rem;
     font-weight: 700;
     line-height: 1.25;
@@ -183,7 +250,7 @@
 
   .auth-form__subtitle {
     margin-top: 0.375rem;
-    color: var(--p-text-muted-color);
+    color: var(--ls-ink-2);
     font-size: 0.9375rem;
     line-height: 1.5;
   }
@@ -207,20 +274,32 @@
   .auth-form__submit {
     display: block;
     margin-top: 0.5rem;
+
+    .p-button {
+      min-height: 3rem;
+      border-radius: 999px;
+      box-shadow: var(--ls-shadow-accent);
+      font-weight: 600;
+    }
   }
 
   .auth-form__hint {
     margin-top: 1rem;
-    color: var(--p-text-muted-color);
+    color: var(--ls-ink-2);
     font-size: 0.875rem;
     text-align: center;
   }
 
   .auth-form__divider-text {
-    color: var(--p-text-muted-color);
+    color: var(--ls-ink-3);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+  }
+
+  /* The divider label sits on the glass, not on an opaque card. */
+  .p-divider .p-divider-content {
+    background: transparent;
   }
 
   /* Result panels (verified, link sent, password changed, failure). */
@@ -232,7 +311,7 @@
     font-size: 2rem;
 
     &--success {
-      color: var(--p-primary-color);
+      color: var(--ls-accent);
     }
 
     &--error {
@@ -242,7 +321,7 @@
 
   .auth-result__title {
     margin-top: 0.875rem;
-    color: var(--p-text-color);
+    color: var(--ls-ink);
     font-size: 1.25rem;
     font-weight: 650;
     letter-spacing: -0.015em;
@@ -250,7 +329,7 @@
 
   .auth-result__description {
     margin-top: 0.5rem;
-    color: var(--p-text-muted-color);
+    color: var(--ls-ink-2);
     font-size: 0.9375rem;
     line-height: 1.6;
   }
@@ -267,7 +346,7 @@
     padding: 0 0.25rem;
     border: 0;
     background: none;
-    color: var(--p-primary-color);
+    color: var(--ls-accent);
     font: inherit;
     font-weight: 550;
     cursor: pointer;
@@ -284,7 +363,7 @@
 
   .auth-form__legend {
     margin-bottom: 0.4rem;
-    color: var(--p-text-muted-color);
+    color: var(--ls-ink-2);
     font-size: 0.8125rem;
     font-weight: 550;
   }
@@ -292,30 +371,11 @@
   /* Links inside the auth card follow the brand colour, not the browser blue. */
   .link-base,
   a.link-base {
-    color: var(--p-primary-color);
+    color: var(--ls-accent);
     font-weight: 550;
 
     &:hover {
       text-decoration: underline;
     }
-  }
-}
-
-.auth__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  margin-top: 1rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.875rem;
-
-  i {
-    font-size: 0.75rem;
-  }
-
-  &:hover {
-    color: var(--p-primary-color);
-    text-decoration: underline;
   }
 }

@@ -9,16 +9,8 @@
   <ng-template #headless>
     <nav id="app-sidebar" class="sidenav" [attr.aria-label]="'layout.nav.label' | translate">
       <div class="sidenav__brand">
-        <span class="sidenav__mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" focusable="false">
-            <rect x="1.5" y="1.5" width="29" height="29" rx="9" class="sidenav__mark-bg" />
-            <path
-              d="M10 21.5V13c0-2.2 1.8-4 4-4h4.5c2.2 0 4 1.8 4 4s-1.8 4-4 4H14l8.5 4.5"
-              class="sidenav__mark-glyph"
-            />
-          </svg>
-        </span>
-        <span class="sidenav__brand-text">Axius Store</span>
+        <img class="sidenav__logo sidenav__logo--light" src="assets/icons/horizontal-color.svg" alt="Axius Store" width="121" height="32" />
+        <img class="sidenav__logo sidenav__logo--dark" src="assets/icons/horizontal-reversed.svg" alt="Axius Store" width="121" height="32" />
 
         @if (isMobile()) {
           <button

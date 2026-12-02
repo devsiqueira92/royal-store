@@ -1,0 +1,141 @@
+// Public site tokens (`--ls-*`), shared by the landing page and the auth shell
+// so both read as one site: Obsidiana ink, Esmeralda accent, glass surfaces.
+// Include `light` in a host selector and `dark` under `.app-dark`.
+
+@mixin light {
+  --ls-page: #f4f8f6;
+  --ls-surface: #ffffff;
+  --ls-surface-2: #f1f5f9;
+  --ls-ink: #101820;
+  --ls-ink-2: #475569;
+  --ls-ink-3: #64748b;
+  --ls-border: #e2e8f0;
+  --ls-border-strong: #cbd5e1;
+
+  --ls-accent: #047857;
+  --ls-accent-hover: #065f46;
+  --ls-accent-soft: #059669;
+  --ls-accent-bright: #34d399;
+  --ls-accent-wash: #ecfdf5;
+  /* Text on solid accent fills. */
+  --ls-on-accent: #ffffff;
+  --ls-warn: #b45309;
+  --ls-chart-2: #6d28d9;
+  --ls-chart-3: #b45309;
+
+  --ls-glass-bg: rgba(255, 255, 255, 0.62);
+  --ls-glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --ls-glass-border: rgba(255, 255, 255, 0.85);
+  --ls-glass-edge: rgba(16, 24, 32, 0.08);
+  --ls-glass-blur: 18px;
+  --ls-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 20px 50px -24px rgba(16, 24, 32, 0.28);
+
+  --ls-radius-sm: 10px;
+  --ls-radius: 16px;
+  --ls-radius-lg: 22px;
+  --ls-radius-xl: 30px;
+
+  --ls-shadow-accent: 0 12px 28px -14px rgba(4, 120, 87, 0.6);
+
+  --ls-space-1: 0.25rem;
+  --ls-space-2: 0.5rem;
+  --ls-space-3: 1rem;
+  --ls-space-4: 1.5rem;
+  --ls-space-5: 2rem;
+  --ls-space-6: 3rem;
+  --ls-space-7: clamp(4rem, 9vw, 7rem);
+
+  --ls-container: 72rem;
+  --ls-gutter: 1rem;
+  --ls-z-nav: 100;
+
+  --ls-dur-fast: 160ms;
+  --ls-dur: 240ms;
+  --ls-dur-slow: 520ms;
+  --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (min-width: 48rem) {
+    --ls-gutter: 2rem;
+  }
+}
+
+@mixin dark {
+  --ls-page: #070d12;
+  --ls-surface: #0d161e;
+  --ls-surface-2: #13202b;
+  --ls-ink: #ecfdf5;
+  --ls-ink-2: #b6c3cc;
+  --ls-ink-3: #8a96a0;
+  --ls-border: #1e2b36;
+  --ls-border-strong: #2d3d4a;
+  --ls-accent: #34d399;
+  --ls-accent-hover: #6ee7b7;
+  --ls-accent-soft: #34d399;
+  --ls-accent-wash: rgba(52, 211, 153, 0.12);
+  --ls-on-accent: #101820;
+  --ls-warn: #fbbf24;
+  --ls-chart-2: #a78bfa;
+  --ls-chart-3: #fbbf24;
+  --ls-glass-bg: rgba(16, 24, 32, 0.55);
+  --ls-glass-bg-strong: rgba(16, 24, 32, 0.8);
+  --ls-glass-border: rgba(236, 253, 245, 0.1);
+  --ls-glass-edge: rgba(236, 253, 245, 0.06);
+  --ls-glass-shadow: 0 1px 0 rgba(236, 253, 245, 0.06) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  --ls-shadow-accent: 0 12px 28px -14px rgba(52, 211, 153, 0.45);
+}
+
+// Fixed colour field the glass surfaces blur. Static: no animation cost.
+@mixin backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+  }
+
+  &::before {
+    top: -12rem;
+    right: -10rem;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.42), transparent 65%);
+  }
+
+  &::after {
+    bottom: -14rem;
+    left: -12rem;
+    width: 42rem;
+    height: 42rem;
+    background: radial-gradient(circle, rgba(5, 150, 105, 0.22), transparent 65%);
+  }
+}
+
+@mixin backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--ls-glass-edge) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ls-glass-edge) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+// Glass surface with an opaque-enough fallback when backdrop-filter is missing.
+@mixin glass {
+  border: 1px solid var(--ls-glass-border);
+  border-radius: var(--ls-radius-lg);
+  background: var(--ls-glass-bg-strong);
+  box-shadow: var(--ls-glass-shadow);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: var(--ls-glass-bg);
+    backdrop-filter: saturate(160%) blur(var(--ls-glass-blur));
+  }
+}

@@ -12,6 +12,8 @@ import { CashShiftFacade } from '@app/features/cash-shift/facade/cash-shift.faca
 import { CashShift } from '@app/features/cash-shift/interfaces/cash-shift.interface';
 import { DialogManagerService } from '@app/shared/services/dialog.service';
 import { CashShiftComponent } from '@app/shared/components/modal/cash-shift/cash-shift.component';
+import { BrandLogoComponent } from '@app/shared/components/brand-logo/brand-logo.component';
+import { OpenCashShiftComponent } from '@app/features/cash-shift/components/open-cash-shift/open-cash-shift.component';
 
 /**
  * Application bar of the authenticated shell.
@@ -24,7 +26,7 @@ import { CashShiftComponent } from '@app/shared/components/modal/cash-shift/cash
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-header',
-  imports: [MenuModule, PopoverModule, TranslatePipe],
+  imports: [MenuModule, PopoverModule, TranslatePipe, BrandLogoComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -42,6 +44,11 @@ export class HeaderComponent {
 
   protected readonly cashShift = toSignal(this.cashShiftFacade.current$, {
     initialValue: null as CashShift | null,
+  });
+
+  /** False until the first load answers, so the chip never flashes "closed". */
+  protected readonly cashShiftLoaded = toSignal(this.cashShiftFacade.currentLoaded$, {
+    initialValue: false,
   });
 
   private readonly user = toSignal(this.authFacade.user$, { initialValue: null });
@@ -117,6 +124,14 @@ export class HeaderComponent {
       width: '480px',
       height: 'auto',
       data: { cashShift },
+    });
+  }
+
+  protected openCashShiftDialog(): void {
+    this.dialogManagerService.open(OpenCashShiftComponent, {
+      showHeader: false,
+      width: '480px',
+      height: 'auto',
     });
   }
 }

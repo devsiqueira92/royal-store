@@ -14,34 +14,24 @@
   border-bottom: 1px solid var(--p-content-border-color);
 }
 
-.sidenav__mark {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
+.sidenav__logo {
+  display: block;
+  width: auto;
+  height: 3rem;
 
-  svg {
-    width: 100%;
-    height: 100%;
+  &--dark {
+    display: none;
   }
 }
 
-.sidenav__mark-bg {
-  fill: var(--p-primary-color);
-}
+:host-context(.app-dark) {
+  .sidenav__logo--light {
+    display: none;
+  }
 
-.sidenav__mark-glyph {
-  fill: none;
-  stroke: var(--p-primary-contrast-color);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sidenav__brand-text {
-  color: var(--p-text-color);
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  .sidenav__logo--dark {
+    display: block;
+  }
 }
 
 .sidenav__close {

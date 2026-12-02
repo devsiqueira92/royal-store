@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RippleModule } from 'primeng/ripple';
 import { LandingNavLink } from '../../models/landing.model';
 
 /**
@@ -20,7 +19,7 @@ import { LandingNavLink } from '../../models/landing.model';
  */
 @Component({
   selector: 'app-landing-navbar',
-  imports: [RouterLink, TranslatePipe, RippleModule],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './landing-navbar.component.html',
   styleUrl: './landing-navbar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

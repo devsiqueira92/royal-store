@@ -2,281 +2,280 @@
   display: block;
 }
 
-.pricing {
-  padding: var(--ls-space-7) 0;
-  background: var(--ls-page);
-  scroll-margin-top: 5rem;
+/* -- cycle toggle ------------------------------------------------------------ */
+
+.toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin: calc(var(--ls-space-6) * -0.5) 0 var(--ls-space-5);
 }
 
-.pricing__inner {
-  width: 100%;
-  max-width: var(--ls-container);
-  margin: 0 auto;
-  padding: 0 var(--ls-gutter);
-}
-
-.pricing__head {
-  max-width: 44rem;
-  margin: 0 auto var(--ls-space-6);
-  text-align: center;
-}
-
-.pricing__eyebrow {
-  display: inline-block;
-  color: var(--ls-accent);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.pricing__title {
-  margin-top: 0.5rem;
-  color: var(--ls-ink);
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.pricing__subtitle {
-  margin-top: 0.75rem;
-  color: var(--ls-ink-2);
-  font-size: 1.0625rem;
-  line-height: 1.6;
-}
-
-/* ----------------------------------------------------------------- toggle -- */
-
-.pricing__toggle {
+.toggle {
   display: inline-flex;
   gap: 0.25rem;
-  margin-top: var(--ls-space-4);
-  padding: 0.25rem;
-  border: 1px solid var(--ls-border);
+  padding: 0.3rem;
   border-radius: 999px;
-  background: var(--ls-surface);
 }
 
-.pricing__toggle-btn {
+.toggle__btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0 1rem;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--ls-ink-2);
+  font: inherit;
   font-size: 0.9375rem;
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
   transition:
-    background-color var(--ls-dur-fast) var(--ls-ease),
-    color var(--ls-dur-fast) var(--ls-ease);
+    background-color var(--ls-dur) var(--ls-ease),
+    color var(--ls-dur) var(--ls-ease);
 
-  &:hover {
-    color: var(--ls-ink);
-  }
-
-  &--active {
+  &--on {
     background: var(--ls-ink);
-    color: #fff;
-
-    &:hover {
-      color: #fff;
-    }
+    color: var(--ls-surface);
   }
 }
 
-.pricing__toggle-badge {
-  padding: 0.1rem 0.4rem;
+.toggle__badge {
+  padding: 0.125rem 0.5rem;
   border-radius: 999px;
-  background: var(--ls-accent-wash);
-  color: var(--ls-accent);
+  background: var(--ls-accent-bright);
+  color: #052e1f;
   font-size: 0.6875rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
-/* ------------------------------------------------------------------ plans -- */
+/* -- layout -------------------------------------------------------------------- */
 
-.pricing__grid {
+.pricing {
   display: grid;
-  gap: var(--ls-space-3);
+  gap: 1.25rem;
+  align-items: start;
 
   @media (min-width: 60rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
+    grid-template-columns: 1.1fr 1fr;
   }
 }
+
+/* -- base plan ----------------------------------------------------------------- */
 
 .plan {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--ls-space-5) var(--ls-space-4);
-  border: 1px solid var(--ls-border);
-  border-radius: var(--ls-radius-lg);
-  background: var(--ls-surface);
-  box-shadow: var(--ls-shadow-sm);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--ls-radius-xl);
+  overflow: hidden;
 
-  &--highlighted {
-    border-color: var(--ls-accent);
-    box-shadow: var(--ls-shadow);
-
-    @media (min-width: 60rem) {
-      /* Promote the recommended plan without changing the grid rhythm. */
-      transform: scale(1.025);
-      z-index: 1;
-    }
+  /* Emerald glow behind the glass, only on the base plan. */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -30%;
+    z-index: -1;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.35), transparent 70%);
   }
 }
 
-.plan__ribbon {
-  position: absolute;
-  top: -0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.2rem 0.75rem;
-  border-radius: 999px;
-  background: var(--ls-accent);
-  color: #fff;
-  font-size: 0.6875rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.plan__head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.plan__mark {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+
+  &--dark {
+    display: none;
+  }
+}
+
+:host-context(.app-dark) {
+  .plan__mark--light {
+    display: none;
+  }
+
+  .plan__mark--dark {
+    display: block;
+  }
 }
 
 .plan__name {
+  margin: 0;
   color: var(--ls-ink);
-  font-size: 1.125rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .plan__description {
-  margin-top: 0.35rem;
-  min-height: 2.75rem;
+  margin: 0.25rem 0 0;
   color: var(--ls-ink-2);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
 }
 
 .plan__price {
   display: flex;
   align-items: baseline;
-  gap: 0.2rem;
-  /* Keeps the amount row on one baseline across plans, so the CTAs below line
-     up whether the plan shows a number or "custom". */
-  min-height: 2.75rem;
-  margin-top: var(--ls-space-3);
-  color: var(--ls-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.plan__currency {
-  font-size: 1.125rem;
-  font-weight: 600;
+  gap: 0.375rem;
+  margin: 1.75rem 0 0;
 }
 
 .plan__amount {
-  font-size: 2.75rem;
-  font-weight: 700;
+  color: var(--ls-ink);
+  font-size: clamp(2.5rem, 6vw, 3.25rem);
+  font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1;
-
-  &--custom {
-    font-size: 1.875rem;
-  }
+  font-variant-numeric: tabular-nums;
 }
 
 .plan__period {
   color: var(--ls-ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 
-.plan__billing-note {
-  margin-top: 0.35rem;
-  color: var(--ls-ink-3);
-  font-size: 0.8125rem;
+.plan__note {
+  min-height: 1.5em;
+  margin: 0.625rem 0 0;
+  color: var(--ls-ink-2);
+  font-size: 0.875rem;
 }
 
 .plan__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  margin-top: var(--ls-space-4);
-  padding: 0 1rem;
-  border: 1px solid var(--ls-border-strong);
-  border-radius: var(--ls-radius-sm);
-  background: var(--ls-surface);
-  color: var(--ls-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--ls-dur-fast) var(--ls-ease),
-    border-color var(--ls-dur-fast) var(--ls-ease),
-    box-shadow var(--ls-dur-fast) var(--ls-ease);
-
-  &:hover {
-    border-color: var(--ls-accent);
-    background: var(--ls-accent-wash);
-    color: var(--ls-accent);
-  }
-
-  &--primary {
-    border-color: var(--ls-accent);
-    background: var(--ls-accent);
-    color: #fff;
-
-    &:hover {
-      background: var(--ls-accent-hover);
-      color: #fff;
-      box-shadow: var(--ls-shadow-accent);
-    }
-  }
+  width: 100%;
+  margin-top: 1.5rem;
 }
 
-.plan__features {
+.plan__included-title {
+  margin: 1.75rem 0 0;
+  color: var(--ls-ink-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan__included {
   display: grid;
-  gap: 0.55rem;
-  margin: var(--ls-space-4) 0 0;
-  padding: var(--ls-space-4) 0 0;
-  border-top: 1px solid var(--ls-border);
+  gap: 0.625rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
   list-style: none;
+
+  @media (min-width: 36rem) {
+    grid-template-columns: 1fr 1fr;
+  }
 
   li {
     display: flex;
-    align-items: flex-start;
     gap: 0.5rem;
-    color: var(--ls-ink-2);
+    align-items: baseline;
+    color: var(--ls-ink);
     font-size: 0.9375rem;
-    line-height: 1.5;
   }
 
   i {
-    margin-top: 0.3rem;
-    color: var(--ls-accent);
-    font-size: 0.6875rem;
+    color: var(--ls-accent-soft);
+    font-size: 0.8125rem;
   }
 }
 
-.pricing__guarantee {
+/* -- add-ons ------------------------------------------------------------------- */
+
+.addons {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--ls-radius-xl);
+}
+
+.addons__title {
   display: flex;
+  gap: 0.5rem;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: var(--ls-space-5);
-  color: var(--ls-ink-3);
-  font-size: 0.875rem;
-  text-align: center;
+  margin: 0;
+  color: var(--ls-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
 
   i {
-    color: var(--ls-accent);
+    color: var(--ls-accent-soft);
+  }
+}
+
+.addons__subtitle {
+  margin: 0.375rem 0 0;
+  color: var(--ls-ink-2);
+  font-size: 0.9375rem;
+}
+
+.addons__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.addon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.375rem 0.875rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px dashed color-mix(in srgb, var(--ls-accent-soft) 40%, transparent);
+  border-radius: var(--ls-radius);
+  background: color-mix(in srgb, var(--ls-surface) 50%, transparent);
+
+  @media (min-width: 30rem) {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+.addon__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--ls-accent-wash);
+  color: var(--ls-accent);
+}
+
+.addon__body {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.addon__name {
+  color: var(--ls-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.addon__description {
+  color: var(--ls-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.addon__price {
+  grid-column: 2;
+  color: var(--ls-ink-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  @media (min-width: 30rem) {
+    grid-column: auto;
   }
 }

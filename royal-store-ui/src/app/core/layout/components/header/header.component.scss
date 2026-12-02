@@ -29,17 +29,11 @@
 .appbar__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   margin-left: 0.25rem;
-  color: var(--p-text-color);
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
+}
 
-  i {
-    color: var(--p-primary-color);
-  }
+.appbar__logo {
+  height: 2.25rem;
 }
 
 /* 2.75rem keeps every icon control at the minimum comfortable target size. */
@@ -186,7 +180,24 @@
   height: 0.5rem;
   border-radius: 999px;
   background: var(--p-primary-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-color), transparent 82%);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--p-primary-color), transparent 82%);
+}
+
+/* No open shift: red dot, red value, red hover border. */
+.cash-shift-chip--closed {
+  &:hover {
+    border-color: var(--p-red-500);
+  }
+
+  .cash-shift-chip__dot {
+    background: var(--p-red-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-red-500), transparent 82%);
+  }
+
+  .cash-shift-chip__value {
+    color: light-dark(var(--p-red-600), var(--p-red-400));
+  }
 }
 
 .cash-shift-chip__text {

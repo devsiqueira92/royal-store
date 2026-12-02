@@ -1,0 +1,83 @@
+<svg class="dash" viewBox="0 0 640 400" role="img" [attr.aria-label]="label()">
+  <!-- window -->
+  <rect class="win" x="0.5" y="0.5" width="639" height="399" rx="18" />
+  <circle class="win__dot" cx="20" cy="16" r="4" />
+  <circle class="win__dot" cx="34" cy="16" r="4" />
+  <circle class="win__dot" cx="48" cy="16" r="4" />
+  <line class="win__rule" x1="0" y1="30" x2="640" y2="30" />
+
+  <!-- sidebar -->
+  <line class="win__rule" x1="56" y1="30" x2="56" y2="400" />
+  @for (n of [0, 1, 2, 3, 4]; track n) {
+    <rect class="nav-item" [class.nav-item--on]="n === 1" x="18" [attr.y]="48 + n * 36" width="20" height="20" rx="6" />
+  }
+
+  <!-- KPI cards -->
+  @for (kpi of kpis(); track kpi.key; let i = $index) {
+    <g [class]="'kpi kpi--' + i">
+      <rect class="kpi__bg" [attr.x]="kpi.x" y="44" width="168" height="70" rx="12" />
+      <text class="t t--muted" [attr.x]="kpi.x + 14" y="68">{{ kpi.key | translate }}</text>
+      <text class="t t--kpi kpi__before" [attr.x]="kpi.x + 14" y="98">{{ kpi.before }}</text>
+      <text class="t t--kpi kpi__after" [attr.x]="kpi.x + 14" y="98">{{ kpi.after }}</text>
+    </g>
+  }
+
+  <!-- sales by hour -->
+  <rect class="panel" x="72" y="128" width="352" height="256" rx="12" />
+  <text class="t t--title" x="88" y="152">{{ 'landing.anim.byHour' | translate }}</text>
+  <line class="axis" x1="88" [attr.y1]="baseline" x2="408" [attr.y2]="baseline" />
+  @for (bar of bars; track bar.hour; let i = $index) {
+    <rect
+      class="bar"
+      [class.bar--now]="$last"
+      [attr.x]="bar.x"
+      [attr.y]="bar.y"
+      [attr.width]="barW"
+      [attr.height]="bar.h"
+      rx="4"
+      [style.animation-delay]="i * 60 + 'ms'"
+    />
+    <text class="t t--axis" [attr.x]="bar.x + barW / 2" [attr.y]="baseline + 15" text-anchor="middle">{{ bar.hour }}</text>
+  }
+  <rect class="bar bar--new" [attr.x]="newBar.x" [attr.y]="newBar.y" [attr.width]="barW" [attr.height]="newBar.h" rx="4" />
+
+  <!-- incoming sale -->
+  <g class="toast">
+    <rect class="toast__bg" x="244" y="140" width="168" height="46" rx="12" />
+    <circle class="toast__badge" cx="268" cy="163" r="11" />
+    <path class="toast__check" d="M263 163 l4 4 l7 -8" />
+    <text class="t t--strong" x="286" y="159">{{ 'landing.anim.done' | translate }}</text>
+    <text class="t t--accent" x="286" y="176">{{ newSale() }}</text>
+  </g>
+
+  <!-- payment mix -->
+  <rect class="panel" x="440" y="128" width="184" height="140" rx="12" />
+  <text class="t t--title" x="456" y="152">{{ 'landing.anim.paymentMix' | translate }}</text>
+  <g transform="rotate(-90 492 212)">
+    <circle class="donut__track" cx="492" cy="212" r="30" />
+    @for (seg of mix; track seg.key) {
+      <circle
+        [class]="'donut__seg tone--' + seg.tone"
+        cx="492"
+        cy="212"
+        r="30"
+        pathLength="100"
+        [style.--len]="seg.share - 1"
+        [attr.stroke-dashoffset]="seg.offset"
+      />
+    }
+  </g>
+  @for (seg of mix; track seg.key; let i = $index) {
+    <circle [class]="'legend tone--' + seg.tone" cx="540" [attr.cy]="194 + i * 20" r="4" />
+    <text class="t t--small" x="550" [attr.y]="198 + i * 20">{{ seg.key | translate }} {{ seg.share }}%</text>
+  }
+
+  <!-- low stock -->
+  <rect class="panel" x="440" y="280" width="184" height="104" rx="12" />
+  <text class="t t--title" x="456" y="304">{{ 'landing.anim.lowStock' | translate }}</text>
+  <g class="alert">
+    <rect class="alert__bg" x="452" y="318" width="160" height="34" rx="8" />
+    <circle class="alert__dot" cx="466" cy="335" r="4" />
+    <text class="t t--small" x="476" y="339">{{ 'landing.anim.lowStockItem' | translate }}</text>
+  </g>
+</svg>

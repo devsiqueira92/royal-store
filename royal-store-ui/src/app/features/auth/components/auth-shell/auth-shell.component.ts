@@ -1,22 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LandingHeroVisualComponent } from '@app/features/landing/components/landing-hero-visual/landing-hero-visual.component';
 
 /**
  * Frame shared by every authentication screen.
  *
- * Before this, each page (login, register, verify, forgot, reset) centred its
- * own card on an empty white page: no brand, no context, and five copies of the
- * same layout rules. The shell gives all of them one brand panel, one card
- * treatment and one way back to the public site, so the screens stay consistent
- * as new ones are added.
+ * Same look as the public landing page: `--ls-*` tokens, gradient backdrop,
+ * glass surfaces and the landing hero illustration in the side panel.
  *
  * It is presentational: pages project their form into `<ng-content>`.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-auth-shell',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, LandingHeroVisualComponent],
   templateUrl: './auth-shell.component.html',
   styleUrl: './auth-shell.component.scss',
 })

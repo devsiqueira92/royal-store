@@ -1,0 +1,60 @@
+:host {
+  display: block;
+}
+
+.head {
+  max-width: 42rem;
+  margin: 0 auto var(--ls-space-6);
+  text-align: center;
+}
+
+.head__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+  border: 1px solid var(--ls-glass-border);
+  border-radius: 999px;
+  background: var(--ls-glass-bg);
+  color: var(--ls-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+
+  img {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.mark--dark {
+  display: none;
+}
+
+:host-context(.app-dark) {
+  .mark--light {
+    display: none;
+  }
+
+  .mark--dark {
+    display: inline;
+  }
+}
+
+.head__title {
+  margin: 1rem 0 0;
+  color: var(--ls-ink);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.head__subtitle {
+  margin: 0.875rem 0 0;
+  color: var(--ls-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
