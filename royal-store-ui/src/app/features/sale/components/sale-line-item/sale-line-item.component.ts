@@ -32,6 +32,14 @@ export class SaleLineItemComponent {
   private readonly colorPalette = inject(ColorPaletteService);
 
   item = input.required<SaleLineItem>();
+  /** Stock ceiling for this variant; null when stock is not tracked. */
+  maxQuantity = input<number | null>(null);
+
+  /** At the ceiling: the + button is blocked and the input clamps to the limit. */
+  protected readonly atLimit = computed(() => {
+    const max = this.maxQuantity();
+    return max !== null && this.item().quantity >= max;
+  });
 
   quantityChange = output<number>();
   remove = output<void>();

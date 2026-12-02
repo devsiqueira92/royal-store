@@ -17,15 +17,17 @@
       {{ item().variantLabel }} · {{ item().unitPrice | currency }}
     </span>
 
-    <div class="line-item__controls">
+    <div class="line-item__controls" [class.line-item__controls--at-limit]="atLimit()">
       <p-inputnumber
         [ngModel]="item().quantity"
         (ngModelChange)="onQuantityChange($event)"
         [showButtons]="true"
         buttonLayout="horizontal"
         [min]="1"
+        [max]="maxQuantity() ?? undefined"
         [step]="1"
         incrementButtonIcon="pi pi-plus"
+        [incrementButtonClass]="atLimit() ? 'line-item__increment--blocked' : ''"
         decrementButtonIcon="pi pi-minus"
         [inputStyle]="{ width: '2.25rem' }"
         [allowEmpty]="false"
@@ -38,6 +40,11 @@
       >
         <i class="pi pi-trash"></i>
       </button>
+      @if (atLimit()) {
+        <span class="line-item__limit" role="status">
+          {{ 'sale.current.stockLimitHint' | translate: { count: maxQuantity() } }}
+        </span>
+      }
     </div>
   </div>
 

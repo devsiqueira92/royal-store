@@ -1,0 +1,57 @@
+<fieldset class="size-picker mb-3">
+  <legend class="size-picker__legend">
+    {{ label() | translate }}
+    @if (required()) {
+      <i class="pi pi-asterisk required-icon" aria-hidden="true"></i>
+    }
+  </legend>
+
+  <div class="size-picker__systems" role="group" [attr.aria-label]="'product.form.sizeSystems.label' | translate">
+    @for (option of systems; track option) {
+      <button
+        type="button"
+        class="size-picker__system"
+        [class.size-picker__system--active]="option === system()"
+        [attr.aria-pressed]="option === system()"
+        (click)="selectSystem(option)"
+      >
+        {{ 'product.form.sizeSystems.' + option | translate }}
+      </button>
+    }
+  </div>
+
+  @if (system() === 'other') {
+    <input
+      class="size-picker__other p-inputtext"
+      type="text"
+      maxlength="50"
+      [id]="id + '-other'"
+      [value]="otherValue()"
+      [placeholder]="'product.form.sizeSystems.otherPlaceholder' | translate"
+      [attr.aria-label]="'product.form.sizeSystems.other' | translate"
+      (input)="onOtherInput($event)"
+    />
+  } @else {
+    <div class="size-picker__chips" role="radiogroup" [attr.aria-label]="label() | translate">
+      @for (row of rows(); track $index) {
+        <div class="size-picker__row">
+          @for (chip of row; track chip.value) {
+            <label class="size-picker__chip">
+              <input
+                type="radio"
+                class="size-picker__radio"
+                [name]="id"
+                [value]="chip.value"
+                [checked]="chip.value === value()"
+                (change)="select(chip.value)"
+              />
+              <span class="size-picker__chip-label">{{ chip.labelKey ? (chip.labelKey | translate) : chip.value }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <app-form-error [parentForm]="parentForm()" [controlName]="controlName()" />
+</fieldset>

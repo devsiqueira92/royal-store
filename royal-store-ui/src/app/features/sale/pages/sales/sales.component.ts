@@ -85,6 +85,15 @@ export class SalesComponent implements OnInit {
     initialValue: EMPTY_SALE_CART,
   });
   protected readonly items = computed(() => this.cart().items);
+
+  /** Stock ceiling per variant; untracked variants are absent (no limit). */
+  protected readonly stockLimits = computed<Readonly<Record<string, number>>>(() =>
+    Object.fromEntries(
+      this.allProducts()
+        .filter(product => product.isStockTracked)
+        .map(product => [product.variantId, product.stockQuantity]),
+    ),
+  );
   protected readonly searchTerm = this.saleFacade.searchTerm;
 
   /** The product Enter would add right now; null when the search is blank or ambiguous. */

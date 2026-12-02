@@ -62,14 +62,13 @@
       placeholder="product.form.optionNamePlaceholder"
     ></app-input-field>
   } @else {
-    <div class="form__row form__row--3">
-      <app-select-field
-        controlName="size"
-        [parentForm]="formGroup()"
-        label="product.form.size"
-        [options]="sizes"
-      ></app-select-field>
+    <app-size-picker-field
+      controlName="size"
+      [parentForm]="formGroup()"
+      label="product.form.size"
+    />
 
+    <div class="form__row form__row--2">
       <app-color-select-field
         controlName="color"
         [parentForm]="formGroup()"

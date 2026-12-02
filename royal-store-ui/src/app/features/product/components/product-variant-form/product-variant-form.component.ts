@@ -14,10 +14,9 @@ import { map, startWith, switchMap } from 'rxjs';
 import { ProductVariantFormControls } from '../../interfaces/product.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { ColorSelectFieldComponent } from '@app/shared/components/form-fields/color-select-field/color-select-field.component';
-import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
+import { SizePickerFieldComponent } from '@app/shared/components/form-fields/size-picker-field/size-picker-field.component';
 import { ColorPaletteService } from '@app/shared/services/color-palette.service';
 import { Sizes } from '../../enums/size.enum';
-import { enumToOptions } from '@app/shared/utils/enum-to-options.util';
 import { BarcodeInputFieldComponent } from '@app/shared/components/form-fields/barcode-input-field/barcode-input-field.component';
 import { DeleteButtonComponent } from '../delete-button/delete-button.component';
 
@@ -30,7 +29,7 @@ type VariantStockStatus = 'inStock' | 'lowStock' | 'outOfStock' | 'untracked';
     TranslatePipe,
     DecimalPipe,
     InputFieldComponent,
-    SelectFieldComponent,
+    SizePickerFieldComponent,
     ColorSelectFieldComponent,
     BarcodeInputFieldComponent,
     DeleteButtonComponent,
@@ -50,8 +49,6 @@ export class ProductVariantFormComponent {
 
   duplicate = output<void>();
   remove = output<void>();
-
-  protected readonly sizes = enumToOptions(Sizes, 'enum.sizes');
 
   protected readonly isService = computed(() => {
     return this.itemType() === 1;
@@ -78,7 +75,10 @@ export class ProductVariantFormComponent {
 
     if (!values.size) return '';
 
-    const sizes = this.translateService.instant(`enum.sizes.${values.size}`);
+    // Letter sizes are translated; numeric or free-text sizes are shown as entered.
+    const sizes = (Object.values(Sizes) as string[]).includes(values.size)
+      ? this.translateService.instant(`enum.sizes.${values.size}`)
+      : values.size;
     const colorLabel = this.colorPalette.getLabel(values.color);
     return [sizes, colorLabel].filter(Boolean).join(' · ');
   });

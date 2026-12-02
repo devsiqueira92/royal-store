@@ -332,7 +332,14 @@
         "priceRange": "Price range"
       },
       "cancel": "Cancel",
-      "submit": "Save product"
+      "submit": "Save product",
+      "sizeSystems": {
+        "label": "Size system",
+        "letters": "Letters",
+        "numbers": "Numeric",
+        "other": "Other",
+        "otherPlaceholder": "E.g. 38/39, U, 5 years"
+      }
     },
     "labelList": {
       "title": "Labels",
@@ -623,12 +630,22 @@
       "title": "Point of Sale",
       "subtitle": "Tap an item to add it to the sale.",
       "allCategories": "All",
-      "soldOut": "{{name}} is sold out.",
+      "soldOut": "Product sold out",
       "addItem": "Add to sale",
       "searchPlaceholder": "Search products",
       "empty": "No products found.",
       "enterHint": "Enter adds the product when the search finds just one",
-      "enterToAdd": "Enter adds {{name}}"
+      "enterToAdd": "Enter adds {{name}}",
+      "sizes": {
+        "osfa": "One size",
+        "xs": "XS",
+        "s": "S",
+        "m": "M",
+        "l": "L",
+        "xl": "XL",
+        "xxl": "XXL",
+        "xxxl": "XXXL"
+      }
     },
     "history": {
       "title": "Sales history",
@@ -742,7 +759,8 @@
         "type": "Type",
         "terms": "Terms",
         "singleCharge": "Single charge"
-      }
+      },
+      "stockLimitHint": "Stock limit: {{count}}"
     },
     "checkout": {
       "eyebrow": "Complete order",

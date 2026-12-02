@@ -64,6 +64,7 @@
   <app-current-sale
     class="pos__sale"
     [items]="items()"
+    [stockLimits]="stockLimits()"
     (quantityChange)="changeQuantity($event.variantId, $event.quantity)"
     (removeItem)="removeItem($event)"
     (clear)="clearSale()"

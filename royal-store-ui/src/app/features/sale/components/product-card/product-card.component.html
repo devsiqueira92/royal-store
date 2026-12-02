@@ -26,7 +26,9 @@
   <div class="product-card__body">
     <span class="product-card__name">
       {{ product().productName }}
-      @if (product().variantSize) {
+      @if (sizeKey(); as key) {
+        - {{ key | translate }}
+      } @else if (product().variantSize) {
         - {{ product().variantSize | uppercase }}
       }
       <span

@@ -61,6 +61,7 @@
 }
 
 .line-item__controls {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -90,6 +91,20 @@
   font-weight: 700;
   color: light-dark(var(--p-surface-900), var(--p-surface-0));
   white-space: nowrap;
+}
+
+.line-item__limit {
+  color: light-dark(var(--p-orange-700), var(--p-orange-300));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Stock ceiling reached: + no longer reacts (the input also clamps via [max]). */
+::ng-deep .line-item__controls .line-item__increment--blocked {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
 ::ng-deep .line-item__controls .p-inputnumber-input {

@@ -332,7 +332,14 @@
         "priceRange": "Faixa de preço"
       },
       "cancel": "Cancelar",
-      "submit": "Salvar produto"
+      "submit": "Salvar produto",
+      "sizeSystems": {
+        "label": "Sistema de tamanho",
+        "letters": "Letras",
+        "numbers": "Numeração",
+        "other": "Outro",
+        "otherPlaceholder": "Ex.: 38/39, U, 5 anos"
+      }
     },
     "labelList": {
       "title": "Etiquetas",
@@ -623,12 +630,22 @@
       "title": "Ponto de Venda",
       "subtitle": "Toque em um item para adicioná-lo à venda.",
       "allCategories": "Todas",
-      "soldOut": "{{name}} está esgotado.",
+      "soldOut": "Produto esgotado",
       "addItem": "Adicionar à venda",
       "searchPlaceholder": "Buscar produtos",
       "empty": "Nenhum produto encontrado.",
       "enterHint": "Enter adiciona o produto quando a busca encontra um só",
-      "enterToAdd": "Enter adiciona {{name}}"
+      "enterToAdd": "Enter adiciona {{name}}",
+      "sizes": {
+        "osfa": "Único",
+        "xs": "PP",
+        "s": "P",
+        "m": "M",
+        "l": "G",
+        "xl": "GG",
+        "xxl": "XGG",
+        "xxxl": "XXGG"
+      }
     },
     "history": {
       "title": "Histórico de vendas",
@@ -742,7 +759,8 @@
         "type": "Tipo",
         "terms": "Parcelas",
         "singleCharge": "Cobrança única"
-      }
+      },
+      "stockLimitHint": "Limite do estoque: {{count}}"
     },
     "checkout": {
       "eyebrow": "Finalizar pedido",

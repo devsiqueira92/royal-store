@@ -11,8 +11,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { ColorPaletteService } from '@app/shared/services/color-palette.service';
 import { PosProduct } from '../../interfaces/pos-product.interface';
+import { Sizes } from '@app/features/product/enums/size.enum';
 
 const DEFAULT_CATEGORY_COLOR = 'var(--p-surface-400)';
+const KNOWN_SIZES = new Set<string>(Object.values(Sizes));
 
 @Component({
   selector: 'app-product-card',
@@ -29,6 +31,12 @@ export class ProductCardComponent {
   add = output<PosProduct>();
 
   protected readonly defaultCategoryColor = DEFAULT_CATEGORY_COLOR;
+
+  /** i18n key for a catalogue size (sale.pos.sizes.*); null for free-text sizes, shown as typed. */
+  protected readonly sizeKey = computed(() => {
+    const size = this.product().variantSize?.trim().toLowerCase();
+    return size && KNOWN_SIZES.has(size) ? `sale.pos.sizes.${size}` : null;
+  });
 
   // Same swatch resolution used by the product variant form.
   protected readonly swatchColor = computed(
