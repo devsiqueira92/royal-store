@@ -19,7 +19,7 @@
 .product-variant-form__index {
   font-size: 0.6875rem;
   font-weight: 700;
-  color: light-dark(var(--p-surface-300), var(--p-surface-600));
+  color: light-dark(var(--p-surface-500), var(--p-surface-600));
 }
 
 .product-variant-form__swatch {
@@ -59,7 +59,7 @@
 
   &--untracked {
     background: light-dark(var(--p-surface-100), var(--p-surface-700));
-    color: light-dark(var(--p-surface-500), var(--p-surface-300));
+    color: light-dark(var(--p-surface-600), var(--p-surface-300));
   }
 }
 
@@ -79,7 +79,7 @@
     border: none;
     border-radius: 0.375rem;
     background: transparent;
-    color: light-dark(var(--p-surface-400), var(--p-surface-500));
+    color: light-dark(var(--p-surface-500), var(--p-surface-500));
     font-size: 0.75rem;
     cursor: pointer;
 
@@ -96,14 +96,14 @@
 
   &-toggle--active {
     background: light-dark(var(--p-primary-50), var(--p-primary-950));
-    color: light-dark(var(--p-primary-600), var(--p-primary-300));
+    color: light-dark(var(--p-primary-700), var(--p-primary-300));
   }
 }
 
 .product-variant-form__service-note {
   margin: 0 0 0.5rem;
   font-size: 0.75rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  color: light-dark(var(--p-surface-600), var(--p-surface-500));
 }
 
 .product-variant-form__track {
@@ -119,5 +119,5 @@
 .product-variant-form__margin {
   margin-left: auto;
   font-size: 0.75rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  color: light-dark(var(--p-surface-600), var(--p-surface-500));
 }

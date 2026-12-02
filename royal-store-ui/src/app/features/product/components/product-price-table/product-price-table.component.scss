@@ -12,7 +12,7 @@
     margin: 0.25rem 0 0.75rem;
     font-size: 0.75rem;
     line-height: 1.5;
-    color: light-dark(var(--p-surface-400), var(--p-surface-500));
+    color: light-dark(var(--p-surface-600), var(--p-surface-500));
   }
 
   .product-prices__cost {
@@ -33,7 +33,7 @@
     flex: 1 1 12rem;
     font-size: 0.6875rem;
     line-height: 1.5;
-    color: light-dark(var(--p-surface-400), var(--p-surface-500));
+    color: light-dark(var(--p-surface-600), var(--p-surface-500));
   }
 
   .product-prices__box {
@@ -58,12 +58,12 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: light-dark(var(--p-surface-500), var(--p-surface-400));
+    color: light-dark(var(--p-surface-600), var(--p-surface-400));
   }
 
   .product-prices__count {
     font-size: 0.6875rem;
-    color: light-dark(var(--p-surface-400), var(--p-surface-500));
+    color: light-dark(var(--p-surface-600), var(--p-surface-500));
   }
 
   .product-prices__row {
@@ -114,14 +114,15 @@
     font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: light-dark(var(--p-green-600), var(--p-green-400));
+    color: light-dark(var(--p-green-700), var(--p-green-400));
 
     &--fallback {
-      opacity: 0.55;
+      /* Inherited from the default list: muted, not faded (opacity broke 4.5:1). */
+      color: light-dark(var(--p-surface-600), var(--p-surface-400));
     }
 
     &--negative {
-      color: var(--p-red-500);
+      color: light-dark(var(--p-red-600), var(--p-red-500));
     }
   }
 
@@ -134,7 +135,7 @@
     margin: 0;
     font-size: 0.6875rem;
     text-align: right;
-    color: var(--p-red-500);
+    color: light-dark(var(--p-red-600), var(--p-red-500));
   }
 
   app-input-number-field {
