@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
@@ -47,14 +52,21 @@ export class HeaderComponent {
   });
 
   /** False until the first load answers, so the chip never flashes "closed". */
-  protected readonly cashShiftLoaded = toSignal(this.cashShiftFacade.currentLoaded$, {
-    initialValue: false,
+  protected readonly cashShiftLoaded = toSignal(
+    this.cashShiftFacade.currentLoaded$,
+    {
+      initialValue: false,
+    },
+  );
+
+  private readonly user = toSignal(this.authFacade.user$, {
+    initialValue: null,
   });
 
-  private readonly user = toSignal(this.authFacade.user$, { initialValue: null });
-
   /** Re-emits on language change so the menu labels follow the active locale. */
-  private readonly lang = toSignal(this.translate.onLangChange, { initialValue: null });
+  private readonly lang = toSignal(this.translate.onLangChange, {
+    initialValue: null,
+  });
 
   protected readonly userName = computed(
     () => this.user()?.fullName?.trim() || this.user()?.email || '',
@@ -106,7 +118,8 @@ export class HeaderComponent {
   }
 
   protected formatOpenedAt(openedAt: string): string {
-    return new Date(openedAt).toLocaleTimeString([], {
+    const date = openedAt ? new Date(openedAt) : new Date();
+    return date.toLocaleTimeString([], {
       hour: 'numeric',
       minute: '2-digit',
     });
