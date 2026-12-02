@@ -7,6 +7,7 @@ import {
   CardFee,
   FixedExpense,
   MethodProfit,
+  PriceGap,
   PricingInput,
   PricingResult,
 } from '../interfaces/pricing.interface';
@@ -96,6 +97,46 @@ export const profitByMethod = (
       margin: price > 0 ? (profit / price) * 100 : 0,
     };
   });
+
+/**
+ * Net margin (percent of the price) a product really yields at `price`, with the same deductions
+ * the suggestion uses. Null when there is no price or no cost to compare.
+ */
+export const marginAtPrice = (price: number | null, input: PricingInput): number | null => {
+  if (!price || price <= 0 || !(input.cost > 0)) {
+    return null;
+  }
+
+  const deductions = input.taxRate + input.cardRate + input.fixedExpenseRate + input.commissionRate;
+  return ((price * (1 - deductions / 100) - input.cost) / price) * 100;
+};
+
+/** Gaps under half a cent are rounding, not a different price. */
+const GAP_TOLERANCE = 0.005;
+
+/** Where the current price stands against the suggestion. Null when either is missing. */
+export const priceGap = (current: number | null, suggested: number): PriceGap | null => {
+  if (!current || current <= 0 || !(suggested > 0)) {
+    return null;
+  }
+
+  const amount = roundMoney(current - suggested);
+  return {
+    amount,
+    distance: Math.abs(amount),
+    percent: (amount / suggested) * 100,
+    position: Math.abs(amount) < GAP_TOLERANCE ? 'on' : amount < 0 ? 'below' : 'above',
+  };
+};
+
+/**
+ * Monthly revenue at which the contribution margin pays the fixed expenses: past it, what each
+ * sale contributes is profit. Null without expenses or without a margin to pay them.
+ */
+export const breakEvenRevenue = (monthlyExpenses: number, contributionRate: number): number | null =>
+  monthlyExpenses > 0 && contributionRate > 0
+    ? roundMoney(monthlyExpenses / (contributionRate / 100))
+    : null;
 
 /** What the fixed expenses weigh on revenue, in percent. `0` while revenue is unknown. */
 export const fixedExpenseRate = (monthlyExpenses: number, monthlyRevenue: number | null): number =>

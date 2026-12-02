@@ -1842,25 +1842,10 @@
   },
   "pricing": {
     "title": "Precificação",
-    "subtitle": "Calcule o preço de venda que cobre custo, impostos, taxas de cartão e despesas fixas, e ainda deixa a margem de lucro líquido que você quer.",
-    "product": {
-      "title": "Produto",
-      "hint": "Selecione um produto para trazer o custo e a carga tributária, ou informe os valores manualmente.",
-      "select": "Produto",
-      "placeholder": "Selecione um produto",
-      "empty": "Nenhum produto encontrado",
-      "cost": "Custo do produto (R$)",
-      "tax": "Imposto sobre a venda",
-      "taxLoading": "Buscando a carga tributária do produto…",
-      "taxSource": {
-        "manual": "Alíquota informada manualmente (ex.: Simples Nacional, ICMS).",
-        "product": "Carga tributária aproximada (IBPT) do NCM/NBS do produto. Ajuste se a sua alíquota efetiva for outra.",
-        "notFound": "Produto sem carga tributária cadastrada para o NCM/NBS. Informe a alíquota manualmente."
-      }
-    },
+    "subtitle": "Preço de venda sugerido para cada produto ativo, a partir do custo, dos impostos, das taxas de cartão, das despesas fixas e da margem que você quer.",
     "expenses": {
       "title": "Despesas fixas da loja",
-      "hint": "Valores mensais (aluguel, luz, salários). O rateio é o quanto elas pesam sobre o faturamento.",
+      "hint": "Valores mensais (aluguel, luz, salários).",
       "import": "Importar recorrências",
       "importEmpty": "Nenhuma recorrência ativa para importar.",
       "importFailed": "Não foi possível importar as recorrências.",
@@ -1874,7 +1859,15 @@
       "revenue": "Faturamento médio mensal (R$)",
       "total": "Total mensal",
       "rate": "Rateio sobre o faturamento",
-      "revenueMissing": "Informe o faturamento médio mensal para que as despesas fixas entrem no cálculo."
+      "revenueMissing": "Informe o faturamento médio mensal para que as despesas fixas entrem no cálculo.",
+      "breakEven": "Faturamento para cobrir as despesas",
+      "mode": {
+        "label": "Como as despesas fixas entram no preço",
+        "contribution": "Margem de contribuição",
+        "revenue": "Rateio pelo faturamento",
+        "contributionHelp": "Indicado para quem ainda não sabe o faturamento: as despesas não entram no preço, e você vê quanto precisa faturar por mês para pagá-las.",
+        "revenueHelp": "Cada preço carrega a parte das despesas que pesa sobre o faturamento médio. Um faturamento baixo encarece todos os preços."
+      }
     },
     "fees": {
       "title": "Taxas da máquina de cartão",
@@ -1886,11 +1879,67 @@
       "pix": "Pix",
       "average": "Taxa média considerada: {{rate}}%"
     },
+    "panel": {
+      "title": "Parâmetros da loja",
+      "edit": "Editar",
+      "collapse": "Recolher",
+      "summary": "Valores usados em todos os preços",
+      "tax": "Imposto",
+      "margin": "Margem de lucro",
+      "contribution": "Margem de contribuição",
+      "card": "Cartão",
+      "commission": "Comissão",
+      "expenses": "Despesas fixas"
+    },
     "margin": {
-      "title": "Margem e comissão",
-      "hint": "A margem é o lucro líquido que sobra depois de pagar tudo.",
+      "title": "Impostos e margem",
+      "hint": "A margem é o lucro líquido que sobra depois de pagar tudo, inclusive as despesas fixas.",
+      "hintContribution": "A margem de contribuição é o que sobra de cada venda para pagar as despesas fixas; o que passar delas é lucro.",
+      "tax": "Imposto padrão sobre a venda",
+      "taxHelp": "Ex.: alíquota do Simples Nacional. Vale para todos os produtos; ajuste na tabela os que tiverem outra.",
       "desired": "Margem de lucro desejada",
-      "commission": "Comissão de venda (opcional)"
+      "desiredContribution": "Margem de contribuição desejada",
+      "contributionInfo": "Quanto sobra de cada venda depois de pagar o custo do produto, os impostos, a taxa de cartão e a comissão. É essa sobra que paga as despesas fixas (aluguel, salários…); depois que elas estão pagas no mês, o resto vira lucro. Ex.: com 30%, um produto vendido a R$ 100 deixa R$ 30 para cobrir despesas e gerar lucro.",
+      "profitInfo": "Lucro líquido de cada venda depois de pagar o custo do produto, os impostos, a taxa de cartão, a comissão e a parte das despesas fixas. Ex.: com 20%, um produto vendido a R$ 100 deixa R$ 20 de lucro.",
+      "commission": "Comissão de venda (opcional)",
+      "commissionInfo": "Percentual do preço de venda pago ao vendedor por venda. Entra no preço como os impostos: sai de cada venda, então o preço sugerido sobe para manter a sua margem. Ex.: com 5%, um produto vendido a R$ 100 paga R$ 5 de comissão. Deixe em 0% se não paga comissão."
+    },
+    "table": {
+      "title": "Produtos",
+      "hint": "Produtos ativos, precificados com os valores acima. Ajuste o imposto de um produto direto na tabela.",
+      "product": "Produto",
+      "cost": "Custo",
+      "tax": "Imposto",
+      "suggested": "Preço sugerido",
+      "current": "Preço atual",
+      "currentMargin": "Margem líquida atual",
+      "currentContribution": "Margem de contribuição atual",
+      "difference": "Diferença",
+      "details": "Ver detalhes",
+      "detailsFor": "Ver detalhes do preço de {{name}}",
+      "noCost": "Sem custo",
+      "taxFor": "Imposto de {{name}}",
+      "taxReset": "Voltar ao imposto padrão ({{rate}}%)",
+      "empty": "Nenhum produto ativo encontrado.",
+      "loadFailed": "Não foi possível carregar os produtos.",
+      "retry": "Tentar novamente",
+      "loadMore": "Carregar mais produtos",
+      "search": "Buscar produtos",
+      "searchPlaceholder": "Buscar por nome ou SKU",
+      "noResults": "Nenhum produto ativo encontrado para esta busca."
+    },
+    "gap": {
+      "below": "{{value}} abaixo",
+      "above": "{{value}} acima",
+      "on": "No preço sugerido"
+    },
+    "filter": {
+      "label": "Filtrar produtos pela situação do preço",
+      "all": "Todos",
+      "below": "Abaixo do sugerido",
+      "above": "Acima do sugerido",
+      "noCost": "Sem custo",
+      "empty": "Nenhum produto carregado nesta situação."
     },
     "result": {
       "title": "Preço sugerido de venda",
@@ -1907,7 +1956,11 @@
       "current": "Preço atual do produto",
       "currentPrice": "Preço atual",
       "currentMargin": "Margem líquida atual",
-      "difference": "Diferença para o sugerido"
+      "difference": "Diferença para o sugerido",
+      "contribution": "Margem de contribuição",
+      "currentContribution": "Margem de contribuição atual",
+      "breakEven": "Despesas fixas de {{expenses}}/mês ficam fora do preço: com esta margem, a loja precisa faturar {{revenue}} por mês para pagá-las. Acima disso, a margem vira lucro.",
+      "breakEvenNoMargin": "Despesas fixas ficam fora do preço, mas sem margem de contribuição nenhuma venda ajuda a pagá-las."
     }
   },
   "account": {

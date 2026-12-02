@@ -1,41 +1,54 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from 'primeng/drawer';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
-import { catchError, debounceTime, finalize, map, of, Subject, switchMap, tap } from 'rxjs';
-import { IbptTaxService } from '@app/core/ibpt-tax/services/ibpt-tax.service';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { TableModule } from 'primeng/table';
+import { TooltipModule } from 'primeng/tooltip';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, skip } from 'rxjs';
 import { ExpenseRecurrenceService } from '@app/features/expense/services/expense-recurrence.service';
-import { Product } from '@app/features/product/interfaces/product.interface';
 import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
 import { ProductService } from '@app/features/product/services/product.service';
 import { PricingResultComponent } from '../../components/pricing-result/pricing-result.component';
-import { defaultSalePrice } from '@app/features/product/utils/product-price-form.util';
 import {
   CardFee,
   CardFeeMethod,
+  ExpenseMode,
   FixedExpense,
+  PriceGap,
   PricingInput,
+  PricingResult,
   PricingSettings,
 } from '../../interfaces/pricing.interface';
 import {
-  approximateTaxRate,
+  breakEvenRevenue,
   calculatePrice,
   fixedExpenseRate,
+  marginAtPrice,
+  priceGap,
   profitByMethod,
   recurrenceToFixedExpense,
   weightedCardRate,
 } from '../../utils/pricing.util';
 
 const SETTINGS_KEY = 'royal-store.pricing-settings';
+/** Whether the store-figures panel was left open: a UI preference, apart from the figures. */
+const PANEL_KEY = 'royal-store.pricing-panel-open';
+
+/** Products priced per page: the table loads more on demand. */
+const PAGE_SIZE = 50;
 
 const DEFAULT_SETTINGS: PricingSettings = {
   expenses: [],
   monthlyRevenue: null,
+  expenseMode: 'contribution',
   fees: [
     { method: 'debit', rate: 0, share: 0 },
     { method: 'credit', rate: 0, share: 0 },
@@ -44,36 +57,66 @@ const DEFAULT_SETTINGS: PricingSettings = {
   commissionRate: 0,
   marginRate: 20,
   taxRate: 0,
+  taxOverrides: {},
 };
 
 const readSettings = (): PricingSettings => {
   try {
     const stored = localStorage.getItem(SETTINGS_KEY);
-    return stored
-      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(stored) as Partial<PricingSettings>) }
-      : DEFAULT_SETTINGS;
+    if (!stored) {
+      return DEFAULT_SETTINGS;
+    }
+
+    const parsed = JSON.parse(stored) as Partial<PricingSettings>;
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      // Settings saved before the mode existed: keep pricing over revenue when one was informed.
+      expenseMode: parsed.expenseMode ?? (parsed.monthlyRevenue ? 'revenue' : 'contribution'),
+      taxOverrides: parsed.taxOverrides ?? {},
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
 };
 
-const digitsOf = (code: string): string => code.replace(/\D/g, '');
-
-/** Products offered per search: the list is paged, so the picker searches the API instead of loading it all. */
-const PRODUCT_OPTIONS_PAGE_SIZE = 50;
-
 type ImportStatus = 'idle' | 'loading' | 'empty' | 'failed';
-type TaxSource = 'manual' | 'product' | 'notFound';
+
+/** Table filter by where the current price stands; `noCost` rows cannot be priced at all. */
+export type GapFilter = 'all' | 'below' | 'above' | 'noCost';
 
 /**
- * Suggested sale price by divisor markup.
+ * Open on a first visit (nothing configured yet), otherwise as the user left it: the figures are
+ * set once, the table is what is read every time.
+ */
+const readPanelOpen = (): boolean => {
+  try {
+    const stored = localStorage.getItem(PANEL_KEY);
+    return stored === null ? localStorage.getItem(SETTINGS_KEY) === null : stored === 'true';
+  } catch {
+    return true;
+  }
+};
+
+/** One product priced with the store's figures and its own cost and tax. */
+export interface PricingRow {
+  product: ProductListItem;
+  taxRate: number;
+  /** The tax was typed for this product instead of coming from the store default. */
+  taxOverridden: boolean;
+  input: PricingInput;
+  result: PricingResult;
+  currentPrice: number | null;
+  currentMargin: number | null;
+  gap: PriceGap | null;
+}
+
+/**
+ * Suggested sale price by divisor markup, for the whole catalog.
  *
- * The smart component of the screen: it loads the catalog, the tax burden of
- * the chosen product and the recurring expenses, and holds every input as a
- * signal. The price itself is a pure function of those (`calculatePrice`).
- *
- * Store-wide figures (fixed expenses, revenue, card fees, margin) are kept in
- * the browser between visits; nothing here is written to the API.
+ * Smart component: loads the active products (50 per page) and the recurring expenses, holds the
+ * store-wide figures as signals and prices every row with `calculatePrice`. Store figures and the
+ * per-product tax rates are kept in the browser; nothing here is written to the API.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,9 +126,14 @@ type TaxSource = 'manual' | 'product' | 'notFound';
     FormsModule,
     TranslatePipe,
     ButtonModule,
+    DrawerModule,
+    IconFieldModule,
+    InputIconModule,
     InputNumberModule,
     InputTextModule,
-    SelectModule,
+    SelectButtonModule,
+    TableModule,
+    TooltipModule,
     PricingResultComponent,
   ],
   templateUrl: './price-calculator.component.html',
@@ -93,159 +141,177 @@ type TaxSource = 'manual' | 'product' | 'notFound';
 })
 export class PriceCalculatorComponent {
   private readonly productService = inject(ProductService);
-  private readonly ibptTaxService = inject(IbptTaxService);
   private readonly recurrenceService = inject(ExpenseRecurrenceService);
 
   private readonly initial = readSettings();
-  private readonly taxLookup$ = new Subject<Product | null>();
 
-  private readonly productPick$ = new Subject<string | null>();
-
-  /** Text typed in the picker's filter; each change searches the API (debounced). */
-  protected readonly productSearch = signal('');
-  protected readonly isLoadingProducts = signal(true);
-  private readonly searchResults = toSignal(
-    toObservable(this.productSearch).pipe(
-      debounceTime(300),
-      tap(() => this.isLoadingProducts.set(true)),
-      switchMap((term) =>
-        this.productService
-          .getAll(
-            { isActive: true, search: term.trim() || undefined },
-            { pageSize: PRODUCT_OPTIONS_PAGE_SIZE },
-          )
-          .pipe(
-            map((page) => page.items),
-            catchError(() => of([] as ProductListItem[])),
-            finalize(() => this.isLoadingProducts.set(false)),
-          ),
-      ),
-    ),
-    { initialValue: [] as ProductListItem[] },
-  );
-
-  /** The picked option stays listed after a new search, so the select keeps showing its label. */
-  private readonly selectedOption = signal<ProductListItem | null>(null);
-  protected readonly products = computed(() => {
-    const results = this.searchResults();
-    const selected = this.selectedOption();
-    return selected && !results.some((product) => product.id === selected.id)
-      ? [selected, ...results]
-      : results;
-  });
-
-  protected readonly selectedProductId = signal<string | null>(null);
-  /** Full product (cost, NCM/NBS, prices), fetched once picked. */
-  protected readonly selectedProduct = signal<Product | null>(null);
-  /** The selected product's price on the default list — its current sale price. */
-  protected readonly selectedProductPrice = computed(() => defaultSalePrice(this.selectedProduct()));
-
-  protected readonly cost = signal<number | null>(null);
-  protected readonly taxRate = signal<number>(this.initial.taxRate);
-  protected readonly taxSource = signal<TaxSource>('manual');
-  protected readonly isLoadingTax = signal(false);
+  // -- store-wide figures ------------------------------------------------------
 
   protected readonly expenses = signal<FixedExpense[]>(this.initial.expenses);
   protected readonly monthlyRevenue = signal<number | null>(this.initial.monthlyRevenue);
+  protected readonly expenseMode = signal<ExpenseMode>(this.initial.expenseMode);
   protected readonly importStatus = signal<ImportStatus>('idle');
 
   protected readonly fees = signal<CardFee[]>(this.initial.fees);
   protected readonly commissionRate = signal<number>(this.initial.commissionRate);
   protected readonly marginRate = signal<number>(this.initial.marginRate);
+  protected readonly taxRate = signal<number>(this.initial.taxRate);
+  private readonly taxOverrides = signal<Record<string, number>>(this.initial.taxOverrides);
+
+  protected readonly expenseModeOptions: { labelKey: string; value: ExpenseMode }[] = [
+    { labelKey: 'pricing.expenses.mode.contribution', value: 'contribution' },
+    { labelKey: 'pricing.expenses.mode.revenue', value: 'revenue' },
+  ];
+
+  protected readonly isContribution = computed(() => this.expenseMode() === 'contribution');
 
   protected readonly expensesTotal = computed(() =>
     this.expenses().reduce((sum, expense) => sum + expense.amount, 0),
   );
 
+  /** Share of each price that pays the fixed expenses: none in contribution mode. */
   protected readonly expenseRate = computed(() =>
-    fixedExpenseRate(this.expensesTotal(), this.monthlyRevenue()),
+    this.isContribution() ? 0 : fixedExpenseRate(this.expensesTotal(), this.monthlyRevenue()),
   );
 
-  /** Expenses were listed but there is no revenue to spread them over. */
+  /** Revenue mode with expenses but no revenue: they would silently weigh 0%. */
   protected readonly revenueMissing = computed(
-    () => this.expensesTotal() > 0 && !(this.monthlyRevenue() ?? 0),
+    () => !this.isContribution() && this.expensesTotal() > 0 && !(this.monthlyRevenue() ?? 0),
+  );
+
+  /** Contribution mode: the monthly revenue at which the margin pays the fixed expenses. */
+  protected readonly breakEven = computed(() =>
+    this.isContribution() ? breakEvenRevenue(this.expensesTotal(), this.marginRate()) : null,
   );
 
   protected readonly cardRate = computed(() => weightedCardRate(this.fees()));
 
-  protected readonly pricingInput = computed<PricingInput>(() => ({
-    cost: this.cost() ?? 0,
-    taxRate: this.taxRate(),
-    cardRate: this.cardRate(),
-    fixedExpenseRate: this.expenseRate(),
-    commissionRate: this.commissionRate(),
-    marginRate: this.marginRate(),
-  }));
+  // -- layout ------------------------------------------------------------------
 
-  protected readonly result = computed(() => calculatePrice(this.pricingInput()));
+  protected readonly settingsOpen = signal(readPanelOpen());
 
-  protected readonly methods = computed(() =>
-    this.result().error ? [] : profitByMethod(this.result().price, this.pricingInput(), this.fees()),
+  // -- products ----------------------------------------------------------------
+
+  /** Server-side search (name, SKU, variant SKU); restarts the list, debounced. */
+  protected readonly search = signal('');
+  /** Answers to an older search are dropped: only the latest first page lands. */
+  private requestSeq = 0;
+
+  protected readonly products = signal<ProductListItem[]>([]);
+  private readonly nextCursor = signal<string | null>(null);
+  protected readonly isLoadingProducts = signal(true);
+  protected readonly isLoadingMore = signal(false);
+  protected readonly loadFailed = signal(false);
+  protected readonly hasMore = computed(() => this.nextCursor() !== null);
+
+  protected readonly rows = computed<PricingRow[]>(() => {
+    const defaults = {
+      cardRate: this.cardRate(),
+      fixedExpenseRate: this.expenseRate(),
+      commissionRate: this.commissionRate(),
+      marginRate: this.marginRate(),
+    };
+    const defaultTax = this.taxRate();
+    const overrides = this.taxOverrides();
+
+    return this.products().map(product => {
+      const override = overrides[product.id];
+      const taxRate = override ?? defaultTax;
+      const input: PricingInput = { ...defaults, cost: product.baseCostPrice, taxRate };
+      const result = calculatePrice(input);
+      const currentPrice = product.salePrice;
+
+      return {
+        product,
+        taxRate,
+        taxOverridden: override !== undefined,
+        input,
+        result,
+        currentPrice,
+        currentMargin: marginAtPrice(currentPrice, input),
+        gap: result.error ? null : priceGap(currentPrice, result.price),
+      };
+    });
+  });
+
+  // -- filter by price gap -----------------------------------------------------
+
+  protected readonly gapFilter = signal<GapFilter>('all');
+
+  /** Counts over the loaded rows, for the filter buttons. */
+  protected readonly gapCounts = computed<Record<GapFilter, number>>(() => {
+    const rows = this.rows();
+    return {
+      all: rows.length,
+      below: rows.filter(row => row.gap?.position === 'below').length,
+      above: rows.filter(row => row.gap?.position === 'above').length,
+      noCost: rows.filter(row => !(row.product.baseCostPrice > 0)).length,
+    };
+  });
+
+  protected readonly visibleRows = computed(() => {
+    const filter = this.gapFilter();
+    const rows = this.rows();
+    switch (filter) {
+      case 'all':
+        return rows;
+      case 'noCost':
+        return rows.filter(row => !(row.product.baseCostPrice > 0));
+      default:
+        return rows.filter(row => row.gap?.position === filter);
+    }
+  });
+
+  protected readonly gapFilters: { value: GapFilter; labelKey: string; icon: string }[] = [
+    { value: 'all', labelKey: 'pricing.filter.all', icon: 'pi pi-list' },
+    { value: 'below', labelKey: 'pricing.filter.below', icon: 'pi pi-arrow-down' },
+    { value: 'above', labelKey: 'pricing.filter.above', icon: 'pi pi-arrow-up' },
+    { value: 'noCost', labelKey: 'pricing.filter.noCost', icon: 'pi pi-exclamation-circle' },
+  ];
+
+  // -- details drawer ----------------------------------------------------------
+
+  private readonly detailsId = signal<string | null>(null);
+  protected readonly detailsRow = computed(
+    () => this.rows().find(row => row.product.id === this.detailsId()) ?? null,
   );
+  protected readonly detailsMethods = computed(() => {
+    const row = this.detailsRow();
+    return row && !row.result.error ? profitByMethod(row.result.price, row.input, this.fees()) : [];
+  });
 
   constructor() {
-    // switchMap: picking another product cancels the previous fetch.
-    this.productPick$
+    this.loadProducts();
+
+    toObservable(this.search)
       .pipe(
-        switchMap((id) =>
-          id
-            ? this.productService.getById(id).pipe(catchError(() => of<Product | null>(null)))
-            : of<Product | null>(null),
-        ),
+        skip(1),
+        map(term => term.trim()),
+        debounceTime(300),
+        distinctUntilChanged(),
         takeUntilDestroyed(),
       )
-      .subscribe((product) => {
-        this.selectedProduct.set(product);
-        if (product) {
-          this.cost.set(product.baseCostPrice ?? null);
-        }
-        this.taxLookup$.next(product);
-      });
+      .subscribe(() => this.loadProducts());
 
-    this.taxLookup$
-      .pipe(
-        switchMap((product) => {
-          // A service is classified by NBS, a physical product by NCM.
-          const isService = product?.type === 1;
-          const code = (isService ? product?.nbs : product?.ncm) ?? '';
-
-          if (!product || !code) {
-            return of<number | null>(null);
-          }
-
-          this.isLoadingTax.set(true);
-
-          return this.ibptTaxService.search(code, isService ? 1 : 0).pipe(
-            map((taxes) => {
-              const tax = taxes.find((item) => digitsOf(item.code) === digitsOf(code));
-              return tax ? approximateTaxRate(tax, product.origin) : null;
-            }),
-            catchError(() => of<number | null>(null)),
-          );
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe((rate) => {
-        this.isLoadingTax.set(false);
-
-        // No published rate: whatever the user had typed stays in place.
-        if (rate === null) {
-          this.taxSource.set(this.selectedProduct() ? 'notFound' : 'manual');
-          return;
-        }
-
-        this.taxRate.set(rate);
-        this.taxSource.set('product');
-      });
+    effect(() => {
+      const open = this.settingsOpen();
+      try {
+        localStorage.setItem(PANEL_KEY, String(open));
+      } catch {
+        // Storage unavailable: the panel just opens by default next time.
+      }
+    });
 
     effect(() => {
       const settings: PricingSettings = {
         expenses: this.expenses(),
         monthlyRevenue: this.monthlyRevenue(),
+        expenseMode: this.expenseMode(),
         fees: this.fees(),
         commissionRate: this.commissionRate(),
         marginRate: this.marginRate(),
         taxRate: this.taxRate(),
+        taxOverrides: this.taxOverrides(),
       };
 
       try {
@@ -256,32 +322,84 @@ export class PriceCalculatorComponent {
     });
   }
 
-  protected onProductChange(productId: string | null): void {
-    this.selectedProductId.set(productId);
-    this.selectedOption.set(this.products().find((product) => product.id === productId) ?? null);
-    this.productPick$.next(productId);
+  // -- products ----------------------------------------------------------------
+
+  /** First page (`append` false) or the next one. */
+  protected loadProducts(append = false): void {
+    const cursor = append ? this.nextCursor() : null;
+    if (append && !cursor) {
+      return;
+    }
+
+    const seq = append ? this.requestSeq : ++this.requestSeq;
+    const loading = append ? this.isLoadingMore : this.isLoadingProducts;
+    loading.set(true);
+    this.loadFailed.set(false);
+
+    const search = this.search().trim() || undefined;
+    this.productService
+      .getAll({ isActive: true, search }, { pageSize: PAGE_SIZE, cursor: cursor ?? undefined })
+      .pipe(
+        catchError(() => {
+          if (seq === this.requestSeq) {
+            this.loadFailed.set(true);
+          }
+          return of(null);
+        }),
+        finalize(() => {
+          if (seq === this.requestSeq) {
+            loading.set(false);
+          }
+        }),
+      )
+      .subscribe(page => {
+        // A newer search started meanwhile: this page belongs to the old one.
+        if (!page || seq !== this.requestSeq) {
+          return;
+        }
+        this.products.update(products => (append ? [...products, ...page.items] : page.items));
+        this.nextCursor.set(page.nextCursor);
+      });
   }
 
-  protected onTaxRateChange(rate: number | null): void {
-    this.taxRate.set(rate ?? 0);
-    this.taxSource.set('manual');
+  /** A rate equal to the default (or cleared) drops the override: the row follows the default again. */
+  protected setProductTax(productId: string, rate: number | null): void {
+    this.taxOverrides.update(overrides => {
+      const rest = { ...overrides };
+      delete rest[productId];
+      return rate === null || rate === this.taxRate() ? rest : { ...rest, [productId]: rate };
+    });
   }
+
+  protected resetProductTax(productId: string): void {
+    this.setProductTax(productId, null);
+  }
+
+  protected openDetails(productId: string): void {
+    this.detailsId.set(productId);
+  }
+
+  protected closeDetails(): void {
+    this.detailsId.set(null);
+  }
+
+  // -- expenses ----------------------------------------------------------------
 
   protected addExpense(): void {
-    this.expenses.update((expenses) => [
+    this.expenses.update(expenses => [
       ...expenses,
       { id: crypto.randomUUID(), description: '', amount: 0, recurrenceId: null },
     ]);
   }
 
   protected updateExpense(id: string, patch: Partial<FixedExpense>): void {
-    this.expenses.update((expenses) =>
-      expenses.map((expense) => (expense.id === id ? { ...expense, ...patch } : expense)),
+    this.expenses.update(expenses =>
+      expenses.map(expense => (expense.id === id ? { ...expense, ...patch } : expense)),
     );
   }
 
   protected removeExpense(id: string): void {
-    this.expenses.update((expenses) => expenses.filter((expense) => expense.id !== id));
+    this.expenses.update(expenses => expenses.filter(expense => expense.id !== id));
   }
 
   /**
@@ -295,26 +413,26 @@ export class PriceCalculatorComponent {
     this.recurrenceService
       .getAll(true)
       .pipe(
-        map((list) => list.items.filter((item) => item.isActive).map(recurrenceToFixedExpense)),
+        map(list => list.items.filter(item => item.isActive).map(recurrenceToFixedExpense)),
         catchError(() => of(null)),
       )
-      .subscribe((imported) => {
+      .subscribe(imported => {
         if (imported === null) {
           this.importStatus.set('failed');
           return;
         }
 
         this.importStatus.set(imported.length ? 'idle' : 'empty');
-        this.expenses.update((expenses) => [
-          ...expenses.filter((expense) => !expense.recurrenceId),
+        this.expenses.update(expenses => [
+          ...expenses.filter(expense => !expense.recurrenceId),
           ...imported,
         ]);
       });
   }
 
+  // -- card fees ---------------------------------------------------------------
+
   protected updateFee(method: CardFeeMethod, patch: Partial<CardFee>): void {
-    this.fees.update((fees) =>
-      fees.map((fee) => (fee.method === method ? { ...fee, ...patch } : fee)),
-    );
+    this.fees.update(fees => fees.map(fee => (fee.method === method ? { ...fee, ...patch } : fee)));
   }
 }

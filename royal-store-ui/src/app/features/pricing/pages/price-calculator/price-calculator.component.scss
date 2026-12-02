@@ -23,34 +23,115 @@
   margin: 0.25rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  color: var(--p-text-muted-color);
 }
 
-.pricing-page__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
-  align-items: start;
-  gap: 1rem;
+/* -- store figures panel ------------------------------------------------------ */
 
-  @media (max-width: 960px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.pricing-panel {
+  margin-bottom: 1rem;
 }
 
-.pricing-page__form {
+.pricing-panel__bar {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
 }
 
-.pricing-page__result {
-  position: sticky;
-  top: 1rem;
+.pricing-panel__heading {
+  margin: 0;
+  font: inherit;
+}
 
-  @media (max-width: 960px) {
-    position: static;
+/* The whole title is the target: 44px tall, chevron + name + action word. */
+.pricing-panel__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--p-text-color);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: light-dark(var(--p-surface-100), var(--p-surface-800));
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.pricing-panel__chevron {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+  transition: transform 0.2s ease;
+
+  &--open {
+    transform: rotate(90deg);
+  }
+}
+
+.pricing-panel__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.pricing-panel__action {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--p-primary-color);
+}
+
+/* What every price is built from, readable without opening the panel. */
+.pricing-panel__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.pricing-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  white-space: nowrap;
+
+  strong {
+    color: var(--p-text-color);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pricing-chip__extra {
+  color: var(--p-text-muted-color);
+}
+
+/* Store figures, side by side while there is room; equal heights read as one row. */
+.pricing-page__settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: stretch;
+  gap: 1rem;
+  margin-top: 0.75rem;
 }
 
 .pricing-card {
@@ -83,7 +164,7 @@
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+  color: var(--p-text-muted-color);
 }
 
 .pricing-card__title + .pricing-card__hint {
@@ -121,17 +202,41 @@
   color: light-dark(var(--p-surface-600), var(--p-surface-300));
 }
 
-.pricing-option {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
+.pricing-field__label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
 }
 
-.pricing-option__sku {
+/* Info button beside a label: focusable, so the tooltip is not mouse-only. */
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  cursor: help;
+
+  &:hover {
+    color: var(--p-primary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.pricing-field__help {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--p-text-muted-color);
 }
 
 .pricing-list {
@@ -158,13 +263,13 @@
 
 .pricing-list__tag {
   font-size: 0.75rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  color: var(--p-text-muted-color);
 }
 
 .pricing-list__empty {
   margin: 0;
   font-size: 0.8125rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  color: var(--p-text-muted-color);
 }
 
 .pricing-stat {
@@ -195,4 +300,210 @@
 .pricing-fees__method {
   font-size: 0.8125rem;
   color: light-dark(var(--p-surface-700), var(--p-surface-200));
+}
+
+/* -- product table ----------------------------------------------------------- */
+
+.pricing-card--table {
+  min-width: 0;
+}
+
+.pricing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+
+  .pricing-card__hint {
+    margin-top: 0.25rem;
+  }
+}
+
+.pricing-toolbar__search {
+  flex: 0 1 18rem;
+  min-width: min(100%, 14rem);
+
+  input {
+    width: 100%;
+  }
+}
+
+/* Gap filters: toggle buttons with their count; icon + words, color only reinforces. */
+.pricing-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pricing-filter {
+  --tone: var(--p-text-muted-color);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  color: var(--p-text-color);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  .pi {
+    font-size: 0.75rem;
+    color: var(--tone);
+  }
+
+  &--below {
+    --tone: light-dark(var(--p-red-600), var(--p-red-400));
+  }
+
+  &--above {
+    --tone: light-dark(var(--p-green-700), var(--p-green-400));
+  }
+
+  &--noCost {
+    --tone: light-dark(var(--p-amber-700), var(--p-amber-400));
+  }
+
+  &:hover {
+    border-color: light-dark(var(--p-surface-300), var(--p-surface-600));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  &--active,
+  &--active:hover {
+    border-color: var(--p-primary-color);
+    background: color-mix(in srgb, var(--p-primary-color) 10%, light-dark(var(--p-surface-0), var(--p-surface-900)));
+    font-weight: 600;
+  }
+}
+
+.pricing-filter__count {
+  min-width: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-table__num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-table__product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 10rem;
+}
+
+.pricing-table__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.pricing-table__sku,
+.pricing-table__muted {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.pricing-table__suggested {
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.pricing-table__negative {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+}
+
+.pricing-table__tax-col {
+  width: 9.5rem;
+}
+
+.pricing-table__tax {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+:host ::ng-deep .pricing-table__tax-input {
+  width: 5.5rem;
+  text-align: right;
+}
+
+.pricing-table__action-col {
+  width: 3.25rem;
+  text-align: center;
+}
+
+.pricing-table__empty {
+  color: var(--p-text-muted-color);
+}
+
+.pricing-table__more {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+/* Current price against the suggestion: icon + words, color only reinforces. */
+.price-gap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  .pi {
+    font-size: 0.75rem;
+  }
+
+  &--below {
+    color: light-dark(var(--p-red-600), var(--p-red-400));
+  }
+
+  &--above {
+    color: light-dark(var(--p-green-700), var(--p-green-400));
+  }
+
+  &--on {
+    color: var(--p-text-muted-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-panel__toggle,
+  .pricing-panel__chevron,
+  .pricing-filter {
+    transition: none;
+  }
+}
+
+/* Narrow screens: the summary drops under the title instead of squeezing it. */
+@media (max-width: 40rem) {
+  .pricing-page {
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .pricing-panel__summary {
+    margin-left: 0;
+  }
 }

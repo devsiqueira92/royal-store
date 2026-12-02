@@ -19,6 +19,7 @@ export function toProductListItem(product: Product): ProductListItem {
       minStockQuantity,
     })),
     salePrice: defaultSalePrice(product),
+    baseCostPrice: product.baseCostPrice ?? 0,
     createdAt: product.createdAt ?? new Date().toISOString(),
   };
 }

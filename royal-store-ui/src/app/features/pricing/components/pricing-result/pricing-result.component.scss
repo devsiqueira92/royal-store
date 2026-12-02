@@ -80,3 +80,13 @@
 .result__rate {
   color: light-dark(var(--p-surface-400), var(--p-surface-500));
 }
+
+.result__note {
+  margin: 0.75rem 0 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: light-dark(var(--p-surface-50), var(--p-surface-800));
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

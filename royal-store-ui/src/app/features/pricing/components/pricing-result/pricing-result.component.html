@@ -40,6 +40,24 @@
         }
       </ul>
 
+      <!-- Contribution mode: fixed expenses are paid by sales volume, not by each price. -->
+      @if (isContribution() && fixedExpensesTotal() > 0) {
+        <p class="result__note">
+          @if (breakEvenRevenue(); as revenue) {
+            {{
+              'pricing.result.breakEven'
+                | translate
+                  : {
+                      expenses: (fixedExpensesTotal() | currency),
+                      revenue: (revenue | currency),
+                    }
+            }}
+          } @else {
+            {{ 'pricing.result.breakEvenNoMargin' | translate }}
+          }
+        </p>
+      }
+
       @if (methods().length) {
         <h3 class="result__subtitle">{{ 'pricing.result.byMethod' | translate }}</h3>
         <ul class="result__lines">
@@ -64,16 +82,29 @@
           @let margin = currentMargin();
           @if (margin !== null) {
             <li class="result__line" [class.result__line--negative]="margin < 0">
-              <span>{{ 'pricing.result.currentMargin' | translate }}</span>
+              <span>{{
+                (isContribution()
+                  ? 'pricing.result.currentContribution'
+                  : 'pricing.result.currentMargin'
+                ) | translate
+              }}</span>
               <span class="result__rate"></span>
               <span class="result__amount">{{ margin | number: '1.0-2' }}%</span>
             </li>
           }
-          <li class="result__line">
-            <span>{{ 'pricing.result.difference' | translate }}</span>
-            <span class="result__rate"></span>
-            <span class="result__amount">{{ result().price - price | currency }}</span>
-          </li>
+          @if (gap(); as gap) {
+            <li class="result__line" [class.result__line--negative]="gap.position === 'below'">
+              <span>{{ 'pricing.result.difference' | translate }}</span>
+              <span class="result__rate">{{ gap.percent | number: '1.0-1' }}%</span>
+              <span class="result__amount">
+                @if (gap.position === 'on') {
+                  {{ 'pricing.gap.on' | translate }}
+                } @else {
+                  {{ 'pricing.gap.' + gap.position | translate: { value: (gap.distance | currency) } }}
+                }
+              </span>
+            </li>
+          }
         </ul>
       }
     }

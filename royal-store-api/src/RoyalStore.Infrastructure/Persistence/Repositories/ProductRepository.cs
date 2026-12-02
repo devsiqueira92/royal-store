@@ -140,6 +140,7 @@ public sealed class ProductRepository : IProductRepository
                     .Where(pp => pp.PriceList.IsDefault)
                     .Select(pp => (decimal?)pp.SalePrice)
                     .FirstOrDefault(),
+                p.BaseCostPrice,
                 p.CreatedAt))
             .ToListAsync(ct);
     }

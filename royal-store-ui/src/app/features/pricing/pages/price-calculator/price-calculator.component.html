@@ -4,265 +4,561 @@
     <p class="pricing-page__subtitle">{{ 'pricing.subtitle' | translate }}</p>
   </header>
 
-  <div class="pricing-page__grid">
-    <div class="pricing-page__form">
-      <!-- Product: cost and tax -->
-      <section class="pricing-card">
-        <h2 class="pricing-card__title">{{ 'pricing.product.title' | translate }}</h2>
-        <p class="pricing-card__hint">{{ 'pricing.product.hint' | translate }}</p>
+  <!-- Store-wide figures: set once, so they fold away; the summary keeps them in sight. -->
+  <section class="pricing-panel" aria-labelledby="pricing-panel-title">
+    <div class="pricing-panel__bar">
+      <h2 class="pricing-panel__heading" id="pricing-panel-title">
+        <button
+          type="button"
+          class="pricing-panel__toggle"
+          [attr.aria-expanded]="settingsOpen()"
+          aria-controls="pricing-settings"
+          (click)="settingsOpen.set(!settingsOpen())"
+        >
+          <i
+            class="pi pi-chevron-right pricing-panel__chevron"
+            [class.pricing-panel__chevron--open]="settingsOpen()"
+            aria-hidden="true"
+          ></i>
+          <span class="pricing-panel__title">{{ 'pricing.panel.title' | translate }}</span>
+          <span class="pricing-panel__action">
+            {{ (settingsOpen() ? 'pricing.panel.collapse' : 'pricing.panel.edit') | translate }}
+          </span>
+        </button>
+      </h2>
 
-        <label class="pricing-field">
-          <span class="pricing-field__label">{{ 'pricing.product.select' | translate }}</span>
-          <p-select
-            [options]="products()"
-            [ngModel]="selectedProductId()"
-            (ngModelChange)="onProductChange($event)"
-            (onFilter)="productSearch.set($event.filter ?? '')"
-            optionLabel="name"
-            optionValue="id"
-            filterBy="name,sku"
-            [filter]="true"
-            [showClear]="true"
-            [loading]="isLoadingProducts()"
-            [placeholder]="'pricing.product.placeholder' | translate"
-            [emptyMessage]="'pricing.product.empty' | translate"
-            [emptyFilterMessage]="'pricing.product.empty' | translate"
-            [fluid]="true"
-          >
-            <ng-template #item let-product>
-              <span class="pricing-option">
-                <span>{{ product.name }}</span>
-                <span class="pricing-option__sku">{{ product.sku }}</span>
-              </span>
-            </ng-template>
-          </p-select>
-        </label>
-
-        <div class="pricing-row">
-          <label class="pricing-field">
-            <span class="pricing-field__label">{{ 'pricing.product.cost' | translate }}</span>
-            <p-inputnumber
-              [ngModel]="cost()"
-              (ngModelChange)="cost.set($event)"
-              mode="decimal"
-              [min]="0"
-              [minFractionDigits]="2"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-            />
-          </label>
-
-          <label class="pricing-field">
-            <span class="pricing-field__label">{{ 'pricing.product.tax' | translate }}</span>
-            <p-inputnumber
-              [ngModel]="taxRate()"
-              (ngModelChange)="onTaxRateChange($event)"
-              suffix="%"
-              [min]="0"
-              [max]="100"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-            />
-          </label>
-        </div>
-
-        <p class="pricing-card__note">
-          @if (isLoadingTax()) {
-            {{ 'pricing.product.taxLoading' | translate }}
-          } @else {
-            {{ 'pricing.product.taxSource.' + taxSource() | translate }}
-          }
-        </p>
-      </section>
-
-      <!-- Fixed expenses -->
-      <section class="pricing-card">
-        <div class="pricing-card__head">
-          <div>
-            <h2 class="pricing-card__title">{{ 'pricing.expenses.title' | translate }}</h2>
-            <p class="pricing-card__hint">{{ 'pricing.expenses.hint' | translate }}</p>
-          </div>
-          <p-button
-            [label]="'pricing.expenses.import' | translate"
-            icon="pi pi-download"
-            severity="secondary"
-            size="small"
-            [outlined]="true"
-            [loading]="importStatus() === 'loading'"
-            (onClick)="importRecurrences()"
-          />
-        </div>
-
-        @if (importStatus() === 'empty' || importStatus() === 'failed') {
-          <p class="pricing-card__note pricing-card__note--warn" role="status">
-            {{ 'pricing.expenses.import' + (importStatus() === 'empty' ? 'Empty' : 'Failed') | translate }}
-          </p>
+      <ul class="pricing-panel__summary" [attr.aria-label]="'pricing.panel.summary' | translate">
+        <li class="pricing-chip">
+          {{ 'pricing.panel.tax' | translate }}
+          <strong>{{ taxRate() | number: '1.0-2' }}%</strong>
+        </li>
+        <li class="pricing-chip">
+          {{ (isContribution() ? 'pricing.panel.contribution' : 'pricing.panel.margin') | translate }}
+          <strong>{{ marginRate() | number: '1.0-2' }}%</strong>
+        </li>
+        <li class="pricing-chip">
+          {{ 'pricing.panel.card' | translate }}
+          <strong>{{ cardRate() | number: '1.0-2' }}%</strong>
+        </li>
+        @if (commissionRate() > 0) {
+          <li class="pricing-chip">
+            {{ 'pricing.panel.commission' | translate }}
+            <strong>{{ commissionRate() | number: '1.0-2' }}%</strong>
+          </li>
         }
-
-        <div class="pricing-list">
-          @for (expense of expenses(); track expense.id) {
-            <div class="pricing-list__row">
-              <input
-                pInputText
-                type="text"
-                class="pricing-list__description"
-                [ngModel]="expense.description"
-                (ngModelChange)="updateExpense(expense.id, { description: $event })"
-                [placeholder]="'pricing.expenses.descriptionPlaceholder' | translate"
-                [attr.aria-label]="'pricing.expenses.description' | translate"
-              />
-              <p-inputnumber
-                class="pricing-list__amount"
-                [ngModel]="expense.amount"
-                (ngModelChange)="updateExpense(expense.id, { amount: $event ?? 0 })"
-                mode="decimal"
-                [min]="0"
-                [minFractionDigits]="2"
-                [maxFractionDigits]="2"
-                [fluid]="true"
-                [ariaLabel]="'pricing.expenses.amount' | translate"
-              />
-              @if (expense.recurrenceId) {
-                <i
-                  class="pi pi-sync pricing-list__tag"
-                  [attr.title]="'pricing.expenses.imported' | translate"
-                  [attr.aria-label]="'pricing.expenses.imported' | translate"
-                ></i>
-              } @else {
-                <span class="pricing-list__tag"></span>
-              }
-              <p-button
-                icon="pi pi-times"
-                severity="secondary"
-                size="small"
-                [text]="true"
-                [ariaLabel]="'pricing.expenses.remove' | translate"
-                (onClick)="removeExpense(expense.id)"
-              />
-            </div>
-          } @empty {
-            <p class="pricing-list__empty">{{ 'pricing.expenses.empty' | translate }}</p>
-          }
-        </div>
-
-        <p-button
-          [label]="'pricing.expenses.add' | translate"
-          icon="pi pi-plus"
-          size="small"
-          [text]="true"
-          (onClick)="addExpense()"
-        />
-
-        <div class="pricing-row">
-          <label class="pricing-field">
-            <span class="pricing-field__label">{{ 'pricing.expenses.revenue' | translate }}</span>
-            <p-inputnumber
-              [ngModel]="monthlyRevenue()"
-              (ngModelChange)="monthlyRevenue.set($event)"
-              mode="decimal"
-              [min]="0"
-              [minFractionDigits]="2"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-            />
-          </label>
-
-          <dl class="pricing-stat">
-            <dt>{{ 'pricing.expenses.total' | translate }}</dt>
-            <dd>{{ expensesTotal() | currency }}</dd>
-            <dt>{{ 'pricing.expenses.rate' | translate }}</dt>
-            <dd>{{ expenseRate() | number: '1.0-2' }}%</dd>
-          </dl>
-        </div>
-
-        @if (revenueMissing()) {
-          <p class="pricing-card__note pricing-card__note--warn" role="status">
-            {{ 'pricing.expenses.revenueMissing' | translate }}
-          </p>
-        }
-      </section>
-
-      <!-- Card fees -->
-      <section class="pricing-card">
-        <h2 class="pricing-card__title">{{ 'pricing.fees.title' | translate }}</h2>
-        <p class="pricing-card__hint">{{ 'pricing.fees.hint' | translate }}</p>
-
-        <div class="pricing-fees">
-          <span></span>
-          <span class="pricing-field__label">{{ 'pricing.fees.rate' | translate }}</span>
-          <span class="pricing-field__label">{{ 'pricing.fees.share' | translate }}</span>
-
-          @for (fee of fees(); track fee.method) {
-            <span class="pricing-fees__method">{{ 'pricing.fees.' + fee.method | translate }}</span>
-            <p-inputnumber
-              [ngModel]="fee.rate"
-              (ngModelChange)="updateFee(fee.method, { rate: $event ?? 0 })"
-              suffix="%"
-              [min]="0"
-              [max]="100"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-              [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.rate' | translate)"
-            />
-            <p-inputnumber
-              [ngModel]="fee.share"
-              (ngModelChange)="updateFee(fee.method, { share: $event ?? 0 })"
-              suffix="%"
-              [min]="0"
-              [max]="100"
-              [maxFractionDigits]="0"
-              [fluid]="true"
-              [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.share' | translate)"
-            />
-          }
-        </div>
-
-        <p class="pricing-card__note">
-          {{ 'pricing.fees.average' | translate: { rate: (cardRate() | number: '1.0-2') } }}
-        </p>
-      </section>
-
-      <!-- Commission and margin -->
-      <section class="pricing-card">
-        <h2 class="pricing-card__title">{{ 'pricing.margin.title' | translate }}</h2>
-        <p class="pricing-card__hint">{{ 'pricing.margin.hint' | translate }}</p>
-
-        <div class="pricing-row">
-          <label class="pricing-field">
-            <span class="pricing-field__label">{{ 'pricing.margin.desired' | translate }}</span>
-            <p-inputnumber
-              [ngModel]="marginRate()"
-              (ngModelChange)="marginRate.set($event ?? 0)"
-              suffix="%"
-              [min]="0"
-              [max]="100"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-            />
-          </label>
-
-          <label class="pricing-field">
-            <span class="pricing-field__label">{{ 'pricing.margin.commission' | translate }}</span>
-            <p-inputnumber
-              [ngModel]="commissionRate()"
-              (ngModelChange)="commissionRate.set($event ?? 0)"
-              suffix="%"
-              [min]="0"
-              [max]="100"
-              [maxFractionDigits]="2"
-              [fluid]="true"
-            />
-          </label>
-        </div>
-      </section>
+        <li class="pricing-chip">
+          {{ 'pricing.panel.expenses' | translate }}
+          <strong>{{ expensesTotal() | currency }}</strong>
+          <span class="pricing-chip__extra">
+            · {{ 'pricing.expenses.mode.' + expenseMode() | translate }}
+          </span>
+        </li>
+      </ul>
     </div>
 
-    <app-pricing-result
-      class="pricing-page__result"
-      [pricingInput]="pricingInput()"
-      [result]="result()"
-      [methods]="methods()"
-      [currentPrice]="selectedProductPrice()"
-    />
-  </div>
+    @if (settingsOpen()) {
+      <div id="pricing-settings" class="pricing-page__settings">
+        <!-- Tax, margin and commission -->
+        <section class="pricing-card">
+          <h2 class="pricing-card__title">{{ 'pricing.margin.title' | translate }}</h2>
+          <p class="pricing-card__hint">
+            {{ (isContribution() ? 'pricing.margin.hintContribution' : 'pricing.margin.hint') | translate }}
+          </p>
+
+          <label class="pricing-field">
+            <span class="pricing-field__label">{{ 'pricing.margin.tax' | translate }}</span>
+            <p-inputnumber
+              [ngModel]="taxRate()"
+              (ngModelChange)="taxRate.set($event ?? 0)"
+              suffix="%"
+              [min]="0"
+              [max]="100"
+              [maxFractionDigits]="2"
+              [fluid]="true"
+            />
+            <span class="pricing-field__help">{{ 'pricing.margin.taxHelp' | translate }}</span>
+          </label>
+
+          <div class="pricing-row">
+            <!-- A div, not a label: the info button inside a label would become its target. -->
+            <div class="pricing-field">
+              <span class="pricing-field__label-row">
+                <label class="pricing-field__label" for="pricing-margin">{{
+                  (isContribution() ? 'pricing.margin.desiredContribution' : 'pricing.margin.desired') | translate
+                }}</label>
+                @let marginInfo =
+                  (isContribution() ? 'pricing.margin.contributionInfo' : 'pricing.margin.profitInfo') | translate;
+                <!-- A button so keyboard and touch users reach the tooltip too (tooltipEvent both). -->
+                <button
+                  type="button"
+                  class="info-icon"
+                  [pTooltip]="marginInfo"
+                  tooltipPosition="top"
+                  tooltipEvent="both"
+                  [attr.aria-label]="marginInfo"
+                >
+                  <i class="pi pi-info-circle" aria-hidden="true"></i>
+                </button>
+              </span>
+              <p-inputnumber
+                inputId="pricing-margin"
+                [ngModel]="marginRate()"
+                (ngModelChange)="marginRate.set($event ?? 0)"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+                [fluid]="true"
+              />
+            </div>
+
+            <div class="pricing-field">
+              <span class="pricing-field__label-row">
+                <label class="pricing-field__label" for="pricing-commission">{{
+                  'pricing.margin.commission' | translate
+                }}</label>
+                @let commissionInfo = 'pricing.margin.commissionInfo' | translate;
+                <button
+                  type="button"
+                  class="info-icon"
+                  [pTooltip]="commissionInfo"
+                  tooltipPosition="top"
+                  tooltipEvent="both"
+                  [attr.aria-label]="commissionInfo"
+                >
+                  <i class="pi pi-info-circle" aria-hidden="true"></i>
+                </button>
+              </span>
+              <p-inputnumber
+                inputId="pricing-commission"
+                [ngModel]="commissionRate()"
+                (ngModelChange)="commissionRate.set($event ?? 0)"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+                [fluid]="true"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Fixed expenses -->
+        <section class="pricing-card">
+          <div class="pricing-card__head">
+            <div>
+              <h2 class="pricing-card__title">{{ 'pricing.expenses.title' | translate }}</h2>
+              <p class="pricing-card__hint">{{ 'pricing.expenses.hint' | translate }}</p>
+            </div>
+            <p-button
+              [label]="'pricing.expenses.import' | translate"
+              icon="pi pi-download"
+              severity="secondary"
+              size="small"
+              [outlined]="true"
+              [loading]="importStatus() === 'loading'"
+              (onClick)="importRecurrences()"
+            />
+          </div>
+
+          @if (importStatus() === 'empty' || importStatus() === 'failed') {
+            <p class="pricing-card__note pricing-card__note--warn" role="status">
+              {{ 'pricing.expenses.import' + (importStatus() === 'empty' ? 'Empty' : 'Failed') | translate }}
+            </p>
+          }
+
+          <div class="pricing-list">
+            @for (expense of expenses(); track expense.id) {
+              <div class="pricing-list__row">
+                <input
+                  pInputText
+                  type="text"
+                  class="pricing-list__description"
+                  [ngModel]="expense.description"
+                  (ngModelChange)="updateExpense(expense.id, { description: $event })"
+                  [placeholder]="'pricing.expenses.descriptionPlaceholder' | translate"
+                  [attr.aria-label]="'pricing.expenses.description' | translate"
+                />
+                <p-inputnumber
+                  class="pricing-list__amount"
+                  [ngModel]="expense.amount"
+                  (ngModelChange)="updateExpense(expense.id, { amount: $event ?? 0 })"
+                  mode="decimal"
+                  [min]="0"
+                  [minFractionDigits]="2"
+                  [maxFractionDigits]="2"
+                  [fluid]="true"
+                  [ariaLabel]="'pricing.expenses.amount' | translate"
+                />
+                @if (expense.recurrenceId) {
+                  <i
+                    class="pi pi-sync pricing-list__tag"
+                    [attr.title]="'pricing.expenses.imported' | translate"
+                    [attr.aria-label]="'pricing.expenses.imported' | translate"
+                  ></i>
+                } @else {
+                  <span class="pricing-list__tag"></span>
+                }
+                <p-button
+                  icon="pi pi-times"
+                  severity="secondary"
+                  size="small"
+                  [text]="true"
+                  [ariaLabel]="'pricing.expenses.remove' | translate"
+                  (onClick)="removeExpense(expense.id)"
+                />
+              </div>
+            } @empty {
+              <p class="pricing-list__empty">{{ 'pricing.expenses.empty' | translate }}</p>
+            }
+          </div>
+
+          <p-button
+            [label]="'pricing.expenses.add' | translate"
+            icon="pi pi-plus"
+            size="small"
+            [text]="true"
+            (onClick)="addExpense()"
+          />
+
+          <!-- How the expenses reach the price: without a known revenue, keep them out of it. -->
+          <div class="pricing-field">
+            <span class="pricing-field__label" id="expense-mode-label">{{
+              'pricing.expenses.mode.label' | translate
+            }}</span>
+            <p-selectbutton
+              [options]="expenseModeOptions"
+              [ngModel]="expenseMode()"
+              (ngModelChange)="$event && expenseMode.set($event)"
+              optionValue="value"
+              [allowEmpty]="false"
+              ariaLabelledBy="expense-mode-label"
+            >
+              <ng-template #item let-option>
+                {{ option.labelKey | translate }}
+              </ng-template>
+            </p-selectbutton>
+            <span class="pricing-field__help">{{
+              'pricing.expenses.mode.' + expenseMode() + 'Help' | translate
+            }}</span>
+          </div>
+
+          @if (isContribution()) {
+            <dl class="pricing-stat">
+              <dt>{{ 'pricing.expenses.total' | translate }}</dt>
+              <dd>{{ expensesTotal() | currency }}</dd>
+              <dt>{{ 'pricing.expenses.breakEven' | translate }}</dt>
+              <dd>
+                @if (breakEven(); as revenue) {
+                  {{ revenue | currency }}
+                } @else {
+                  —
+                }
+              </dd>
+            </dl>
+          } @else {
+            <div class="pricing-row">
+              <label class="pricing-field">
+                <span class="pricing-field__label">{{ 'pricing.expenses.revenue' | translate }}</span>
+                <p-inputnumber
+                  [ngModel]="monthlyRevenue()"
+                  (ngModelChange)="monthlyRevenue.set($event)"
+                  mode="decimal"
+                  [min]="0"
+                  [minFractionDigits]="2"
+                  [maxFractionDigits]="2"
+                  [fluid]="true"
+                />
+              </label>
+
+              <dl class="pricing-stat">
+                <dt>{{ 'pricing.expenses.total' | translate }}</dt>
+                <dd>{{ expensesTotal() | currency }}</dd>
+                <dt>{{ 'pricing.expenses.rate' | translate }}</dt>
+                <dd>{{ expenseRate() | number: '1.0-2' }}%</dd>
+              </dl>
+            </div>
+
+            @if (revenueMissing()) {
+              <p class="pricing-card__note pricing-card__note--warn" role="status">
+                {{ 'pricing.expenses.revenueMissing' | translate }}
+              </p>
+            }
+          }
+        </section>
+
+        <!-- Card fees -->
+        <section class="pricing-card">
+          <h2 class="pricing-card__title">{{ 'pricing.fees.title' | translate }}</h2>
+          <p class="pricing-card__hint">{{ 'pricing.fees.hint' | translate }}</p>
+
+          <div class="pricing-fees">
+            <span></span>
+            <span class="pricing-field__label">{{ 'pricing.fees.rate' | translate }}</span>
+            <span class="pricing-field__label">{{ 'pricing.fees.share' | translate }}</span>
+
+            @for (fee of fees(); track fee.method) {
+              <span class="pricing-fees__method">{{ 'pricing.fees.' + fee.method | translate }}</span>
+              <p-inputnumber
+                [ngModel]="fee.rate"
+                (ngModelChange)="updateFee(fee.method, { rate: $event ?? 0 })"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+                [fluid]="true"
+                [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.rate' | translate)"
+              />
+              <p-inputnumber
+                [ngModel]="fee.share"
+                (ngModelChange)="updateFee(fee.method, { share: $event ?? 0 })"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="0"
+                [fluid]="true"
+                [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.share' | translate)"
+              />
+            }
+          </div>
+
+          <p class="pricing-card__note">
+            {{ 'pricing.fees.average' | translate: { rate: (cardRate() | number: '1.0-2') } }}
+          </p>
+        </section>
+      </div>
+    }
+  </section>
+
+  <!-- Products priced with the figures above -->
+  <section class="pricing-card pricing-card--table">
+    <div class="pricing-toolbar">
+      <div>
+        <h2 class="pricing-card__title">{{ 'pricing.table.title' | translate }}</h2>
+        <p class="pricing-card__hint">{{ 'pricing.table.hint' | translate }}</p>
+      </div>
+
+      <p-iconfield class="pricing-toolbar__search">
+        <p-inputicon class="pi pi-search" />
+        <input
+          pInputText
+          type="search"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          [placeholder]="'pricing.table.searchPlaceholder' | translate"
+          [attr.aria-label]="'pricing.table.search' | translate"
+        />
+      </p-iconfield>
+    </div>
+
+    <!-- Where the current prices stand; each count is also a filter (over the loaded rows). -->
+    <div class="pricing-filters" role="group" [attr.aria-label]="'pricing.filter.label' | translate">
+      @for (filter of gapFilters; track filter.value) {
+        <button
+          type="button"
+          class="pricing-filter pricing-filter--{{ filter.value }}"
+          [class.pricing-filter--active]="gapFilter() === filter.value"
+          [attr.aria-pressed]="gapFilter() === filter.value"
+          (click)="gapFilter.set(filter.value)"
+        >
+          <i [class]="filter.icon" aria-hidden="true"></i>
+          <span>{{ filter.labelKey | translate }}</span>
+          <span class="pricing-filter__count">{{ gapCounts()[filter.value] }}</span>
+        </button>
+      }
+    </div>
+
+    <p-table [value]="visibleRows()" [loading]="isLoadingProducts()" dataKey="product.id" [scrollable]="true">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'pricing.table.product' | translate }}</th>
+          <th class="pricing-table__num">{{ 'pricing.table.cost' | translate }}</th>
+          <th class="pricing-table__tax-col">{{ 'pricing.table.tax' | translate }}</th>
+          <th class="pricing-table__num">{{ 'pricing.table.suggested' | translate }}</th>
+          <th class="pricing-table__num">{{ 'pricing.table.current' | translate }}</th>
+          <th class="pricing-table__num">
+            {{
+              (isContribution() ? 'pricing.table.currentContribution' : 'pricing.table.currentMargin')
+                | translate
+            }}
+          </th>
+          <th class="pricing-table__num">{{ 'pricing.table.difference' | translate }}</th>
+          <th class="pricing-table__action-col">
+            <span class="sr-only">{{ 'pricing.table.details' | translate }}</span>
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-row>
+        <tr>
+          <td>
+            <div class="pricing-table__product">
+              <span class="pricing-table__name">{{ row.product.name }}</span>
+              <span class="pricing-table__sku">{{ row.product.sku }}</span>
+            </div>
+          </td>
+
+          <td class="pricing-table__num">
+            @if (row.product.baseCostPrice > 0) {
+              {{ row.product.baseCostPrice | currency }}
+            } @else {
+              <span class="pricing-table__muted">{{ 'pricing.table.noCost' | translate }}</span>
+            }
+          </td>
+
+          <td class="pricing-table__tax-col">
+            <div class="pricing-table__tax">
+              <p-inputnumber
+                [ngModel]="row.taxRate"
+                (ngModelChange)="setProductTax(row.product.id, $event)"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+                size="small"
+                inputStyleClass="pricing-table__tax-input"
+                [ariaLabel]="'pricing.table.taxFor' | translate: { name: row.product.name }"
+              />
+              @if (row.taxOverridden) {
+                <p-button
+                  icon="pi pi-undo"
+                  severity="secondary"
+                  size="small"
+                  [text]="true"
+                  [rounded]="true"
+                  [ariaLabel]="'pricing.table.taxReset' | translate: { rate: (taxRate() | number: '1.0-2') }"
+                  [pTooltip]="'pricing.table.taxReset' | translate: { rate: (taxRate() | number: '1.0-2') }"
+                  tooltipPosition="top"
+                  (onClick)="resetProductTax(row.product.id)"
+                />
+              }
+            </div>
+          </td>
+
+          <td class="pricing-table__num pricing-table__suggested">
+            @if (row.result.error) {
+              <span
+                class="pricing-table__muted"
+                [pTooltip]="
+                  (row.result.error === 'sumTooHigh'
+                    ? 'pricing.result.sumTooHigh'
+                    : 'pricing.result.costRequired'
+                  ) | translate
+                "
+                tooltipPosition="top"
+                tabindex="0"
+              >—</span>
+            } @else {
+              {{ row.result.price | currency }}
+            }
+          </td>
+
+          <td class="pricing-table__num">
+            @if (row.currentPrice !== null) {
+              {{ row.currentPrice | currency }}
+            } @else {
+              <span class="pricing-table__muted">—</span>
+            }
+          </td>
+
+          <td
+            class="pricing-table__num"
+            [class.pricing-table__negative]="row.currentMargin !== null && row.currentMargin < 0"
+          >
+            @if (row.currentMargin !== null) {
+              {{ row.currentMargin | number: '1.0-1' }}%
+            } @else {
+              <span class="pricing-table__muted">—</span>
+            }
+          </td>
+
+          <td class="pricing-table__num">
+            @if (row.gap; as gap) {
+              <span class="price-gap price-gap--{{ gap.position }}">
+                @if (gap.position === 'on') {
+                  <i class="pi pi-check" aria-hidden="true"></i>
+                  {{ 'pricing.gap.on' | translate }}
+                } @else {
+                  <i
+                    class="pi"
+                    [class.pi-arrow-down]="gap.position === 'below'"
+                    [class.pi-arrow-up]="gap.position === 'above'"
+                    aria-hidden="true"
+                  ></i>
+                  {{ 'pricing.gap.' + gap.position | translate: { value: (gap.distance | currency) } }}
+                }
+              </span>
+            } @else {
+              <span class="pricing-table__muted">—</span>
+            }
+          </td>
+
+          <td class="pricing-table__action-col">
+            <p-button
+              icon="pi pi-chart-pie"
+              severity="secondary"
+              size="small"
+              [text]="true"
+              [rounded]="true"
+              [ariaLabel]="'pricing.table.detailsFor' | translate: { name: row.product.name }"
+              [pTooltip]="'pricing.table.details' | translate"
+              tooltipPosition="left"
+              (onClick)="openDetails(row.product.id)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="8" class="pricing-table__empty">
+            @if (loadFailed()) {
+              {{ 'pricing.table.loadFailed' | translate }}
+            } @else if (rows().length > 0) {
+              {{ 'pricing.filter.empty' | translate }}
+            } @else if (search().trim()) {
+              {{ 'pricing.table.noResults' | translate }}
+            } @else {
+              {{ 'pricing.table.empty' | translate }}
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (hasMore() || loadFailed()) {
+      <div class="pricing-table__more">
+        <p-button
+          [label]="(loadFailed() ? 'pricing.table.retry' : 'pricing.table.loadMore') | translate"
+          [icon]="loadFailed() ? 'pi pi-refresh' : 'pi pi-angle-down'"
+          severity="secondary"
+          size="small"
+          [outlined]="true"
+          [loading]="isLoadingMore()"
+          (onClick)="loadProducts(rows().length > 0)"
+        />
+      </div>
+    }
+  </section>
 </section>
+
+<!-- Details: the full breakdown of one product, with today's figures. -->
+<p-drawer
+  [visible]="detailsRow() !== null"
+  (visibleChange)="!$event && closeDetails()"
+  position="right"
+  [style]="{ width: 'min(100vw, 30rem)' }"
+  [header]="detailsRow()?.product?.name ?? ''"
+>
+  @if (detailsRow(); as row) {
+    <app-pricing-result
+      [pricingInput]="row.input"
+      [result]="row.result"
+      [methods]="detailsMethods()"
+      [currentPrice]="row.currentPrice"
+      [expenseMode]="expenseMode()"
+      [fixedExpensesTotal]="expensesTotal()"
+      [breakEvenRevenue]="breakEven()"
+    />
+  }
+</p-drawer>

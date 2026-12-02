@@ -1842,25 +1842,10 @@
   },
   "pricing": {
     "title": "Pricing",
-    "subtitle": "Work out the sale price that covers cost, taxes, card fees and fixed expenses and still leaves the net profit margin you want.",
-    "product": {
-      "title": "Product",
-      "hint": "Pick a product to bring in its cost and tax burden, or type the values in.",
-      "select": "Product",
-      "placeholder": "Select a product",
-      "empty": "No products found",
-      "cost": "Product cost",
-      "tax": "Sales tax",
-      "taxLoading": "Looking up the product tax burden…",
-      "taxSource": {
-        "manual": "Rate entered manually (e.g. Simples Nacional, ICMS).",
-        "product": "Approximate tax burden (IBPT) for the product NCM/NBS. Adjust it if your effective rate differs.",
-        "notFound": "No tax burden on file for this NCM/NBS. Enter the rate manually."
-      }
-    },
+    "subtitle": "Suggested sale price for every active product, from its cost, taxes, card fees, fixed expenses and the margin you want.",
     "expenses": {
       "title": "Store fixed expenses",
-      "hint": "Monthly amounts (rent, energy, payroll). The share is how much they weigh on revenue.",
+      "hint": "Monthly amounts (rent, power, payroll).",
       "import": "Import recurrences",
       "importEmpty": "No active recurrences to import.",
       "importFailed": "Could not import the recurrences.",
@@ -1874,7 +1859,15 @@
       "revenue": "Average monthly revenue",
       "total": "Monthly total",
       "rate": "Share of revenue",
-      "revenueMissing": "Enter the average monthly revenue so fixed expenses count in the price."
+      "revenueMissing": "Enter the average monthly revenue so fixed expenses count in the price.",
+      "breakEven": "Revenue to cover the expenses",
+      "mode": {
+        "label": "How fixed expenses reach the price",
+        "contribution": "Contribution margin",
+        "revenue": "Share of revenue",
+        "contributionHelp": "For stores that don't know their revenue yet: expenses stay out of the price, and you see how much you need to sell each month to pay them.",
+        "revenueHelp": "Each price carries the share of expenses over the average revenue. A low revenue makes every price higher."
+      }
     },
     "fees": {
       "title": "Card machine fees",
@@ -1886,11 +1879,67 @@
       "pix": "Pix",
       "average": "Average fee applied: {{rate}}%"
     },
+    "panel": {
+      "title": "Store figures",
+      "edit": "Edit",
+      "collapse": "Collapse",
+      "summary": "Figures used in every price",
+      "tax": "Tax",
+      "margin": "Profit margin",
+      "contribution": "Contribution margin",
+      "card": "Card",
+      "commission": "Commission",
+      "expenses": "Fixed expenses"
+    },
     "margin": {
-      "title": "Margin and commission",
-      "hint": "The margin is the net profit left after everything is paid.",
+      "title": "Taxes and margin",
+      "hint": "The margin is the net profit left after paying everything, fixed expenses included.",
+      "hintContribution": "The contribution margin is what each sale leaves to pay the fixed expenses; anything beyond them is profit.",
+      "tax": "Default tax on the sale",
+      "taxHelp": "E.g. your Simples Nacional rate. It applies to every product; adjust in the table the ones taxed differently.",
       "desired": "Desired profit margin",
-      "commission": "Sales commission (optional)"
+      "desiredContribution": "Desired contribution margin",
+      "contributionInfo": "What each sale leaves after paying the product cost, taxes, card fee and commission. That remainder pays the fixed expenses (rent, payroll…); once they are paid for the month, the rest is profit. E.g. at 30%, a product sold for R$ 100 leaves R$ 30 to cover expenses and make a profit.",
+      "profitInfo": "Net profit of each sale after paying the product cost, taxes, card fee, commission and its share of the fixed expenses. E.g. at 20%, a product sold for R$ 100 leaves R$ 20 of profit.",
+      "commission": "Sales commission (optional)",
+      "commissionInfo": "Share of the sale price paid to the seller on each sale. It enters the price like taxes: it comes out of every sale, so the suggested price rises to keep your margin. E.g. at 5%, a product sold for R$ 100 pays R$ 5 of commission. Leave it at 0% if you pay no commission."
+    },
+    "table": {
+      "title": "Products",
+      "hint": "Active products, priced with the figures above. Adjust a product's tax right in the table.",
+      "product": "Product",
+      "cost": "Cost",
+      "tax": "Tax",
+      "suggested": "Suggested price",
+      "current": "Current price",
+      "currentMargin": "Current net margin",
+      "currentContribution": "Current contribution margin",
+      "difference": "Difference",
+      "details": "View details",
+      "detailsFor": "View price details for {{name}}",
+      "noCost": "No cost",
+      "taxFor": "Tax for {{name}}",
+      "taxReset": "Back to the default tax ({{rate}}%)",
+      "empty": "No active products found.",
+      "loadFailed": "Could not load the products.",
+      "retry": "Try again",
+      "loadMore": "Load more products",
+      "search": "Search products",
+      "searchPlaceholder": "Search by name or SKU",
+      "noResults": "No active product found for this search."
+    },
+    "gap": {
+      "below": "{{value}} below",
+      "above": "{{value}} above",
+      "on": "At the suggested price"
+    },
+    "filter": {
+      "label": "Filter products by price situation",
+      "all": "All",
+      "below": "Below suggestion",
+      "above": "Above suggestion",
+      "noCost": "No cost",
+      "empty": "No loaded product in this situation."
     },
     "result": {
       "title": "Suggested sale price",
@@ -1907,7 +1956,11 @@
       "current": "Current product price",
       "currentPrice": "Current price",
       "currentMargin": "Current net margin",
-      "difference": "Difference to suggested"
+      "difference": "Difference to the suggestion",
+      "contribution": "Contribution margin",
+      "currentContribution": "Current contribution margin",
+      "breakEven": "Fixed expenses of {{expenses}}/month stay out of the price: with this margin the store needs {{revenue}} of monthly revenue to pay them. Beyond that, the margin is profit.",
+      "breakEvenNoMargin": "Fixed expenses stay out of the price, but with no contribution margin no sale helps to pay them."
     }
   },
   "account": {

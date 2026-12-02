@@ -54,12 +54,36 @@ export interface MethodProfit {
   margin: number;
 }
 
-/** Store-wide figures kept between visits; the product, its cost and tax are not. */
+/**
+ * How the fixed expenses reach the price.
+ * - `revenue`: spread over the monthly revenue, as a share of every sale price.
+ * - `contribution`: left out of the price; the margin is a contribution margin, and the store
+ *   learns the revenue it needs to cover them (break-even). For stores that don't know their
+ *   revenue yet, where a low or guessed figure would inflate every price.
+ */
+export type ExpenseMode = 'revenue' | 'contribution';
+
+/** Where the current price stands against the suggested one. */
+export interface PriceGap {
+  /** `current - suggested`: negative when the product sells below the suggestion. */
+  amount: number;
+  /** Size of the gap, unsigned: what the text shows next to "below"/"above". */
+  distance: number;
+  /** Same gap in percent of the suggested price. */
+  percent: number;
+  position: 'below' | 'above' | 'on';
+}
+
+/** Store-wide figures kept between visits. */
 export interface PricingSettings {
   expenses: FixedExpense[];
   monthlyRevenue: number | null;
+  expenseMode: ExpenseMode;
   fees: CardFee[];
   commissionRate: number;
   marginRate: number;
+  /** Default tax on the sale price (e.g. the Simples Nacional rate), used by every product… */
   taxRate: number;
+  /** …unless the product has its own rate here, by product id. */
+  taxOverrides: Record<string, number>;
 }

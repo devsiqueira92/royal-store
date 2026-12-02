@@ -17,6 +17,8 @@ export interface ProductListItem {
   variants: ProductListVariant[];
   /** Sale price on the default price list; null when the product has none. */
   salePrice: number | null;
+  /** Unit cost, cost composition included. */
+  baseCostPrice: number;
   /** ISO timestamp of creation; the list is sorted by it, newest first (shown in the table). */
   createdAt: string;
 }
