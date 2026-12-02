@@ -48,6 +48,9 @@
       "overview": "Visão geral",
       "dashboard": "Painel",
       "onboarding": "Configuração inicial"
+    },
+    "drawer": {
+      "close": "Fechar"
     }
   },
   "auth": {
@@ -339,7 +342,9 @@
         "numbers": "Numeração",
         "other": "Outro",
         "otherPlaceholder": "Ex.: 38/39, U, 5 anos"
-      }
+      },
+      "priceTableToggle": "Preços por lista de preço",
+      "invalidSubmit": "Revise os campos destacados antes de salvar."
     },
     "labelList": {
       "title": "Etiquetas",

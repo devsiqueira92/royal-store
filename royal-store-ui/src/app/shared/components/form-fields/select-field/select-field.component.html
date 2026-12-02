@@ -1,7 +1,7 @@
 <form [formGroup]="parentForm" class="mb-3 form-field">
   <p-floatlabel variant="on">
     <p-select
-      [id]="controlName"
+      [inputId]="inputId"
       [formControlName]="controlName"
       [invalid]="
         parentForm.controls[controlName].touched &&
@@ -15,7 +15,7 @@
       [filter]="filter"
       (onChange)="onSelect.emit($event)"
     />
-    <label [for]="controlName"
+    <label [for]="inputId"
       >{{ label | translate }}
 
       @if (parentForm.controls[controlName].hasValidator(Validators.required)) {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, ElementRef, computed, inject, input } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import {
   Product,
@@ -31,7 +31,9 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, startWith, switchMap, take } from 'rxjs';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CurrencyPipe } from '@angular/common';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormRevealService, focusFirstInvalid } from '@app/shared/services/form-reveal.service';
+import { NotificationService } from '@app/shared/services/notification.service';
 
 @Component({
   selector: 'app-product-footer',
@@ -50,6 +52,10 @@ export class ProductFooterComponent {
   private readonly serviceFacade = inject(ServiceFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly priceListFacade = inject(PriceListFacade);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly formReveal = inject(FormRevealService, { optional: true });
+  private readonly notification = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
 
   constructor() {
     // The default list's id is needed to send the simple price field as its price.
@@ -118,12 +124,12 @@ export class ProductFooterComponent {
   protected onSubmit(event: Event): void {
     event.preventDefault();
 
-    if (
-      this.loading() ||
-      this.formGroup().invalid ||
-      this.variants().length === 0
-    ) {
-      this.formGroup().markAllAsTouched();
+    if (this.loading()) {
+      return;
+    }
+
+    if (this.formGroup().invalid || this.variants().length === 0) {
+      this.showErrors();
       return;
     }
 
@@ -146,6 +152,23 @@ export class ProductFooterComponent {
           this.submitProduct(product);
         }
       });
+  }
+
+  /**
+   * Save stays enabled: a disabled button can't say what is missing. A failed
+   * attempt shows every error, opens the sections that hold them and moves focus
+   * to the first one, so keyboard and screen-reader users land on it too.
+   */
+  private showErrors(): void {
+    this.formGroup().markAllAsTouched();
+    this.formReveal?.reveal();
+    this.notification.warn({
+      detail: this.translate.instant('product.form.invalidSubmit'),
+    });
+
+    // After the sections expand (PrimeNG panel animation) the field is focusable.
+    const form = this.host.closest('form') ?? this.host;
+    setTimeout(() => focusFirstInvalid(form), 350);
   }
 
   private submitProduct(product: Product | null): void {

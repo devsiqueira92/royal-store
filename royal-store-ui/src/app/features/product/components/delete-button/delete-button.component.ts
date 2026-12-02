@@ -21,6 +21,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class DeleteButtonComponent {
   @Input() disabled = false;
+  /** Tooltip and accessible name. The old key ('delete') did not exist and showed raw. */
+  @Input() labelKey = 'product.form.removeVariant';
   @Output() onDelete = new EventEmitter();
 
   private readonly popupService = inject(PopupService);

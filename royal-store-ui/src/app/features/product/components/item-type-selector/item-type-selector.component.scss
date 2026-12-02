@@ -3,6 +3,11 @@
   margin-bottom: 1.25rem;
 }
 
+/* display: block above would otherwise override the hidden attribute. */
+:host([hidden]) {
+  display: none;
+}
+
 .item-type__label {
   display: block;
   margin-bottom: 0.5rem;
@@ -32,6 +37,16 @@
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  /* The radio is decorative: clicks go to the card button. */
+  p-radiobutton {
+    pointer-events: none;
+  }
 
   &--active {
     border-color: var(--p-primary-color);

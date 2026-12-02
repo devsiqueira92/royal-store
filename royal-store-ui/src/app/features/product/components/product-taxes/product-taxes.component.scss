@@ -26,10 +26,11 @@
 
 .taxes__row {
   display: grid;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
 
+  /* Two columns when there is room, one in the narrow side column or on a phone. */
   &--2 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
 }
 

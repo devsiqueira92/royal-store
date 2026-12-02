@@ -3,6 +3,7 @@ import { ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
+import { uniqueId } from '@app/shared/utils/unique-id.util';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +18,10 @@ export class ToggleFieldComponent {
   @Input() titleKey?: string;
   @Input() subtitleKey?: string;
   disabled = input<boolean>(false);
+
+  /** The switch reads its title and hint, not just "Enabled"/"Disabled". */
+  protected readonly titleId = uniqueId('toggle-title');
+  protected readonly hintId = uniqueId('toggle-hint');
 
   protected toggle(): void {
     const control = this.parentForm.controls[this.controlName];

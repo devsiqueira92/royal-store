@@ -179,10 +179,26 @@
     color: light-dark(var(--p-surface-900), var(--p-surface-0));
   }
 
+  /* Button so keyboard users can focus it and read the tooltip (tooltipEvent=both). */
   .info-icon {
-    margin-left: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    margin-left: 0.125rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
     font-size: 0.75rem;
+    vertical-align: middle;
     cursor: help;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: 1px;
+    }
     color: light-dark(var(--p-surface-500), var(--p-surface-500));
   }
 
@@ -198,6 +214,11 @@
     color: light-dark(var(--p-surface-500), var(--p-surface-400));
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: 2px;
+    }
 
     &:hover {
       border-color: var(--p-primary-color);

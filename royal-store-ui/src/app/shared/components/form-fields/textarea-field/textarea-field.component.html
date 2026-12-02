@@ -1,7 +1,8 @@
 <form [formGroup]="parentForm" class="mb-3 form-field">
   <p-floatlabel variant="on">
     <textarea
-      [attr.id]="controlName"
+      [attr.id]="inputId"
+      [attr.aria-required]="required || null"
       class="w-100"
       pTextarea
       [rows]="rows"
@@ -10,7 +11,7 @@
         parentForm.controls[controlName].touched && parentForm.controls[controlName].errors
       "
     ></textarea>
-    <label [for]="controlName"
+    <label [for]="inputId"
       >{{ label | translate }}
 
       @if (parentForm.controls[controlName].hasValidator(Validators.required)) {

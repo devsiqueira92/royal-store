@@ -38,6 +38,9 @@ const OPTIONS: ItemTypeOption[] = [
   templateUrl: './item-type-selector.component.html',
   styleUrl: './item-type-selector.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // With a single option there is nothing to choose: hide the card, keep the logic
+  // (it still emits the type and loads its tax templates).
+  host: { '[hidden]': 'options.length < 2' },
 })
 export class ItemTypeSelectorComponent {
   private readonly taxProfileTemplateFacade = inject(TaxProfileTemplateFacade);

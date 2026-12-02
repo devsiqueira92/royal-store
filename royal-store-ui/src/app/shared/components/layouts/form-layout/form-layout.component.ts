@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Panel } from 'primeng/panel';
+import { FormRevealService, invalidFields } from '@app/shared/services/form-reveal.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,10 +26,28 @@ import { Panel } from 'primeng/panel';
   },
 })
 export class FormLayoutComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly reveal = inject(FormRevealService, { optional: true });
+
   index = input<number>(1);
   icon = input<string>();
   title = input.required<string>();
   headerDetails = input<string>();
   collapsedPanel = input<boolean>(true);
   toggleable = input<boolean>(true);
+
+  /** Starts from `collapsedPanel`; the user (or a failed submit) can change it. */
+  protected readonly collapsed = linkedSignal(() => this.collapsedPanel());
+
+  constructor() {
+    // A failed submit opens this section when it holds an invalid field.
+    effect(() => {
+      if (!this.reveal || this.reveal.requests() === 0) return;
+      untracked(() => {
+        if (invalidFields(this.host).length > 0) {
+          this.collapsed.set(false);
+        }
+      });
+    });
+  }
 }

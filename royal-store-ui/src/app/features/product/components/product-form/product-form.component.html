@@ -2,6 +2,8 @@
   @let product = selectedProduct$ | async;
   @let loading = isLoading$ | async;
 
+  <!-- Wide screens: basic info, prices and logistics on the left; taxes and
+       variants on the right. One column below 75rem, in the same order. -->
   @if (product) {
     <div class="product-form__active">
       <app-toggle-field
@@ -12,40 +14,43 @@
       ></app-toggle-field>
     </div>
   }
+  <div class="product-form__layout">
+    <div class="product-form__main">
+      <app-item-type-selector
+        (valueChange)="onItemTypeChange($event)"
+        [disabled]="!!product"
+      ></app-item-type-selector>
 
-  <!-- @if (!loading) { -->
-  <app-item-type-selector
-    (valueChange)="onItemTypeChange($event)"
-    [disabled]="!!product"
-  ></app-item-type-selector>
+      <app-product-detail
+        [formGroup]="formGroup"
+        [variants]="variants"
+        [itemType]="itemType()"
+      ></app-product-detail>
+      <app-product-variants
+        [formGroup]="formGroup"
+        [variants]="variants"
+        [itemType]="itemType()"
+      ></app-product-variants>
+    </div>
 
-  <app-product-detail
-    [formGroup]="formGroup"
-    [variants]="variants"
-    [itemType]="itemType()"
-  ></app-product-detail>
+    <aside class="product-form__aside">
+      <app-product-pricing
+        [formGroup]="formGroup"
+        [variants]="variants"
+      ></app-product-pricing>
 
-  <app-product-pricing
-    [formGroup]="formGroup"
-    [variants]="variants"
-  ></app-product-pricing>
+      <app-product-taxes
+        [parentForm]="formGroup"
+        [itemType]="itemType()"
+        [templates]="taxTemplates()"
+        [helperText]="taxHelperText()"
+      ></app-product-taxes>
 
-  <app-product-taxes
-    [parentForm]="formGroup"
-    [itemType]="itemType()"
-    [templates]="taxTemplates()"
-    [helperText]="taxHelperText()"
-  ></app-product-taxes>
-
-  <app-product-variants
-    [formGroup]="formGroup"
-    [variants]="variants"
-    [itemType]="itemType()"
-  ></app-product-variants>
-
-  @if (itemType() === 0) {
-    <app-product-logistics [formGroup]="formGroup"></app-product-logistics>
-  }
+      @if (itemType() === 0) {
+        <app-product-logistics [formGroup]="formGroup"></app-product-logistics>
+      }
+    </aside>
+  </div>
 
   <app-product-footer
     [formGroup]="formGroup"

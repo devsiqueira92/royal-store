@@ -36,6 +36,7 @@ import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/
 import { TaxProfileTemplate } from '@app/core/tax-profile-template/interfaces/tax-profile-template.interface';
 import { ProductPriceFormControls } from '../../interfaces/price-list.interface';
 import { defaultSalePrice } from '../../utils/product-price-form.util';
+import { FormRevealService } from '@app/shared/services/form-reveal.service';
 
 // Advanced fiscal controls driven by the tax profile template's override matrix.
 // `cest` is intentionally excluded — it's a free Product field, not template-driven.
@@ -54,6 +55,8 @@ import { defaultSalePrice } from '../../utils/product-price-form.util';
     ProductVariantsComponent,
     ProductLogisticsComponent,
   ],
+  // Lets a failed submit open the collapsed sections that hold invalid fields.
+  providers: [FormRevealService],
   templateUrl: './product-form.component.html',
   styleUrl: './product-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

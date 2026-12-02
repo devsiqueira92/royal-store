@@ -48,6 +48,9 @@
       "overview": "Overview",
       "dashboard": "Dashboard",
       "onboarding": "Initial setup"
+    },
+    "drawer": {
+      "close": "Close"
     }
   },
   "auth": {
@@ -339,7 +342,9 @@
         "numbers": "Numeric",
         "other": "Other",
         "otherPlaceholder": "E.g. 38/39, U, 5 years"
-      }
+      },
+      "priceTableToggle": "Prices per price list",
+      "invalidSubmit": "Check the highlighted fields before saving."
     },
     "labelList": {
       "title": "Labels",

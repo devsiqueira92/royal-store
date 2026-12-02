@@ -1,8 +1,12 @@
-<span
-  class="delete-icon"
-  (click)="confirmToDelete($event)"
-  [pTooltip]="'delete' | translate"
+<!-- A real button: reachable with Tab, activated with Enter/Space, named for screen readers. -->
+<button
+  type="button"
+  class="delete-button"
+  [disabled]="disabled"
+  [attr.aria-label]="labelKey | translate"
+  [pTooltip]="labelKey | translate"
   tooltipPosition="top"
+  (click)="confirmToDelete($event)"
 >
-  <i class="pi pi-trash"></i>
-</span>
+  <i class="pi pi-trash" aria-hidden="true"></i>
+</button>

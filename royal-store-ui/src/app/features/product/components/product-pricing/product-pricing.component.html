@@ -9,9 +9,13 @@
     type="button"
     class="calculator-icon"
     [class.calculator-icon--active]="showPriceTable()"
+    [attr.aria-pressed]="showPriceTable()"
+    [attr.aria-label]="'product.form.priceTableToggle' | translate"
+    [pTooltip]="'product.form.priceTableToggle' | translate"
+    tooltipPosition="top"
     (click)="togglePriceTable()"
   >
-    <i class="pi pi-calculator"></i>
+    <i class="pi pi-calculator" aria-hidden="true"></i>
   </button>
 
   <div class="form__row form__row--2">
@@ -69,11 +73,16 @@
     <div class="pricing-summary__item">
       <span class="pricing-summary__label">
         {{ 'product.form.cost' | translate }}
-        <i
-          class="pi pi-info-circle info-icon"
+        <button
+          type="button"
+          class="info-icon"
           [pTooltip]="costTooltip()"
           tooltipPosition="top"
-        ></i>
+          tooltipEvent="both"
+          [attr.aria-label]="costTooltip()"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
       </span>
       <strong class="pricing-summary__value">
         {{ baseCostPrice() ?? 0 | currency: 'BRL' }}
@@ -83,11 +92,16 @@
     <div class="pricing-summary__item">
       <span class="pricing-summary__label">
         {{ 'product.form.profitApproximate' | translate }}
-        <i
-          class="pi pi-info-circle info-icon"
+        <button
+          type="button"
+          class="info-icon"
           [pTooltip]="'product.form.profitFormula' | translate"
           tooltipPosition="top"
-        ></i>
+          tooltipEvent="both"
+          [attr.aria-label]="'product.form.profitFormula' | translate"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
       </span>
       <strong class="pricing-summary__value">{{
         approximateProfit() ?? 0 | currency: 'BRL'

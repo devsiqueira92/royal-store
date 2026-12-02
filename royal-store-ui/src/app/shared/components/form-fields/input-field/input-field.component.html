@@ -1,7 +1,8 @@
 <form [formGroup]="parentForm" class="mb-4 form-field">
   <p-floatlabel variant="on">
     <input
-      [attr.id]="controlName"
+      [attr.id]="inputId"
+      [attr.aria-required]="required || null"
       class="w-100"
       pInputText
       [attr.min]="min"
@@ -15,7 +16,7 @@
       [attr.inputmode]="inputmode"
       (blur)="blurred.emit()"
     />
-    <label [for]="controlName"
+    <label [for]="inputId"
       >{{ label | translate }}
 
       @if (parentForm.controls[controlName].hasValidator(Validators.required)) {

@@ -22,8 +22,13 @@
           }
         </div>
 
-        <button type="button" class="product-form__close" (click)="layoutService.closeDrawer()">
-          <i class="pi pi-times"></i>
+        <button
+          type="button"
+          class="product-form__close"
+          [attr.aria-label]="'layout.drawer.close' | translate"
+          (click)="layoutService.closeDrawer()"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
         </button>
       </header>
     }

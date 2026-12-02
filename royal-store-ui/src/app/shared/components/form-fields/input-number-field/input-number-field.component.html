@@ -7,6 +7,9 @@
       <input
         class="w-100"
         pInputText
+        [id]="inputId()"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-required]="parentForm().controls[controlName()].hasValidator(Validators.required) || null"
         type="text"
         [attr.inputmode]="mode() === 'currency' ? 'numeric' : 'decimal'"
         [attr.min]="min()"
@@ -21,7 +24,7 @@
         (input)="formatCurrency($event)"
       />
 
-      <label [for]="id()"
+      <label [for]="inputId()"
         >{{ label() | translate }}
 
         @if (parentForm().controls[controlName()].hasValidator(Validators.required)) {

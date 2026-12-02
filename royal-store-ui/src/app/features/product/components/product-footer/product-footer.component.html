@@ -32,7 +32,8 @@
 
     <app-button
       label="product.form.submit"
-      [disabled]="formGroup().invalid || loading()"
+      [disabled]="loading()"
+      [loading]="loading()"
       (click)="onSubmit($event)"
     ></app-button>
   </div>

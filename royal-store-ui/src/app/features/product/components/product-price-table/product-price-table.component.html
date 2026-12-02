@@ -50,6 +50,7 @@
               controlName="salePrice"
               [parentForm]="group"
               [label]="''"
+              [ariaLabel]="('product.productPrices.salePrice' | translate) + ': ' + list.name"
             ></app-input-number-field>
 
             @let margin = this.margin(group, list);

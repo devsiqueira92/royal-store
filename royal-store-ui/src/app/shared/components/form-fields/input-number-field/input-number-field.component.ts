@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  computed,
   Component,
   input,
   output,
@@ -18,6 +19,7 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormErrorComponent } from '../form-error/form-error.component';
 import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
+import { uniqueId } from '@app/shared/utils/unique-id.util';
 
 @Component({
   // changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,11 +50,17 @@ export class InputNumberFieldComponent {
   step = input<number>();
   prefix = input<string>('R$');
   suffix = input<string>('');
+  /** Accessible name when the field has no visible label (e.g. a price-table cell). */
+  ariaLabel = input<string>();
 
   blurred = output<void>();
 
   objectKeys = Object.keys;
   Validators = Validators;
+
+  private readonly uid = uniqueId('field');
+  /** The label's `for` used to point at `id()`, which the input never had. */
+  protected readonly inputId = computed(() => this.id() ?? `${this.controlName()}-${this.uid}`);
 
   formatCurrency(event: Event): void {
     const inputElement = event.target as HTMLInputElement;

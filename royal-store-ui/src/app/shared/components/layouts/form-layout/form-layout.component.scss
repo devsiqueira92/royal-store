@@ -1,6 +1,7 @@
 :host {
   .form-panel {
     margin-bottom: 0.5rem;
+    background: light-dark(var(--p-surface-100), var(--p-surface-800));
     .pi {
       transition: rotate 0.2s ease-in-out;
       &.open {

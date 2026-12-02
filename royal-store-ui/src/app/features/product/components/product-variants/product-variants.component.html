@@ -1,6 +1,7 @@
 <app-form-layout
   title="product.form.section.variants"
   icon="pi-th-large"
+  [collapsedPanel]="true"
   [headerDetails]="
     (itemType() === 1
       ? 'product.form.variantsHintService'
@@ -8,11 +9,7 @@
     ) | translate
   "
 >
-  @for (
-    variantGroup of variantGroups();
-    track variantGroup;
-    let i = $index
-  ) {
+  @for (variantGroup of variantGroups(); track variantGroup; let i = $index) {
     <app-product-variant-form
       class="product-form__variant"
       [formGroup]="variantGroup"
@@ -29,7 +26,7 @@
     class="product-form__add-another"
     (click)="addVariant()"
   >
-    <i class="pi pi-plus"></i>
+    <i class="pi pi-plus" aria-hidden="true"></i>
     {{ 'product.form.addAnotherVariant' | translate }}
   </button>
 </app-form-layout>
