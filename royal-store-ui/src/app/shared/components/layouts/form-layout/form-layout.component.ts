@@ -10,7 +10,10 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Panel } from 'primeng/panel';
-import { FormRevealService, invalidFields } from '@app/shared/services/form-reveal.service';
+import {
+  FormRevealService,
+  invalidFields,
+} from '@app/shared/services/form-reveal.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +29,8 @@ import { FormRevealService, invalidFields } from '@app/shared/services/form-reve
   },
 })
 export class FormLayoutComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly reveal = inject(FormRevealService, { optional: true });
 
   index = input<number>(1);
@@ -49,5 +53,9 @@ export class FormLayoutComponent {
         }
       });
     });
+  }
+
+  toggle() {
+    this.collapsed.set(!this.collapsed());
   }
 }
