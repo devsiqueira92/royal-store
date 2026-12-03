@@ -216,7 +216,6 @@ export const USER_ACCOUNT_MOCK: UserAccount = {
     language: 'pt',
     timeZone: 'America/Sao_Paulo',
     useLoyalty: true,
-    maxInstallments: 12,
   },
 };
 

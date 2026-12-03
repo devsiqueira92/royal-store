@@ -17,8 +17,7 @@ public sealed record PreferencesResponse(
     string Theme,
     string Language,
     string TimeZone,
-    bool UseLoyalty,
-    int MaxInstallments)
+    bool UseLoyalty)
 {
     public static PreferencesResponse From(UserPreferences preferences) =>
         new(
@@ -33,8 +32,7 @@ public sealed record PreferencesResponse(
             ApiNames.Of(preferences.Theme),
             ApiNames.Of(preferences.Language),
             preferences.TimeZone,
-            preferences.UseLoyalty,
-            preferences.MaxInstallments);
+            preferences.UseLoyalty);
 }
 
 /// <summary>"user" or "tenant" (the whole store).</summary>

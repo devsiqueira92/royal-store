@@ -1,37 +1,40 @@
 <div class="card-payment" [formGroup]="form()">
-  <div class="card-payment__field">
-    <span id="card-payment-brand" class="card-payment__label">
-      {{ 'sale.current.payment.brand' | translate }}
-      <span class="card-payment__required" aria-hidden="true">*</span>
-    </span>
-    <div
-      class="card-payment__flags"
-      role="radiogroup"
-      aria-labelledby="card-payment-brand"
-      aria-required="true"
-      [attr.aria-invalid]="flagInvalid()"
-      [attr.aria-describedby]="flagInvalid() ? 'card-payment-brand-error' : null"
-    >
-      @for (flag of flagOptions; track flag.value) {
-        <button
-          type="button"
-          role="radio"
-          class="card-payment__flag"
-          [attr.aria-checked]="selectedFlag() === flag.value"
-          (click)="selectFlag(flag.value)"
-        >
-          {{ flag.label }}
-        </button>
+  @if (brands().length) {
+    <div class="card-payment__field">
+      <span id="card-payment-brand" class="card-payment__label">
+        {{ 'sale.current.payment.brand' | translate }}
+        <span class="card-payment__required" aria-hidden="true">*</span>
+      </span>
+      <div
+        class="card-payment__flags"
+        role="radiogroup"
+        aria-labelledby="card-payment-brand"
+        aria-required="true"
+        [attr.aria-invalid]="flagInvalid()"
+        [attr.aria-describedby]="flagInvalid() ? 'card-payment-brand-error' : null"
+      >
+        @for (brand of brands(); track brand) {
+          <button
+            type="button"
+            role="radio"
+            class="card-payment__flag"
+            [attr.aria-checked]="selectedFlag() === brand"
+            (click)="selectFlag(brand)"
+          >
+            <app-card-brand-icon [brand]="brand" />
+            {{ brandLabels[brand] ?? ('paymentMethod.brandOther' | translate) }}
+          </button>
+        }
+      </div>
+      @if (flagInvalid()) {
+        <small id="card-payment-brand-error" class="card-payment__error">
+          {{ 'sale.current.payment.brandPlaceholder' | translate }}
+        </small>
       }
     </div>
-    @if (flagInvalid()) {
-      <small id="card-payment-brand-error" class="card-payment__error">
-        {{ 'sale.current.payment.brandPlaceholder' | translate }}
-      </small>
-    }
-  </div>
+  }
 
-  @if (showInstallments()) {
+  @if (maxInstallments() > 1) {
     <div class="card-payment__field">
       <label for="card-payment-installments" class="card-payment__label">
         {{ 'sale.current.payment.terms' | translate }}

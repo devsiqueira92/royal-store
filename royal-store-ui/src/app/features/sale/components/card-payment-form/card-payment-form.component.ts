@@ -10,19 +10,10 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectModule } from 'primeng/select';
 import { map, startWith, switchMap } from 'rxjs';
-import {
-  CardFlag,
-  CardPaymentForm,
-  PaymentOption,
-} from '../../interfaces/payment.interface';
-
-const FLAG_OPTIONS: PaymentOption<CardFlag>[] = [
-  { label: 'Visa', value: 'visa' },
-  { label: 'Mastercard', value: 'mastercard' },
-  { label: 'Elo', value: 'elo' },
-  { label: 'Amex', value: 'amex' },
-  { label: 'Hipercard', value: 'hipercard' },
-];
+import { CardBrandIconComponent } from '@app/features/payment-method/components/card-brand-icon/card-brand-icon.component';
+import { CardBrand } from '@app/features/payment-method/interfaces/payment-method.interface';
+import { CARD_BRAND_LABELS } from '@app/features/payment-method/utils/payment-method-form.util';
+import { CardPaymentForm } from '../../interfaces/payment.interface';
 
 interface InstallmentOption {
   value: number;
@@ -30,27 +21,27 @@ interface InstallmentOption {
   amount: number;
 }
 
-/** Brand (every card method) and installments (credit only) of a card payment. */
+/** Brand and installments of a payment, each shown only when the method's configuration asks for it. */
 @Component({
   selector: 'app-card-payment-form',
-  imports: [CurrencyPipe, ReactiveFormsModule, TranslatePipe, SelectModule],
+  imports: [CurrencyPipe, ReactiveFormsModule, TranslatePipe, SelectModule, CardBrandIconComponent],
   templateUrl: './card-payment-form.component.html',
   styleUrl: './card-payment-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardPaymentFormComponent {
   form = input.required<CardPaymentForm>();
-  /** Debit and store cards are charged in full, so terms only apply to credit. */
-  showInstallments = input<boolean>(false);
-  /** Amount charged on the card, split across the installments. */
+  /** Brands the method accepts; empty when it is not a card. */
+  brands = input<readonly CardBrand[]>([]);
+  /** Amount charged, split across the installments. */
   total = input<number>(0);
-  /** Most installments the store accepts (user preference); 1x up to it is offered. */
-  maxInstallments = input<number>(12);
+  /** Most installments the method accepts; with more than one, 1x up to it is offered. */
+  maxInstallments = input<number>(1);
 
-  protected readonly flagOptions = FLAG_OPTIONS;
+  protected readonly brandLabels: Partial<Record<CardBrand, string>> = CARD_BRAND_LABELS;
 
   protected readonly installmentOptions = computed<InstallmentOption[]>(() =>
-    Array.from({ length: Math.max(1, this.maxInstallments()) }, (_, index) => ({
+    Array.from({ length: this.maxInstallments() }, (_, index) => ({
       value: index + 1,
       amount: Math.round((this.total() / (index + 1)) * 100) / 100,
     })),
@@ -67,7 +58,7 @@ export class CardPaymentFormComponent {
 
   protected readonly selectedFlag = toSignal(
     this.flagControl$.pipe(map(control => control.value)),
-    { initialValue: null as CardFlag | null },
+    { initialValue: null as CardBrand | null },
   );
 
   protected readonly flagInvalid = toSignal(
@@ -75,7 +66,7 @@ export class CardPaymentFormComponent {
     { initialValue: false },
   );
 
-  protected selectFlag(flag: CardFlag): void {
+  protected selectFlag(flag: CardBrand): void {
     const { flag: control } = this.form().controls;
     control.setValue(flag);
     control.markAsTouched();

@@ -44,28 +44,6 @@
     </ul>
   }
 
-  <div class="installments">
-    <span class="installments__icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-    <label class="installments__text" for="onboardingMaxInstallments">
-      <span class="installments__title">{{ 'onboarding.paymentMethods.installments.title' | translate }}</span>
-      <span class="installments__hint">
-        {{ 'onboarding.paymentMethods.installments.hint' | translate: { count: maxInstallments() } }}
-      </span>
-    </label>
-    <p-inputnumber
-      inputId="onboardingMaxInstallments"
-      [ngModel]="maxInstallments()"
-      (ngModelChange)="onInstallmentsChange($event)"
-      [showButtons]="true"
-      buttonLayout="horizontal"
-      [min]="minInstallments"
-      [max]="maxInstallmentsLimit"
-      suffix="x"
-      [allowEmpty]="false"
-      [inputStyle]="{ width: '3.5rem', textAlign: 'center' }"
-    />
-  </div>
-
   <p class="option-list__hint">
     <i class="pi pi-sliders-h" aria-hidden="true"></i>
     {{ 'onboarding.paymentMethods.hint' | translate }}

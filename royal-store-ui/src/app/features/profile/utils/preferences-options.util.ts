@@ -4,11 +4,6 @@ import { TIME_ZONE_OPTIONS } from '../mocks/user-profile.mock';
 
 const FALLBACK_TIME_ZONE = 'America/Sao_Paulo';
 
-/** Credit card installments a store accepts: 1x (in full) up to 24x, 12x unless chosen otherwise. */
-export const MIN_INSTALLMENTS = 1;
-export const MAX_INSTALLMENTS_LIMIT = 24;
-export const DEFAULT_MAX_INSTALLMENTS = 12;
-
 /** Languages the app is translated into. */
 export const LANGUAGE_OPTIONS: Options[] = [
   { code: 'pt', description: 'Português (Brasil)' },
@@ -38,7 +33,6 @@ export function defaultPreferences(): AccountPreferences {
     language: 'pt',
     timeZone: defaultTimeZone(),
     useLoyalty: true,
-    maxInstallments: DEFAULT_MAX_INSTALLMENTS,
   };
 }
 

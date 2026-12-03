@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  untracked,
 } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -18,9 +19,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { map, startWith } from 'rxjs';
-import { AccountFacade } from '@app/features/profile/facade/account.facade';
+import { CardBrand } from '@app/features/payment-method/interfaces/payment-method.interface';
 import {
-  CardFlag,
   PaymentDetails,
   PaymentForm,
   PaymentState,
@@ -51,9 +51,6 @@ export class PaymentPanelComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
-  private readonly accountFacade = inject(AccountFacade);
-
-  protected readonly maxInstallments = this.accountFacade.maxInstallments;
 
   total = input<number>(0);
   /** Accessible name of the method picker, owned by the section heading around it. */
@@ -64,7 +61,7 @@ export class PaymentPanelComponent implements OnInit {
   protected readonly form: PaymentForm = this.fb.group({
     method: this.fb.control<string | null>(null, Validators.required),
     card: this.fb.group({
-      flag: this.fb.control<CardFlag | null>(null, Validators.required),
+      flag: this.fb.control<CardBrand | null>(null, Validators.required),
       installments: this.fb.control<number>(1, Validators.required),
     }),
     // Optional — an exact payment needs no typing — but never less than what is due.
@@ -97,6 +94,16 @@ export class PaymentPanelComponent implements OnInit {
       this.total();
       this.form.controls.cashReceived.updateValueAndValidity();
     });
+
+    // The catalog is reloaded when the checkout opens: if the chosen method's configuration came
+    // back different, what was already picked is brought within it.
+    effect(() => {
+      this.selectedOption();
+      untracked(() => {
+        this.syncControls();
+        this.paymentChange.emit(this.snapshot());
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -111,10 +118,15 @@ export class PaymentPanelComponent implements OnInit {
       .subscribe(() => this.paymentChange.emit(this.snapshot()));
   }
 
+  /** Terms belong to the method: another one starts again at 1x. */
   protected selectMethod(id: string): void {
+    if (id !== this.form.controls.method.value) {
+      this.form.controls.card.controls.installments.setValue(1, { emitEvent: false });
+    }
     this.form.controls.method.setValue(id);
   }
 
+  /** Fits the controls to the chosen method's configuration. */
   private syncControls(): void {
     const option = this.selectedOption();
     const { card, cashReceived } = this.form.controls;
@@ -127,17 +139,25 @@ export class PaymentPanelComponent implements OnInit {
       cashReceived.disable(options);
     }
 
-    if (option?.cardType) {
-      card.enable(options);
-
-      if (option.cardType === 'credit') {
-        card.controls.installments.enable(options);
-      } else {
-        card.controls.installments.setValue(1, options);
-        card.controls.installments.disable(options);
+    const { flag, installments } = card.controls;
+    const brands = option?.brands ?? [];
+    if (brands.length) {
+      flag.enable(options);
+      if (!flag.value || !brands.includes(flag.value)) {
+        // A single accepted brand leaves nothing to choose. Emits, for the brand tiles to follow.
+        flag.reset(brands.length === 1 ? brands[0] : null);
       }
     } else {
-      card.disable(options);
+      flag.reset(null, options);
+      flag.disable(options);
+    }
+
+    const maxInstallments = option?.maxInstallments ?? 1;
+    installments.setValue(Math.min(installments.value, maxInstallments), options);
+    if (maxInstallments > 1) {
+      installments.enable(options);
+    } else {
+      installments.disable(options);
     }
   }
 
@@ -153,9 +173,11 @@ export class PaymentPanelComponent implements OnInit {
         ? {
             flag: card.flag,
             type: option.cardType,
-            installments: option.cardType === 'credit' ? card.installments : 1,
+            installments: card.installments,
           }
-        : null,
+        : card.installments > 1
+          ? { flag: null, type: null, installments: card.installments }
+          : null,
       cashReceived: option?.isCash ? cashReceived : null,
     };
 

@@ -6,7 +6,6 @@ import { ThemeService } from '@app/core/layout/services/theme.service';
 import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { LanguagePreference } from '@app/features/profile/interfaces/user-account.interface';
 import {
-  DEFAULT_MAX_INSTALLMENTS,
   defaultPreferences,
   defaultTimeZone,
 } from '@app/features/profile/utils/preferences-options.util';
@@ -20,7 +19,7 @@ export type OnboardingTheme = 'light' | 'dark';
  * live while the user walks the steps and are dropped once the flow is left.
  *
  * Personal data, payment methods and loyalty tiers are saved by their own steps as the user goes;
- * theme, the installments limit and the loyalty choice are kept here and saved together, as the
+ * theme and the loyalty choice are kept here and saved together, as the
  * user's preferences, by the last step — that save is what marks the setup as done. Language and
  * time zone are not asked: the current language and the browser's zone are saved.
  */
@@ -44,7 +43,6 @@ export class OnboardingFlowService {
   private readonly timeZone = this.saved?.timeZone ?? defaultTimeZone();
   /** Loyalty is opt-in: its tiers start inactive, so the program starts off too. */
   readonly useLoyalty = signal(this.saved?.useLoyalty ?? false);
-  readonly maxInstallments = signal(this.saved?.maxInstallments ?? DEFAULT_MAX_INSTALLMENTS);
 
   readonly finishing = this.accountFacade.pending('savePreferences');
 
@@ -100,7 +98,6 @@ export class OnboardingFlowService {
       timeZone: this.timeZone,
       // Only admins see the payments and loyalty steps; everyone else keeps what they had.
       useLoyalty: this.isAdmin() ? this.useLoyalty() : (this.saved?.useLoyalty ?? true),
-      maxInstallments: this.maxInstallments(),
     });
   }
 

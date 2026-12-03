@@ -1129,14 +1129,10 @@
     },
     "paymentMethods": {
       "title": "Formas de pagamento",
-      "subtitle": "Ative as formas de pagamento que sua loja aceita e até quantas vezes divide no crédito. Só as formas ativas aparecem no caixa (PDV).",
+      "subtitle": "Ative as formas de pagamento que sua loja aceita. Só as formas ativas aparecem no caixa (PDV).",
       "method": "Forma",
       "activeCount": "{{count}} ativa(s)",
-      "hint": "Você pode mudar isso e definir descontos por forma depois, em Configurações › Formas de pagamento.",
-      "installments": {
-        "title": "Parcelamento no crédito",
-        "hint": "O caixa vai oferecer de 1x (à vista) até {{count}}x. Use 1 para aceitar só à vista."
-      }
+      "hint": "Você pode mudar isso e definir parcelas, taxas e descontos de cada forma depois, em Configurações › Formas de pagamento."
     },
     "loyalty": {
       "title": "Programa de fidelidade",
@@ -2280,10 +2276,6 @@
         "loyalty": {
           "title": "Programa de fidelidade",
           "hint": "Mostra a entrada Fidelidade no menu lateral."
-        },
-        "installments": {
-          "title": "Parcelamento máximo",
-          "hint": "Até quantas vezes sua loja aceita dividir no cartão de crédito. O caixa oferece de 1x até esse número."
         }
       },
       "theme": {

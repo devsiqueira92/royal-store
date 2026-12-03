@@ -38,6 +38,7 @@
 
 .card-payment__flag {
   @include t.tile;
+  gap: 0.5rem;
   justify-content: center;
   min-width: 6rem;
   padding: 0.5rem 0.875rem;

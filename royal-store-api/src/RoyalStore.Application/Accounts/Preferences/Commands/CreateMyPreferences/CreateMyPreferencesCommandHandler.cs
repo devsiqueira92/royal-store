@@ -38,8 +38,7 @@ public sealed class CreateMyPreferencesCommandHandler(
             values.Value.Theme,
             values.Value.Language,
             values.Value.TimeZone,
-            values.Value.UseLoyalty ?? true,
-            values.Value.MaxInstallments ?? UserPreferences.DefaultMaxInstallments);
+            values.Value.UseLoyalty ?? true);
         if (preferences.IsFailure)
             return preferences.Error;
 

@@ -64,7 +64,7 @@ export class CheckoutSummaryComponent {
   priceListName = input<string | null>(null);
   /** Cashback this sale credits to the customer (informational, not deducted). */
   cashbackEarned = input<number>(0);
-  /** Credit-card installments; 1 for every other method. */
+  /** Installments chosen; 1 when paid in full. */
   installments = input<number>(1);
   /** Cash handed over by the customer; null unless paying in cash and typed in. */
   cashReceived = input<number | null>(null);

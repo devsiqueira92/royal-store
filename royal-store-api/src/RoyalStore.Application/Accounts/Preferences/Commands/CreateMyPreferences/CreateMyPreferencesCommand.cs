@@ -11,5 +11,4 @@ public sealed record CreateMyPreferencesCommand(
     string Theme,
     string Language,
     string TimeZone,
-    bool? UseLoyalty = null,
-    int? MaxInstallments = null) : IRequest<Result<PreferencesResponse>>, IPreferencesRequest;
+    bool? UseLoyalty = null) : IRequest<Result<PreferencesResponse>>, IPreferencesRequest;

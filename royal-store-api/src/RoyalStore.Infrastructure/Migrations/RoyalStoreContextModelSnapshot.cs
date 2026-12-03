@@ -237,11 +237,6 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
-                    b.Property<int>("MaxInstallments")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(12);
-
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 

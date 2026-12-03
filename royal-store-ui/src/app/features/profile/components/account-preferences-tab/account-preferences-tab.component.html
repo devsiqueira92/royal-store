@@ -123,31 +123,6 @@
         </label>
         <p-toggleswitch inputId="useLoyalty" formControlName="useLoyalty" />
       </div>
-
-      <div class="account-option">
-        <label class="account-option__text channel" for="maxInstallments">
-          <i class="channel__icon pi pi-credit-card" aria-hidden="true"></i>
-          <span>
-            <span class="account-option__title">
-              {{ 'account.preferences.modules.installments.title' | translate }}
-            </span>
-            <span class="account-muted channel__hint">
-              {{ 'account.preferences.modules.installments.hint' | translate }}
-            </span>
-          </span>
-        </label>
-        <p-inputnumber
-          inputId="maxInstallments"
-          formControlName="maxInstallments"
-          [showButtons]="true"
-          buttonLayout="horizontal"
-          [min]="minInstallments"
-          [max]="maxInstallmentsLimit"
-          suffix="x"
-          [allowEmpty]="false"
-          [inputStyle]="{ width: '3.5rem', textAlign: 'center' }"
-        />
-      </div>
     </section>
 
     <!-- One form spans several cards, so its actions live in a sticky bar that

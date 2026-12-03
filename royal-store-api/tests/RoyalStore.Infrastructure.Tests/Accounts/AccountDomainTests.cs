@@ -87,7 +87,7 @@ public sealed class AccountDomainTests
     public void Preferences_reject_unknown_time_zones()
     {
         var result = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
-            ThemePreference.Dark, LanguagePreference.Pt, "Mars/Olympus_Mons", useLoyalty: true, maxInstallments: 12);
+            ThemePreference.Dark, LanguagePreference.Pt, "Mars/Olympus_Mons", useLoyalty: true);
 
         Assert.True(result.IsFailure);
     }
@@ -96,10 +96,10 @@ public sealed class AccountDomainTests
     public void Preferences_update_replaces_every_setting()
     {
         var preferences = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
-            ThemePreference.System, LanguagePreference.Pt, "America/Sao_Paulo", useLoyalty: true, maxInstallments: 12).Value;
+            ThemePreference.System, LanguagePreference.Pt, "America/Sao_Paulo", useLoyalty: true).Value;
 
         var update = preferences.Update(new NotificationChannels(false, true, true), new ProductNotifications(true, true, false),
-            ThemePreference.Dark, LanguagePreference.En, "America/Manaus", useLoyalty: false, maxInstallments: 6);
+            ThemePreference.Dark, LanguagePreference.En, "America/Manaus", useLoyalty: false);
 
         Assert.True(update.IsSuccess);
         Assert.Equal(ThemePreference.Dark, preferences.Theme);
@@ -108,18 +108,6 @@ public sealed class AccountDomainTests
         Assert.True(preferences.ProductNotifications.WeeklyReports);
         Assert.Equal("America/Manaus", preferences.TimeZone);
         Assert.False(preferences.UseLoyalty);
-        Assert.Equal(6, preferences.MaxInstallments);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(25)]
-    public void Preferences_reject_installments_out_of_range(int maxInstallments)
-    {
-        var result = UserPreferences.Create(Tenant, "user-1", NotificationChannels.Default, ProductNotifications.Default,
-            ThemePreference.Light, LanguagePreference.Pt, "America/Sao_Paulo", useLoyalty: true, maxInstallments);
-
-        Assert.True(result.IsFailure);
     }
 
     // --- UserSession ---

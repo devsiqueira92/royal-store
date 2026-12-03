@@ -29,11 +29,5 @@ public abstract class PreferencesRequestValidator<T> : AbstractValidator<T> wher
             .MaximumLength(UserPreferences.TimeZoneMaxLength)
             .Must(zone => zone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(zone.Trim(), out _))
             .WithErrorCode("preferences.invalid_time_zone").WithMessage("Time zone is invalid.");
-
-        RuleFor(x => x.MaxInstallments)
-            .InclusiveBetween(UserPreferences.MinInstallments, UserPreferences.MaxInstallmentsLimit)
-            .WithErrorCode("preferences.invalid_max_installments")
-            .WithMessage($"Max installments must be between {UserPreferences.MinInstallments} and {UserPreferences.MaxInstallmentsLimit}.")
-            .When(x => x.MaxInstallments is not null);
     }
 }

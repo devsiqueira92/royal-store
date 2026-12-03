@@ -1,4 +1,8 @@
-import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
+import {
+  CardBrand,
+  PaymentMethod,
+} from '@app/features/payment-method/interfaces/payment-method.interface';
+import { CARD_BRANDS } from '@app/features/payment-method/utils/payment-method-form.util';
 import { CardPaymentType } from './payment.interface';
 import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 
@@ -33,9 +37,9 @@ const ICON_BY_METHOD: Readonly<Partial<Record<PaymentMethodType, string>>> = {
 };
 
 /**
- * One row of the payment-method picker: a real, tenant-configured catalog entry (method and
- * discount as the backend defines them). `cardType` and `fiscalType` come from the catalog's fiscal `paymentType`
- * code, and `icon` from the method.
+ * One row of the payment-method picker: a real, tenant-configured catalog entry, with what its
+ * configuration allows at the checkout. `cardType` and `fiscalType` come from the catalog's fiscal
+ * `paymentType` code, and `icon` from the method.
  */
 export interface SelectablePaymentMethod {
   id: string;
@@ -45,6 +49,10 @@ export interface SelectablePaymentMethod {
   discount: number;
   icon: string;
   cardType: CardPaymentType | null;
+  /** Brands to choose from; empty for methods that are not a card. */
+  brands: readonly CardBrand[];
+  /** Most installments the method accepts (1 = paid in full only). */
+  maxInstallments: number;
   /** Paid in cash, so the cashier can type what was handed over and get the change. */
   isCash: boolean;
   /** Numeric fiscal payment code the backend expects on the charge payload. */
@@ -75,6 +83,9 @@ function toSelectableOption(method: PaymentMethod): SelectablePaymentMethod {
       ? ICON_BY_CARD_TYPE[cardType]
       : (ICON_BY_METHOD[method.paymentMethod] ?? 'pi pi-wallet'),
     cardType,
+    // A card configured without brands accepts any.
+    brands: !cardType ? [] : method.acceptedBrands.length ? method.acceptedBrands : CARD_BRANDS,
+    maxInstallments: method.maxInstallments,
     isCash: fiscalType === CASH_FISCAL_TYPE,
     fiscalType,
   };

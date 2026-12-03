@@ -23,9 +23,9 @@
             <i [class]="option.icon"></i>
           </span>
 
-          @if (option.cardType === 'credit') {
+          @if (option.maxInstallments > 1) {
             <span class="methods__installments">
-              {{ 'sale.checkout.payment.upToInstallments' | translate: { count: maxInstallments() } }}
+              {{ 'sale.checkout.payment.upToInstallments' | translate: { count: option.maxInstallments } }}
             </span>
           }
 

@@ -1129,14 +1129,10 @@
     },
     "paymentMethods": {
       "title": "Payment methods",
-      "subtitle": "Turn on the payment methods your store accepts and how many installments it allows on credit. Only active methods show at the checkout (POS).",
+      "subtitle": "Turn on the payment methods your store accepts. Only active methods show at the checkout (POS).",
       "method": "Method",
       "activeCount": "{{count}} active",
-      "hint": "You can change this and set per-method discounts later, under Settings › Payment methods.",
-      "installments": {
-        "title": "Credit card installments",
-        "hint": "The checkout will offer from 1x (paid in full) up to {{count}}x. Use 1 to accept payment in full only."
-      }
+      "hint": "You can change this and set each method's installments, fees and discounts later, under Settings › Payment methods."
     },
     "loyalty": {
       "title": "Loyalty program",
@@ -2280,10 +2276,6 @@
         "loyalty": {
           "title": "Loyalty program",
           "hint": "Shows the Loyalty entry in the side menu."
-        },
-        "installments": {
-          "title": "Maximum installments",
-          "hint": "How many installments your store accepts on credit cards. The checkout offers 1x up to this number."
         }
       },
       "theme": {

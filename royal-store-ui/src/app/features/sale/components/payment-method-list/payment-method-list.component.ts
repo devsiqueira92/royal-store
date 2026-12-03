@@ -19,8 +19,6 @@ export class PaymentMethodListComponent {
   selected = input<string | null>(null);
   /** Accessible name of the radio group, owned by the section heading around it. */
   labelledBy = input<string | null>(null);
-  /** Most installments the store accepts, shown on the credit card tile. */
-  maxInstallments = input<number>(12);
 
   methodSelected = output<string>();
 }

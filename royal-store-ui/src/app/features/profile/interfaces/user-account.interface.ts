@@ -198,8 +198,6 @@ export interface AccountPreferences {
   timeZone: string;
   /** Off hides the "Fidelidade" menu entry. Chosen in the initial setup. */
   useLoyalty: boolean;
-  /** Most installments accepted on a credit card sale (1–24); the checkout offers 1x up to it. */
-  maxInstallments: number;
 }
 
 export interface UserAccount {
@@ -276,5 +274,4 @@ export interface PreferencesFormControls {
   language: FormControl<LanguagePreference>;
   timeZone: FormControl<string>;
   useLoyalty: FormControl<boolean>;
-  maxInstallments: FormControl<number>;
 }

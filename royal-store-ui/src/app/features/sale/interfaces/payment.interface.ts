@@ -1,18 +1,13 @@
 import { FormControl, FormGroup } from '@angular/forms';
+import { CardBrand } from '@app/features/payment-method/interfaces/payment-method.interface';
 
-export type CardFlag = 'visa' | 'mastercard' | 'elo' | 'amex' | 'hipercard';
-
-/** Card methods that ask for a brand; only `credit` is ever split into installments. */
+/** Card methods, which ask for a brand. */
 export type CardPaymentType = 'credit' | 'debit' | 'store';
 
-export interface PaymentOption<T> {
-  label: string;
-  value: T;
-}
-
+/** Brand and installments of a payment line. A method split without a card, such as a bank slip, has neither brand nor type. */
 export interface CardPaymentDetails {
-  flag: CardFlag | null;
-  type: CardPaymentType;
+  flag: CardBrand | null;
+  type: CardPaymentType | null;
   installments: number;
 }
 
@@ -44,7 +39,7 @@ export interface PaymentEntry {
 }
 
 export type CardPaymentForm = FormGroup<{
-  flag: FormControl<CardFlag | null>;
+  flag: FormControl<CardBrand | null>;
   installments: FormControl<number>;
 }>;
 

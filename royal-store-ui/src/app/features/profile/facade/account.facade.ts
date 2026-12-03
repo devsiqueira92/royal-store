@@ -8,7 +8,6 @@ import {
   UpdateProfileRequest,
 } from '../interfaces/user-account.interface';
 import { AccountActions } from '../store/account.actions';
-import { DEFAULT_MAX_INSTALLMENTS } from '../utils/preferences-options.util';
 import { AccountRequest, AccountSlice } from '../store/account.reducer';
 import {
   selectActivity,
@@ -37,10 +36,6 @@ export class AccountFacade {
   readonly preferences = this.store.selectSignal(selectPreferences);
   /** Whether the user works with loyalty: on until preferences say otherwise. */
   readonly useLoyalty = computed(() => this.preferences()?.useLoyalty ?? true);
-  /** Most installments the checkout offers on credit: 12 until preferences say otherwise. */
-  readonly maxInstallments = computed(
-    () => this.preferences()?.maxInstallments ?? DEFAULT_MAX_INSTALLMENTS,
-  );
   /** For guards: preferences plus their load status. */
   readonly preferencesLoad$ = this.store.select(selectPreferencesLoad);
 

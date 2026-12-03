@@ -17,9 +17,6 @@ public interface IPreferencesRequest
     /// <summary>Optional so older clients keep working: null creates with it on, and an update keeps
     /// what is stored.</summary>
     bool? UseLoyalty { get; }
-
-    /// <summary>Optional like <see cref="UseLoyalty"/>: null creates with 12, an update keeps what is stored.</summary>
-    int? MaxInstallments { get; }
 }
 
 /// <summary>Turns the wire shape into domain values; validation already ran, so this only fails on bypass.</summary>
@@ -29,8 +26,7 @@ internal sealed record PreferencesValues(
     ThemePreference Theme,
     LanguagePreference Language,
     string TimeZone,
-    bool? UseLoyalty,
-    int? MaxInstallments)
+    bool? UseLoyalty)
 {
     public static Result<PreferencesValues> From(IPreferencesRequest request)
     {
@@ -46,7 +42,6 @@ internal sealed record PreferencesValues(
             theme,
             language,
             request.TimeZone,
-            request.UseLoyalty,
-            request.MaxInstallments);
+            request.UseLoyalty);
     }
 }

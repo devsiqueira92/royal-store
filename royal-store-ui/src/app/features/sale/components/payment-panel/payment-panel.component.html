@@ -3,7 +3,6 @@
     [methods]="methods()"
     [selected]="method()"
     [labelledBy]="labelledBy()"
-    [maxInstallments]="maxInstallments()"
     (methodSelected)="selectMethod($event)"
   />
 
@@ -14,12 +13,14 @@
     />
   }
 
-  @if (selectedOption()?.cardType; as cardType) {
-    <app-card-payment-form
-      [form]="form.controls.card"
-      [showInstallments]="cardType === 'credit'"
-      [maxInstallments]="maxInstallments()"
-      [total]="total()"
-    />
+  @if (selectedOption(); as option) {
+    @if (option.cardType || option.maxInstallments > 1) {
+      <app-card-payment-form
+        [form]="form.controls.card"
+        [brands]="option.brands"
+        [maxInstallments]="option.maxInstallments"
+        [total]="total()"
+      />
+    }
   }
 </div>

@@ -35,8 +35,7 @@ public sealed class UpdateMyPreferencesCommandHandler(
             values.Value.Theme,
             values.Value.Language,
             values.Value.TimeZone,
-            values.Value.UseLoyalty ?? preferences.UseLoyalty,
-            values.Value.MaxInstallments ?? preferences.MaxInstallments);
+            values.Value.UseLoyalty ?? preferences.UseLoyalty);
         if (update.IsFailure)
             return update.Error;
 

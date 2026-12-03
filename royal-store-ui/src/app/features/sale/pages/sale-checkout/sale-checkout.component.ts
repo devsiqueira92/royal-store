@@ -307,7 +307,7 @@ export class SaleCheckoutComponent implements OnInit {
       return 'sale.checkout.blockers.method';
     }
 
-    if (payment.details.card && !payment.details.card.flag) {
+    if (payment.details.card?.type && !payment.details.card.flag) {
       return 'sale.checkout.blockers.brand';
     }
 

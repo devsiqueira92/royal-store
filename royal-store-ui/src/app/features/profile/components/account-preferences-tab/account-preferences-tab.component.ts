@@ -6,11 +6,10 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -23,12 +22,9 @@ import {
 } from '../../interfaces/user-account.interface';
 import { AccountFacade } from '../../facade/account.facade';
 import {
-  DEFAULT_MAX_INSTALLMENTS,
   defaultPreferences,
   defaultTimeZone,
   LANGUAGE_OPTIONS,
-  MAX_INSTALLMENTS_LIMIT,
-  MIN_INSTALLMENTS,
   timeZoneOptions,
 } from '../../utils/preferences-options.util';
 
@@ -61,7 +57,6 @@ interface CheckRow {
     TranslatePipe,
     ButtonModule,
     CheckboxModule,
-    InputNumberModule,
     SelectButtonModule,
     SkeletonModule,
     ToggleSwitchModule,
@@ -108,8 +103,6 @@ export class AccountPreferencesTabComponent implements OnInit {
 
   protected readonly languageOptions: Options[] = LANGUAGE_OPTIONS;
   protected readonly timeZoneOptions: Options[] = timeZoneOptions();
-  protected readonly minInstallments = MIN_INSTALLMENTS;
-  protected readonly maxInstallmentsLimit = MAX_INSTALLMENTS_LIMIT;
 
   protected readonly form = new FormGroup<PreferencesFormControls>({
     emailAlerts: new FormControl(true, { nonNullable: true }),
@@ -122,10 +115,6 @@ export class AccountPreferencesTabComponent implements OnInit {
     language: new FormControl<'pt' | 'en'>('pt', { nonNullable: true }),
     timeZone: new FormControl(defaultTimeZone(), { nonNullable: true }),
     useLoyalty: new FormControl(true, { nonNullable: true }),
-    maxInstallments: new FormControl(DEFAULT_MAX_INSTALLMENTS, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(MIN_INSTALLMENTS), Validators.max(MAX_INSTALLMENTS_LIMIT)],
-    }),
   });
 
   constructor() {
@@ -165,7 +154,6 @@ export class AccountPreferencesTabComponent implements OnInit {
       language: value.language,
       timeZone: value.timeZone,
       useLoyalty: value.useLoyalty,
-      maxInstallments: value.maxInstallments,
     };
 
     this.facade.savePreferences(preferences);
@@ -183,7 +171,6 @@ export class AccountPreferencesTabComponent implements OnInit {
       language: preferences.language,
       timeZone: preferences.timeZone,
       useLoyalty: preferences.useLoyalty,
-      maxInstallments: preferences.maxInstallments,
     });
   }
 }
