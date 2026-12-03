@@ -52,6 +52,9 @@ public sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
             .HasColumnType("decimal(18,2)")
             .IsRequired();
 
+        // Null on sales made before payment fees were recorded.
+        builder.Property(e => e.EstimatedNetAmount).HasColumnType("decimal(18,2)");
+
         builder.Property(e => e.CashbackApplied)
             .HasColumnType("decimal(18,2)")
             .HasDefaultValue(0m)

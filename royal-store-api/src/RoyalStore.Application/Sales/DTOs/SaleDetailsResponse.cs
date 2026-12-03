@@ -12,6 +12,10 @@ public record SaleDetailsResponse(
     decimal TaxAmount,
     decimal TotalAmount,
     decimal CashbackApplied,
+    /// <summary>What the store should receive after <paramref name="PaymentFees"/>; null on sales made before
+    /// fees were recorded.</summary>
+    decimal? EstimatedNetAmount,
+    IReadOnlyList<SalePaymentFeeResponse> PaymentFees,
     string FulfillmentMode,
     string? SellerName,
     string? CustomerName,
@@ -32,6 +36,8 @@ public record SaleDetailsResponse(
         sale.TaxAmount,
         sale.TotalAmount,
         sale.CashbackApplied,
+        sale.EstimatedNetAmount,
+        [.. sale.Payments.SelectMany(p => p.Fees).OrderByDescending(f => f.Amount).Select(SalePaymentFeeResponse.From)],
         sale.FulfillmentMode.ToString(),
         sellerName,
         sale.CustomerSnapshot?.Name,

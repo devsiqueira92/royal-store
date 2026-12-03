@@ -1,0 +1,43 @@
+@let data = sale();
+
+<div class="sale-fees">
+  @if (data.estimatedNetAmount === null) {
+    <p class="sale-fees__note">{{ 'sale.details.fees.notRecorded' | translate }}</p>
+  } @else {
+    <dl class="sale-fees__list">
+      <div class="sale-fees__row">
+        <dt>{{ 'sale.details.totals.totalAmount' | translate }}</dt>
+        <dd>{{ data.totalAmount | currency: 'BRL' }}</dd>
+      </div>
+
+      @for (fee of data.paymentFees; track $index) {
+        <div class="sale-fees__row sale-fees__row--fee">
+          <dt>
+            {{ fee.description || ('paymentMethod.fees.type.' + fee.type | translate) }}
+            <small>
+              @if (fee.valueType === 'percentage') {
+                {{ fee.value | number: '1.2-4' }}%
+              } @else {
+                {{ fee.value | currency: 'BRL' }}
+              }
+              @if (fee.period; as period) {
+                {{ 'paymentMethod.fees.period.' + period | translate }}
+              }
+            </small>
+          </dt>
+          <dd>−{{ fee.amount | currency: 'BRL' }}</dd>
+        </div>
+      } @empty {
+        <div class="sale-fees__row">
+          <dt class="sale-fees__note">{{ 'sale.details.fees.empty' | translate }}</dt>
+        </div>
+      }
+
+      <div class="sale-fees__row sale-fees__row--net">
+        <dt>{{ 'sale.details.fees.estimatedNet' | translate }}</dt>
+        <dd>{{ data.estimatedNetAmount | currency: 'BRL' }}</dd>
+      </div>
+    </dl>
+    <p class="sale-fees__note">{{ 'sale.details.fees.hint' | translate }}</p>
+  }
+</div>

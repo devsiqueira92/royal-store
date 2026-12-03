@@ -682,6 +682,8 @@
       "loadMoreFailed": "Could not load more sales.",
       "retry": "Try again",
       "endOfList": "All sales loaded.",
+      "estimatedNetHint": "Sale total less the payment method's fees, as configured on the day. Sales made before fees were recorded show a dash.",
+      "fees": "{{amount}} in fees",
       "filters": {
         "sellerNamePlaceholder": "Search by seller...",
         "customerNamePlaceholder": "Search by customer...",
@@ -700,7 +702,8 @@
         "fulfillmentMode": "Fulfillment",
         "subtotal": "Subtotal",
         "discount": "Discount",
-        "total": "Total"
+        "total": "Total",
+        "estimatedNet": "Received (estimated)"
       }
     },
     "details": {
@@ -711,9 +714,16 @@
       "printReceipt": "Print receipt",
       "groups": {
         "totals": "Totals",
+        "fees": "Fees and amount received",
         "parties": "Seller & customer",
         "items": "Items",
         "fiscal": "Fiscal data"
+      },
+      "fees": {
+        "estimatedNet": "Estimated amount received",
+        "empty": "No fees on this sale.",
+        "hint": "Estimated with the fees configured on the day of the sale. Late fines and interest are not included.",
+        "notRecorded": "This sale was made before fees were recorded."
       },
       "totals": {
         "subtotal": "Subtotal",

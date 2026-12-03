@@ -14,6 +14,18 @@
       <th class="sales-history-table__amount-col">
         {{ 'sale.history.columns.total' | translate }}
       </th>
+      <th class="sales-history-table__amount-col">
+        {{ 'sale.history.columns.estimatedNet' | translate }}
+        <i
+          class="pi pi-info-circle sales-history-table__info"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="'sale.history.estimatedNetHint' | translate"
+          [pTooltip]="'sale.history.estimatedNetHint' | translate"
+          tooltipPosition="left"
+          tooltipEvent="both"
+        ></i>
+      </th>
     </tr>
   </ng-template>
   <ng-template #body let-sale>
@@ -40,14 +52,31 @@
       </td>
       <td class="sales-history-table__amount-col">
         <span class="sales-history-table__total">{{
-          total(sale) | currency: 'BRL'
+          sale.totalAmount | currency: 'BRL'
         }}</span>
+      </td>
+      <td class="sales-history-table__amount-col">
+        @if (sale.estimatedNetAmount === null) {
+          —
+        } @else {
+          <span class="sales-history-table__total">{{
+            sale.estimatedNetAmount | currency: 'BRL'
+          }}</span>
+          @if (fees(sale) > 0) {
+            <small class="sales-history-table__fees">
+              {{
+                'sale.history.fees'
+                  | translate: { amount: (fees(sale) | currency: 'BRL') }
+              }}
+            </small>
+          }
+        }
       </td>
     </tr>
   </ng-template>
   <ng-template #emptymessage>
     <tr>
-      <td colspan="7">{{ 'sale.history.empty' | translate }}</td>
+      <td colspan="8">{{ 'sale.history.empty' | translate }}</td>
     </tr>
   </ng-template>
 </p-table>

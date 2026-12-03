@@ -4,6 +4,7 @@ using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Abstractions.Loyalty;
 using RoyalStore.Application.Abstractions.Services;
+using RoyalStore.Application.Accounts.Common;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
@@ -376,7 +377,8 @@ public sealed class RegisterSaleCommandHandler
         product.Ncm is not null && ibptByCode.TryGetValue(product.Ncm, out var tax) ? tax : null;
 
     private sealed record ResolvedPayment(
-        RegisterSalePayment Line, Payment CatalogPayment, FiscalPaymentType FiscalType, bool IsCashback);
+        RegisterSalePayment Line, Payment CatalogPayment, FiscalPaymentType FiscalType, bool IsCashback,
+        IReadOnlyList<PaymentFee> Fees);
 
     private async Task<Result<List<ResolvedPayment>>> ResolvePaymentsAsync(
         IReadOnlyList<RegisterSalePayment> payments, Guid tenantId, CancellationToken cancellationToken)
@@ -401,7 +403,25 @@ public sealed class RegisterSaleCommandHandler
             var fiscalType = (FiscalPaymentType)line.FiscalType;
             var isCashback = catalogPayment.PaymentType == CashbackPaymentTypeCode;
 
-            resolved.Add(new ResolvedPayment(line, catalogPayment, fiscalType, isCashback));
+            // The fees depend on these terms, so they must be ones the method really offers.
+            CardBrand? brand = null;
+            if (catalogPayment.HasBrand && !string.IsNullOrWhiteSpace(line.Card?.Flag))
+            {
+                if (!ApiNames.TryParse<CardBrand>(line.Card.Flag, out var parsed))
+                    return Error.Validation("sale.card_brand_invalid", $"Card brand '{line.Card.Flag}' is not recognised.");
+
+                brand = parsed;
+            }
+
+            var installments = line.Card?.Installments ?? 1;
+            var terms = catalogPayment.CheckTerms(brand, installments);
+            if (terms.IsFailure)
+                return terms.Error;
+
+            // Redeemed cashback is not money received, so nothing is charged on it.
+            var fees = isCashback ? [] : catalogPayment.FeesFor(brand, installments);
+
+            resolved.Add(new ResolvedPayment(line, catalogPayment, fiscalType, isCashback, fees));
         }
 
         return resolved;
@@ -422,7 +442,8 @@ public sealed class RegisterSaleCommandHandler
                 : new PaymentCardDetails(cardDto.Flag, cardDto.Type, cardDto.Installments);
 
             var paymentResult = SalePayment.Create(
-                Guid.NewGuid(), tenantId, sale.Id, resolved.FiscalType, amount, resolved.CatalogPayment.Id, card);
+                Guid.NewGuid(), tenantId, sale.Id, resolved.FiscalType, amount, resolved.CatalogPayment.Id, card,
+                resolved.Fees);
 
             if (paymentResult.IsFailure)
                 return Result.Failure(paymentResult.Error);

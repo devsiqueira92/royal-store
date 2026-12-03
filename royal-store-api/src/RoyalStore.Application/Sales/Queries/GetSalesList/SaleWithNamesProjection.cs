@@ -12,6 +12,8 @@ public sealed record SaleWithNamesProjection(
     string? SellerName,
     decimal Subtotal,
     decimal DiscountAmount,
+    decimal TotalAmount,
+    decimal? EstimatedNetAmount,
     string? CustomerName,
     DateTime SoldAt,
     FulfillmentMode FulfillmentMode);

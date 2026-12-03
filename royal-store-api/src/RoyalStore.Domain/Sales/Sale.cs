@@ -29,6 +29,12 @@ public sealed class Sale : Entity, IAuditableEntity
     public decimal PaymentDiscountApplied { get; private set; }
     public decimal TaxAmount { get; private set; }
     public decimal TotalAmount { get; private set; }
+
+    /// <summary>What the store should receive: <see cref="TotalAmount"/> less the payment fees known at the
+    /// sale. An estimate: it does not know of chargebacks, or of fees the acquirer changes later. Null on
+    /// sales made before fees were recorded.</summary>
+    public decimal? EstimatedNetAmount { get; private set; }
+
     public decimal CashbackApplied { get; private set; }
     public decimal CashbackEarned { get; private set; }
 
@@ -78,6 +84,7 @@ public sealed class Sale : Entity, IAuditableEntity
         PaymentDiscountApplied = paymentDiscountApplied;
         TaxAmount = taxAmount;
         TotalAmount = totalAmount;
+        EstimatedNetAmount = totalAmount;
         CashbackApplied = cashbackApplied;
         CashbackEarned = 0;
         CashbackRemaining = cashbackRemaining;
@@ -182,6 +189,7 @@ public sealed class Sale : Entity, IAuditableEntity
             return Result.Failure(Error.Validation("sale.payment_foreign", "The payment does not belong to this sale."));
 
         _payments.Add(payment);
+        EstimatedNetAmount -= payment.FeeAmount;
         return Result.Success();
     }
 

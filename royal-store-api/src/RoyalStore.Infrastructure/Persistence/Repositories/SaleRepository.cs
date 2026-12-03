@@ -49,6 +49,7 @@ public sealed class SaleRepository : ISaleRepository
             .AsNoTracking()
             .Include(s => s.Items)
             .Include(s => s.Payments)
+            .ThenInclude(p => p.Fees)
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (sale is null)
             return null;
@@ -277,7 +278,10 @@ public sealed class SaleRepository : ISaleRepository
                 _context.Profiles.Where(p => p.UserId == s.UserId).Select(p => p.FullName).FirstOrDefault()
                     ?? _context.Users.Where(u => u.Id == s.UserId).Select(u => u.UserName).FirstOrDefault(),
                 s.Subtotal,
-                s.DiscountAmount,
+                // Every discount given, as on the receipt: the list's subtotal less this is what was owed.
+                s.DiscountAmount + s.LoyaltyDiscountApplied + s.PaymentDiscountApplied,
+                s.TotalAmount,
+                s.EstimatedNetAmount,
                 s.CustomerSnapshot != null ? s.CustomerSnapshot.Name : null,
                 s.SoldAt,
                 s.FulfillmentMode))

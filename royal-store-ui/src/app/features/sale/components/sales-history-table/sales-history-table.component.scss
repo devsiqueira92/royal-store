@@ -16,6 +16,19 @@
   font-weight: 600;
 }
 
+.sales-history-table__fees {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.sales-history-table__info {
+  margin-left: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+  cursor: help;
+}
+
 .sales-history-table__end {
   display: flex;
   align-items: center;

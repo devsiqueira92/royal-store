@@ -22,6 +22,13 @@
 
     <section class="sale-details__group">
       <h2 class="sale-details__group-title">
+        {{ 'sale.details.groups.fees' | translate }}
+      </h2>
+      <app-sale-payment-fees [sale]="data" />
+    </section>
+
+    <section class="sale-details__group">
+      <h2 class="sale-details__group-title">
         {{ 'sale.details.groups.parties' | translate }}
       </h2>
       <app-sale-parties [parties]="data"></app-sale-parties>

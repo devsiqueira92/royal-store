@@ -682,6 +682,8 @@
       "loadMoreFailed": "Não foi possível carregar mais vendas.",
       "retry": "Tentar novamente",
       "endOfList": "Todas as vendas foram carregadas.",
+      "estimatedNetHint": "Total da venda menos as taxas da forma de pagamento, como estavam configuradas no dia. Vendas anteriores a esse registro aparecem com um traço.",
+      "fees": "{{amount}} em taxas",
       "filters": {
         "sellerNamePlaceholder": "Buscar por vendedor...",
         "customerNamePlaceholder": "Buscar por cliente...",
@@ -700,7 +702,8 @@
         "fulfillmentMode": "Modalidade",
         "subtotal": "Subtotal",
         "discount": "Desconto",
-        "total": "Total"
+        "total": "Total",
+        "estimatedNet": "Recebido (estimado)"
       }
     },
     "details": {
@@ -711,9 +714,16 @@
       "printReceipt": "Imprimir cupom",
       "groups": {
         "totals": "Totais",
+        "fees": "Taxas e valor recebido",
         "parties": "Vendedor e cliente",
         "items": "Itens",
         "fiscal": "Dados fiscais"
+      },
+      "fees": {
+        "estimatedNet": "Valor estimado recebido",
+        "empty": "Nenhuma taxa nesta venda.",
+        "hint": "Estimativa com as taxas configuradas no dia da venda. Multa e juros por atraso não entram.",
+        "notRecorded": "Esta venda é anterior ao registro das taxas."
       },
       "totals": {
         "subtotal": "Subtotal",

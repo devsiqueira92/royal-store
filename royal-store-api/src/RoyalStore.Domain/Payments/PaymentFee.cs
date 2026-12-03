@@ -38,7 +38,8 @@ public sealed class PaymentFee : Entity
     /// installments.</summary>
     public CardBrand? Brand { get; private set; }
 
-    /// <summary>Exact installment count (2 = 2x). Null applies to every count.</summary>
+    /// <summary>Exact installment count (2 = 2x). Null applies to every count without a fee of its own for
+    /// the same type.</summary>
     public int? Installments { get; private set; }
 
     /// <summary>Required for late interest, optional for anticipation, null for the rest.</summary>
@@ -46,7 +47,29 @@ public sealed class PaymentFee : Entity
 
     public string? Description { get; private set; }
 
+    /// <summary>Paid by the customer, and only when the payment is late: never part of a sale's cost.</summary>
+    public bool IsLateCharge => Type is PaymentFeeType.LateFine or PaymentFeeType.LateInterest;
+
     private PaymentFee() : base(Guid.NewGuid()) { }
+
+    /// <summary>
+    /// What this fee takes from a payment. A fee with a period (anticipation) is charged for the time each
+    /// installment is brought forward, as simple interest: the k-th one falls due k months after the sale,
+    /// so on average the money is anticipated (n + 1) / 2 months. A month counts as 30 days.
+    /// </summary>
+    public decimal AmountOn(decimal paymentAmount, int installments)
+    {
+        var charge = ValueType == FeeValueType.Percentage ? paymentAmount * Value / 100m : Value;
+        var averageMonths = (installments + 1) / 2m;
+        var periods = Period switch
+        {
+            FeePeriod.Monthly => averageMonths,
+            FeePeriod.Daily => averageMonths * 30m,
+            _ => 1m,
+        };
+
+        return Math.Round(charge * periods, 2, MidpointRounding.AwayFromZero);
+    }
 
     internal static Result<PaymentFee> Create(Guid tenantId, Guid paymentId, PaymentFeeSpec spec)
     {

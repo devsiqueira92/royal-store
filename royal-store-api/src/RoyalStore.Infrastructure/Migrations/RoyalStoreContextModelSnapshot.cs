@@ -2942,6 +2942,9 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0m);
 
+                    b.Property<decimal?>("EstimatedNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ExternalInvoiceId")
                         .HasColumnType("text");
 
@@ -3107,6 +3110,48 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("SalePayments", (string)null);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Sales.SalePaymentFee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("Period")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SalePaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<int>("ValueType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalePaymentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("SalePaymentFees", (string)null);
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Security.SecurityAuditEvent", b =>
@@ -4126,6 +4171,15 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Sales.SalePaymentFee", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Sales.SalePayment", null)
+                        .WithMany("Fees")
+                        .HasForeignKey("SalePaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Sellers.Seller", b =>
                 {
                     b.HasOne("RoyalStore.Domain.Identity.UserEntity", null)
@@ -4185,6 +4239,11 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Sales.SalePayment", b =>
+                {
+                    b.Navigation("Fees");
                 });
 #pragma warning restore 612, 618
         }

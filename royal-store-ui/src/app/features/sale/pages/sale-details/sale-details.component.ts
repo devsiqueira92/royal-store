@@ -15,6 +15,7 @@ import { ButtonComponent } from '@app/shared/components/button/button.component'
 import { SaleFacade } from '../../facade/sale.facade';
 import { SaleDetails } from '../../interfaces/sale-details.interface';
 import { SaleTotalsComponent } from '../../components/sale-totals/sale-totals.component';
+import { SalePaymentFeesComponent } from '../../components/sale-payment-fees/sale-payment-fees.component';
 import { SalePartiesComponent } from '../../components/sale-parties/sale-parties.component';
 import { SaleItemsComponent } from '../../components/sale-items/sale-items.component';
 import { SaleFiscalComponent } from '../../components/sale-fiscal/sale-fiscal.component';
@@ -27,6 +28,7 @@ import { DetailLayoutComponent } from '@app/shared/components/layouts/detail-lay
     TranslatePipe,
     DialogModule,
     SaleTotalsComponent,
+    SalePaymentFeesComponent,
     SalePartiesComponent,
     SaleItemsComponent,
     SaleFiscalComponent,

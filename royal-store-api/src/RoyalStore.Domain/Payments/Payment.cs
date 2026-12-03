@@ -161,11 +161,8 @@ public sealed class Payment : Entity, IAuditableEntity
             fees.Add(fee.Value);
         }
 
-        // A percentage and a fixed amount of the same type may coexist (2.5% + R$ 0.40). "Other" fees
-        // are told apart by their description.
         var repeated = fees
-            .GroupBy(f => (f.Type, f.ValueType, f.Brand, f.Installments,
-                Label: f.Type == PaymentFeeType.Other ? f.Description?.ToUpperInvariant() : null))
+            .GroupBy(f => (KindOf(f), f.Brand, f.Installments))
             .Any(g => g.Count() > 1);
         if (repeated)
             return Error.Validation("payment.fee_duplicated",
@@ -174,8 +171,48 @@ public sealed class Payment : Entity, IAuditableEntity
         return fees;
     }
 
+    /// <summary>Whether the method is charged on a card, and so has a brand.</summary>
+    public bool HasBrand => IsCard(PaymentMethod);
+
     private static bool IsCard(PaymentMethodType type) =>
         type is PaymentMethodType.CreditCard or PaymentMethodType.DebitCard or PaymentMethodType.StoreCard;
+
+    /// <summary>Whether the store takes this method in these terms. A null brand is not checked.</summary>
+    public Result CheckTerms(CardBrand? brand, int installments)
+    {
+        if (installments < 1 || installments > MaxInstallments)
+            return Result.Failure(Error.Validation("payment.installments_not_accepted",
+                $"Payment method '{Name}' accepts up to {MaxInstallments} installments."));
+
+        if (brand is { } value && AcceptedBrands.Count > 0 && !AcceptedBrands.Contains(value))
+            return Result.Failure(Error.Validation("payment.brand_not_accepted",
+                $"Payment method '{Name}' does not accept {value}."));
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// The fees the store pays when a sale is settled in these terms. Of each kind only the most specific
+    /// applies: one for the brand beats one for any brand, then one for the installment count beats one for
+    /// any count. Different kinds add up (2.5% of the acquirer + R$ 0.40 per transaction).
+    /// </summary>
+    public IReadOnlyList<PaymentFee> FeesFor(CardBrand? brand, int installments) =>
+    [
+        .. _fees
+            .Where(f => !f.IsLateCharge
+                        && (f.Brand is null || f.Brand == brand)
+                        && (f.Installments is null || f.Installments == installments))
+            .GroupBy(KindOf)
+            .Select(kind => kind
+                .OrderByDescending(f => f.Brand.HasValue)
+                .ThenByDescending(f => f.Installments.HasValue)
+                .First()),
+    ];
+
+    /// <summary>A percentage and a fixed amount of the same type may coexist (2.5% + R$ 0.40). "Other" fees
+    /// are told apart by their description.</summary>
+    private static (PaymentFeeType, FeeValueType, string?) KindOf(PaymentFee fee) =>
+        (fee.Type, fee.ValueType, fee.Type == PaymentFeeType.Other ? fee.Description?.ToUpperInvariant() : null);
 
     /// <summary>Idempotent — activating an already-active method is a no-op success (data-model.md).</summary>
     public Result Activate()

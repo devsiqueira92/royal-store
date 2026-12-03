@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InfiniteScrollDirective } from '@app/shared/directives/infinite-scroll.directive';
 import { SaleFacade } from '../../facade/sale.facade';
@@ -16,6 +17,7 @@ import { SaleListItem } from '../../interfaces/sale-list-item.interface';
     TableModule,
     TagModule,
     ButtonModule,
+    TooltipModule,
     CurrencyPipe,
     DatePipe,
     TranslatePipe,
@@ -52,8 +54,9 @@ export class SalesHistoryTableComponent {
 
   protected readonly dateFormat = 'HH:mm · MMM d, y';
 
-  protected total(sale: SaleListItem): number {
-    return sale.subtotal - sale.discountAmount;
+  /** What the payment fees take; zero when unknown. */
+  protected fees(sale: SaleListItem): number {
+    return sale.estimatedNetAmount === null ? 0 : sale.totalAmount - sale.estimatedNetAmount;
   }
 
   protected fulfillmentModeSeverity(
