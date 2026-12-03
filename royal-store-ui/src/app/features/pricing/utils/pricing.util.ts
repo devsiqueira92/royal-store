@@ -4,9 +4,7 @@ import {
   RecurrenceFrequency,
 } from '@app/features/expense/interfaces/expense.interface';
 import {
-  CardFee,
   FixedExpense,
-  MethodProfit,
   PriceGap,
   PricingInput,
   PricingResult,
@@ -29,7 +27,8 @@ const EMPTY_RESULT: Omit<PricingResult, 'error' | 'totalRate'> = {
  *
  * Tax, card fee, commission, the fixed-expense share and the margin are all
  * percentages of the SALE price, so they cannot be added on top of the cost —
- * that is the multiplier markup, and it always undershoots the margin.
+ * that is the multiplier markup, and it always undershoots the margin. A fixed payment fee
+ * does not grow with the price, so it goes with the cost.
  */
 export const calculatePrice = (input: PricingInput): PricingResult => {
   const totalRate =
@@ -48,7 +47,7 @@ export const calculatePrice = (input: PricingInput): PricingResult => {
     return { ...EMPTY_RESULT, error: 'costRequired', totalRate };
   }
 
-  const price = roundMoney(input.cost / (1 - totalRate / 100));
+  const price = roundMoney((input.cost + input.cardFixed) / (1 - totalRate / 100));
   const share = (rate: number): number => roundMoney((price * rate) / 100);
 
   return {
@@ -57,46 +56,12 @@ export const calculatePrice = (input: PricingInput): PricingResult => {
     price,
     multiplier: price / input.cost,
     taxAmount: share(input.taxRate),
-    cardAmount: share(input.cardRate),
+    cardAmount: roundMoney((price * input.cardRate) / 100 + input.cardFixed),
     fixedExpenseAmount: share(input.fixedExpenseRate),
     commissionAmount: share(input.commissionRate),
     profitAmount: share(input.marginRate),
   };
 };
-
-/**
- * Average acquirer fee weighted by how much of the sales each method carries.
- * With no shares informed it falls back to the plain mean of the three rates.
- */
-export const weightedCardRate = (fees: readonly CardFee[]): number => {
-  if (!fees.length) {
-    return 0;
-  }
-
-  const totalShare = fees.reduce((sum, fee) => sum + fee.share, 0);
-
-  return totalShare > 0
-    ? fees.reduce((sum, fee) => sum + fee.rate * fee.share, 0) / totalShare
-    : fees.reduce((sum, fee) => sum + fee.rate, 0) / fees.length;
-};
-
-/** Net profit at `price` for each method, charging its own fee instead of the average. */
-export const profitByMethod = (
-  price: number,
-  input: PricingInput,
-  fees: readonly CardFee[],
-): MethodProfit[] =>
-  fees.map((fee) => {
-    const deductions = input.taxRate + input.fixedExpenseRate + input.commissionRate + fee.rate;
-    const profit = roundMoney(price * (1 - deductions / 100) - input.cost);
-
-    return {
-      method: fee.method,
-      rate: fee.rate,
-      profit,
-      margin: price > 0 ? (profit / price) * 100 : 0,
-    };
-  });
 
 /**
  * Net margin (percent of the price) a product really yields at `price`, with the same deductions
@@ -108,7 +73,7 @@ export const marginAtPrice = (price: number | null, input: PricingInput): number
   }
 
   const deductions = input.taxRate + input.cardRate + input.fixedExpenseRate + input.commissionRate;
-  return ((price * (1 - deductions / 100) - input.cost) / price) * 100;
+  return ((price * (1 - deductions / 100) - input.cardFixed - input.cost) / price) * 100;
 };
 
 /** Gaps under half a cent are rounding, not a different price. */

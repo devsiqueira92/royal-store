@@ -19,6 +19,8 @@ public sealed class SalesDashboardReader(RoyalStoreContext context) : ISalesDash
                 s.Id,
                 s.SoldAt,
                 s.TotalAmount,
+                s.EstimatedNetAmount ?? s.TotalAmount,
+                s.PaymentSurcharge,
                 s.DiscountAmount + s.LoyaltyDiscountApplied + s.PaymentDiscountApplied,
                 s.CustomerId))
             .ToListAsync(ct);

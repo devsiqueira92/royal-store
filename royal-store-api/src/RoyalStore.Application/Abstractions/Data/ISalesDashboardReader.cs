@@ -20,11 +20,16 @@ public interface ISalesDashboardReader
     Task<IReadOnlyList<DashboardStockAlertRow>> GetStockAlertsAsync(int take, CancellationToken ct = default);
 }
 
-/// <summary><paramref name="Discounts"/> = manual + loyalty + payment-method discounts.</summary>
+/// <summary><paramref name="ReceivedAmount"/> is the sale's estimated net amount, or its total on sales made
+/// before payment fees were recorded. <paramref name="PaymentSurcharge"/> is the part of the total that
+/// passed fees on to the customer. <paramref name="Discounts"/> = manual + loyalty + payment-method
+/// discounts.</summary>
 public sealed record DashboardSaleRow(
     Guid Id,
     DateTime SoldAtUtc,
     decimal TotalAmount,
+    decimal ReceivedAmount,
+    decimal PaymentSurcharge,
     decimal Discounts,
     Guid? CustomerId);
 

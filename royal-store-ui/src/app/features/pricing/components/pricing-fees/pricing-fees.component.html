@@ -1,0 +1,84 @@
+<section class="fees" [attr.aria-labelledby]="uid" [attr.aria-busy]="loading()">
+  <header class="fees__head">
+    <h2 class="fees__title" [id]="uid">{{ 'pricing.fees.title' | translate }}</h2>
+    <a class="fees__link" routerLink="/payment-methods">{{ 'pricing.fees.manage' | translate }}</a>
+  </header>
+  <p class="fees__hint">{{ 'pricing.fees.hint' | translate }}</p>
+
+  @if (failed()) {
+    <div class="fees__failed" role="alert">
+      <span>{{ 'pricing.fees.loadFailed' | translate }}</span>
+      <p-button
+        [label]="'pricing.table.retry' | translate"
+        icon="pi pi-refresh"
+        size="small"
+        [text]="true"
+        (onClick)="retried.emit()"
+      />
+    </div>
+  } @else if (loading()) {
+    @for (line of [1, 2, 3]; track line) {
+      <p-skeleton height="2.5rem" />
+    }
+  } @else if (!rows().length) {
+    <p class="fees__hint">{{ 'pricing.fees.empty' | translate }}</p>
+  } @else {
+    <div class="fees__row fees__row--labels" aria-hidden="true">
+      <span>{{ 'pricing.fees.method' | translate }}</span>
+      <span>{{ 'pricing.fees.installments' | translate }}</span>
+      <span class="fees__fee">{{ 'pricing.fees.fee' | translate }}</span>
+    </div>
+
+    <ul class="fees__list">
+      @for (row of rows(); track row.method.id) {
+        <li class="fees__row">
+          <div class="fees__method">
+            <i [class]="row.icon" aria-hidden="true"></i>
+            <div class="fees__text">
+              <span class="fees__name">{{ row.method.name }}</span>
+              @if (row.method.passFeesToCustomer) {
+                <span class="fees__note">{{ 'pricing.fees.passed' | translate }}</span>
+              } @else if (row.isMean) {
+                <span class="fees__note">{{ 'pricing.fees.mean' | translate }}</span>
+              }
+            </div>
+          </div>
+
+          @if (row.options.length > 1) {
+            <p-select
+              [options]="row.options"
+              optionValue="value"
+              [ngModel]="row.installments"
+              (ngModelChange)="usualChanged.emit({ methodId: row.method.id, count: $event })"
+              [ariaLabel]="'pricing.fees.installmentsOf' | translate: { name: row.method.name }"
+              appendTo="body"
+              [fluid]="true"
+            >
+              <ng-template #selectedItem let-option>{{ option.value }}x</ng-template>
+              <ng-template #item let-option>
+                <span class="fees__option">
+                  <span>{{ option.value }}x</span>
+                  @if (!row.method.passFeesToCustomer) {
+                    <small>{{ option.terms | feeTerms }}</small>
+                  }
+                </span>
+              </ng-template>
+            </p-select>
+          } @else {
+            <span class="fees__single">1x</span>
+          }
+
+          <span class="fees__fee" [class.fees__fee--none]="!row.terms.rate && !row.terms.fixed">
+            <span class="sr-only">{{ 'pricing.fees.fee' | translate }}</span>
+            {{ row.terms | feeTerms }}
+          </span>
+        </li>
+      }
+    </ul>
+
+    <p class="fees__average" aria-live="polite">
+      <span>{{ 'pricing.fees.average' | translate }}</span>
+      <strong>{{ average() | feeTerms }}</strong>
+    </p>
+  }
+</section>

@@ -1,6 +1,6 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -14,12 +14,14 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, skip } from 'rxjs';
 import { ExpenseRecurrenceService } from '@app/features/expense/services/expense-recurrence.service';
+import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
 import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
 import { ProductService } from '@app/features/product/services/product.service';
+import { CASHBACK_FISCAL_TYPE, resolveFiscalType } from '@app/features/sale/interfaces/payment-method-option.const';
+import { PricingFeesComponent, UsualInstallments } from '../../components/pricing-fees/pricing-fees.component';
+import { PricingSimulatorComponent } from '../../components/pricing-simulator/pricing-simulator.component';
 import { PricingResultComponent } from '../../components/pricing-result/pricing-result.component';
 import {
-  CardFee,
-  CardFeeMethod,
   ExpenseMode,
   FixedExpense,
   PriceGap,
@@ -33,10 +35,10 @@ import {
   fixedExpenseRate,
   marginAtPrice,
   priceGap,
-  profitByMethod,
   recurrenceToFixedExpense,
-  weightedCardRate,
 } from '../../utils/pricing.util';
+import { FeeTermsPipe } from '../../pipes/fee-terms.pipe';
+import { averageFees } from '../../utils/payment-cost.util';
 
 const SETTINGS_KEY = 'royal-store.pricing-settings';
 /** Whether the store-figures panel was left open: a UI preference, apart from the figures. */
@@ -49,11 +51,7 @@ const DEFAULT_SETTINGS: PricingSettings = {
   expenses: [],
   monthlyRevenue: null,
   expenseMode: 'contribution',
-  fees: [
-    { method: 'debit', rate: 0, share: 0 },
-    { method: 'credit', rate: 0, share: 0 },
-    { method: 'pix', rate: 0, share: 0 },
-  ],
+  usualInstallments: {},
   commissionRate: 0,
   marginRate: 20,
   taxRate: 0,
@@ -114,9 +112,9 @@ export interface PricingRow {
 /**
  * Suggested sale price by divisor markup, for the whole catalog.
  *
- * Smart component: loads the active products (50 per page) and the recurring expenses, holds the
- * store-wide figures as signals and prices every row with `calculatePrice`. Store figures and the
- * per-product tax rates are kept in the browser; nothing here is written to the API.
+ * Smart component: loads the active products (50 per page), the payment methods and the recurring
+ * expenses, holds the store-wide figures as signals and prices every row with `calculatePrice`. Store
+ * figures and the per-product tax rates are kept in the browser; nothing here is written to the API.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -134,7 +132,10 @@ export interface PricingRow {
     SelectButtonModule,
     TableModule,
     TooltipModule,
+    FeeTermsPipe,
+    PricingFeesComponent,
     PricingResultComponent,
+    PricingSimulatorComponent,
   ],
   templateUrl: './price-calculator.component.html',
   styleUrl: './price-calculator.component.scss',
@@ -142,6 +143,7 @@ export interface PricingRow {
 export class PriceCalculatorComponent {
   private readonly productService = inject(ProductService);
   private readonly recurrenceService = inject(ExpenseRecurrenceService);
+  private readonly paymentMethodFacade = inject(PaymentMethodFacade);
 
   private readonly initial = readSettings();
 
@@ -152,7 +154,7 @@ export class PriceCalculatorComponent {
   protected readonly expenseMode = signal<ExpenseMode>(this.initial.expenseMode);
   protected readonly importStatus = signal<ImportStatus>('idle');
 
-  protected readonly fees = signal<CardFee[]>(this.initial.fees);
+  protected readonly usualInstallments = signal<Record<string, number>>(this.initial.usualInstallments);
   protected readonly commissionRate = signal<number>(this.initial.commissionRate);
   protected readonly marginRate = signal<number>(this.initial.marginRate);
   protected readonly taxRate = signal<number>(this.initial.taxRate);
@@ -184,7 +186,20 @@ export class PriceCalculatorComponent {
     this.isContribution() ? breakEvenRevenue(this.expensesTotal(), this.marginRate()) : null,
   );
 
-  protected readonly cardRate = computed(() => weightedCardRate(this.fees()));
+  // -- payment fees ------------------------------------------------------------
+
+  private readonly activeMethods = toSignal(this.paymentMethodFacade.activePaymentMethods$, { initialValue: [] });
+  /** Redeeming cashback is not a way of being paid: it has no fees. */
+  protected readonly paymentMethods = computed(() =>
+    this.activeMethods().filter(method => resolveFiscalType(method.paymentType) !== CASHBACK_FISCAL_TYPE),
+  );
+  private readonly methodsError = toSignal(this.paymentMethodFacade.error$, { initialValue: null });
+  private readonly methodsPending = toSignal(this.paymentMethodFacade.isLoading$, { initialValue: false });
+  /** Without the fees every price would come out too low, so it is said next to them. */
+  protected readonly methodsFailed = computed(() => !!this.methodsError() && !this.activeMethods().length);
+  protected readonly methodsLoading = computed(() => this.methodsPending() && !this.activeMethods().length);
+
+  protected readonly averageFees = computed(() => averageFees(this.paymentMethods(), this.usualInstallments()));
 
   // -- layout ------------------------------------------------------------------
 
@@ -205,8 +220,10 @@ export class PriceCalculatorComponent {
   protected readonly hasMore = computed(() => this.nextCursor() !== null);
 
   protected readonly rows = computed<PricingRow[]>(() => {
+    const fees = this.averageFees();
     const defaults = {
-      cardRate: this.cardRate(),
+      cardRate: fees.rate * 100,
+      cardFixed: fees.fixed,
       fixedExpenseRate: this.expenseRate(),
       commissionRate: this.commissionRate(),
       marginRate: this.marginRate(),
@@ -275,13 +292,10 @@ export class PriceCalculatorComponent {
   protected readonly detailsRow = computed(
     () => this.rows().find(row => row.product.id === this.detailsId()) ?? null,
   );
-  protected readonly detailsMethods = computed(() => {
-    const row = this.detailsRow();
-    return row && !row.result.error ? profitByMethod(row.result.price, row.input, this.fees()) : [];
-  });
 
   constructor() {
     this.loadProducts();
+    this.loadPaymentMethods();
 
     toObservable(this.search)
       .pipe(
@@ -307,7 +321,7 @@ export class PriceCalculatorComponent {
         expenses: this.expenses(),
         monthlyRevenue: this.monthlyRevenue(),
         expenseMode: this.expenseMode(),
-        fees: this.fees(),
+        usualInstallments: this.usualInstallments(),
         commissionRate: this.commissionRate(),
         marginRate: this.marginRate(),
         taxRate: this.taxRate(),
@@ -430,9 +444,13 @@ export class PriceCalculatorComponent {
       });
   }
 
-  // -- card fees ---------------------------------------------------------------
+  // -- payment fees ------------------------------------------------------------
 
-  protected updateFee(method: CardFeeMethod, patch: Partial<CardFee>): void {
-    this.fees.update(fees => fees.map(fee => (fee.method === method ? { ...fee, ...patch } : fee)));
+  protected loadPaymentMethods(): void {
+    this.paymentMethodFacade.loadPaymentMethods();
+  }
+
+  protected setUsualInstallments({ methodId, count }: UsualInstallments): void {
+    this.usualInstallments.update(usual => ({ ...usual, [methodId]: count }));
   }
 }

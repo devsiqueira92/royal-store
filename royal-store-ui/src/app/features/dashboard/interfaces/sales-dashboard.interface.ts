@@ -23,6 +23,11 @@ export interface DashboardKpis {
   salesCount: number;
   averageTicket: number;
   itemsSold: number;
+  /** Everything withheld from the sales by payment fees. */
+  paymentFees: number;
+  /** What customers paid on top to cover those fees. */
+  paymentFeesPassedOn: number;
+  /** After payment fees. */
   grossProfit: number;
   marginPercentage: number;
   discounts: number;

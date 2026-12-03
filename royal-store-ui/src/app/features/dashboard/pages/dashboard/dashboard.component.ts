@@ -186,6 +186,24 @@ export class DashboardComponent {
         sparkline: null,
       },
       {
+        id: 'fees',
+        labelKey: 'dashboard.kpi.paymentFees',
+        icon: 'pi pi-credit-card',
+        value: c ? money(c.paymentFees) : null,
+        delta: c && p ? deltaOf(c.paymentFees, p.paymentFees) : null,
+        // Fees grow with the sales, so the change is shown without a verdict.
+        polarity: 'neutral',
+        hint: c && c.paymentFees > 0
+          ? [
+              this.translate.instant('dashboard.kpi.feeRate', { value: count((c.paymentFees / c.revenue) * 100, '1.1-1') }),
+              ...(c.paymentFeesPassedOn > 0
+                ? [this.translate.instant('dashboard.kpi.feesPassedOn', { value: money(c.paymentFeesPassedOn) })]
+                : []),
+            ].join(' · ')
+          : null,
+        sparkline: null,
+      },
+      {
         id: 'profit',
         labelKey: 'dashboard.kpi.grossProfit',
         icon: 'pi pi-chart-line',

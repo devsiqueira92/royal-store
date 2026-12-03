@@ -121,6 +121,14 @@
   }
 }
 
+.pricing-chip .pricing-chip__failed {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+
+  .pi {
+    font-size: 0.6875rem;
+  }
+}
+
 .pricing-chip__extra {
   color: var(--p-text-muted-color);
 }
@@ -288,18 +296,6 @@
     text-align: right;
     color: light-dark(var(--p-surface-900), var(--p-surface-0));
   }
-}
-
-.pricing-fees {
-  display: grid;
-  grid-template-columns: minmax(5rem, 1fr) repeat(2, minmax(0, 8rem));
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.pricing-fees__method {
-  font-size: 0.8125rem;
-  color: light-dark(var(--p-surface-700), var(--p-surface-200));
 }
 
 /* -- product table ----------------------------------------------------------- */

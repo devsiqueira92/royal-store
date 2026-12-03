@@ -1929,7 +1929,7 @@
   },
   "pricing": {
     "title": "Pricing",
-    "subtitle": "Suggested sale price for every active product, from its cost, taxes, card fees, fixed expenses and the margin you want.",
+    "subtitle": "Suggested sale price for every active product, from its cost, taxes, payment fees, fixed expenses and the margin you want.",
     "expenses": {
       "title": "Store fixed expenses",
       "hint": "Monthly amounts (rent, power, payroll).",
@@ -1957,14 +1957,19 @@
       }
     },
     "fees": {
-      "title": "Card machine fees",
-      "hint": "Fee of each payment method and how much of the sales goes through it. With no share entered, the plain average is used.",
-      "rate": "Fee",
-      "share": "Share of sales",
-      "debit": "Debit",
-      "credit": "Credit (1x)",
-      "pix": "Pix",
-      "average": "Average fee applied: {{rate}}%"
+      "title": "Payment fees",
+      "manage": "Manage methods",
+      "hint": "The fees come from your registered payment methods. Choose how many installments each one usually has: the average of the fees goes into the suggested price.",
+      "method": "Method",
+      "installments": "Usual installments",
+      "installmentsOf": "Usual installments for {{name}}",
+      "none": "No fee",
+      "passed": "Paid by the customer",
+      "average": "Average fee in the price",
+      "empty": "No active payment methods.",
+      "loadFailed": "The fees could not be loaded. The suggested prices leave them out.",
+      "mean": "Average of the brands",
+      "fee": "Fee"
     },
     "panel": {
       "title": "Store figures",
@@ -1974,9 +1979,10 @@
       "tax": "Tax",
       "margin": "Profit margin",
       "contribution": "Contribution margin",
-      "card": "Card",
+      "card": "Fees",
       "commission": "Commission",
-      "expenses": "Fixed expenses"
+      "expenses": "Fixed expenses",
+      "feesFailed": "not loaded"
     },
     "margin": {
       "title": "Taxes and margin",
@@ -2035,11 +2041,10 @@
       "costRequired": "Enter the product cost to calculate the price.",
       "cost": "Product cost",
       "tax": "Taxes",
-      "card": "Card fee",
+      "card": "Payment fees (average)",
       "fixedExpenses": "Fixed expenses",
       "commission": "Commission",
       "profit": "Net profit",
-      "byMethod": "Real profit by payment method",
       "current": "Current product price",
       "currentPrice": "Current price",
       "currentMargin": "Current net margin",
@@ -2048,6 +2053,26 @@
       "currentContribution": "Current contribution margin",
       "breakEven": "Fixed expenses of {{expenses}}/month stay out of the price: with this margin the store needs {{revenue}} of monthly revenue to pay them. Beyond that, the margin is profit.",
       "breakEvenNoMargin": "Fixed expenses stay out of the price, but with no contribution margin no sale helps to pay them."
+    },
+    "simulator": {
+      "title": "Simulate a sale",
+      "hint": "One unit of this product, with the fees of the chosen payment method.",
+      "suggested": "Suggested price",
+      "current": "Current price",
+      "method": "Payment method",
+      "brands": "Card brand",
+      "counts": "Fee in R$ by number of installments",
+      "countsPassed": "Fee in R$ paid by the customer, by number of installments",
+      "countAria": "{{count}}x, {{fee}} fee",
+      "countLossAria": "{{count}}x, {{fee}} fee, at a loss",
+      "lossFrom": "From {{count}}x on, the sale loses money.",
+      "lossAlways": "The sale loses money in any number of installments.",
+      "charged": "Customer pays",
+      "discount": "With a {{value}}% discount",
+      "fee": "Fee",
+      "received": "Store receives",
+      "afterCosts": "After cost, taxes and commission",
+      "afterAllCosts": "After cost, taxes, commission and fixed expenses"
     }
   },
   "account": {
@@ -2446,6 +2471,7 @@
       "sales": "Sales",
       "averageTicket": "Average ticket",
       "itemsSold": "Items sold",
+      "paymentFees": "Payment fees",
       "grossProfit": "Gross profit",
       "discounts": "Discounts given",
       "vs": "vs {{month}}",
@@ -2453,8 +2479,10 @@
       "new": "new",
       "identifiedCustomers": "{{count}} identified customers",
       "itemsPerSale": "{{value}} items per sale",
-      "margin": "{{value}}% margin",
-      "discountRate": "{{value}}% of gross value"
+      "margin": "{{value}}% margin after fees",
+      "discountRate": "{{value}}% of gross value",
+      "feeRate": "{{value}}% of revenue",
+      "feesPassedOn": "{{value}} paid by customers"
     },
     "revenue": {
       "title": "Running revenue",

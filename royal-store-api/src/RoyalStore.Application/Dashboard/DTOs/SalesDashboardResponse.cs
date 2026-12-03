@@ -26,13 +26,18 @@ public sealed record SalesDashboardResponse(
 
 /// <summary>
 /// <paramref name="Revenue"/> is what customers paid (sale totals). <paramref name="GrossProfit"/> is
-/// revenue less the cost of the goods sold, as captured on each sale line.
+/// what the store receives of it, after payment fees, less the cost of the goods sold, as captured on each
+/// sale line. <paramref name="MarginPercentage"/> is that profit over the revenue.
+/// <paramref name="PaymentFees"/> is everything withheld from the sales by payment fees, and
+/// <paramref name="PaymentFeesPassedOn"/> what customers paid on top to cover them.
 /// </summary>
 public sealed record DashboardKpis(
     decimal Revenue,
     int SalesCount,
     decimal AverageTicket,
     decimal ItemsSold,
+    decimal PaymentFees,
+    decimal PaymentFeesPassedOn,
     decimal GrossProfit,
     decimal MarginPercentage,
     decimal Discounts,

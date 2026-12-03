@@ -38,7 +38,14 @@
         </li>
         <li class="pricing-chip">
           {{ 'pricing.panel.card' | translate }}
-          <strong>{{ cardRate() | number: '1.0-2' }}%</strong>
+          @if (methodsFailed()) {
+            <strong class="pricing-chip__failed">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              {{ 'pricing.panel.feesFailed' | translate }}
+            </strong>
+          } @else {
+            <strong>{{ averageFees() | feeTerms }}</strong>
+          }
         </li>
         @if (commissionRate() > 0) {
           <li class="pricing-chip">
@@ -287,45 +294,15 @@
           }
         </section>
 
-        <!-- Card fees -->
-        <section class="pricing-card">
-          <h2 class="pricing-card__title">{{ 'pricing.fees.title' | translate }}</h2>
-          <p class="pricing-card__hint">{{ 'pricing.fees.hint' | translate }}</p>
-
-          <div class="pricing-fees">
-            <span></span>
-            <span class="pricing-field__label">{{ 'pricing.fees.rate' | translate }}</span>
-            <span class="pricing-field__label">{{ 'pricing.fees.share' | translate }}</span>
-
-            @for (fee of fees(); track fee.method) {
-              <span class="pricing-fees__method">{{ 'pricing.fees.' + fee.method | translate }}</span>
-              <p-inputnumber
-                [ngModel]="fee.rate"
-                (ngModelChange)="updateFee(fee.method, { rate: $event ?? 0 })"
-                suffix="%"
-                [min]="0"
-                [max]="100"
-                [maxFractionDigits]="2"
-                [fluid]="true"
-                [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.rate' | translate)"
-              />
-              <p-inputnumber
-                [ngModel]="fee.share"
-                (ngModelChange)="updateFee(fee.method, { share: $event ?? 0 })"
-                suffix="%"
-                [min]="0"
-                [max]="100"
-                [maxFractionDigits]="0"
-                [fluid]="true"
-                [ariaLabel]="('pricing.fees.' + fee.method | translate) + ' — ' + ('pricing.fees.share' | translate)"
-              />
-            }
-          </div>
-
-          <p class="pricing-card__note">
-            {{ 'pricing.fees.average' | translate: { rate: (cardRate() | number: '1.0-2') } }}
-          </p>
-        </section>
+        <app-pricing-fees
+          [methods]="paymentMethods()"
+          [usual]="usualInstallments()"
+          [average]="averageFees()"
+          [loading]="methodsLoading()"
+          [failed]="methodsFailed()"
+          (usualChanged)="setUsualInstallments($event)"
+          (retried)="loadPaymentMethods()"
+        />
       </div>
     }
   </section>
@@ -368,7 +345,7 @@
       }
     </div>
 
-    <p-table [value]="visibleRows()" [loading]="isLoadingProducts()" dataKey="product.id" [scrollable]="true">
+    <p-table [value]="visibleRows()" [loading]="isLoadingProducts() || methodsLoading()" dataKey="product.id" [scrollable]="true">
       <ng-template #header>
         <tr>
           <th>{{ 'pricing.table.product' | translate }}</th>
@@ -554,11 +531,20 @@
     <app-pricing-result
       [pricingInput]="row.input"
       [result]="row.result"
-      [methods]="detailsMethods()"
       [currentPrice]="row.currentPrice"
       [expenseMode]="expenseMode()"
       [fixedExpensesTotal]="expensesTotal()"
       [breakEvenRevenue]="breakEven()"
     />
+    @if (row.product.baseCostPrice > 0) {
+      <app-pricing-simulator
+        [methods]="paymentMethods()"
+        [usual]="usualInstallments()"
+        [pricingInput]="row.input"
+        [suggestedPrice]="row.result.error ? null : row.result.price"
+        [currentPrice]="row.currentPrice"
+        [isContribution]="isContribution()"
+      />
+    }
   }
 </p-drawer>

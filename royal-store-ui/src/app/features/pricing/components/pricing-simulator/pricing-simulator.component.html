@@ -1,0 +1,149 @@
+@if (method(); as method) {
+  @if (chosen(); as sale) {
+    <section class="simulator" [attr.aria-labelledby]="uid">
+      <header>
+        <h3 class="simulator__title" [id]="uid">{{ 'pricing.simulator.title' | translate }}</h3>
+        <p class="simulator__hint">{{ 'pricing.simulator.hint' | translate }}</p>
+      </header>
+
+      @if (canChoosePrice()) {
+        <p-selectbutton
+          [options]="priceOptions"
+          optionValue="value"
+          [ngModel]="priceSource()"
+          (ngModelChange)="priceSource.set($event)"
+          [allowEmpty]="false"
+          size="small"
+          [ariaLabelledBy]="uid"
+        >
+          <ng-template #item let-option>{{ option.labelKey | translate }}</ng-template>
+        </p-selectbutton>
+      }
+
+      <div class="simulator__chips" role="group" [attr.aria-label]="'pricing.simulator.method' | translate">
+        @for (item of methods(); track item.id) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="item.id === method.id"
+            (click)="this.method.set(item)"
+          >
+            <i [class]="iconOf(item.paymentMethod)" aria-hidden="true"></i>
+            {{ item.name }}
+          </button>
+        }
+      </div>
+
+      @if (groups().length > 1) {
+        <div class="simulator__chips" role="group" [attr.aria-label]="'pricing.simulator.brands' | translate">
+          @for (group of groups(); track $index) {
+            <button
+              type="button"
+              class="chip chip--brands"
+              [attr.aria-pressed]="$index === groupIndex()"
+              (click)="groupIndex.set($index)"
+            >
+              @for (brand of group.brands; track brand) {
+                <span class="chip__brand">
+                  <app-card-brand-icon [brand]="brand" />
+                  {{ brandLabels[brand] ?? ('paymentMethod.brandOther' | translate) }}
+                </span>
+              } @empty {
+                <span class="chip__brand">
+                  <app-card-brand-icon [brand]="null" />
+                  {{ 'paymentMethod.rates.otherBrands' | translate }}
+                </span>
+              }
+            </button>
+          }
+        </div>
+      }
+
+      @if (showCounts()) {
+        <div>
+          <p class="simulator__label" [id]="uid + '-counts'">
+            {{
+              (method.passFeesToCustomer ? 'pricing.simulator.countsPassed' : 'pricing.simulator.counts') | translate
+            }}
+          </p>
+          <div class="simulator__counts" role="group" [attr.aria-labelledby]="uid + '-counts'">
+            @for (item of sales(); track item.count) {
+              <button
+                type="button"
+                class="count"
+                [class.count--loss]="item.profit < 0"
+                [style.--weight]="item.weight"
+                [attr.aria-pressed]="item.count === sale.count"
+                [attr.aria-label]="
+                  (item.profit < 0 ? 'pricing.simulator.countLossAria' : 'pricing.simulator.countAria')
+                    | translate: { count: item.count, fee: (item.fee | currency) }
+                "
+                (click)="installments.set(item.count)"
+              >
+                <span class="count__name">
+                  {{ item.count }}x
+                  @if (item.profit < 0) {
+                    <i class="pi pi-arrow-down" aria-hidden="true"></i>
+                  }
+                </span>
+                <span class="count__fee">{{ item.fee | number: '1.2-2' }}</span>
+              </button>
+            }
+          </div>
+          @if (lossFrom(); as count) {
+            <p class="simulator__loss">
+              <i class="pi pi-arrow-down" aria-hidden="true"></i>
+              {{
+                (count === 1 ? 'pricing.simulator.lossAlways' : 'pricing.simulator.lossFrom') | translate: { count }
+              }}
+            </p>
+          }
+        </div>
+      }
+
+      <dl class="simulator__lines" aria-live="polite">
+        <div class="line">
+          <dt>
+            {{ 'pricing.simulator.charged' | translate }}
+            @if (method.discount > 0) {
+              <small>{{ 'pricing.simulator.discount' | translate: { value: (method.discount | number: '1.0-2') } }}</small>
+            }
+          </dt>
+          <dd>
+            @if (sale.count > 1) {
+              <small>{{ sale.count }}x {{ sale.charged / sale.count | currency }}</small>
+            }
+            {{ sale.charged | currency }}
+          </dd>
+        </div>
+        <div class="line">
+          <dt>{{ 'pricing.simulator.fee' | translate }}</dt>
+          <dd>
+            @if (sale.fee > 0) {
+              <small>{{ sale.terms | feeTerms }}</small>
+              −{{ sale.fee | currency }}
+            } @else {
+              {{ 'pricing.fees.none' | translate }}
+            }
+          </dd>
+        </div>
+        <div class="line">
+          <dt>{{ 'pricing.simulator.received' | translate }}</dt>
+          <dd>{{ sale.received | currency }}</dd>
+        </div>
+        <div class="line line--result" [class.line--loss]="sale.profit < 0">
+          <dt>
+            {{ (isContribution() ? 'pricing.result.contribution' : 'pricing.result.profit') | translate }}
+            <small>{{
+              (isContribution() ? 'pricing.simulator.afterCosts' : 'pricing.simulator.afterAllCosts') | translate
+            }}</small>
+          </dt>
+          <dd>
+            <small>{{ sale.margin | number: '1.0-1' }}%</small>
+            {{ sale.profit | currency }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
+}

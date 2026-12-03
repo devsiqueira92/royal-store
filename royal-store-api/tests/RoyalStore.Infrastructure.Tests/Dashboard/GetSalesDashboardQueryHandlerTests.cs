@@ -99,6 +99,28 @@ public sealed class GetSalesDashboardQueryHandlerTests
     }
 
     [Fact]
+    public async Task Payment_fees_are_taken_from_the_profit_but_not_from_the_revenue()
+    {
+        var reader = new FakeReader();
+        var storePaysFees = reader.Sale(Utc(2026, 11, 5, 15), 100m, received: 94.50m);
+        reader.Item(storePaysFees, "Camiseta", Shirts, quantity: 1, total: 100m, cost: 60m);
+        var customerPaysFees = reader.Sale(Utc(2026, 11, 6, 15), 105.79m, received: 100m, surcharge: 5.79m);
+        reader.Item(customerPaysFees, "Camiseta", Shirts, quantity: 1, total: 100m, cost: 60m);
+        var lastMonth = reader.Sale(Utc(2026, 10, 5, 15), 100m, received: 90m);
+        reader.Item(lastMonth, "Camiseta", Shirts, quantity: 1, total: 100m, cost: 60m);
+
+        var dashboard = (await Handler(reader).Handle(new GetSalesDashboardQuery(), CancellationToken.None)).Value;
+
+        Assert.Equal(205.79m, dashboard.Current.Revenue);
+        Assert.Equal(34.50m + 40m, dashboard.Current.GrossProfit);
+        Assert.Equal(36.2m, dashboard.Current.MarginPercentage); // 74.50 / 205.79
+        Assert.Equal(5.50m + 5.79m, dashboard.Current.PaymentFees);
+        Assert.Equal(5.79m, dashboard.Current.PaymentFeesPassedOn);
+        Assert.Equal(30m, dashboard.Previous.GrossProfit);
+        Assert.Equal((10m, 0m), (dashboard.Previous.PaymentFees, dashboard.Previous.PaymentFeesPassedOn));
+    }
+
+    [Fact]
     public async Task A_future_month_is_rejected()
     {
         var result = await Handler(new FakeReader()).Handle(
@@ -142,10 +164,11 @@ public sealed class GetSalesDashboardQueryHandlerTests
 
         public List<DashboardStockAlertRow> StockAlerts { get; } = [];
 
-        public Guid Sale(DateTime soldAtUtc, decimal total, decimal discounts = 0m, Guid? customer = null)
+        public Guid Sale(DateTime soldAtUtc, decimal total, decimal discounts = 0m, Guid? customer = null,
+            decimal? received = null, decimal surcharge = 0m)
         {
             var id = Guid.NewGuid();
-            _sales.Add(new DashboardSaleRow(id, soldAtUtc, total, discounts, customer));
+            _sales.Add(new DashboardSaleRow(id, soldAtUtc, total, received ?? total, surcharge, discounts, customer));
             return id;
         }
 

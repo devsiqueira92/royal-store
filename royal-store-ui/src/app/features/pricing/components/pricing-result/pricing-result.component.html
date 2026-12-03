@@ -58,19 +58,6 @@
         </p>
       }
 
-      @if (methods().length) {
-        <h3 class="result__subtitle">{{ 'pricing.result.byMethod' | translate }}</h3>
-        <ul class="result__lines">
-          @for (method of methods(); track method.method) {
-            <li class="result__line" [class.result__line--negative]="method.profit < 0">
-              <span>{{ 'pricing.fees.' + method.method | translate }}</span>
-              <span class="result__rate">{{ method.margin | number: '1.0-2' }}%</span>
-              <span class="result__amount">{{ method.profit | currency }}</span>
-            </li>
-          }
-        </ul>
-      }
-
       @if (currentPrice(); as price) {
         <h3 class="result__subtitle">{{ 'pricing.result.current' | translate }}</h3>
         <ul class="result__lines">

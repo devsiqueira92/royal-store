@@ -1,14 +1,3 @@
-/** The three ways a sale is settled that carry an acquirer fee worth pricing in. */
-export type CardFeeMethod = 'debit' | 'credit' | 'pix';
-
-export interface CardFee {
-  method: CardFeeMethod;
-  /** Fee charged by the acquirer, in percent of the sale. */
-  rate: number;
-  /** Share of the store's sales settled this way, in percent. Weights the average. */
-  share: number;
-}
-
 /** One monthly fixed cost of the store (rent, payroll, energy…). */
 export interface FixedExpense {
   id: string;
@@ -23,7 +12,10 @@ export interface FixedExpense {
 export interface PricingInput {
   cost: number;
   taxRate: number;
+  /** Average payment fee. */
   cardRate: number;
+  /** The part of the average payment fee that is an amount, not a percentage. */
+  cardFixed: number;
   fixedExpenseRate: number;
   commissionRate: number;
   marginRate: number;
@@ -46,10 +38,14 @@ export interface PricingResult {
   profitAmount: number;
 }
 
-/** What is really left at a given price when the sale is settled by one method. */
-export interface MethodProfit {
-  method: CardFeeMethod;
-  rate: number;
+/** One sale at a given price, settled by one method in a given installment count. */
+export interface SaleSimulation {
+  /** What the customer pays: less the method's discount, plus the fees when they are passed on. */
+  charged: number;
+  fee: number;
+  /** What reaches the store after the fee. */
+  received: number;
+  /** What is left after the cost and every deduction. */
   profit: number;
   margin: number;
 }
@@ -79,7 +75,8 @@ export interface PricingSettings {
   expenses: FixedExpense[];
   monthlyRevenue: number | null;
   expenseMode: ExpenseMode;
-  fees: CardFee[];
+  /** Installments its sales usually have, by payment method id: the count whose fees enter the price. */
+  usualInstallments: Record<string, number>;
   commissionRate: number;
   marginRate: number;
   /** Default tax on the sale price (e.g. the Simples Nacional rate), used by every product… */

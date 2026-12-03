@@ -97,13 +97,16 @@ public sealed class GetSalesDashboardQueryHandler(
         var revenue = period.Sales.Sum(s => s.Row.TotalAmount);
         var count = period.Sales.Count;
         var cost = period.Items.Sum(i => i.CostPrice * i.Quantity);
-        var grossProfit = revenue - cost;
+        var received = period.Sales.Sum(s => s.Row.ReceivedAmount);
+        var grossProfit = received - cost;
 
         return new DashboardKpis(
             Revenue: revenue,
             SalesCount: count,
             AverageTicket: count == 0 ? 0m : Math.Round(revenue / count, 2, MidpointRounding.AwayFromZero),
             ItemsSold: period.Items.Sum(i => i.Quantity),
+            PaymentFees: revenue - received,
+            PaymentFeesPassedOn: period.Sales.Sum(s => s.Row.PaymentSurcharge),
             GrossProfit: grossProfit,
             MarginPercentage: Percentage(grossProfit, revenue),
             Discounts: period.Sales.Sum(s => s.Row.Discounts),

@@ -1929,7 +1929,7 @@
   },
   "pricing": {
     "title": "Precificação",
-    "subtitle": "Preço de venda sugerido para cada produto ativo, a partir do custo, dos impostos, das taxas de cartão, das despesas fixas e da margem que você quer.",
+    "subtitle": "Preço de venda sugerido para cada produto ativo, a partir do custo, dos impostos, das taxas de pagamento, das despesas fixas e da margem que você quer.",
     "expenses": {
       "title": "Despesas fixas da loja",
       "hint": "Valores mensais (aluguel, luz, salários).",
@@ -1957,14 +1957,19 @@
       }
     },
     "fees": {
-      "title": "Taxas da máquina de cartão",
-      "hint": "Taxa de cada forma de pagamento e quanto das vendas passa por ela. Sem participação informada, usa-se a média simples.",
-      "rate": "Taxa",
-      "share": "Participação nas vendas",
-      "debit": "Débito",
-      "credit": "Crédito 1x",
-      "pix": "Pix",
-      "average": "Taxa média considerada: {{rate}}%"
+      "title": "Taxas de pagamento",
+      "manage": "Gerenciar formas",
+      "hint": "As taxas vêm das formas de pagamento cadastradas. Escolha em quantas vezes cada uma costuma ser vendida: a média das taxas entra no preço sugerido.",
+      "method": "Forma",
+      "installments": "Parcelas mais comuns",
+      "installmentsOf": "Parcelas mais comuns em {{name}}",
+      "none": "Sem taxa",
+      "passed": "Paga pelo cliente",
+      "average": "Taxa média no preço",
+      "empty": "Nenhuma forma de pagamento ativa.",
+      "loadFailed": "Não foi possível carregar as taxas. Os preços sugeridos estão sem elas.",
+      "mean": "Média das bandeiras",
+      "fee": "Taxa"
     },
     "panel": {
       "title": "Parâmetros da loja",
@@ -1974,9 +1979,10 @@
       "tax": "Imposto",
       "margin": "Margem de lucro",
       "contribution": "Margem de contribuição",
-      "card": "Cartão",
+      "card": "Taxas",
       "commission": "Comissão",
-      "expenses": "Despesas fixas"
+      "expenses": "Despesas fixas",
+      "feesFailed": "não carregadas"
     },
     "margin": {
       "title": "Impostos e margem",
@@ -2035,11 +2041,10 @@
       "costRequired": "Informe o custo do produto para calcular o preço.",
       "cost": "Custo do produto",
       "tax": "Impostos",
-      "card": "Taxa de cartão",
+      "card": "Taxas de pagamento (média)",
       "fixedExpenses": "Despesas fixas",
       "commission": "Comissão",
       "profit": "Lucro líquido",
-      "byMethod": "Lucro real por forma de pagamento",
       "current": "Preço atual do produto",
       "currentPrice": "Preço atual",
       "currentMargin": "Margem líquida atual",
@@ -2048,6 +2053,26 @@
       "currentContribution": "Margem de contribuição atual",
       "breakEven": "Despesas fixas de {{expenses}}/mês ficam fora do preço: com esta margem, a loja precisa faturar {{revenue}} por mês para pagá-las. Acima disso, a margem vira lucro.",
       "breakEvenNoMargin": "Despesas fixas ficam fora do preço, mas sem margem de contribuição nenhuma venda ajuda a pagá-las."
+    },
+    "simulator": {
+      "title": "Simular uma venda",
+      "hint": "Uma unidade deste produto, com as taxas da forma de pagamento escolhida.",
+      "suggested": "Preço sugerido",
+      "current": "Preço atual",
+      "method": "Forma de pagamento",
+      "brands": "Bandeira",
+      "counts": "Taxa em R$ por número de parcelas",
+      "countsPassed": "Taxa em R$ paga pelo cliente, por número de parcelas",
+      "countAria": "{{count}}x, taxa de {{fee}}",
+      "countLossAria": "{{count}}x, taxa de {{fee}}, com prejuízo",
+      "lossFrom": "A partir de {{count}}x, a venda dá prejuízo.",
+      "lossAlways": "A venda dá prejuízo em qualquer parcelamento.",
+      "charged": "Cliente paga",
+      "discount": "Com {{value}}% de desconto",
+      "fee": "Taxa",
+      "received": "Loja recebe",
+      "afterCosts": "Depois de custo, impostos e comissão",
+      "afterAllCosts": "Depois de custo, impostos, comissão e despesas fixas"
     }
   },
   "account": {
@@ -2446,6 +2471,7 @@
       "sales": "Vendas",
       "averageTicket": "Ticket médio",
       "itemsSold": "Itens vendidos",
+      "paymentFees": "Taxas de pagamento",
       "grossProfit": "Lucro bruto",
       "discounts": "Descontos concedidos",
       "vs": "vs {{month}}",
@@ -2453,8 +2479,10 @@
       "new": "novo",
       "identifiedCustomers": "{{count}} clientes identificados",
       "itemsPerSale": "{{value}} itens por venda",
-      "margin": "Margem de {{value}}%",
-      "discountRate": "{{value}}% do valor bruto"
+      "margin": "Margem de {{value}}% após taxas",
+      "discountRate": "{{value}}% do valor bruto",
+      "feeRate": "{{value}}% do faturamento",
+      "feesPassedOn": "{{value}} pagos por clientes"
     },
     "revenue": {
       "title": "Faturamento acumulado",

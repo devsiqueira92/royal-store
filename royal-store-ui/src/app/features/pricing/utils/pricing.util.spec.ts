@@ -1,18 +1,17 @@
-import { CardFee, PricingInput } from '../interfaces/pricing.interface';
+import { PricingInput } from '../interfaces/pricing.interface';
 import {
   breakEvenRevenue,
   calculatePrice,
   marginAtPrice,
   priceGap,
   fixedExpenseRate,
-  profitByMethod,
-  weightedCardRate,
 } from './pricing.util';
 
 const input: PricingInput = {
   cost: 50,
   taxRate: 6,
   cardRate: 3,
+  cardFixed: 0,
   fixedExpenseRate: 15,
   commissionRate: 1,
   marginRate: 25,
@@ -38,22 +37,13 @@ describe('pricing util', () => {
     expect(calculatePrice({ ...input, cost: 0 }).error).toBe('costRequired');
   });
 
-  it('weights the card fee by sales share and falls back to the mean', () => {
-    const fees: CardFee[] = [
-      { method: 'debit', rate: 2, share: 50 },
-      { method: 'credit', rate: 4, share: 50 },
-      { method: 'pix', rate: 0, share: 0 },
-    ];
+  it('covers a fixed payment fee on top of the percentages', () => {
+    const withFixed = { ...input, cardFixed: 0.5 };
+    const result = calculatePrice(withFixed);
 
-    expect(weightedCardRate(fees)).toBe(3);
-    expect(weightedCardRate(fees.map((fee) => ({ ...fee, share: 0 })))).toBe(2);
-  });
-
-  it('charges each method its own fee', () => {
-    const [pix] = profitByMethod(100, input, [{ method: 'pix', rate: 0, share: 100 }]);
-
-    expect(pix.profit).toBe(28);
-    expect(pix.margin).toBeCloseTo(28);
+    expect(result.price).toBe(101);
+    expect(result.cardAmount).toBe(3.53);
+    expect(marginAtPrice(result.price, withFixed)).toBeCloseTo(25);
   });
 
   it('rates fixed expenses over revenue', () => {

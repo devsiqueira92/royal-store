@@ -4,7 +4,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MessageModule } from 'primeng/message';
 import {
   ExpenseMode,
-  MethodProfit,
   PricingInput,
   PricingResult,
 } from '../../interfaces/pricing.interface';
@@ -32,7 +31,6 @@ interface BreakdownLine {
 export class PricingResultComponent {
   readonly pricingInput = input.required<PricingInput>();
   readonly result = input.required<PricingResult>();
-  readonly methods = input<MethodProfit[]>([]);
   /** Price the product is sold for today, when known. */
   readonly currentPrice = input<number | null>(null);
   /** In `contribution` mode the fixed expenses are not in the price: the margin pays them. */
