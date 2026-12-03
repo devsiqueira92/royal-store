@@ -67,14 +67,43 @@ public static class ProductPriceInputs
             .Select(p => new ProductPriceInput(p.PriceListId, p.SalePrice, p.MinPrice))
             .ToList();
 
-        // Keep the stored discount floor while it still fits under the new price.
-        var storedMin = existing?.Prices.FirstOrDefault(p => p.PriceListId == defaultList.Id)?.MinPrice;
-        var minPrice = storedMin <= salePrice ? storedMin : null;
-
-        inputs.Add(new ProductPriceInput(defaultList.Id, salePrice, minPrice));
+        var stored = existing?.Prices.FirstOrDefault(p => p.PriceListId == defaultList.Id);
+        inputs.Add(new ProductPriceInput(defaultList.Id, salePrice, FloorUnder(salePrice, stored)));
 
         return Result<IReadOnlyList<ProductPriceInput>>.Success(inputs);
     }
+
+    /// <summary>
+    /// <see cref="ForDefaultList"/>, with the prices on the lists based on the default one recalculated by
+    /// their percentage. Resubmitted as they are: prices on lists without a rule, or with a rule on another
+    /// list, and on inactive lists, which are frozen. A list the product has no price on stays without one:
+    /// it already sells at what the rule gives (<see cref="Product.SalePriceOn"/>).
+    /// </summary>
+    public static Result<IReadOnlyList<ProductPriceInput>> ForDefaultListAndRules(
+        decimal salePrice, Product existing, IReadOnlyList<PriceList> tenantLists)
+    {
+        var prices = ForDefaultList(salePrice, existing, tenantLists);
+        if (prices.IsFailure)
+            return prices;
+
+        var defaultId = tenantLists.First(l => l.IsDefault).Id;
+        var basedOnDefault = tenantLists
+            .Where(l => l.IsActive && l.BasePriceListId == defaultId)
+            .ToDictionary(l => l.Id);
+
+        return Result<IReadOnlyList<ProductPriceInput>>.Success(
+        [
+            .. prices.Value.Select(input =>
+                basedOnDefault.GetValueOrDefault(input.PriceListId)?.SuggestPrice(salePrice) is { } price
+                    ? new ProductPriceInput(input.PriceListId, price,
+                        FloorUnder(price, existing.Prices.First(p => p.PriceListId == input.PriceListId)))
+                    : input),
+        ]);
+    }
+
+    /// <summary>The stored discount floor, kept while it still fits under the new price.</summary>
+    private static decimal? FloorUnder(decimal salePrice, ProductPrice? stored) =>
+        stored?.MinPrice <= salePrice ? stored.MinPrice : null;
 
     /// <summary>
     /// Request-shape checks for the prices of a product command. Missing prices and empty sale

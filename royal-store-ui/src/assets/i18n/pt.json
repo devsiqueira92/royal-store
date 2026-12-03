@@ -127,6 +127,7 @@
     "email": "Informe um endereço de e-mail válido.",
     "minlength": "O valor é muito curto.",
     "maxlength": "O valor é muito longo.",
+    "min": "O valor é muito baixo.",
     "pattern": "Formato inválido.",
     "passwordMismatch": "As senhas não coincidem.",
     "invalidCpf": "O CPF precisa ter 11 dígitos.",
@@ -2073,6 +2074,23 @@
       "received": "Loja recebe",
       "afterCosts": "Depois de custo, impostos e comissão",
       "afterAllCosts": "Depois de custo, impostos, comissão e despesas fixas"
+    },
+    "apply": {
+      "open": "Aplicar",
+      "openFor": "Aplicar preço sugerido a {{name}}",
+      "title": "Atualizar preço de {{name}}",
+      "price": "Novo preço na lista padrão",
+      "suggested": "Sugerido: {{price}}",
+      "current": "Atual: {{price}}",
+      "list": "Lista",
+      "newPrice": "Novo preço",
+      "contribution": "Contribuição",
+      "margin": "Margem",
+      "untouched": "Sem percentual sobre a lista padrão, não são recalculadas: {{lists}}.",
+      "listsFailed": "Não foi possível carregar as listas de preço. Ao salvar, as que têm percentual sobre a padrão também serão atualizadas.",
+      "cancel": "Cancelar",
+      "submit": "Atualizar preços",
+      "saved": "Preços atualizados"
     }
   },
   "account": {

@@ -1,0 +1,206 @@
+/* -- product table ----------------------------------------------------------- */
+
+.pricing-card--table {
+  min-width: 0;
+}
+
+.pricing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+
+  .pricing-card__hint {
+    margin-top: 0.25rem;
+  }
+}
+
+.pricing-toolbar__search {
+  flex: 0 1 18rem;
+  min-width: min(100%, 14rem);
+
+  input {
+    width: 100%;
+  }
+}
+
+/* Gap filters: toggle buttons with their count; icon + words, color only reinforces. */
+.pricing-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pricing-filter {
+  --tone: var(--p-text-muted-color);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  color: var(--p-text-color);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  .pi {
+    font-size: 0.75rem;
+    color: var(--tone);
+  }
+
+  &--below {
+    --tone: light-dark(var(--p-red-600), var(--p-red-400));
+  }
+
+  &--above {
+    --tone: light-dark(var(--p-green-700), var(--p-green-400));
+  }
+
+  &--noCost {
+    --tone: light-dark(var(--p-amber-700), var(--p-amber-400));
+  }
+
+  &:hover {
+    border-color: light-dark(var(--p-surface-300), var(--p-surface-600));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  &--active,
+  &--active:hover {
+    border-color: var(--p-primary-color);
+    background: color-mix(in srgb, var(--p-primary-color) 10%, light-dark(var(--p-surface-0), var(--p-surface-900)));
+    font-weight: 600;
+  }
+}
+
+.pricing-filter__count {
+  min-width: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-table__num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+// Titles may take two lines, so the figures and the actions fit without scrolling.
+th.pricing-table__num {
+  white-space: normal;
+}
+
+.pricing-table__product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 10rem;
+}
+
+.pricing-table__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.pricing-table__sku,
+.pricing-table__muted {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.pricing-table__suggested {
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.pricing-table__negative {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+}
+
+.pricing-table__tax-col {
+  width: 9.5rem;
+}
+
+.pricing-table__tax {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+:host ::ng-deep .pricing-table__tax-input {
+  width: 5.5rem;
+  text-align: right;
+}
+
+.pricing-table__action-col {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+
+  // The actions stay in sight while the figures scroll; on a phone they would cover them.
+  @media (min-width: 48rem) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  }
+}
+
+.pricing-table__empty {
+  color: var(--p-text-muted-color);
+}
+
+.pricing-table__more {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+/* Current price against the suggestion: icon + words, color only reinforces. */
+.price-gap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  .pi {
+    font-size: 0.75rem;
+  }
+
+  &--below {
+    color: light-dark(var(--p-red-600), var(--p-red-400));
+  }
+
+  &--above {
+    color: light-dark(var(--p-green-700), var(--p-green-400));
+  }
+
+  &--on {
+    color: var(--p-text-muted-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-filter {
+    transition: none;
+  }
+}

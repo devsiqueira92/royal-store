@@ -33,6 +33,11 @@ export class ProductService {
     return this.http.put<Product>(`${this.apiUrl}/${id}`, request);
   }
 
+  /** Price on the default list; the API recalculates the lists whose percentage is based on it. */
+  setDefaultPrice(id: string, salePrice: number): Observable<Product> {
+    return this.http.put<Product>(`${this.apiUrl}/${id}/prices/default`, { salePrice });
+  }
+
   // NOTE: getAll/getById/disable are kind-agnostic — they also serve Services
   // (see contracts/services-api.md), so ServiceService reuses this client
   // for reads and doesn't duplicate them.

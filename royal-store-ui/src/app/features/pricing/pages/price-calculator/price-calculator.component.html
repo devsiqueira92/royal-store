@@ -471,6 +471,17 @@
           </td>
 
           <td class="pricing-table__action-col">
+            <!-- Without the fees the suggestion is too low to be applied. -->
+            @if (!row.result.error && row.gap?.position !== 'on') {
+              <p-button
+                [label]="'pricing.apply.open' | translate"
+                size="small"
+                [outlined]="true"
+                [disabled]="methodsFailed()"
+                [ariaLabel]="'pricing.apply.openFor' | translate: { name: row.product.name }"
+                (onClick)="openApply(row.product.id)"
+              />
+            }
             <p-button
               icon="pi pi-chart-pie"
               severity="secondary"
@@ -548,3 +559,29 @@
     }
   }
 </p-drawer>
+
+<!-- New price of one product, confirmed with what it does to every price list. -->
+<p-dialog
+  [visible]="applyRow() !== null"
+  (visibleChange)="!$event && closeApply()"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(100vw - 2rem, 28rem)' }"
+  [header]="'pricing.apply.title' | translate: { name: applyRow()?.product?.name ?? '' }"
+>
+  @if (applyRow(); as row) {
+    <app-pricing-apply
+      [suggestedPrice]="row.result.price"
+      [currentPrice]="row.currentPrice"
+      [pricingInput]="row.input"
+      [priceLists]="priceLists()"
+      [listsLoading]="listsLoading()"
+      [isContribution]="isContribution()"
+      [saving]="isApplying()"
+      (applied)="applyPrice(row.product, $event)"
+      (cancelled)="closeApply()"
+    />
+  }
+</p-dialog>

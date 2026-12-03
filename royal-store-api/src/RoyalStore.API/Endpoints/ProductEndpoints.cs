@@ -10,6 +10,7 @@ using RoyalStore.Application.Products.Commands.EnableProduct;
 using RoyalStore.Application.Products.Commands.RemoveProductPhoto;
 using RoyalStore.Application.Products.Commands.RemoveProductPrice;
 using RoyalStore.Application.Products.Commands.RemoveProductVariant;
+using RoyalStore.Application.Products.Commands.SetDefaultPrice;
 using RoyalStore.Application.Products.Commands.SetProductCoverPhoto;
 using RoyalStore.Application.Products.Commands.UpdateProductVariant;
 using RoyalStore.Application.Products.Queries.GetProductById;
@@ -43,6 +44,7 @@ public sealed class ProductEndpoints : IEndpointDefinition
         routes.MapPut("{id:guid}/variants/{variantId:guid}", UpdateVariant);
         routes.MapDelete("variants/{variantId:guid}", RemoveVariant);
 
+        routes.MapPut("{id:guid}/prices/default", SetDefaultPrice);
         routes.MapDelete("{id:guid}/prices/{priceListId:guid}", RemovePrice);
 
         routes.MapPost("{id:guid}/photos", AddPhoto);
@@ -66,6 +68,14 @@ public sealed class ProductEndpoints : IEndpointDefinition
         CancellationToken ct)
     {
         var result = await mediator.Send(command with { Id = id }, ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>Price on the default list; the lists based on it follow by their percentage.</summary>
+    private static async Task<IResult> SetDefaultPrice(
+        Guid id, IMediator mediator, SetDefaultPriceCommand command, CancellationToken ct)
+    {
+        var result = await mediator.Send(command with { ProductId = id }, ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

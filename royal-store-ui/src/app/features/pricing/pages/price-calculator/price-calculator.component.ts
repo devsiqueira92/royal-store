@@ -2,8 +2,9 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
 import { DrawerModule } from 'primeng/drawer';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
@@ -15,9 +16,13 @@ import { InputIconModule } from 'primeng/inputicon';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, skip } from 'rxjs';
 import { ExpenseRecurrenceService } from '@app/features/expense/services/expense-recurrence.service';
 import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
+import { PriceListFacade } from '@app/features/price-list/facade/price-list.facade';
 import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
 import { ProductService } from '@app/features/product/services/product.service';
+import { defaultSalePrice } from '@app/features/product/utils/product-price-form.util';
 import { CASHBACK_FISCAL_TYPE, resolveFiscalType } from '@app/features/sale/interfaces/payment-method-option.const';
+import { NotificationService } from '@app/shared/services/notification.service';
+import { PricingApplyComponent } from '../../components/pricing-apply/pricing-apply.component';
 import { PricingFeesComponent, UsualInstallments } from '../../components/pricing-fees/pricing-fees.component';
 import { PricingSimulatorComponent } from '../../components/pricing-simulator/pricing-simulator.component';
 import { PricingResultComponent } from '../../components/pricing-result/pricing-result.component';
@@ -114,7 +119,8 @@ export interface PricingRow {
  *
  * Smart component: loads the active products (50 per page), the payment methods and the recurring
  * expenses, holds the store-wide figures as signals and prices every row with `calculatePrice`. Store
- * figures and the per-product tax rates are kept in the browser; nothing here is written to the API.
+ * figures and the per-product tax rates are kept in the browser; the only thing written to the API is a
+ * product's price, when the user applies it.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -124,6 +130,7 @@ export interface PricingRow {
     FormsModule,
     TranslatePipe,
     ButtonModule,
+    DialogModule,
     DrawerModule,
     IconFieldModule,
     InputIconModule,
@@ -133,17 +140,21 @@ export interface PricingRow {
     TableModule,
     TooltipModule,
     FeeTermsPipe,
+    PricingApplyComponent,
     PricingFeesComponent,
     PricingResultComponent,
     PricingSimulatorComponent,
   ],
   templateUrl: './price-calculator.component.html',
-  styleUrl: './price-calculator.component.scss',
+  styleUrls: ['./price-calculator.component.scss', './price-calculator-table.scss'],
 })
 export class PriceCalculatorComponent {
   private readonly productService = inject(ProductService);
   private readonly recurrenceService = inject(ExpenseRecurrenceService);
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
+  private readonly priceListFacade = inject(PriceListFacade);
+  private readonly notifications = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
 
   private readonly initial = readSettings();
 
@@ -293,6 +304,17 @@ export class PriceCalculatorComponent {
     () => this.rows().find(row => row.product.id === this.detailsId()) ?? null,
   );
 
+  // -- applying a price --------------------------------------------------------
+
+  private readonly applyId = signal<string | null>(null);
+  protected readonly applyRow = computed(
+    () => this.rows().find(row => row.product.id === this.applyId() && !row.result.error) ?? null,
+  );
+  protected readonly isApplying = signal(false);
+  protected readonly priceLists = toSignal(this.priceListFacade.priceLists$, { initialValue: [] });
+  private readonly listsPending = toSignal(this.priceListFacade.isLoading$, { initialValue: false });
+  protected readonly listsLoading = computed(() => this.listsPending() && !this.priceLists().length);
+
   constructor() {
     this.loadProducts();
     this.loadPaymentMethods();
@@ -395,6 +417,46 @@ export class PriceCalculatorComponent {
 
   protected closeDetails(): void {
     this.detailsId.set(null);
+  }
+
+  // -- applying a price --------------------------------------------------------
+
+  protected openApply(productId: string): void {
+    // Read again on every opening: the percentages shown are the ones about to be used.
+    this.priceListFacade.loadPriceLists();
+    this.applyId.set(productId);
+  }
+
+  protected closeApply(): void {
+    this.applyId.set(null);
+  }
+
+  protected applyPrice({ id, name }: ProductListItem, price: number): void {
+    this.isApplying.set(true);
+
+    // A refusal is told by the error interceptor; the dialog stays open to try again.
+    this.productService
+      .setDefaultPrice(id, price)
+      .pipe(
+        catchError(() => of(null)),
+        finalize(() => this.isApplying.set(false)),
+      )
+      .subscribe(saved => {
+        if (!saved) {
+          return;
+        }
+        const salePrice = defaultSalePrice(saved) ?? price;
+        this.products.update(products =>
+          products.map(product => (product.id === id ? { ...product, salePrice } : product)),
+        );
+        if (this.applyId() === id) {
+          this.closeApply();
+        }
+        this.notifications.success({
+          summary: this.translate.instant('pricing.apply.saved'),
+          detail: name,
+        });
+      });
   }
 
   // -- expenses ----------------------------------------------------------------

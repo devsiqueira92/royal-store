@@ -1,0 +1,75 @@
+<div class="apply">
+  <p class="apply__reference">
+    {{ 'pricing.apply.suggested' | translate: { price: (suggestedPrice() | currency) } }}
+    @if (currentPrice(); as price) {
+      · {{ 'pricing.apply.current' | translate: { price: (price | currency) } }}
+    }
+  </p>
+  <app-input-number-field
+    controlName="price"
+    [parentForm]="form"
+    label="pricing.apply.price"
+    [min]="0.01"
+    (keydown.enter)="$event.preventDefault(); submit()"
+  />
+
+  @if (listsLoading()) {
+    <p-skeleton height="6rem" />
+  } @else if (prices().updated.length) {
+    <table class="apply__lists" aria-live="polite">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'pricing.apply.list' | translate }}</th>
+          <th scope="col">{{ 'pricing.apply.newPrice' | translate }}</th>
+          <th scope="col">
+            {{ (isContribution() ? 'pricing.apply.contribution' : 'pricing.apply.margin') | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of prices().updated; track row.list.id) {
+          <tr>
+            <th scope="row">
+              {{ row.list.name }}
+              @if (!row.list.isDefault) {
+                <span class="apply__tag">{{ row.list.discountPercentage | signedPercent }}</span>
+              }
+            </th>
+            <td class="apply__price">{{ row.price | currency }}</td>
+            <td [class.apply__loss]="(row.margin ?? 0) < 0">
+              @if (row.margin !== null) {
+                {{ row.margin | number: '1.0-1' }}%
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (prices().untouched.length) {
+      <p class="apply__note">
+        {{ 'pricing.apply.untouched' | translate: { lists: prices().untouched.join(', ') } }}
+      </p>
+    }
+  } @else {
+    <p class="apply__note" role="alert">{{ 'pricing.apply.listsFailed' | translate }}</p>
+  }
+
+  <div class="apply__footer">
+    <p-button
+      [label]="'pricing.apply.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="cancelled.emit()"
+    />
+    <p-button
+      [label]="'pricing.apply.submit' | translate"
+      icon="pi pi-check"
+      [loading]="saving()"
+      [disabled]="listsLoading()"
+      (onClick)="submit()"
+    />
+  </div>
+</div>

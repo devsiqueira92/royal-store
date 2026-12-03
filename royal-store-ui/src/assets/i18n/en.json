@@ -127,6 +127,7 @@
     "email": "Enter a valid email address.",
     "minlength": "Value is too short.",
     "maxlength": "Value is too long.",
+    "min": "Value is too low.",
     "pattern": "Invalid format.",
     "passwordMismatch": "Passwords do not match.",
     "invalidCpf": "The CPF must have 11 digits.",
@@ -2073,6 +2074,23 @@
       "received": "Store receives",
       "afterCosts": "After cost, taxes and commission",
       "afterAllCosts": "After cost, taxes, commission and fixed expenses"
+    },
+    "apply": {
+      "open": "Apply",
+      "openFor": "Apply the suggested price to {{name}}",
+      "title": "Update the price of {{name}}",
+      "price": "New price on the default list",
+      "suggested": "Suggested: {{price}}",
+      "current": "Current: {{price}}",
+      "list": "List",
+      "newPrice": "New price",
+      "contribution": "Contribution",
+      "margin": "Margin",
+      "untouched": "With no percentage on the default list, these are not recalculated: {{lists}}.",
+      "listsFailed": "The price lists could not be loaded. On saving, the ones with a percentage on the default list are updated too.",
+      "cancel": "Cancel",
+      "submit": "Update prices",
+      "saved": "Prices updated"
     }
   },
   "account": {
