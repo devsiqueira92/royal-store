@@ -1,4 +1,3 @@
-using System.Reflection;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Abstractions.Loyalty;
@@ -9,6 +8,7 @@ using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
 using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Sales;
+using static RoyalStore.Infrastructure.Tests.Fakes;
 
 namespace RoyalStore.Infrastructure.Tests.Sales;
 
@@ -114,43 +114,5 @@ public sealed class RegisterSalePaymentTests
         Assert.Equal("payment.installments_not_accepted", (await Register(Card(false), 100m, installments: 4)).Error.Code);
         Assert.Equal("payment.brand_not_accepted", (await Register(Card(false), 100m, flag: "elo")).Error.Code);
         Assert.Equal("sale.card_brand_invalid", (await Register(Card(false), 100m, flag: "xpto")).Error.Code);
-    }
-
-    // --- fakes: only the members the test names answer; the rest return an empty result ---
-
-    private static T Fake<T>(params (string Member, Func<object?[], object?> Answer)[] answers) where T : class
-    {
-        var proxy = DispatchProxy.Create<T, FakeProxy>();
-        ((FakeProxy)(object)proxy).Answers = answers.ToDictionary(a => a.Member, a => a.Answer);
-        return proxy;
-    }
-
-    public class FakeProxy : DispatchProxy
-    {
-        internal Dictionary<string, Func<object?[], object?>> Answers { get; set; } = [];
-
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
-        {
-            if (Answers.TryGetValue(method!.Name, out var answer))
-                return answer(args ?? []);
-
-            var type = method.ReturnType;
-            if (type == typeof(Task))
-                return Task.CompletedTask;
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>))
-                return typeof(FakeProxy).GetMethod(nameof(Empty), BindingFlags.NonPublic | BindingFlags.Static)!
-                    .MakeGenericMethod(type.GetGenericArguments()).Invoke(null, null);
-
-            return type.IsValueType && type != typeof(void) ? Activator.CreateInstance(type) : null;
-        }
-
-        private static Task<TResult> Empty<TResult>()
-        {
-            var type = typeof(TResult);
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
-                return Task.FromResult((TResult)Activator.CreateInstance(
-                    typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()))!);
-            return Task.FromResult(default(TResult)!);
-        }
     }
 }

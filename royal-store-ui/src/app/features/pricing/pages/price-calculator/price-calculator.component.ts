@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { DrawerModule } from 'primeng/drawer';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -18,20 +19,23 @@ import { ExpenseRecurrenceService } from '@app/features/expense/services/expense
 import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
 import { PriceListFacade } from '@app/features/price-list/facade/price-list.facade';
 import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
-import { ProductService } from '@app/features/product/services/product.service';
-import { defaultSalePrice } from '@app/features/product/utils/product-price-form.util';
+import {
+  MAX_REPRICED_PRODUCTS,
+  ProductDefaultPrice,
+  ProductService,
+} from '@app/features/product/services/product.service';
 import { CASHBACK_FISCAL_TYPE, resolveFiscalType } from '@app/features/sale/interfaces/payment-method-option.const';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { PricingApplyComponent } from '../../components/pricing-apply/pricing-apply.component';
+import { PricingApplyManyComponent } from '../../components/pricing-apply-many/pricing-apply-many.component';
 import { PricingFeesComponent, UsualInstallments } from '../../components/pricing-fees/pricing-fees.component';
 import { PricingSimulatorComponent } from '../../components/pricing-simulator/pricing-simulator.component';
 import { PricingResultComponent } from '../../components/pricing-result/pricing-result.component';
 import {
   ExpenseMode,
   FixedExpense,
-  PriceGap,
   PricingInput,
-  PricingResult,
+  PricingRow,
   PricingSettings,
 } from '../../interfaces/pricing.interface';
 import {
@@ -88,6 +92,9 @@ type ImportStatus = 'idle' | 'loading' | 'empty' | 'failed';
 /** Table filter by where the current price stands; `noCost` rows cannot be priced at all. */
 export type GapFilter = 'all' | 'below' | 'above' | 'noCost';
 
+/** There is a suggestion, and the product does not sell for it yet. */
+const canApply = (row: PricingRow): boolean => !row.result.error && row.gap?.position !== 'on';
+
 /**
  * Open on a first visit (nothing configured yet), otherwise as the user left it: the figures are
  * set once, the table is what is read every time.
@@ -101,26 +108,13 @@ const readPanelOpen = (): boolean => {
   }
 };
 
-/** One product priced with the store's figures and its own cost and tax. */
-export interface PricingRow {
-  product: ProductListItem;
-  taxRate: number;
-  /** The tax was typed for this product instead of coming from the store default. */
-  taxOverridden: boolean;
-  input: PricingInput;
-  result: PricingResult;
-  currentPrice: number | null;
-  currentMargin: number | null;
-  gap: PriceGap | null;
-}
-
 /**
  * Suggested sale price by divisor markup, for the whole catalog.
  *
  * Smart component: loads the active products (50 per page), the payment methods and the recurring
  * expenses, holds the store-wide figures as signals and prices every row with `calculatePrice`. Store
  * figures and the per-product tax rates are kept in the browser; the only thing written to the API is a
- * product's price, when the user applies it.
+ * products' prices, when the user applies them.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -130,6 +124,7 @@ export interface PricingRow {
     FormsModule,
     TranslatePipe,
     ButtonModule,
+    CheckboxModule,
     DialogModule,
     DrawerModule,
     IconFieldModule,
@@ -141,6 +136,7 @@ export interface PricingRow {
     TooltipModule,
     FeeTermsPipe,
     PricingApplyComponent,
+    PricingApplyManyComponent,
     PricingFeesComponent,
     PricingResultComponent,
     PricingSimulatorComponent,
@@ -304,12 +300,28 @@ export class PriceCalculatorComponent {
     () => this.rows().find(row => row.product.id === this.detailsId()) ?? null,
   );
 
-  // -- applying a price --------------------------------------------------------
+  // -- selection ---------------------------------------------------------------
+
+  protected readonly canApply = canApply;
+  protected readonly maxSelected = MAX_REPRICED_PRODUCTS;
+  protected readonly selectedIds = signal<ReadonlySet<string>>(new Set());
+  private readonly selectableRows = computed(() => this.visibleRows().filter(canApply));
+  /** Only what is on screen: a ticked row hidden by a filter is not repriced behind the user's back. */
+  protected readonly selectedRows = computed(() =>
+    this.selectableRows().filter(row => this.selectedIds().has(row.product.id)),
+  );
+  protected readonly hasSelectable = computed(() => this.selectableRows().length > 0);
+  protected readonly allSelected = computed(
+    () => this.hasSelectable() && this.selectedRows().length === this.selectableRows().length,
+  );
+
+  // -- applying prices ---------------------------------------------------------
 
   private readonly applyId = signal<string | null>(null);
   protected readonly applyRow = computed(
     () => this.rows().find(row => row.product.id === this.applyId() && !row.result.error) ?? null,
   );
+  protected readonly applyingMany = signal(false);
   protected readonly isApplying = signal(false);
   protected readonly priceLists = toSignal(this.priceListFacade.priceLists$, { initialValue: [] });
   private readonly listsPending = toSignal(this.priceListFacade.isLoading$, { initialValue: false });
@@ -419,7 +431,25 @@ export class PriceCalculatorComponent {
     this.detailsId.set(null);
   }
 
-  // -- applying a price --------------------------------------------------------
+  // -- selection ---------------------------------------------------------------
+
+  protected select(productId: string, selected: boolean): void {
+    this.selectedIds.update(ids => {
+      const next = new Set(ids);
+      if (selected) {
+        next.add(productId);
+      } else {
+        next.delete(productId);
+      }
+      return next;
+    });
+  }
+
+  protected selectAll(selected: boolean): void {
+    this.selectedIds.set(new Set(selected ? this.selectableRows().map(row => row.product.id) : []));
+  }
+
+  // -- applying prices ---------------------------------------------------------
 
   protected openApply(productId: string): void {
     // Read again on every opening: the percentages shown are the ones about to be used.
@@ -431,31 +461,48 @@ export class PriceCalculatorComponent {
     this.applyId.set(null);
   }
 
-  protected applyPrice({ id, name }: ProductListItem, price: number): void {
+  protected openApplyMany(): void {
+    this.priceListFacade.loadPriceLists();
+    this.applyingMany.set(true);
+  }
+
+  protected applyPrice({ id, name }: ProductListItem, salePrice: number): void {
+    this.savePrices([{ productId: id, salePrice }], name, () => {
+      if (this.applyId() === id) {
+        this.closeApply();
+      }
+    });
+  }
+
+  protected applySelected(): void {
+    const rows = this.selectedRows();
+    this.savePrices(
+      rows.map(({ product, result }) => ({ productId: product.id, salePrice: result.price })),
+      this.translate.instant('pricing.applyMany.saved', { count: rows.length }),
+      () => {
+        this.applyingMany.set(false);
+        this.selectAll(false);
+      },
+    );
+  }
+
+  /** A refusal is told by the error interceptor; the dialog stays open to try again. */
+  private savePrices(prices: readonly ProductDefaultPrice[], detail: string, onSaved: () => void): void {
     this.isApplying.set(true);
 
-    // A refusal is told by the error interceptor; the dialog stays open to try again.
     this.productService
-      .setDefaultPrice(id, price)
-      .pipe(
-        catchError(() => of(null)),
-        finalize(() => this.isApplying.set(false)),
-      )
-      .subscribe(saved => {
-        if (!saved) {
-          return;
-        }
-        const salePrice = defaultSalePrice(saved) ?? price;
-        this.products.update(products =>
-          products.map(product => (product.id === id ? { ...product, salePrice } : product)),
-        );
-        if (this.applyId() === id) {
-          this.closeApply();
-        }
-        this.notifications.success({
-          summary: this.translate.instant('pricing.apply.saved'),
-          detail: name,
-        });
+      .setDefaultPrices(prices)
+      .pipe(finalize(() => this.isApplying.set(false)))
+      .subscribe({
+        next: () => {
+          const saved = new Map(prices.map(({ productId, salePrice }) => [productId, salePrice]));
+          this.products.update(products =>
+            products.map(product => ({ ...product, salePrice: saved.get(product.id) ?? product.salePrice })),
+          );
+          onSaved();
+          this.notifications.success({ summary: this.translate.instant('pricing.apply.saved'), detail });
+        },
+        error: () => undefined,
       });
   }
 

@@ -1,0 +1,129 @@
+:host {
+  display: block;
+}
+
+.many {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Hundreds of products may be selected: the list scrolls, the buttons stay in sight.
+.many__scroll {
+  max-height: min(18rem, 40vh);
+  overflow-y: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.many__products {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: light-dark(var(--p-surface-800), var(--p-surface-100));
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    text-align: right;
+  }
+
+  th:first-child {
+    width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    padding-top: 0;
+    background: var(--p-dialog-background);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--p-text-muted-color);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  tbody tr {
+    border-top: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  }
+
+  td {
+    white-space: nowrap;
+  }
+}
+
+.many__old {
+  color: var(--p-text-muted-color);
+}
+
+.many__new {
+  font-weight: 700;
+
+  i {
+    font-size: 0.6875rem;
+    color: var(--p-text-muted-color);
+  }
+}
+
+.many__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+}
+
+.many__lists {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 0.75rem;
+    padding: 0.25rem 0;
+  }
+}
+
+.many__tag {
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+}
+
+.many__loss {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+
+  i {
+    font-size: 0.75rem;
+  }
+}
+
+.many__note {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--p-text-muted-color);
+}
+
+.many__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

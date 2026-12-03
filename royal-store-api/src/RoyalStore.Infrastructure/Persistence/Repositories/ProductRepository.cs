@@ -76,6 +76,13 @@ public sealed class ProductRepository : IProductRepository
             .OrderBy(p => p.Name).ThenBy(p => p.Id)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Product>> GetForRepricingAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        await _context.Products
+            .Include(p => p.Prices).ThenInclude(pp => pp.PriceList)
+            .Where(p => ids.Contains(p.Id))
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<ProductListItemResponse>> GetPageAsync(
         ProductsListFilter filter, ProductsListCursor? after, int take, CancellationToken ct = default)
     {

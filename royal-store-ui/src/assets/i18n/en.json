@@ -2091,6 +2091,19 @@
       "cancel": "Cancel",
       "submit": "Update prices",
       "saved": "Prices updated"
+    },
+    "applyMany": {
+      "selectAll": "Select every listed product with a price to apply",
+      "select": "Select {{name}}",
+      "selected": "Selected: {{count}}",
+      "tooMany": "Selected: {{count}} (up to {{max}} at a time)",
+      "clear": "Clear",
+      "open": "Apply suggested",
+      "title": "Apply suggested prices ({{count}})",
+      "products": "Products changing price",
+      "lists": "Price lists updated",
+      "losses": "{{count}} product(s) at a loss",
+      "saved": "Products updated: {{count}}"
     }
   },
   "account": {

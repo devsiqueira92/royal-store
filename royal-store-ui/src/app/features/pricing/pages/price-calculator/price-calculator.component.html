@@ -343,11 +343,46 @@
           <span class="pricing-filter__count">{{ gapCounts()[filter.value] }}</span>
         </button>
       }
+
+      @if (selectedRows().length; as count) {
+        <div class="pricing-selection">
+          <span role="status">
+            {{
+              (count > maxSelected ? 'pricing.applyMany.tooMany' : 'pricing.applyMany.selected')
+                | translate: { count, max: maxSelected }
+            }}
+          </span>
+          <p-button
+            [label]="'pricing.applyMany.clear' | translate"
+            severity="secondary"
+            size="small"
+            [text]="true"
+            (onClick)="selectAll(false)"
+          />
+          <p-button
+            [label]="'pricing.applyMany.open' | translate"
+            icon="pi pi-check"
+            size="small"
+            [disabled]="methodsFailed() || count > maxSelected"
+            (onClick)="openApplyMany()"
+          />
+        </div>
+      }
     </div>
 
     <p-table [value]="visibleRows()" [loading]="isLoadingProducts() || methodsLoading()" dataKey="product.id" [scrollable]="true">
       <ng-template #header>
         <tr>
+          <th class="pricing-table__check-col">
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="allSelected()"
+              (ngModelChange)="selectAll($event)"
+              [indeterminate]="selectedRows().length > 0 && !allSelected()"
+              [disabled]="!hasSelectable()"
+              [ariaLabel]="'pricing.applyMany.selectAll' | translate"
+            />
+          </th>
           <th>{{ 'pricing.table.product' | translate }}</th>
           <th class="pricing-table__num">{{ 'pricing.table.cost' | translate }}</th>
           <th class="pricing-table__tax-col">{{ 'pricing.table.tax' | translate }}</th>
@@ -368,6 +403,16 @@
 
       <ng-template #body let-row>
         <tr>
+          <td class="pricing-table__check-col">
+            @if (canApply(row)) {
+              <p-checkbox
+                [binary]="true"
+                [ngModel]="selectedIds().has(row.product.id)"
+                (ngModelChange)="select(row.product.id, $event)"
+                [ariaLabel]="'pricing.applyMany.select' | translate: { name: row.product.name }"
+              />
+            }
+          </td>
           <td>
             <div class="pricing-table__product">
               <span class="pricing-table__name">{{ row.product.name }}</span>
@@ -472,7 +517,7 @@
 
           <td class="pricing-table__action-col">
             <!-- Without the fees the suggestion is too low to be applied. -->
-            @if (!row.result.error && row.gap?.position !== 'on') {
+            @if (canApply(row)) {
               <p-button
                 [label]="'pricing.apply.open' | translate"
                 size="small"
@@ -499,7 +544,7 @@
 
       <ng-template #emptymessage>
         <tr>
-          <td colspan="8" class="pricing-table__empty">
+          <td colspan="9" class="pricing-table__empty">
             @if (loadFailed()) {
               {{ 'pricing.table.loadFailed' | translate }}
             } @else if (rows().length > 0) {
@@ -582,6 +627,29 @@
       [saving]="isApplying()"
       (applied)="applyPrice(row.product, $event)"
       (cancelled)="closeApply()"
+    />
+  }
+</p-dialog>
+
+<!-- The suggested prices of every selected product. -->
+<p-dialog
+  [visible]="applyingMany() && selectedRows().length > 0"
+  (visibleChange)="!$event && applyingMany.set(false)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(100vw - 2rem, 34rem)' }"
+  [header]="'pricing.applyMany.title' | translate: { count: selectedRows().length }"
+>
+  @if (selectedRows().length) {
+    <app-pricing-apply-many
+      [rows]="selectedRows()"
+      [priceLists]="priceLists()"
+      [listsLoading]="listsLoading()"
+      [saving]="isApplying()"
+      (applied)="applySelected()"
+      (cancelled)="applyingMany.set(false)"
     />
   }
 </p-dialog>

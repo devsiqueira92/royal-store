@@ -1,6 +1,11 @@
+using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Abstractions.Security;
+using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Products;
-using RoyalStore.Application.Products.Commands.SetDefaultPrice;
+using RoyalStore.Application.Products.Commands.SetDefaultPrices;
 using RoyalStore.Domain.Catalog;
+using RoyalStore.Domain.Common;
+using static RoyalStore.Infrastructure.Tests.Fakes;
 
 namespace RoyalStore.Infrastructure.Tests.Products;
 
@@ -112,5 +117,60 @@ public sealed class ProductRepricingTests
     [InlineData(10.999, false)]
     [InlineData(10.99, true)]
     public void Only_a_positive_price_in_cents_is_accepted(decimal price, bool valid) =>
-        Assert.Equal(valid, new SetDefaultPriceValidator().Validate(new SetDefaultPriceCommand(Guid.NewGuid(), price)).IsValid);
+        Assert.Equal(valid, IsValid(new ProductDefaultPrice(Guid.NewGuid(), price)));
+
+    [Fact]
+    public void A_request_names_each_product_once_and_has_a_limit()
+    {
+        var price = new ProductDefaultPrice(Guid.NewGuid(), 10m);
+        var many = Enumerable.Range(0, SetDefaultPricesValidator.MaxProducts + 1)
+            .Select(_ => new ProductDefaultPrice(Guid.NewGuid(), 10m)).ToArray();
+
+        Assert.False(IsValid());
+        Assert.False(IsValid(price, price));
+        Assert.False(IsValid(many));
+        Assert.True(IsValid(many[1..]));
+    }
+
+    [Fact]
+    public async Task Several_products_are_repriced_in_one_save()
+    {
+        var shirt = CreateProduct(new(_default.Id, 100m, null), new(_pix.Id, 95m, null));
+        var shoes = CreateProduct(new ProductPriceInput(_default.Id, 300m, null));
+
+        var (result, saves) = await Handle([shirt, shoes], new(shirt.Id, 80m), new(shoes.Id, 350m));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, saves);
+        Assert.Equal((80m, 76m, 350m), (On(shirt, _default), On(shirt, _pix), On(shoes, _default)));
+    }
+
+    [Fact]
+    public async Task Nothing_is_saved_when_one_of_the_products_is_missing()
+    {
+        var shirt = CreateProduct(new ProductPriceInput(_default.Id, 100m, null));
+
+        var (result, saves) = await Handle([shirt], new(shirt.Id, 80m), new(Guid.NewGuid(), 50m));
+
+        Assert.Equal("product.not_found", result.Error.Code);
+        Assert.Equal(0, saves);
+        Assert.Equal(100m, On(shirt, _default));
+    }
+
+    private static bool IsValid(params ProductDefaultPrice[] prices) =>
+        new SetDefaultPricesValidator().Validate(new SetDefaultPricesCommand(prices)).IsValid;
+
+    private async Task<(Result Result, int Saves)> Handle(Product[] stored, params ProductDefaultPrice[] prices)
+    {
+        var saves = 0;
+        var handler = new SetDefaultPricesCommandHandler(
+            Fake<IProductRepository>(("GetForRepricingAsync", _ => Task.FromResult<IReadOnlyList<Product>>(stored))),
+            Fake<IPriceListRepository>(("GetAllAsync", _ => Task.FromResult<IReadOnlyList<PriceList>>(Lists))),
+            Fake<IUnitOfWork>(("SaveChangesAsync", _ => Task.FromResult(++saves))),
+            Fake<ISecurityAuditService>(),
+            Fake<ITenantContext>(("get_TenantId", _ => Tenant)),
+            Fake<ICurrentUserService>(("get_CurrentUserId", _ => "user")));
+
+        return (await handler.Handle(new SetDefaultPricesCommand(prices), CancellationToken.None), saves);
+    }
 }

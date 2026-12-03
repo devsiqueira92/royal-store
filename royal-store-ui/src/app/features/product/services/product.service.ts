@@ -18,6 +18,14 @@ import {
   ProductsSummary,
 } from '../interfaces/products-summary.interface';
 
+/** Same limit as the API (`SetDefaultPricesValidator.MaxProducts`). */
+export const MAX_REPRICED_PRODUCTS = 500;
+
+export interface ProductDefaultPrice {
+  productId: string;
+  salePrice: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,9 +41,12 @@ export class ProductService {
     return this.http.put<Product>(`${this.apiUrl}/${id}`, request);
   }
 
-  /** Price on the default list; the API recalculates the lists whose percentage is based on it. */
-  setDefaultPrice(id: string, salePrice: number): Observable<Product> {
-    return this.http.put<Product>(`${this.apiUrl}/${id}/prices/default`, { salePrice });
+  /**
+   * Prices on the default list, all or none; the API recalculates the lists whose percentage is based on
+   * it. At most `MAX_REPRICED_PRODUCTS` per call.
+   */
+  setDefaultPrices(prices: readonly ProductDefaultPrice[]): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/prices/default`, { prices });
   }
 
   // NOTE: getAll/getById/disable are kind-agnostic — they also serve Services

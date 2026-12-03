@@ -1,3 +1,5 @@
+import { ProductListItem } from '@app/features/product/interfaces/product-list-item.interface';
+
 /** One monthly fixed cost of the store (rent, payroll, energy…). */
 export interface FixedExpense {
   id: string;
@@ -68,6 +70,19 @@ export interface PriceGap {
   /** Same gap in percent of the suggested price. */
   percent: number;
   position: 'below' | 'above' | 'on';
+}
+
+/** One product priced with the store's figures and its own cost and tax. */
+export interface PricingRow {
+  product: ProductListItem;
+  taxRate: number;
+  /** The tax was typed for this product instead of coming from the store default. */
+  taxOverridden: boolean;
+  input: PricingInput;
+  result: PricingResult;
+  currentPrice: number | null;
+  currentMargin: number | null;
+  gap: PriceGap | null;
 }
 
 /** Store-wide figures kept between visits. */

@@ -1,0 +1,87 @@
+<div class="many">
+  <div class="many__scroll" tabindex="0" role="region" [attr.aria-label]="'pricing.applyMany.products' | translate">
+    <table class="many__products">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'pricing.table.product' | translate }}</th>
+          <th scope="col">{{ 'pricing.table.current' | translate }}</th>
+          <th scope="col">{{ 'pricing.apply.newPrice' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.product.id) {
+          <tr>
+            <th scope="row">{{ row.product.name }}</th>
+            <td class="many__old">
+              @if (row.currentPrice !== null) {
+                {{ row.currentPrice | currency }}
+              } @else {
+                —
+              }
+            </td>
+            <td class="many__new">
+              @if (row.gap; as gap) {
+                <i
+                  class="pi"
+                  [class.pi-arrow-up]="gap.position === 'below'"
+                  [class.pi-arrow-down]="gap.position === 'above'"
+                  aria-hidden="true"
+                ></i>
+              }
+              {{ row.result.price | currency }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (listsLoading()) {
+    <p-skeleton height="4rem" />
+  } @else if (lists().updated.length) {
+    <div>
+      <h3 class="many__title">{{ 'pricing.applyMany.lists' | translate }}</h3>
+      <ul class="many__lists">
+        @for (item of lists().updated; track item.list.id) {
+          <li>
+            <span>
+              {{ item.list.name }}
+              @if (!item.list.isDefault) {
+                <span class="many__tag">{{ item.list.discountPercentage | signedPercent }}</span>
+              }
+            </span>
+            @if (item.losses) {
+              <span class="many__loss">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                {{ 'pricing.applyMany.losses' | translate: { count: item.losses } }}
+              </span>
+            }
+          </li>
+        }
+      </ul>
+      @if (lists().untouched.length) {
+        <p class="many__note">
+          {{ 'pricing.apply.untouched' | translate: { lists: lists().untouched.join(', ') } }}
+        </p>
+      }
+    </div>
+  } @else {
+    <p class="many__note" role="alert">{{ 'pricing.apply.listsFailed' | translate }}</p>
+  }
+
+  <div class="many__footer">
+    <p-button
+      [label]="'pricing.apply.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="cancelled.emit()"
+    />
+    <p-button
+      [label]="'pricing.apply.submit' | translate"
+      icon="pi pi-check"
+      [loading]="saving()"
+      [disabled]="listsLoading()"
+      (onClick)="applied.emit()"
+    />
+  </div>
+</div>

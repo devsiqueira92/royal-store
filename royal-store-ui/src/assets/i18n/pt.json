@@ -2091,6 +2091,19 @@
       "cancel": "Cancelar",
       "submit": "Atualizar preços",
       "saved": "Preços atualizados"
+    },
+    "applyMany": {
+      "selectAll": "Selecionar todos os produtos da lista com preço a aplicar",
+      "select": "Selecionar {{name}}",
+      "selected": "Selecionados: {{count}}",
+      "tooMany": "Selecionados: {{count}} (máximo {{max}} por vez)",
+      "clear": "Limpar",
+      "open": "Aplicar sugeridos",
+      "title": "Aplicar preços sugeridos ({{count}})",
+      "products": "Produtos que mudam de preço",
+      "lists": "Listas atualizadas",
+      "losses": "Prejuízo em {{count}} produto(s)",
+      "saved": "Produtos atualizados: {{count}}"
     }
   },
   "account": {

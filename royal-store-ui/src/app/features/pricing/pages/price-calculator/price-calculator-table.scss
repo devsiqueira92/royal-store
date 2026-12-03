@@ -25,6 +25,21 @@
   }
 }
 
+/* Beside the filters, so selecting a row does not push the table down. */
+.pricing-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pricing-table__check-col {
+  width: 2.5rem;
+}
+
 /* Gap filters: toggle buttons with their count; icon + words, color only reinforces. */
 .pricing-filters {
   display: flex;

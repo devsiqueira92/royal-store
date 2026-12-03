@@ -35,6 +35,11 @@ public interface IProductRepository
 
     /// <summary>Full, read-only products for <paramref name="ids"/>; ids not found are left out.</summary>
     Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
+    /// <summary>The items in <paramref name="ids"/>, tracked, with nothing loaded but their prices and each
+    /// price's list; ids not found are left out.</summary>
+    Task<IReadOnlyList<Product>> GetForRepricingAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
     Task<ProductsSummary> GetSummaryAsync(Guid? categoryId, Guid? supplierId, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
     Task<IReadOnlyList<Product>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default);
