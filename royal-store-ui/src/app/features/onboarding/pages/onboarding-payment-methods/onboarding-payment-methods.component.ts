@@ -6,7 +6,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TooltipModule } from 'primeng/tooltip';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
-import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { PaymentMethodTypeDescriptionPipe } from '@app/shared/pipes/payment-method-type-description.pipe';
 import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
 import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
@@ -33,7 +32,6 @@ import { OnboardingFlowService } from '../../services/onboarding-flow.service';
     SkeletonModule,
     TooltipModule,
     SwitchComponent,
-    PaymentMethodTypePipe,
     PaymentMethodTypeDescriptionPipe,
     OnboardingStepActionsComponent,
     OnboardingStepPageComponent,

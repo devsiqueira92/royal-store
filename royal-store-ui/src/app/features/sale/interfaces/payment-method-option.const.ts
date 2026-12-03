@@ -1,9 +1,6 @@
 import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
 import { CardPaymentType } from './payment.interface';
-import {
-  PaymentMethodType,
-  paymentMethodTypeKey,
-} from '@app/shared/enum/payment-method-type.enum';
+import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 
 /** The fiscal payment code the backend's catalog seeds for cashback/loyalty redemption
  * (`FiscalPaymentType.CashbackOrLoyalty` on the API) — a payment line resolving to this code is a
@@ -32,18 +29,18 @@ const ICON_BY_METHOD: Readonly<Partial<Record<PaymentMethodType, string>>> = {
   [PaymentMethodType.PixDynamic]: 'pi pi-bolt',
   [PaymentMethodType.PixStatic]: 'pi pi-bolt',
   [PaymentMethodType.GiftCard]: 'pi pi-gift',
+  [PaymentMethodType.BankSlip]: 'pi pi-barcode',
 };
 
 /**
  * One row of the payment-method picker: a real, tenant-configured catalog entry (method and
- * discount as the backend defines them). The label is the method's translation key, so it shows in
- * the user's language. `cardType` and `fiscalType` come from the catalog's fiscal `paymentType`
+ * discount as the backend defines them). `cardType` and `fiscalType` come from the catalog's fiscal `paymentType`
  * code, and `icon` from the method.
  */
 export interface SelectablePaymentMethod {
   id: string;
+  /** The store's own name for the method. */
   label: string;
-  labelIsKey: boolean;
   /** Catalog discount as a whole percentage (0-100). */
   discount: number;
   icon: string;
@@ -72,8 +69,7 @@ function toSelectableOption(method: PaymentMethod): SelectablePaymentMethod {
 
   return {
     id: method.id,
-    label: paymentMethodTypeKey(method.paymentMethod),
-    labelIsKey: true,
+    label: method.name,
     discount: method.discount,
     icon: cardType
       ? ICON_BY_CARD_TYPE[cardType]

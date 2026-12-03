@@ -1,0 +1,159 @@
+@let current = fee();
+
+<div
+  class="fee"
+  [class.fee--invalid]="issue()"
+  role="group"
+  [attr.aria-label]="'paymentMethod.fees.type.' + current.type | translate"
+>
+  <div class="fee__grid">
+    <div class="fee__field">
+      <label [for]="uid + '-type'">{{ 'paymentMethod.fees.typeLabel' | translate }}</label>
+      <p-select
+        [inputId]="uid + '-type'"
+        [ngModel]="current.type"
+        (ngModelChange)="changed.emit({ type: $event })"
+        [options]="typeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [fluid]="true"
+        appendTo="body"
+      />
+    </div>
+
+    <div class="fee__field">
+      <label [for]="uid + '-value'">{{ 'paymentMethod.fees.value' | translate }}</label>
+      <div class="fee__value">
+        <p-selectbutton
+          [ngModel]="current.valueType"
+          (ngModelChange)="changed.emit({ valueType: $event })"
+          [options]="valueTypes"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+        />
+        <p-inputnumber
+          [inputId]="uid + '-value'"
+          [ngModel]="current.value"
+          (ngModelChange)="changed.emit({ value: $event ?? null })"
+          mode="decimal"
+          [min]="0"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="4"
+          [fluid]="true"
+        />
+      </div>
+    </div>
+
+    @if (showBrand()) {
+      <div class="fee__field">
+        <label [for]="uid + '-brand'">{{ 'paymentMethod.fees.brand' | translate }}</label>
+        <p-select
+          [inputId]="uid + '-brand'"
+          [ngModel]="current.brand"
+          (ngModelChange)="changed.emit({ brand: $event ?? null })"
+          [options]="brandOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'paymentMethod.fees.allBrands' | translate"
+          [showClear]="true"
+          [fluid]="true"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>
+            <span class="fee__brand">
+              <app-card-brand-icon [brand]="option.value" />
+              {{ option.label }}
+            </span>
+          </ng-template>
+          <ng-template #item let-option>
+            <span class="fee__brand">
+              <app-card-brand-icon [brand]="option.value" />
+              {{ option.label }}
+            </span>
+          </ng-template>
+        </p-select>
+      </div>
+    }
+
+    <div class="fee__field">
+      <label [for]="uid + '-installments'">{{ 'paymentMethod.fees.installments' | translate }}</label>
+      <p-select
+        [inputId]="uid + '-installments'"
+        [ngModel]="current.installments"
+        (ngModelChange)="changed.emit({ installments: $event ?? null })"
+        [options]="installmentOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'paymentMethod.fees.allInstallments' | translate"
+        [showClear]="true"
+        [fluid]="true"
+        appendTo="body"
+      />
+    </div>
+
+    @if (showPeriod()) {
+      <div class="fee__field">
+        <label [for]="uid + '-period'">{{ 'paymentMethod.fees.periodLabel' | translate }}</label>
+        <p-select
+          [inputId]="uid + '-period'"
+          [ngModel]="current.period"
+          (ngModelChange)="changed.emit({ period: $event ?? null })"
+          [options]="periodOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'paymentMethod.fees.noPeriod' | translate"
+          [showClear]="current.type !== 'lateInterest'"
+          [fluid]="true"
+          appendTo="body"
+        />
+      </div>
+    }
+
+    @if (current.type === 'other' || current.description) {
+      <div class="fee__field fee__field--wide">
+        <label [for]="uid + '-description'">{{ 'paymentMethod.fees.description' | translate }}</label>
+        <input
+          pInputText
+          type="text"
+          maxlength="100"
+          autocomplete="off"
+          [id]="uid + '-description'"
+          [ngModel]="current.description"
+          (ngModelChange)="changed.emit({ description: $event })"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="fee__footer">
+    <span class="fee__issue" role="status">
+      @if (issue(); as key) {
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        {{ 'paymentMethod.fees.issue.' + key | translate }}
+      }
+    </span>
+    <p-button
+      icon="pi pi-copy"
+      size="small"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      [ariaLabel]="'paymentMethod.fees.duplicate' | translate"
+      [pTooltip]="'paymentMethod.fees.duplicate' | translate"
+      tooltipPosition="top"
+      (onClick)="duplicated.emit()"
+    />
+    <p-button
+      icon="pi pi-trash"
+      size="small"
+      severity="danger"
+      [text]="true"
+      [rounded]="true"
+      [ariaLabel]="'paymentMethod.fees.remove' | translate"
+      [pTooltip]="'paymentMethod.fees.remove' | translate"
+      tooltipPosition="top"
+      (onClick)="removed.emit()"
+    />
+  </div>
+</div>

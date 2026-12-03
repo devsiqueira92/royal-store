@@ -70,7 +70,8 @@ export const paymentMethodFeature = createFeature({
       }),
     ),
     on(
-      PaymentMethodActions.updatePaymentDiscount,
+      PaymentMethodActions.createPaymentMethod,
+      PaymentMethodActions.updatePaymentMethod,
       PaymentMethodActions.activatePaymentMethod,
       PaymentMethodActions.deactivatePaymentMethod,
       (state): PaymentMethodState => ({
@@ -80,7 +81,8 @@ export const paymentMethodFeature = createFeature({
       }),
     ),
     on(
-      PaymentMethodActions.updatePaymentDiscountFailure,
+      PaymentMethodActions.createPaymentMethodFailure,
+      PaymentMethodActions.updatePaymentMethodFailure,
       PaymentMethodActions.activatePaymentMethodFailure,
       PaymentMethodActions.deactivatePaymentMethodFailure,
       (state, { error }): PaymentMethodState => ({
@@ -90,7 +92,15 @@ export const paymentMethodFeature = createFeature({
       }),
     ),
     on(
-      PaymentMethodActions.updatePaymentDiscountSuccess,
+      PaymentMethodActions.createPaymentMethodSuccess,
+      (state, { paymentMethod }): PaymentMethodState => ({
+        ...state,
+        paymentMethods: [...state.paymentMethods, paymentMethod],
+        isLoading: false,
+      }),
+    ),
+    on(
+      PaymentMethodActions.updatePaymentMethodSuccess,
       PaymentMethodActions.activatePaymentMethodSuccess,
       PaymentMethodActions.deactivatePaymentMethodSuccess,
       (state, { paymentMethod }) => replace(state, paymentMethod),

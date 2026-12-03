@@ -15,9 +15,10 @@ public enum FiscalPaymentType
     DebitCard = 4,          // "04"
     StoreCard = 5,          // "05"
     GiftCard = 12,          // "12"
+    BankSlip = 15,          // "15"
     PixDynamic = 17,        // "17"
     CashbackOrLoyalty = 19, // "19"
     PixStatic = 20,         // "20"
     StoreCredit = 21,       // "21"
-    Other = 99              // "99" — reserved; no seeded default uses it (research.md Decision 2)
+    Other = 99              // "99" — no seeded default uses it; for methods without a code of their own (e.g. Bitcoin)
 }

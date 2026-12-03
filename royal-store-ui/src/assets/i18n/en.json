@@ -135,7 +135,9 @@
     "invalidPhone": "Enter area code + number (10 or 11 digits).",
     "invalidZipCode": "The ZIP code must have 8 digits.",
     "invalidStateRegistration": "Use 8 to 14 digits, or ISENTO.",
-    "passwordRules": "Use at least 8 characters, with a letter and a number."
+    "passwordRules": "Use at least 8 characters, with a letter and a number.",
+    "nameTaken": "Another payment method already has this name.",
+    "paymentTypeInUse": "This method already has sales: its type cannot change."
   },
   "product": {
     "title": "Products",
@@ -984,28 +986,91 @@
   },
   "paymentMethod": {
     "title": "Payment Methods",
-    "subtitle": "Discounts and availability for each way to pay.",
+    "subtitle": "Set up how your store gets paid: installments, brands, fees and discounts.",
+    "new": "New payment method",
     "empty": "No payment methods found.",
-    "viewDetails": "View details",
+    "edit": "Edit {{name}}",
     "toggleActive": "Activate or deactivate payment method",
+    "brandOther": "Other",
     "columns": {
       "method": "Method",
-      "fiscalCode": "Fiscal code",
+      "type": "Type",
+      "installments": "Installments",
+      "fees": "Fees",
       "discount": "Discount",
       "status": "Status"
     },
     "form": {
-      "title": "Payment method",
-      "subtitle": "Edit discount and availability",
+      "createTitle": "New payment method",
+      "editTitle": "Edit payment method",
       "section": {
-        "details": "Details"
+        "details": "Details",
+        "fees": "Fees, fines and interest",
+        "rates": "Acquirer rates by brand",
+        "otherFees": "Other fees, fines and interest"
       },
-      "method": "Method",
-      "fiscalCode": "Fiscal code",
-      "status": "Status",
+      "name": "Name",
+      "type": "Payment type",
+      "maxInstallments": "Maximum installments",
       "discount": "Discount",
+      "status": "Active",
       "cancel": "Cancel",
-      "submit": "Save discount"
+      "submit": "Save changes",
+      "createSubmit": "Create"
+    },
+    "fees": {
+      "hint": "Add one fee per scenario, such as issuance in 3x. Without an installment count, it applies to all of them. An amount in R$ covers the whole payment, not each installment.",
+      "empty": "No fees yet.",
+      "add": "Add fee",
+      "duplicate": "Duplicate for the next installment",
+      "remove": "Remove fee",
+      "fix": "Fix the highlighted fees.",
+      "typeLabel": "Fee",
+      "value": "Value",
+      "brand": "Brand",
+      "allBrands": "All",
+      "installments": "Installments",
+      "allInstallments": "All",
+      "periodLabel": "Charged",
+      "noPeriod": "Once",
+      "description": "Description",
+      "type": {
+        "acquirer": "Card acquirer",
+        "bank": "Bank",
+        "transaction": "Per transaction",
+        "anticipation": "Receivables anticipation",
+        "issuance": "Issuance",
+        "lateFine": "Late fine",
+        "lateInterest": "Late interest",
+        "other": "Other"
+      },
+      "period": {
+        "daily": "Per day",
+        "monthly": "Per month"
+      },
+      "issue": {
+        "valueRequired": "Enter the value.",
+        "percentageTooHigh": "Percentages go up to 100%.",
+        "installmentsTooHigh": "Above this method's maximum installments.",
+        "brandNotAccepted": "This brand is not accepted.",
+        "duplicated": "Repeated fee for the same brand and installments."
+      },
+      "cardHint": "Per-transaction charge, anticipation, fine and interest. Without a brand or installment count, a fee applies to all of them. An amount in R$ covers the whole payment, not each installment."
+    },
+    "rates": {
+      "hint": "Put the brands with the same rates in one group. Enter moves to the next installment count. To fill everything at once, copy the acquirer's table and paste it into any field.",
+      "allBrands": "All brands",
+      "otherBrands": "Other brands",
+      "brands": "Brands of the group",
+      "inFull": "In full",
+      "add": "Add brand group",
+      "duplicate": "Duplicate the rates of {{name}}",
+      "duplicateHint": "New group with these rates",
+      "remove": "Remove group {{name}}",
+      "issue": {
+        "brandsRequired": "Choose the brands: only one group can have none.",
+        "percentageTooHigh": "Percentages go up to 100%."
+      }
     }
   },
   "paymentMethodType": {
@@ -1018,6 +1083,8 @@
     "CashbackOrLoyalty": "Cashback / loyalty credit",
     "PixStatic": "Pix (static)",
     "StoreCredit": "Store credit",
+    "BankSlip": "Bank slip",
+    "Other": "Other",
     "Unknown": "Unknown payment method"
   },
   "onboarding": {
@@ -1102,6 +1169,8 @@
     "CashbackOrLoyalty": "Uses the cashback balance the customer earned on earlier purchases. Only available when a customer is identified on the sale.",
     "PixStatic": "Pix to the store's key or fixed QR code. The customer types the amount in the bank app, so check the receipt before completing the sale.",
     "StoreCredit": "A balance the customer already holds at the store, such as credit from an exchange or return. The sale is paid by deducting that balance.",
+    "BankSlip": "A slip issued by the bank, due now or later. The money only arrives after the customer pays it and the bank clears it.",
+    "Other": "Any method without a fiscal code of its own, such as cryptocurrency.",
     "Unknown": "Unrecognized payment method."
   },
   "cashShift": {

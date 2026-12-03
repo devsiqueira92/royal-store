@@ -135,7 +135,9 @@
     "invalidPhone": "Informe DDD + número (10 ou 11 dígitos).",
     "invalidZipCode": "O CEP precisa ter 8 dígitos.",
     "invalidStateRegistration": "Use de 8 a 14 dígitos, ou ISENTO.",
-    "passwordRules": "Use ao menos 8 caracteres, com letra e número."
+    "passwordRules": "Use ao menos 8 caracteres, com letra e número.",
+    "nameTaken": "Já existe uma forma de pagamento com este nome.",
+    "paymentTypeInUse": "Esta forma já tem vendas: o tipo não pode mudar."
   },
   "product": {
     "title": "Produtos",
@@ -984,28 +986,91 @@
   },
   "paymentMethod": {
     "title": "Formas de pagamento",
-    "subtitle": "Descontos e disponibilidade de cada forma de pagamento.",
+    "subtitle": "Cadastre como sua loja recebe: parcelas, bandeiras, taxas e descontos.",
+    "new": "Nova forma de pagamento",
     "empty": "Nenhuma forma de pagamento encontrada.",
-    "viewDetails": "Ver detalhes",
+    "edit": "Editar {{name}}",
     "toggleActive": "Ativar ou desativar forma de pagamento",
+    "brandOther": "Outra",
     "columns": {
       "method": "Forma",
-      "fiscalCode": "Código fiscal",
+      "type": "Tipo",
+      "installments": "Parcelas",
+      "fees": "Taxas",
       "discount": "Desconto",
       "status": "Status"
     },
     "form": {
-      "title": "Forma de pagamento",
-      "subtitle": "Editar desconto e disponibilidade",
+      "createTitle": "Nova forma de pagamento",
+      "editTitle": "Editar forma de pagamento",
       "section": {
-        "details": "Detalhes"
+        "details": "Detalhes",
+        "fees": "Taxas, multas e juros",
+        "rates": "Taxas da operadora por bandeira",
+        "otherFees": "Outras taxas, multas e juros"
       },
-      "method": "Forma",
-      "fiscalCode": "Código fiscal",
-      "status": "Status",
+      "name": "Nome",
+      "type": "Tipo de pagamento",
+      "maxInstallments": "Máximo de parcelas",
       "discount": "Desconto",
+      "status": "Ativa",
       "cancel": "Cancelar",
-      "submit": "Salvar desconto"
+      "submit": "Salvar alterações",
+      "createSubmit": "Criar"
+    },
+    "fees": {
+      "hint": "Cadastre uma taxa para cada cenário, como a emissão em 3x. Sem parcela, ela vale para todas. Valor em R$ vale para o pagamento inteiro, não por parcela.",
+      "empty": "Nenhuma taxa cadastrada.",
+      "add": "Adicionar taxa",
+      "duplicate": "Duplicar para a próxima parcela",
+      "remove": "Remover taxa",
+      "fix": "Corrija as taxas destacadas.",
+      "typeLabel": "Taxa",
+      "value": "Valor",
+      "brand": "Bandeira",
+      "allBrands": "Todas",
+      "installments": "Parcelas",
+      "allInstallments": "Todas",
+      "periodLabel": "Cobrança",
+      "noPeriod": "Única",
+      "description": "Descrição",
+      "type": {
+        "acquirer": "Operadora do cartão",
+        "bank": "Banco",
+        "transaction": "Tarifa por transação",
+        "anticipation": "Antecipação de recebíveis",
+        "issuance": "Emissão",
+        "lateFine": "Multa por atraso",
+        "lateInterest": "Juros de mora",
+        "other": "Outra"
+      },
+      "period": {
+        "daily": "Ao dia",
+        "monthly": "Ao mês"
+      },
+      "issue": {
+        "valueRequired": "Informe o valor.",
+        "percentageTooHigh": "O percentual vai até 100%.",
+        "installmentsTooHigh": "Acima do máximo de parcelas desta forma.",
+        "brandNotAccepted": "Bandeira fora das aceitas.",
+        "duplicated": "Taxa repetida para a mesma bandeira e parcela."
+      },
+      "cardHint": "Tarifa por transação, antecipação, multa e juros. Sem bandeira ou parcela, a taxa vale para todas. Valor em R$ vale para o pagamento inteiro, não por parcela."
+    },
+    "rates": {
+      "hint": "Junte num grupo as bandeiras com as mesmas taxas. Enter avança para a próxima parcela. Para preencher tudo de uma vez, copie a tabela da operadora e cole em qualquer campo.",
+      "allBrands": "Todas as bandeiras",
+      "otherBrands": "Demais bandeiras",
+      "brands": "Bandeiras do grupo",
+      "inFull": "À vista",
+      "add": "Adicionar grupo de bandeiras",
+      "duplicate": "Duplicar taxas de {{name}}",
+      "duplicateHint": "Novo grupo com estas taxas",
+      "remove": "Remover grupo {{name}}",
+      "issue": {
+        "brandsRequired": "Escolha as bandeiras: só um grupo pode ficar sem nenhuma.",
+        "percentageTooHigh": "O percentual vai até 100%."
+      }
     }
   },
   "paymentMethodType": {
@@ -1018,6 +1083,8 @@
     "CashbackOrLoyalty": "Cashback / crédito de fidelidade",
     "PixStatic": "Pix (estático)",
     "StoreCredit": "Crédito na loja",
+    "BankSlip": "Boleto bancário",
+    "Other": "Outros",
     "Unknown": "Forma de pagamento desconhecida"
   },
   "onboarding": {
@@ -1102,6 +1169,8 @@
     "CashbackOrLoyalty": "Usa o saldo de cashback que o cliente acumulou em compras anteriores. Só pode ser usado quando há cliente identificado na venda.",
     "PixStatic": "Pix pela chave ou QR Code fixo da loja. O cliente digita o valor no app do banco, então confira o comprovante antes de concluir a venda.",
     "StoreCredit": "Saldo que o cliente já tem na loja, como o crédito de uma troca ou devolução. A venda é paga abatendo esse saldo.",
+    "BankSlip": "Boleto emitido pelo banco, à vista ou a prazo. O dinheiro só entra depois que o cliente paga e o banco compensa.",
+    "Other": "Qualquer forma sem código fiscal próprio, como criptomoedas.",
     "Unknown": "Forma de pagamento não reconhecida."
   },
   "cashShift": {

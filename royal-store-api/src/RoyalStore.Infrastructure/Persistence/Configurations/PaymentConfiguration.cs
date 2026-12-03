@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RoyalStore.Application.Payments;
 using RoyalStore.Domain.Payments;
 
 namespace RoyalStore.Infrastructure.Persistence.Configurations;
@@ -14,6 +15,9 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(e => e.TenantId).IsRequired();
 
+        builder.Property(e => e.Name).HasMaxLength(Payment.NameMaxLength).IsRequired();
+        builder.Property(e => e.NormalizedName).HasMaxLength(Payment.NameMaxLength).IsRequired();
+
         // Stored as the enum's number (equal to the fiscal code); clients translate it.
         builder.Property(e => e.PaymentMethod)
             .HasConversion<int>()
@@ -24,6 +28,18 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .IsFixedLength()
             .IsRequired();
 
+        builder.Property(e => e.MaxInstallments).IsRequired();
+
+        // integer[] of CardBrand values.
+        builder.PrimitiveCollection(e => e.AcceptedBrands)
+            .ElementType(e => e.HasConversion<int>())
+            .IsRequired();
+
+        builder.HasMany(e => e.Fees)
+            .WithOne()
+            .HasForeignKey(f => f.PaymentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.Property(e => e.Discount).IsRequired();
 
         builder.Property(e => e.Active).IsRequired();
@@ -33,7 +49,10 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(e => e.UpdatedAt).IsRequired();
         builder.Property(e => e.UpdatedBy).HasMaxLength(450).IsRequired();
 
-        // Two payment methods within the same tenant can never share a fiscal code (FR-011).
-        builder.HasIndex(e => new { e.TenantId, e.PaymentType }).IsUnique();
+        // Names unique per store ignoring case and surrounding spaces. Fiscal codes may repeat
+        // ("Boleto à vista" and "Boleto 15 dias" are both "15").
+        builder.HasIndex(e => new { e.TenantId, e.NormalizedName })
+            .IsUnique()
+            .HasDatabaseName(PaymentErrors.NameIndex);
     }
 }

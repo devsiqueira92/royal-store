@@ -33,21 +33,46 @@ export const loadPaymentMethods = createEffect(
   },
 );
 
-export const updatePaymentDiscount = createEffect(
+export const createPaymentMethod = createEffect(
   (actions$ = inject(Actions), service = inject(PaymentMethodService)) => {
     return actions$.pipe(
-      ofType(PaymentMethodActions.updatePaymentDiscount),
-      switchMap(({ id, request }) =>
-        service.updateDiscount(id, request).pipe(
+      ofType(PaymentMethodActions.createPaymentMethod),
+      switchMap(({ request }) =>
+        service.create(request).pipe(
           map(paymentMethod =>
-            PaymentMethodActions.updatePaymentDiscountSuccess({
-              paymentMethod,
-            }),
+            PaymentMethodActions.createPaymentMethodSuccess({ paymentMethod }),
           ),
-          catchError(error =>
+          catchError((error: HttpErrorResponse) =>
             of(
-              PaymentMethodActions.updatePaymentDiscountFailure({
+              PaymentMethodActions.createPaymentMethodFailure({
                 error: toError(error),
+                code: error.error?.code ?? null,
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+export const updatePaymentMethod = createEffect(
+  (actions$ = inject(Actions), service = inject(PaymentMethodService)) => {
+    return actions$.pipe(
+      ofType(PaymentMethodActions.updatePaymentMethod),
+      switchMap(({ id, request }) =>
+        service.update(id, request).pipe(
+          map(paymentMethod =>
+            PaymentMethodActions.updatePaymentMethodSuccess({ paymentMethod }),
+          ),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              PaymentMethodActions.updatePaymentMethodFailure({
+                error: toError(error),
+                code: error.error?.code ?? null,
               }),
             ),
           ),

@@ -8,6 +8,7 @@
         {{ 'paymentMethod.subtitle' | translate }}
       </p>
     </div>
+    <p-button [label]="'paymentMethod.new' | translate" icon="pi pi-plus" (onClick)="create()" />
   </header>
 
   <div class="payment-methods-page__panel">
@@ -15,7 +16,9 @@
       <ng-template #header>
         <tr>
           <th>{{ 'paymentMethod.columns.method' | translate }}</th>
-          <th>{{ 'paymentMethod.columns.fiscalCode' | translate }}</th>
+          <th>{{ 'paymentMethod.columns.type' | translate }}</th>
+          <th>{{ 'paymentMethod.columns.installments' | translate }}</th>
+          <th>{{ 'paymentMethod.columns.fees' | translate }}</th>
           <th>{{ 'paymentMethod.columns.discount' | translate }}</th>
           <th>{{ 'paymentMethod.columns.status' | translate }}</th>
           <th class="payment-methods-page__action-col"></th>
@@ -26,7 +29,7 @@
           <td>
             <span class="payment-method-cell">
               <span class="payment-method-cell__name">
-                {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+                {{ paymentMethod.name }}
               </span>
               <i
                 class="pi pi-info-circle payment-method-cell__info"
@@ -39,7 +42,12 @@
               ></i>
             </span>
           </td>
-          <td>{{ paymentMethod.paymentType }}</td>
+          <td>
+            {{ paymentMethod.paymentType }} ·
+            {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+          </td>
+          <td>{{ paymentMethod.maxInstallments }}x</td>
+          <td>{{ paymentMethod.fees.length || '—' }}</td>
           <td>{{ paymentMethod.discount }}%</td>
           <td>
             <app-switch
@@ -50,19 +58,19 @@
           </td>
           <td>
             <p-button
-              icon="pi pi-eye"
+              icon="pi pi-pencil"
               [rounded]="true"
               [text]="true"
               severity="secondary"
-              [attr.aria-label]="'paymentMethod.viewDetails' | translate"
-              (onClick)="openDetails(paymentMethod)"
+              [ariaLabel]="'paymentMethod.edit' | translate: { name: paymentMethod.name }"
+              (onClick)="edit(paymentMethod)"
             />
           </td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="5">{{ 'paymentMethod.empty' | translate }}</td>
+          <td colspan="7">{{ 'paymentMethod.empty' | translate }}</td>
         </tr>
       </ng-template>
     </p-table>

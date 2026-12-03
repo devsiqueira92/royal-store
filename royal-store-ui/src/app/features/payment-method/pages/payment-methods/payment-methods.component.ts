@@ -48,13 +48,14 @@ export class PaymentMethodsComponent implements OnInit {
     this.paymentMethodFacade.loadPaymentMethods();
   }
 
-  protected openDetails(paymentMethod: PaymentMethod): void {
+  protected create(): void {
+    this.paymentMethodFacade.clearSelectedPaymentMethod();
+    this.detailsSidebarService.openDrawer(PaymentMethodFormComponent, { mode: 'create' });
+  }
+
+  protected edit(paymentMethod: PaymentMethod): void {
     this.paymentMethodFacade.selectPaymentMethod(paymentMethod.id);
-    this.detailsSidebarService.openDrawer(PaymentMethodFormComponent, {
-      title: 'paymentMethod.form.title',
-      subtitle: 'paymentMethod.form.subtitle',
-      mode: 'edit',
-    });
+    this.detailsSidebarService.openDrawer(PaymentMethodFormComponent, { mode: 'edit' });
   }
 
   protected onActiveChange(

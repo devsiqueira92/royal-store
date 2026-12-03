@@ -18,6 +18,8 @@ import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormErrorComponent } from '../form-error/form-error.component';
+import { NumberInputDirective } from '@app/shared/directives/number-input.directive';
+import { NumberInputFormat } from '@app/shared/utils/number-input.util';
 import { ControlViewSyncDirective } from '@app/shared/directives/control-view-sync.directive';
 import { uniqueId } from '@app/shared/utils/unique-id.util';
 
@@ -27,6 +29,7 @@ import { uniqueId } from '@app/shared/utils/unique-id.util';
   imports: [
     ReactiveFormsModule,
     ControlViewSyncDirective,
+    NumberInputDirective,
     MessageModule,
     FloatLabelModule,
     TranslatePipe,
@@ -44,8 +47,13 @@ export class InputNumberFieldComponent {
   controlName = input.required<string>();
   label = input<string>();
   id = input<string>();
-  /** `decimal`: free fractional number (e.g. mm), parsed like `percent`. */
+  /** An emptied `currency` is 0; an emptied `percent` or `decimal` is null. */
   mode = input<'currency' | 'percent' | 'decimal'>('currency');
+  /**
+   * Digits after the point. They fill from the right, without typing a separator: 3, 1, 5 → 3.15.
+   * Null types freely instead, for forms that react to every key.
+   */
+  decimals = input<number | null>(2);
   min = input<number>();
   step = input<number>();
   prefix = input<string>('R$');
@@ -60,29 +68,23 @@ export class InputNumberFieldComponent {
 
   private readonly uid = uniqueId('field');
   /** The label's `for` used to point at `id()`, which the input never had. */
-  protected readonly inputId = computed(() => this.id() ?? `${this.controlName()}-${this.uid}`);
+  protected readonly inputId = computed(
+    () => this.id() ?? `${this.controlName()}-${this.uid}`,
+  );
 
-  formatCurrency(event: Event): void {
-    const inputElement = event.target as HTMLInputElement;
-    if (!inputElement) return;
+  /** Percentages and measures take a minus unless `min` rules it out. */
+  protected readonly format = computed<NumberInputFormat>(() => {
+    const isCurrency = this.mode() === 'currency';
+    return {
+      decimals: this.decimals(),
+      allowNegative: !isCurrency && (this.min() ?? -1) < 0,
+      emptyIsZero: isCurrency,
+    };
+  });
 
-    if (this.mode() !== 'currency') {
-      const value = parseFloat(inputElement.value.replace(',', '.'));
-      this.parentForm().controls[this.controlName()].setValue(
-        Number.isNaN(value) ? null : value,
-        {
-          emitModelToViewChange: false,
-        },
-      );
-      return;
-    }
-
-    const numericString = inputElement.value.replace(/\D/g, '');
-    const cents = parseInt(numericString || '0', 10);
-    const floatValue = cents / 100;
-    this.parentForm().controls[this.controlName()].setValue(floatValue, {
-      emitModelToViewChange: false,
-    });
-    inputElement.value = floatValue.toFixed(2);
-  }
+  /** Phones' number pads have no minus key. */
+  protected readonly inputMode = computed(() => {
+    const { allowNegative, decimals } = this.format();
+    return allowNegative ? 'text' : decimals === null ? 'decimal' : 'numeric';
+  });
 }

@@ -17,8 +17,12 @@ const customer = (cashbackPercentage: number): Customer => ({
 
 const method = (paymentMethod: PaymentMethodType, paymentType: string): PaymentMethod => ({
   id: paymentType,
+  name: paymentType,
   paymentMethod,
   paymentType,
+  maxInstallments: 1,
+  acceptedBrands: [],
+  fees: [],
   discount: 0,
   active: true,
 });

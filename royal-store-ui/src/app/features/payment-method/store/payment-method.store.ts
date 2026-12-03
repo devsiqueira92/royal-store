@@ -1,13 +1,15 @@
 import {
   loadPaymentMethods,
-  updatePaymentDiscount,
+  createPaymentMethod,
+  updatePaymentMethod,
   activatePaymentMethod,
   deactivatePaymentMethod,
 } from './payment-method.effects';
 
 export const paymentMethodStore = {
   loadPaymentMethods,
-  updatePaymentDiscount,
+  createPaymentMethod,
+  updatePaymentMethod,
   activatePaymentMethod,
   deactivatePaymentMethod,
 };

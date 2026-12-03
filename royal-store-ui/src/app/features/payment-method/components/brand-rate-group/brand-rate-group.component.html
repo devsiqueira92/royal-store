@@ -1,0 +1,108 @@
+@let heading =
+  title() ??
+  ((single()
+    ? 'paymentMethod.rates.allBrands'
+    : 'paymentMethod.rates.otherBrands'
+  ) | translate);
+
+<section
+  class="group"
+  [class.group--invalid]="issue()"
+  [attr.aria-labelledby]="uid + '-title'"
+>
+  <header class="group__header">
+    <div class="group__heading">
+      <span class="group__logos">
+        @for (brand of logos(); track brand) {
+          <app-card-brand-icon [brand]="brand" [width]="38" />
+        }
+      </span>
+    </div>
+    <p-button
+      icon="pi pi-copy"
+      size="small"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      [ariaLabel]="
+        'paymentMethod.rates.duplicate' | translate: { name: heading }
+      "
+      [pTooltip]="'paymentMethod.rates.duplicateHint' | translate"
+      tooltipPosition="left"
+      (onClick)="duplicated.emit()"
+    />
+    @if (!single()) {
+      <p-button
+        icon="pi pi-trash"
+        size="small"
+        severity="danger"
+        [text]="true"
+        [rounded]="true"
+        [ariaLabel]="
+          'paymentMethod.rates.remove' | translate: { name: heading }
+        "
+        (onClick)="removed.emit()"
+      />
+    }
+  </header>
+
+  <div
+    class="group__brands"
+    role="group"
+    [attr.aria-label]="'paymentMethod.rates.brands' | translate"
+  >
+    @for (brand of brandOptions(); track brand.value) {
+      @let selected = group().brands.includes(brand.value);
+      <button
+        type="button"
+        class="brand"
+        [class.brand--selected]="selected"
+        [attr.aria-pressed]="selected"
+        (click)="brandToggled.emit(brand.value)"
+      >
+        <app-card-brand-icon [brand]="brand.value" />
+        {{ brand.label }}
+        <i
+          [class]="selected ? 'pi pi-check' : 'pi pi-plus'"
+          aria-hidden="true"
+        ></i>
+      </button>
+    }
+  </div>
+
+  <div class="group__rates" [class.group__rates--split]="counts().length > 3">
+    @for (count of counts(); track count) {
+      @let id = uid + '-' + count;
+      <div class="rate" [class.rate--invalid]="group().rates[count] > 100">
+        <label [for]="id">
+          {{
+            count === 1
+              ? ('paymentMethod.rates.inFull' | translate)
+              : count + 'x'
+          }}
+        </label>
+        <app-input-number-field
+          class="rate__field"
+          [id]="id"
+          [parentForm]="form"
+          [controlName]="'' + count"
+          mode="percent"
+          prefix=""
+          suffix="%"
+          [min]="0"
+          (blurred)="commit(count)"
+          (focusin)="selectAll($event)"
+          (keydown.enter)="next(count, $event)"
+          (paste)="paste(count, $event)"
+        />
+      </div>
+    }
+  </div>
+
+  <p class="group__issue" role="status" [id]="uid + '-issue'">
+    @if (issue(); as key) {
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ 'paymentMethod.rates.issue.' + key | translate }}
+    }
+  </p>
+</section>

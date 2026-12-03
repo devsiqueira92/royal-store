@@ -7,11 +7,12 @@
       <input
         class="w-100"
         pInputText
+        [appNumberInput]="format()"
         [id]="inputId()"
         [attr.aria-label]="ariaLabel() || null"
         [attr.aria-required]="parentForm().controls[controlName()].hasValidator(Validators.required) || null"
         type="text"
-        [attr.inputmode]="mode() === 'currency' ? 'numeric' : 'decimal'"
+        [attr.inputmode]="inputMode()"
         [attr.min]="min()"
         [attr.step]="step()"
         [formControlName]="controlName()"
@@ -21,7 +22,6 @@
         "
         autocomplete="off"
         (blur)="blurred.emit()"
-        (input)="formatCurrency($event)"
       />
 
       <label [for]="inputId()"

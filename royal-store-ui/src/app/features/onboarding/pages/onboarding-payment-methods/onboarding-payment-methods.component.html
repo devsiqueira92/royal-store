@@ -21,7 +21,7 @@
       @for (paymentMethod of paymentMethods(); track paymentMethod.id) {
         <li class="option-row" [class.option-row--active]="paymentMethod.active">
           <span class="option-row__name">
-            {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
+            {{ paymentMethod.name }}
             <i
               class="pi pi-info-circle option-row__info"
               tabindex="0"
@@ -34,7 +34,7 @@
           </span>
           <app-switch
             [checked]="paymentMethod.active"
-            [ariaLabel]="paymentMethod.paymentMethod | paymentMethodType | translate"
+            [ariaLabel]="paymentMethod.name"
             (changed)="onActiveChange(paymentMethod, $event)"
           />
         </li>

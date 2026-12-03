@@ -7,43 +7,67 @@
   flex-direction: column;
 }
 
-.payment-method-form__field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.625rem;
-  border-bottom: 1px solid
-    light-dark(var(--p-surface-200), var(--p-surface-700));
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.payment-method-form__field--discount {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.payment-method-form__label {
-  font-size: 0.8125rem;
-  color: light-dark(var(--p-surface-500), var(--p-surface-400));
-}
-
-.payment-method-form__value {
-  font-weight: 600;
-  font-size: 0.875rem;
+.payment-method-form__title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
   color: light-dark(var(--p-surface-900), var(--p-surface-0));
 }
 
+.payment-method-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  // Room for the type's error message, which is absolutely positioned.
+  margin-top: 2rem;
+}
+
+.payment-method-form__hint,
+.payment-method-form__empty {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.payment-method-form__hint {
+  margin: 0 0 0.75rem;
+}
+
+.payment-method-form__empty {
+  margin: 0;
+}
+
+.payment-method-form__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.payment-method-form__fees {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+// Stays in view while a long list of fees scrolls under it; the offset covers the drawer's padding.
 .payment-method-form__footer {
+  position: sticky;
+  bottom: -1.25rem;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.625rem;
-  padding-top: 1rem;
-  margin-top: 0.25rem;
+  padding-block: 1rem;
+  background: var(--p-drawer-background);
   border-top: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+}
+
+.payment-method-form__error {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: light-dark(var(--p-red-600), var(--p-red-400));
 }

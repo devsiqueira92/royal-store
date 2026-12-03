@@ -45,6 +45,7 @@ public sealed class TenantPurgePlanTests
     [InlineData("UserSessions", "AspNetUsers")]
     [InlineData("Profiles", "AspNetUsers")]
     [InlineData("ExpensePayments", "Expenses")]
+    [InlineData("PaymentFees", "Payments")]
     public void Dependents_are_deleted_before_their_principals(string dependent, string principal)
     {
         var dependentIndex = IndexOf(dependent);

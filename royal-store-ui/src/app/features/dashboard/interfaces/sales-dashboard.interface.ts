@@ -48,6 +48,7 @@ export type FiscalPaymentType =
   | 'debitCard'
   | 'storeCard'
   | 'giftCard'
+  | 'bankSlip'
   | 'pixDynamic'
   | 'cashbackOrLoyalty'
   | 'pixStatic'

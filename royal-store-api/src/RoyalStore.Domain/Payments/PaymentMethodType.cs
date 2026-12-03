@@ -1,11 +1,11 @@
 namespace RoyalStore.Domain.Payments;
 
 /// <summary>
-/// Which payment method a catalog <see cref="Payment"/> is. Replaces the English display name the
-/// catalog used to store: clients translate the enum (key <c>paymentMethodType.{Name}</c>) into
-/// the user's language, and every record that names a method (catalog, cash movements, receipts,
-/// dashboard) carries this value instead of text. Values match the fiscal code each method is
-/// seeded with (<see cref="FiscalPaymentType"/>), so the two never disagree.
+/// Which kind of payment method a catalog <see cref="Payment"/> is. Clients translate the enum (key
+/// <c>paymentMethodType.{Name}</c>), and every record that names a method (cash movements, receipts,
+/// dashboard) carries this value instead of text. Values are the fiscal codes
+/// (<see cref="FiscalPaymentType"/>), so the two never disagree. Several catalog entries may share
+/// one type ("Boleto à vista", "Boleto 15 dias"); <see cref="Payment.Name"/> tells them apart.
 /// </summary>
 public enum PaymentMethodType
 {
@@ -14,8 +14,10 @@ public enum PaymentMethodType
     DebitCard = 4,
     StoreCard = 5,
     GiftCard = 12,
+    BankSlip = 15,
     PixDynamic = 17,
     CashbackOrLoyalty = 19,
     PixStatic = 20,
     StoreCredit = 21,
+    Other = 99,
 }

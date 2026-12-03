@@ -52,6 +52,7 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<CashbackRedemption> CashbackRedemptions { get; set; } = null!;
     public DbSet<Clawback> Clawbacks { get; set; } = null!;
     public DbSet<Payment> Payments { get; set; } = null!;
+    public DbSet<PaymentFee> PaymentFees { get; set; } = null!;
 
     // Operating expenses (OPEX). Deliberately unrelated to Sales/Inventory: this module records
     // what it costs to keep the doors open, never merchandise for resale or fixed assets (FR-011).
@@ -209,6 +210,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<Payment>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<PaymentFee>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<CashMovement>()

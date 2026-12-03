@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.group {
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+
+  @media (max-width: 480px) {
+    padding-inline: 0.75rem;
+  }
+}
+
+.group--invalid {
+  border-color: light-dark(var(--p-red-400), var(--p-red-500));
+}
+
+.group__header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.group__heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  min-width: 0;
+}
+
+.group__logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.group__title {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+.group__brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 0.5rem 0.875rem;
+  margin-bottom: 0.875rem;
+  border-bottom: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  border: 1px solid light-dark(var(--p-surface-300), var(--p-surface-600));
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: light-dark(var(--p-surface-700), var(--p-surface-200));
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  i {
+    font-size: 0.6875rem;
+  }
+
+  &:hover {
+    border-color: var(--p-primary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+
+.brand--selected {
+  border-color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  font-weight: 600;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+// Reads (and tabs) down the first column, then the second.
+.group__rates--split {
+  columns: 2;
+  column-gap: 2rem;
+
+  @media (max-width: 480px) {
+    columns: 1;
+  }
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.1875rem;
+  break-inside: avoid;
+
+  label {
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: light-dark(var(--p-surface-700), var(--p-surface-200));
+  }
+}
+
+.rate__field {
+  display: block;
+  flex: 0 1 8rem;
+  min-width: 0;
+
+  // The shared field leaves room for its own error message; here the group shows it.
+  ::ng-deep .form-field {
+    margin-bottom: 0 !important;
+  }
+
+  ::ng-deep input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rate--invalid .rate__field ::ng-deep input {
+  border-color: light-dark(var(--p-red-400), var(--p-red-500));
+}
+
+.group__issue {
+  margin: 0;
+  font-size: 0.75rem;
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+
+  &:not(:empty) {
+    margin-top: 0.5rem;
+  }
+
+  i {
+    font-size: 0.75rem;
+  }
+}

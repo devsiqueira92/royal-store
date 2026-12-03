@@ -11,6 +11,7 @@ const ICONS: Partial<Record<FiscalPaymentType, string>> = {
   creditCard: 'pi pi-credit-card',
   debitCard: 'pi pi-credit-card',
   storeCard: 'pi pi-credit-card',
+  bankSlip: 'pi pi-barcode',
   pixDynamic: 'pi pi-qrcode',
   pixStatic: 'pi pi-qrcode',
   cashbackOrLoyalty: 'pi pi-star',

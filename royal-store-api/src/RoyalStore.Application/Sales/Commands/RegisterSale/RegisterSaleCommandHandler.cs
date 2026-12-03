@@ -392,7 +392,7 @@ public sealed class RegisterSaleCommandHandler
 
             if (!catalogPayment.Active)
                 return Error.Validation("sale.payment_method_invalid",
-                    $"Payment method '{catalogPayment.PaymentMethod}' is no longer active.");
+                    $"Payment method '{catalogPayment.Name}' is no longer active.");
 
             if (!Enum.IsDefined(typeof(FiscalPaymentType), line.FiscalType))
                 return Error.Validation("sale.fiscal_type_invalid",

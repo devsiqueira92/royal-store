@@ -6,15 +6,38 @@ namespace RoyalStore.Domain.Payments;
 /// <summary>
 /// One way a tenant can receive payment (e.g., Cash, Pix, Credit Card). Tenant-scoped and never
 /// deleted — only activated/deactivated — so a sale that references one always resolves to a valid
-/// record, even years later (FR-004, FR-009). The method (<see cref="PaymentMethodType"/>, translated
-/// by clients) and fiscal code are fixed at seed time;
-/// only <see cref="Discount"/> and <see cref="Active"/> are ever editable (data-model.md §Payment).
+/// record, even years later (FR-004, FR-009). Every tenant starts with the defaults and may edit them
+/// or add its own; the name is unique per store.
 /// </summary>
 public sealed class Payment : Entity, IAuditableEntity
 {
+    public const int NameMaxLength = 100;
+    public const int MaxInstallmentsLimit = 24;
+
+    /// <summary>Most installments the seeded credit card accepts; every other default is 1x.</summary>
+    private const int DefaultCreditInstallments = 12;
+
+    private readonly List<PaymentFee> _fees = [];
+
     public Guid TenantId { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+
+    /// <summary><see cref="Name"/> as names are compared: ignoring case and surrounding spaces.</summary>
+    public string NormalizedName { get; private set; } = string.Empty;
+
     public PaymentMethodType PaymentMethod { get; private set; }
+
+    /// <summary>Fiscal code of <see cref="PaymentMethod"/> ("03").</summary>
     public string PaymentType { get; private set; } = string.Empty;
+
+    /// <summary>Most installments this method accepts (1 = paid in full only).</summary>
+    public int MaxInstallments { get; private set; } = 1;
+
+    /// <summary>Card brands accepted; empty means any. Only card methods have them.</summary>
+    public List<CardBrand> AcceptedBrands { get; private set; } = [];
+
+    public IReadOnlyCollection<PaymentFee> Fees => _fees.AsReadOnly();
+
     public int Discount { get; private set; }
     public bool Active { get; private set; }
 
@@ -25,37 +48,134 @@ public sealed class Payment : Entity, IAuditableEntity
 
     private Payment() : base(Guid.NewGuid()) { }
 
-    private Payment(Guid id, Guid tenantId, PaymentMethodType paymentMethod, string paymentType, int discount, bool active)
-        : base(id)
+    private Payment(Guid tenantId) : base(Guid.NewGuid())
     {
         TenantId = tenantId;
-        PaymentMethod = paymentMethod;
-        PaymentType = paymentType;
-        Discount = discount;
-        Active = active;
+        Active = true;
     }
 
-    public static Result<Payment> Create(Guid tenantId, PaymentMethodType paymentMethod, string paymentType, int discount = 0)
+    public static Result<Payment> Create(
+        Guid tenantId,
+        string name,
+        PaymentMethodType paymentMethod,
+        int maxInstallments,
+        IReadOnlyCollection<CardBrand>? acceptedBrands = null,
+        IReadOnlyCollection<PaymentFeeSpec>? fees = null,
+        int discount = 0)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("payment.tenant_required", "Tenant identifier is required.");
 
+        var payment = new Payment(tenantId);
+        var update = payment.Update(name, paymentMethod, maxInstallments, acceptedBrands, fees, discount);
+        return update.IsSuccess ? payment : update.Error;
+    }
+
+    /// <summary>The form names are compared in.</summary>
+    public static string Normalize(string name) => name.Trim().ToUpperInvariant();
+
+    /// <summary>
+    /// Replaces everything the user edits. Brands and fees are the complete sets: what is not sent is
+    /// removed. Nothing changes when any value is refused. Name uniqueness, and whether past sales
+    /// forbid a new type, are checked by the caller.
+    /// </summary>
+    public Result Update(
+        string name,
+        PaymentMethodType paymentMethod,
+        int maxInstallments,
+        IReadOnlyCollection<CardBrand>? acceptedBrands,
+        IReadOnlyCollection<PaymentFeeSpec>? fees,
+        int discount)
+    {
+        name = name?.Trim() ?? string.Empty;
+        if (name.Length == 0)
+            return Result.Failure(Error.Validation("payment.name_required", "Payment method name is required."));
+
+        if (name.Length > NameMaxLength)
+            return Result.Failure(Error.Validation("payment.name_too_long",
+                $"Payment method name must not exceed {NameMaxLength} characters."));
+
         if (!Enum.IsDefined(paymentMethod))
-            return Error.Validation("payment.method_invalid", "Payment method is invalid.");
+            return Result.Failure(Error.Validation("payment.method_invalid", "Payment method is invalid."));
 
-        if (string.IsNullOrWhiteSpace(paymentType))
-            return Error.Validation("payment.type_required", "Fiscal payment type code is required.");
-
-        paymentType = paymentType.Trim();
-        if (paymentType.Length != 2)
-            return Error.Validation("payment.type_invalid_length", "Fiscal payment type code must be exactly 2 characters.");
+        if (maxInstallments is < 1 or > MaxInstallmentsLimit)
+            return Result.Failure(Error.Validation("payment.max_installments_out_of_range",
+                $"Max installments must be between 1 and {MaxInstallmentsLimit}."));
 
         var discountCheck = ValidateDiscount(discount);
         if (discountCheck.IsFailure)
-            return discountCheck.Error;
+            return discountCheck;
 
-        return new Payment(Guid.NewGuid(), tenantId, paymentMethod, paymentType, discount, active: true);
+        List<CardBrand> brands = [.. (acceptedBrands ?? []).Distinct().Order()];
+        if (brands.Any(brand => !Enum.IsDefined(brand)))
+            return Result.Failure(Error.Validation("payment.brand_invalid", "Card brand is invalid."));
+
+        if (brands.Count > 0 && !IsCard(paymentMethod))
+            return Result.Failure(Error.Validation("payment.brands_only_for_cards",
+                "Only card payment methods have accepted brands."));
+
+        var newFees = BuildFees(paymentMethod, maxInstallments, brands, fees ?? []);
+        if (newFees.IsFailure)
+            return Result.Failure(newFees.Error);
+
+        Name = name;
+        NormalizedName = Normalize(name);
+        PaymentMethod = paymentMethod;
+        PaymentType = ((int)paymentMethod).ToString("D2");
+        MaxInstallments = maxInstallments;
+        AcceptedBrands = brands;
+        Discount = discount;
+        _fees.Clear();
+        _fees.AddRange(newFees.Value);
+
+        return Result.Success();
     }
+
+    private Result<List<PaymentFee>> BuildFees(
+        PaymentMethodType paymentMethod, int maxInstallments, List<CardBrand> brands,
+        IReadOnlyCollection<PaymentFeeSpec> specs)
+    {
+        var fees = new List<PaymentFee>(specs.Count);
+
+        foreach (var spec in specs)
+        {
+            var fee = PaymentFee.Create(TenantId, Id, spec);
+            if (fee.IsFailure)
+                return fee.Error;
+
+            if (spec.Installments is { } count && (count < 1 || count > maxInstallments))
+                return Error.Validation("payment.fee_installments_out_of_range",
+                    $"Fee installments must be between 1 and the method's maximum ({maxInstallments}).");
+
+            if (spec.Brand is { } brand)
+            {
+                if (!IsCard(paymentMethod))
+                    return Error.Validation("payment.brands_only_for_cards",
+                        "Only card payment methods have fees per brand.");
+
+                if (brands.Count > 0 && !brands.Contains(brand))
+                    return Error.Validation("payment.fee_brand_not_accepted",
+                        $"There is a fee for {brand}, which this payment method does not accept.");
+            }
+
+            fees.Add(fee.Value);
+        }
+
+        // A percentage and a fixed amount of the same type may coexist (2.5% + R$ 0.40). "Other" fees
+        // are told apart by their description.
+        var repeated = fees
+            .GroupBy(f => (f.Type, f.ValueType, f.Brand, f.Installments,
+                Label: f.Type == PaymentFeeType.Other ? f.Description?.ToUpperInvariant() : null))
+            .Any(g => g.Count() > 1);
+        if (repeated)
+            return Error.Validation("payment.fee_duplicated",
+                "The same fee is informed twice for the same brand and number of installments.");
+
+        return fees;
+    }
+
+    private static bool IsCard(PaymentMethodType type) =>
+        type is PaymentMethodType.CreditCard or PaymentMethodType.DebitCard or PaymentMethodType.StoreCard;
 
     /// <summary>Idempotent — activating an already-active method is a no-op success (data-model.md).</summary>
     public Result Activate()
@@ -96,23 +216,19 @@ public sealed class Payment : Entity, IAuditableEntity
     }
 
     /// <summary>
-    /// The default catalog every tenant starts with (FR-003). Only the fiscal-code-backed methods
-    /// are seeded — "split" and "bank slip" have no corresponding code and are deliberately omitted
-    /// (spec.md Clarifications; research.md Decision 2). Called both when a new tenant registers and,
-    /// once, to backfill every tenant that already existed when this feature shipped.
+    /// The default catalog every tenant starts with (FR-003), named in Portuguese; the store may rename
+    /// them. Bank slip and "other" are not seeded: stores that use them add their own.
     /// </summary>
     public static IReadOnlyList<Payment> SeedDefaults(Guid tenantId) =>
     [
-        Create(tenantId, PaymentMethodType.Cash, Code(FiscalPaymentType.Cash)).Value,
-        Create(tenantId, PaymentMethodType.CreditCard, Code(FiscalPaymentType.CreditCard)).Value,
-        Create(tenantId, PaymentMethodType.DebitCard, Code(FiscalPaymentType.DebitCard)).Value,
-        Create(tenantId, PaymentMethodType.StoreCard, Code(FiscalPaymentType.StoreCard)).Value,
-        Create(tenantId, PaymentMethodType.GiftCard, Code(FiscalPaymentType.GiftCard)).Value,
-        Create(tenantId, PaymentMethodType.PixDynamic, Code(FiscalPaymentType.PixDynamic)).Value,
-        Create(tenantId, PaymentMethodType.CashbackOrLoyalty, Code(FiscalPaymentType.CashbackOrLoyalty)).Value,
-        Create(tenantId, PaymentMethodType.PixStatic, Code(FiscalPaymentType.PixStatic)).Value,
-        Create(tenantId, PaymentMethodType.StoreCredit, Code(FiscalPaymentType.StoreCredit)).Value,
+        Create(tenantId, "Dinheiro", PaymentMethodType.Cash, 1).Value,
+        Create(tenantId, "Cartão de crédito", PaymentMethodType.CreditCard, DefaultCreditInstallments).Value,
+        Create(tenantId, "Cartão de débito", PaymentMethodType.DebitCard, 1).Value,
+        Create(tenantId, "Cartão da loja", PaymentMethodType.StoreCard, 1).Value,
+        Create(tenantId, "Vale-presente", PaymentMethodType.GiftCard, 1).Value,
+        Create(tenantId, "Pix (dinâmico)", PaymentMethodType.PixDynamic, 1).Value,
+        Create(tenantId, "Cashback / crédito de fidelidade", PaymentMethodType.CashbackOrLoyalty, 1).Value,
+        Create(tenantId, "Pix (estático)", PaymentMethodType.PixStatic, 1).Value,
+        Create(tenantId, "Crédito na loja", PaymentMethodType.StoreCredit, 1).Value,
     ];
-
-    private static string Code(FiscalPaymentType type) => ((int)type).ToString("D2");
 }

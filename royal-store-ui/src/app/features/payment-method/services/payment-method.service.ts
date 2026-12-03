@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { PaymentMethod } from '../interfaces/payment-method.interface';
-import { UpdatePaymentDiscountRequest } from '../interfaces/update-payment-discount-request.interface';
+import {
+  PaymentMethod,
+  SavePaymentMethodRequest,
+} from '../interfaces/payment-method.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -16,14 +18,15 @@ export class PaymentMethodService {
     return this.http.get<PaymentMethod[]>(this.apiUrl);
   }
 
-  updateDiscount(
+  create(request: SavePaymentMethodRequest): Observable<PaymentMethod> {
+    return this.http.post<PaymentMethod>(this.apiUrl, request);
+  }
+
+  update(
     id: string,
-    request: UpdatePaymentDiscountRequest,
+    request: SavePaymentMethodRequest,
   ): Observable<PaymentMethod> {
-    return this.http.patch<PaymentMethod>(
-      `${this.apiUrl}/${id}/discount`,
-      request,
-    );
+    return this.http.put<PaymentMethod>(`${this.apiUrl}/${id}`, request);
   }
 
   activate(id: string): Observable<PaymentMethod> {

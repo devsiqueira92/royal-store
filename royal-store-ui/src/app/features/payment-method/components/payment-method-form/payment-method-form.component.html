@@ -1,70 +1,141 @@
-<form class="payment-method-form" [formGroup]="formGroup">
-  <app-form-layout
-    title="paymentMethod.form.section.details"
-    [index]="1"
-    [collapsedPanel]="false"
-  >
-    <div class="payment-method-form__field">
-      <span class="payment-method-form__label">
-        {{ 'paymentMethod.form.method' | translate }}
-      </span>
-      <span class="payment-method-form__value">
-        {{ selectedPaymentMethod()?.paymentMethod | paymentMethodType | translate }}
-      </span>
+<form class="payment-method-form" [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+  <h2 class="payment-method-form__title">
+    {{ (editing ? 'paymentMethod.form.editTitle' : 'paymentMethod.form.createTitle') | translate }}
+  </h2>
+
+  <app-form-layout title="paymentMethod.form.section.details" [index]="1" [collapsedPanel]="false">
+    <app-input-field controlName="name" [parentForm]="formGroup" label="paymentMethod.form.name" />
+
+    <app-select-field
+      controlName="paymentType"
+      [parentForm]="formGroup"
+      label="paymentMethod.form.type"
+      [options]="typeOptions"
+    />
+
+    <div class="payment-method-form__row">
+      <p-floatlabel variant="on">
+        <p-inputnumber
+          inputId="paymentMaxInstallments"
+          formControlName="maxInstallments"
+          suffix="x"
+          [min]="1"
+          [max]="maxInstallmentsLimit"
+          [showButtons]="true"
+          [allowEmpty]="false"
+          [fluid]="true"
+        />
+        <label for="paymentMaxInstallments">
+          {{ 'paymentMethod.form.maxInstallments' | translate }}
+          <i class="pi pi-asterisk required-icon" aria-hidden="true"></i>
+        </label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <p-inputnumber
+          inputId="paymentDiscount"
+          formControlName="discount"
+          suffix="%"
+          [min]="0"
+          [max]="100"
+          [showButtons]="true"
+          [fluid]="true"
+        />
+        <label for="paymentDiscount">{{ 'paymentMethod.form.discount' | translate }}</label>
+      </p-floatlabel>
     </div>
 
-    <div class="payment-method-form__field">
-      <span class="payment-method-form__label">
-        {{ 'paymentMethod.form.fiscalCode' | translate }}
-      </span>
-      <span class="payment-method-form__value">
-        {{ selectedPaymentMethod()?.paymentType }}
-      </span>
-    </div>
-
-    <div class="payment-method-form__field">
-      <span class="payment-method-form__label">
-        {{ 'paymentMethod.form.status' | translate }}
-      </span>
-      <app-switch
-        [checked]="active()"
-        [ariaLabel]="'paymentMethod.toggleActive' | translate"
-        (changed)="onActiveChange($event)"
-      />
-    </div>
-
-    <div
-      class="payment-method-form__field payment-method-form__field--discount"
-    >
-      <label for="discount" class="payment-method-form__label">
-        {{ 'paymentMethod.form.discount' | translate }}
-      </label>
-      <p-inputnumber
-        inputId="discount"
-        formControlName="discount"
-        suffix="%"
-        [min]="0"
-        [max]="100"
-        [showButtons]="true"
-        [invalid]="
-          formGroup.controls.discount.touched &&
-          formGroup.controls.discount.invalid
-        "
-      />
-    </div>
+    @if (editing) {
+      <div class="payment-method-form__status">
+        <span>{{ 'paymentMethod.form.status' | translate }}</span>
+        <app-switch
+          [checked]="active()"
+          [ariaLabel]="'paymentMethod.toggleActive' | translate"
+          (changed)="onActiveChange($event)"
+        />
+      </div>
+    }
   </app-form-layout>
 
-  <div class="payment-method-form__footer">
-    <app-button
-      label="paymentMethod.form.cancel"
-      severity="secondary"
-      (onClick)="onClose()"
-    ></app-button>
+  @if (isCard()) {
+    <app-form-layout title="paymentMethod.form.section.rates" [index]="2" [collapsedPanel]="false">
+      <p class="payment-method-form__hint">{{ 'paymentMethod.rates.hint' | translate }}</p>
 
+      <div class="payment-method-form__fees">
+        @for (group of rateGroups(); track group.key; let index = $index) {
+          <app-brand-rate-group
+            [group]="group"
+            [issue]="groupIssues()[index]"
+            [brandOptions]="groupBrandOptions()[index]"
+            [maxInstallments]="maxInstallments()"
+            [isDebit]="isDebit()"
+            [single]="rateGroups().length === 1"
+            (brandToggled)="toggleBrand(group.key, $event)"
+            (ratesChanged)="changeRates(group.key, $event)"
+            (duplicated)="duplicateGroup(group.key)"
+            (removed)="removeGroup(group.key)"
+          />
+        }
+      </div>
+
+      <p-button
+        icon="pi pi-plus"
+        severity="secondary"
+        [outlined]="true"
+        [label]="'paymentMethod.rates.add' | translate"
+        (onClick)="addGroup()"
+      />
+    </app-form-layout>
+  }
+
+  <app-form-layout
+    [title]="isCard() ? 'paymentMethod.form.section.otherFees' : 'paymentMethod.form.section.fees'"
+    [index]="3"
+    [collapsedPanel]="false"
+  >
+    <p class="payment-method-form__hint">
+      {{ (isCard() ? 'paymentMethod.fees.cardHint' : 'paymentMethod.fees.hint') | translate }}
+    </p>
+
+    <div class="payment-method-form__fees">
+      @for (fee of feeRows(); track fee.key; let index = $index) {
+        <app-payment-fee-row
+          [fee]="fee"
+          [issue]="visibleIssues()[index]"
+          [showBrand]="isCard()"
+          [typeOptions]="feeTypeOptions"
+          [brandOptions]="feeBrandOptions()"
+          [periodOptions]="periodOptions"
+          [maxInstallments]="maxInstallments()"
+          (changed)="changeFee(fee.key, $event)"
+          (duplicated)="duplicateFee(fee.key)"
+          (removed)="removeFee(fee.key)"
+        />
+      } @empty {
+        <p class="payment-method-form__empty">{{ 'paymentMethod.fees.empty' | translate }}</p>
+      }
+    </div>
+
+    <p-button
+      icon="pi pi-plus"
+      severity="secondary"
+      [outlined]="true"
+      [label]="'paymentMethod.fees.add' | translate"
+      (onClick)="addFee()"
+    />
+  </app-form-layout>
+
+  <footer class="payment-method-form__footer">
+    <span class="payment-method-form__error" role="alert">
+      @if (hasFeeIssues()) {
+        {{ 'paymentMethod.fees.fix' | translate }}
+      }
+    </span>
+    <app-button label="paymentMethod.form.cancel" severity="secondary" (onClick)="onClose()" />
     <app-button
-      label="paymentMethod.form.submit"
-      [disabled]="formGroup.invalid"
-      (onClick)="onSubmit()"
-    ></app-button>
-  </div>
+      type="submit"
+      [label]="editing ? 'paymentMethod.form.submit' : 'paymentMethod.form.createSubmit'"
+      [loading]="isLoading()"
+    />
+  </footer>
 </form>

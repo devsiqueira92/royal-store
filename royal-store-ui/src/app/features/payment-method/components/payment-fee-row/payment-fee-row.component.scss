@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.fee {
+  padding: 0.75rem 0.75rem 0.25rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 0.625rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+}
+
+.fee--invalid {
+  border-color: light-dark(var(--p-red-400), var(--p-red-500));
+}
+
+.fee__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 0.75rem;
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fee__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.75rem;
+    color: light-dark(var(--p-surface-600), var(--p-surface-300));
+  }
+}
+
+.fee__field--wide {
+  grid-column: 1 / -1;
+}
+
+.fee__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fee__value {
+  display: flex;
+  gap: 0.5rem;
+
+  p-selectbutton {
+    flex-shrink: 0;
+  }
+
+  p-inputnumber {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.fee__footer {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.fee__issue {
+  flex: 1;
+  font-size: 0.75rem;
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+
+  i {
+    font-size: 0.75rem;
+  }
+}

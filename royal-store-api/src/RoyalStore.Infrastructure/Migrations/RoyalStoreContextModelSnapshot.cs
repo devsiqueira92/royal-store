@@ -2562,6 +2562,10 @@ namespace RoyalStore.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<int[]>("AcceptedBrands")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.Property<bool>("Active")
                         .HasColumnType("boolean");
 
@@ -2575,6 +2579,19 @@ namespace RoyalStore.Infrastructure.Migrations
 
                     b.Property<int>("Discount")
                         .HasColumnType("integer");
+
+                    b.Property<int>("MaxInstallments")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("integer");
@@ -2598,10 +2615,54 @@ namespace RoyalStore.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "PaymentType")
-                        .IsUnique();
+                    b.HasIndex("TenantId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Payments_TenantId_NormalizedName");
 
                     b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Payments.PaymentFee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Brand")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("Installments")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Period")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<int>("ValueType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("PaymentFees", (string)null);
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Permissions.UserPermissionGrant", b =>
@@ -3727,6 +3788,15 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Payments.PaymentFee", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Payments.Payment", null)
+                        .WithMany("Fees")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Permissions.UserPermissionGrant", b =>
                 {
                     b.HasOne("RoyalStore.Domain.Identity.UserEntity", null)
@@ -4103,6 +4173,11 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Payments.Payment", b =>
+                {
+                    b.Navigation("Fees");
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Sales.CashShift", b =>
