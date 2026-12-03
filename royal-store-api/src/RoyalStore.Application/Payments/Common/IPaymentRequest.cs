@@ -23,6 +23,10 @@ public interface IPaymentRequest
 
     /// <summary>Percent off. Null creates with 0, and an update keeps what is stored.</summary>
     int? Discount { get; }
+
+    /// <summary>Whether the customer pays the fees. Null creates with it off, and an update keeps what is
+    /// stored.</summary>
+    bool? PassFeesToCustomer { get; }
 }
 
 /// <summary>The request's codes and names turned into domain values.</summary>

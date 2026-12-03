@@ -149,9 +149,12 @@ public sealed class RegisterSaleCommandHandler
             return Error.Validation("sale.multiple_cashback_lines",
                 "A sale can carry at most one cashback settlement line.");
 
+        // Fees the customer pays are charged on top: everything below works on what each line settles.
         var tenderAmountSum = tenderLines.Sum(p => p.Line.Amount);
-        var paymentDiscount = tenderAmountSum > 0
-            ? tenderLines.Sum(p => Math.Round(baseAmount * (p.Line.Amount / tenderAmountSum) * (p.CatalogPayment.Discount / 100m), 2))
+        var settledSum = tenderLines.Sum(p => p.Settled);
+        var paymentSurcharge = tenderAmountSum - settledSum;
+        var paymentDiscount = settledSum > 0
+            ? tenderLines.Sum(p => Math.Round(baseAmount * (p.Settled / settledSum) * (p.CatalogPayment.Discount / 100m), 2))
             : 0m;
 
         // Tax is informational only (displayed alongside the total, never folded into it) — the
@@ -183,14 +186,15 @@ public sealed class RegisterSaleCommandHandler
 
         var cashbackRemaining = cashbackBalanceBeforeRedemption - cashbackApplied;
 
-        var totalAmount = amountDue - cashbackApplied;
+        var totalAmount = amountDue - cashbackApplied + paymentSurcharge;
 
         if (Math.Abs(tenderAmountSum - totalAmount) > Sale.ReconciliationTolerance)
             // Both figures go in the message: the terminal computes the same total client-side, so
             // a mismatch is almost always one side applying a rule the other doesn't.
             return Error.Validation("sale.payments_do_not_settle_total",
                 $"Payment amounts ({tenderAmountSum:0.00}) must equal the sale total ({totalAmount:0.00}: " +
-                $"base {baseAmount:0.00}, payment discount {paymentDiscount:0.00}, cashback {cashbackApplied:0.00}).");
+                $"base {baseAmount:0.00}, payment discount {paymentDiscount:0.00}, cashback {cashbackApplied:0.00}, " +
+                $"surcharge {paymentSurcharge:0.00}).");
 
         SaleCustomerSnapshot? customerSnapshot = customer is null
             ? null
@@ -199,7 +203,7 @@ public sealed class RegisterSaleCommandHandler
         var saleResult = Sale.Create(saleId, tenantId, openShift.Id, userId, customer?.Id,
             subtotal, saleDiscount, loyaltyDiscount, paymentDiscount, taxAmount, totalAmount,
             cashbackApplied, cashbackRemaining, fulfillmentMode, checkout.Fulfillment.BranchId,
-            addressResult.Value, customerSnapshot, soldAt, DateTime.UtcNow);
+            addressResult.Value, customerSnapshot, soldAt, DateTime.UtcNow, paymentSurcharge);
 
         if (saleResult.IsFailure)
             return saleResult.Error;
@@ -378,7 +382,7 @@ public sealed class RegisterSaleCommandHandler
 
     private sealed record ResolvedPayment(
         RegisterSalePayment Line, Payment CatalogPayment, FiscalPaymentType FiscalType, bool IsCashback,
-        IReadOnlyList<PaymentFee> Fees);
+        IReadOnlyList<PaymentFee> Fees, decimal Settled);
 
     private async Task<Result<List<ResolvedPayment>>> ResolvePaymentsAsync(
         IReadOnlyList<RegisterSalePayment> payments, Guid tenantId, CancellationToken cancellationToken)
@@ -421,7 +425,9 @@ public sealed class RegisterSaleCommandHandler
             // Redeemed cashback is not money received, so nothing is charged on it.
             var fees = isCashback ? [] : catalogPayment.FeesFor(brand, installments);
 
-            resolved.Add(new ResolvedPayment(line, catalogPayment, fiscalType, isCashback, fees));
+            var settled = isCashback ? line.Amount : catalogPayment.SettledBy(line.Amount, brand, installments);
+
+            resolved.Add(new ResolvedPayment(line, catalogPayment, fiscalType, isCashback, fees, settled));
         }
 
         return resolved;

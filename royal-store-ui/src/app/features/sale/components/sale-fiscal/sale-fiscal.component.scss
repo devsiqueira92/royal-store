@@ -1,12 +1,53 @@
+@use '../sale-details-tokens' as t;
+
 :host {
   display: block;
 }
 
-.sale-fiscal__wrapper {
+.sale-fiscal {
   overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    color: t.$text;
+  }
+
+  th,
+  td {
+    padding: 0.625rem 1rem 0.625rem 0;
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: t.$text-muted;
+  }
+
+  tbody tr {
+    border-top: 1px solid t.$border;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .sale-fiscal__rate {
+    text-align: right;
+  }
 }
 
-.sale-fiscal__rate-col {
-  text-align: right;
-  white-space: nowrap;
+.sale-fiscal__empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: t.$text-muted;
 }

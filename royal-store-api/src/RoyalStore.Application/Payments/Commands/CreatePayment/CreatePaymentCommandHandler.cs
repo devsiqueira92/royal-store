@@ -34,7 +34,8 @@ public sealed class CreatePaymentCommandHandler(
             command.MaxInstallments,
             values.Value.AcceptedBrands,
             values.Value.Fees,
-            command.Discount ?? 0);
+            command.Discount ?? 0,
+            command.PassFeesToCustomer ?? false);
         if (created.IsFailure)
             return created.Error;
 

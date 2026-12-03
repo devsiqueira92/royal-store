@@ -1,5 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { CardBrand } from '@app/features/payment-method/interfaces/payment-method.interface';
+import { FeeTerms } from '@app/features/payment-method/utils/payment-fees.util';
 
 /** Card methods, which ask for a brand. */
 export type CardPaymentType = 'credit' | 'debit' | 'store';
@@ -18,6 +19,8 @@ export interface PaymentDetails {
   fiscalType: number;
   /** The selected method's catalog discount as a 0..1 rate. */
   discountRate: number;
+  /** Fees the customer pays on top, for the chosen brand and installments. */
+  passedFees: FeeTerms;
   card: CardPaymentDetails | null;
   /** Cash handed over by the customer, to work out the change; null when not typed or not cash. */
   cashReceived: number | null;

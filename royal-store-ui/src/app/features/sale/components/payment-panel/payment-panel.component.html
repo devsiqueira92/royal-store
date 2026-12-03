@@ -19,7 +19,8 @@
         [form]="form.controls.card"
         [brands]="option.brands"
         [maxInstallments]="option.maxInstallments"
-        [total]="total()"
+        [fees]="option.passedFees"
+        [due]="due()"
       />
     }
   }

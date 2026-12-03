@@ -1,4 +1,3 @@
-using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Sales.DTOs;
@@ -9,6 +8,8 @@ public record SaleDetailsResponse(
     decimal DiscountAmount,
     decimal LoyaltyDiscountApplied,
     decimal PaymentDiscountApplied,
+    /// <summary>Payment fees charged to the customer, part of the total.</summary>
+    decimal PaymentSurcharge,
     decimal TaxAmount,
     decimal TotalAmount,
     decimal CashbackApplied,
@@ -20,19 +21,19 @@ public record SaleDetailsResponse(
     string? SellerName,
     string? CustomerName,
     string? CustomerLoyaltyTierName,
-    /// <summary>Methods the sale was paid with (enum values, translated by the client); several on a
-    /// split payment.</summary>
-    IReadOnlyList<PaymentMethodType> PaymentMethods,
+    /// <summary>Lines the sale was settled with; several on a split payment.</summary>
+    IReadOnlyList<SalePaymentDetailsResponse> Payments,
     DateTime SoldAt,
     IReadOnlyList<SaleItemDetailsResponse> Items)
 {
     public static SaleDetailsResponse From(Sale sale, string? sellerName,
-        IReadOnlyList<PaymentMethodType> paymentMethods) => new(
+        IReadOnlyList<SalePaymentDetailsResponse> payments) => new(
         sale.Id,
         sale.Subtotal,
         sale.DiscountAmount,
         sale.LoyaltyDiscountApplied,
         sale.PaymentDiscountApplied,
+        sale.PaymentSurcharge,
         sale.TaxAmount,
         sale.TotalAmount,
         sale.CashbackApplied,
@@ -42,7 +43,7 @@ public record SaleDetailsResponse(
         sellerName,
         sale.CustomerSnapshot?.Name,
         sale.CustomerSnapshot?.LoyaltyTierName,
-        paymentMethods,
+        payments,
         sale.SoldAt,
         sale.Items.Select(SaleItemDetailsResponse.From).ToList());
 }

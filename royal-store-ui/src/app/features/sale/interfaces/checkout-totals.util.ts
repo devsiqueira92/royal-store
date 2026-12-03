@@ -1,3 +1,4 @@
+import { chargeFor, FeeTerms } from '@app/features/payment-method/utils/payment-fees.util';
 import { CheckoutTotals } from './checkout.interface';
 import { Customer, loyaltyRateOf } from './customer.interface';
 
@@ -10,6 +11,8 @@ export interface CheckoutTotalsInput {
   cashbackBalance: number;
   useCashback: boolean;
   paymentRate: number;
+  /** Fees of the payment the customer pays on top. */
+  passedFees: FeeTerms;
 }
 
 const round = (value: number): number => Math.round(value * 100) / 100;
@@ -18,7 +21,8 @@ const round = (value: number): number => Math.round(value * 100) / 100;
  * The payment-method rate runs over the base already net of the manual discount. The loyalty rate
  * is the tier's cashback percentage — what the customer earns back — so it is informational only
  * and never reduces the total. Redeemed cashback is capped by what is still owed, so a large
- * balance can never push the sale below zero.
+ * balance can never push the sale below zero. Fees passed on to the customer come last, over what is
+ * left to pay.
  */
 export function buildCheckoutTotals(
   input: CheckoutTotalsInput,
@@ -31,6 +35,7 @@ export function buildCheckoutTotals(
     cashbackBalance,
     useCashback,
     paymentRate,
+    passedFees,
   } = input;
 
   const base = Math.max(subtotal - saleDiscount, 0);
@@ -47,6 +52,9 @@ export function buildCheckoutTotals(
     saleDiscount + paymentDiscount + cashbackApplied,
   );
 
+  const due = round(subtotal - discountTotal);
+  const total = chargeFor(due, passedFees);
+
   return {
     subtotal,
     base,
@@ -58,7 +66,9 @@ export function buildCheckoutTotals(
     cashbackApplied,
     discountTotal,
     tax,
-    total: round(subtotal - discountTotal),
+    due,
+    surcharge: round(total - due),
+    total,
   };
 }
 

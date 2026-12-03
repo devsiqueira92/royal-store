@@ -710,14 +710,15 @@
       "title": "Sale details",
       "subtitle": "Reference {{reference}}",
       "back": "Back to history",
-      "notFound": "Sale not found.",
+      "notFound": "This sale could not be opened. It may no longer exist.",
       "printReceipt": "Print receipt",
       "groups": {
-        "totals": "Totals",
-        "fees": "Fees and amount received",
-        "parties": "Seller & customer",
+        "summary": "Summary",
+        "fees": "What the store receives",
+        "payments": "Payment",
+        "parties": "Customer and seller",
         "items": "Items",
-        "fiscal": "Fiscal data"
+        "fiscal": "Tax data"
       },
       "fees": {
         "estimatedNet": "Estimated amount received",
@@ -730,29 +731,31 @@
         "discountAmount": "Discount",
         "loyaltyDiscountApplied": "Loyalty discount",
         "paymentDiscountApplied": "Payment discount",
-        "taxAmount": "Taxes",
+        "paymentSurcharge": "Payment fees",
         "cashbackApplied": "Cashback applied",
-        "totalAmount": "Total"
+        "totalAmount": "Total",
+        "taxIncluded": "Approximate taxes: {{amount}}, already in the price."
       },
       "parties": {
         "fulfillmentMode": "Fulfillment",
         "sellerName": "Seller",
         "customerName": "Customer",
-        "customerLoyaltyTierName": "Loyalty tier",
-        "paymentMethods": "Payment method",
-        "soldAt": "Sold at"
+        "soldAt": "Sold at",
+        "walkIn": "Walk-in customer"
       },
       "items": {
         "columns": {
           "productName": "Product",
-          "sku": "SKU",
           "quantity": "Qty",
           "unitPrice": "Unit price",
           "totalPrice": "Total"
         },
-        "empty": "No items."
+        "empty": "No items.",
+        "each": "{{amount}} each"
       },
       "fiscal": {
+        "hint": "Classification and rates of each item",
+        "empty": "The items of this sale have no tax data.",
         "columns": {
           "productName": "Product",
           "origin": "Origin",
@@ -768,7 +771,8 @@
           "stateRate": "State rate",
           "municipalRate": "Municipal rate"
         }
-      }
+      },
+      "loading": "Loading the sale"
     },
     "stats": {
       "todaySales": "Today · Sales",
@@ -848,6 +852,7 @@
         "title": "Payment",
         "empty": "No active payment method.",
         "installment": "{{count}}x of {{amount}}",
+        "installmentTotal": "Total {{amount}}",
         "cashReceived": "Amount received",
         "cashQuick": "Quick amounts",
         "cashExact": "Exact amount",
@@ -863,6 +868,7 @@
         "showAll": "Show {{count}} more item(s)",
         "showLess": "Show less",
         "subtotal": "Subtotal",
+        "surcharge": "Payment fees",
         "saleDiscount": "Sale discount",
         "saleDiscountApplied": "Discount applied",
         "paymentDiscount": "Payment method discount",
@@ -885,6 +891,7 @@
         "anonymousCustomer": "Walk-in customer",
         "subtotal": "Subtotal",
         "discount": "Discount",
+        "surcharge": "Payment fees",
         "total": "Total",
         "taxNotice": "Approx. tax burden (Law 12,741/2012): {{amount}} ({{percent}}%)",
         "payment": "Payment method",
@@ -1002,6 +1009,7 @@
     "edit": "Edit {{name}}",
     "toggleActive": "Activate or deactivate payment method",
     "brandOther": "Other",
+    "feesPassed": "Paid by the customer",
     "columns": {
       "method": "Method",
       "type": "Type",
@@ -1023,6 +1031,10 @@
       "type": "Payment type",
       "maxInstallments": "Maximum installments",
       "discount": "Discount",
+      "passFees": "Pass fees on to the customer",
+      "passFeesOn": "The fees are added to the total at the checkout, and the store receives the full price.",
+      "passFeesOff": "The store pays the fees: they come out of what you receive.",
+      "passFeesTooHigh": "The fees add up to 100% or more for some number of installments. Lower them to pass them on.",
       "status": "Active",
       "cancel": "Cancel",
       "submit": "Save changes",

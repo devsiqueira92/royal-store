@@ -55,6 +55,8 @@ export interface PaymentMethod {
   /** Empty accepts any brand. Only card methods have them. */
   acceptedBrands: CardBrand[];
   fees: PaymentFee[];
+  /** The customer pays the fees: they are added to the sale's total at the checkout. */
+  passFeesToCustomer: boolean;
   discount: number;
   active: boolean;
 }
@@ -66,6 +68,7 @@ export interface SavePaymentMethodRequest {
   maxInstallments: number;
   acceptedBrands: CardBrand[];
   fees: PaymentFee[];
+  passFeesToCustomer: boolean;
   discount: number;
 }
 
@@ -74,4 +77,5 @@ export interface PaymentMethodFormControls {
   paymentType: FormControl<string | null>;
   maxInstallments: FormControl<number | null>;
   discount: FormControl<number | null>;
+  passFeesToCustomer: FormControl<boolean>;
 }

@@ -1,5 +1,6 @@
 import {
   CardBrand,
+  PaymentFee,
   PaymentMethod,
 } from '@app/features/payment-method/interfaces/payment-method.interface';
 import { CARD_BRANDS } from '@app/features/payment-method/utils/payment-method-form.util';
@@ -36,6 +37,11 @@ const ICON_BY_METHOD: Readonly<Partial<Record<PaymentMethodType, string>>> = {
   [PaymentMethodType.BankSlip]: 'pi pi-barcode',
 };
 
+export function paymentMethodIcon(method: PaymentMethodType): string {
+  const cardType = CARD_TYPE_BY_FISCAL_CODE[method];
+  return cardType ? ICON_BY_CARD_TYPE[cardType] : (ICON_BY_METHOD[method] ?? 'pi pi-wallet');
+}
+
 /**
  * One row of the payment-method picker: a real, tenant-configured catalog entry, with what its
  * configuration allows at the checkout. `cardType` and `fiscalType` come from the catalog's fiscal
@@ -53,6 +59,8 @@ export interface SelectablePaymentMethod {
   brands: readonly CardBrand[];
   /** Most installments the method accepts (1 = paid in full only). */
   maxInstallments: number;
+  /** Fees the customer pays on top of the sale; empty when the store pays them. */
+  passedFees: readonly PaymentFee[];
   /** Paid in cash, so the cashier can type what was handed over and get the change. */
   isCash: boolean;
   /** Numeric fiscal payment code the backend expects on the charge payload. */
@@ -79,13 +87,12 @@ function toSelectableOption(method: PaymentMethod): SelectablePaymentMethod {
     id: method.id,
     label: method.name,
     discount: method.discount,
-    icon: cardType
-      ? ICON_BY_CARD_TYPE[cardType]
-      : (ICON_BY_METHOD[method.paymentMethod] ?? 'pi pi-wallet'),
+    icon: paymentMethodIcon(method.paymentMethod),
     cardType,
     // A card configured without brands accepts any.
     brands: !cardType ? [] : method.acceptedBrands.length ? method.acceptedBrands : CARD_BRANDS,
     maxInstallments: method.maxInstallments,
+    passedFees: method.passFeesToCustomer ? method.fees : [],
     isCash: fiscalType === CASH_FISCAL_TYPE,
     fiscalType,
   };

@@ -20,6 +20,7 @@ import {
 } from '@angular/forms';
 import { map, startWith } from 'rxjs';
 import { CardBrand } from '@app/features/payment-method/interfaces/payment-method.interface';
+import { feeTermsFor } from '@app/features/payment-method/utils/payment-fees.util';
 import {
   PaymentDetails,
   PaymentForm,
@@ -52,7 +53,10 @@ export class PaymentPanelComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
 
+  /** What will be charged, fees passed on to the customer included. */
   total = input<number>(0);
+  /** The same before those fees, which change with the installments chosen. */
+  due = input<number>(0);
   /** Accessible name of the method picker, owned by the section heading around it. */
   labelledBy = input<string | null>(null);
 
@@ -169,6 +173,7 @@ export class PaymentPanelComponent implements OnInit {
       methodId: method,
       fiscalType: option?.fiscalType ?? 0,
       discountRate: option ? option.discount / 100 : 0,
+      passedFees: feeTermsFor(option?.passedFees ?? [], card.flag, card.installments),
       card: option?.cardType
         ? {
             flag: card.flag,

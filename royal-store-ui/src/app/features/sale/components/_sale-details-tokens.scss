@@ -1,0 +1,25 @@
+// Shared look of the sale details page.
+
+$border: light-dark(var(--p-surface-200), var(--p-surface-700));
+$surface: light-dark(var(--p-surface-0), var(--p-surface-900));
+$text: light-dark(var(--p-surface-900), var(--p-surface-0));
+$text-muted: light-dark(var(--p-surface-600), var(--p-surface-300));
+$success: light-dark(var(--p-green-700), var(--p-green-300));
+
+/// Label on the left, figure on the right: `dt` and `dd` inside a `dl > div`.
+@mixin amount-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.3125rem;
+  font-size: 0.875rem;
+  color: $text-muted;
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: $text;
+  }
+}

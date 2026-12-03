@@ -12,6 +12,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
@@ -83,6 +84,7 @@ const DEFAULT_CREDIT_INSTALLMENTS = 12;
     ButtonModule,
     FloatLabelModule,
     InputNumberModule,
+    ToggleSwitchModule,
     BrandRateGroupComponent,
     ButtonComponent,
     FormLayoutComponent,
@@ -287,7 +289,9 @@ export class PaymentMethodFormComponent {
     }
 
     this.submitted.set(true);
-    const { name, paymentType, maxInstallments, discount } = this.formGroup.getRawValue();
+    // Refused for the fees, which may have been lowered since: the API checks them again.
+    this.formGroup.controls.passFeesToCustomer.updateValueAndValidity();
+    const { name, paymentType, maxInstallments, discount, passFeesToCustomer } = this.formGroup.getRawValue();
 
     if (this.formGroup.invalid || !paymentType || !maxInstallments || this.hasFeeIssues()) {
       this.formGroup.markAllAsTouched();
@@ -301,6 +305,7 @@ export class PaymentMethodFormComponent {
       maxInstallments,
       acceptedBrands: this.acceptedBrands(),
       fees: [...this.tableFees(), ...this.normalizedFees().filter(isCompleteFee)],
+      passFeesToCustomer,
       discount: discount ?? 0,
     };
 
@@ -328,8 +333,10 @@ export class PaymentMethodFormComponent {
 
   /** Points at the field the API refused; the interceptor already showed its message. */
   private showRefusal(code: string | null): void {
-    const { name, paymentType } = this.formGroup.controls;
-    if (code === 'payment.name_taken') {
+    const { name, paymentType, passFeesToCustomer } = this.formGroup.controls;
+    if (code === 'payment.passed_fees_too_high') {
+      passFeesToCustomer.setErrors({ passedFeesTooHigh: true });
+    } else if (code === 'payment.name_taken') {
       name.setErrors({ nameTaken: true });
       name.markAsTouched();
     } else if (code === 'payment.type_in_use') {
@@ -364,6 +371,7 @@ export class PaymentMethodFormComponent {
         Validators.max(MAX_INSTALLMENTS_LIMIT),
       ]),
       discount: new FormControl(method?.discount ?? 0, [Validators.min(0), Validators.max(100)]),
+      passFeesToCustomer: new FormControl(method?.passFeesToCustomer ?? false, { nonNullable: true }),
     });
   }
 

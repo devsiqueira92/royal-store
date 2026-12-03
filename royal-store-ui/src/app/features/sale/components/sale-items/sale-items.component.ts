@@ -1,13 +1,13 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { TableModule } from 'primeng/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SaleItemDetails } from '../../interfaces/sale-item-details.interface';
 
+/** What was sold. On narrow screens the unit price moves under the product's name. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-sale-items',
-  imports: [TableModule, CurrencyPipe, TranslatePipe],
+  imports: [CurrencyPipe, DecimalPipe, TranslatePipe],
   templateUrl: './sale-items.component.html',
   styleUrl: './sale-items.component.scss',
 })

@@ -113,4 +113,68 @@ public sealed class SalePaymentFeeTests
         Assert.Equal("payment.installments_not_accepted", method.CheckTerms(CardBrand.Elo, 0).Error.Code);
         Assert.Equal("payment.brand_not_accepted", method.CheckTerms(CardBrand.Amex, 1).Error.Code);
     }
+
+    // --- fees passed on to the customer ---
+
+    private static Payment PassingOn(params PaymentFeeSpec[] fees) =>
+        Payment.Create(Tenant, "Crédito", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true).Value;
+
+    /// <summary>What the terminal charges for the store to be left with <paramref name="due"/>.</summary>
+    private static decimal Charge(decimal due, decimal rate, decimal fixedAmount) =>
+        Math.Round((due + fixedAmount) / (1m - rate), 2, MidpointRounding.AwayFromZero);
+
+    [Fact]
+    public void The_customer_pays_the_fees_and_the_store_keeps_the_price()
+    {
+        var method = PassingOn(
+            Fee(PaymentFeeType.Acquirer, 5m),
+            Fee(PaymentFeeType.Transaction, 0.50m, valueType: FeeValueType.Fixed));
+        const decimal charged = 105.79m; // (100 + 0.50) / 0.95
+
+        Assert.Equal(charged, Charge(100m, 0.05m, 0.50m));
+        Assert.Equal(100m, method.SettledBy(charged, CardBrand.Visa, 1));
+
+        var sale = Sale.Create(Guid.NewGuid(), Tenant, null, "user", null, 100, 0, 0, 0, 0, charged, 0, 0,
+            FulfillmentMode.Pickup, "main", SaleAddress.Empty, null, DateTime.UtcNow, DateTime.UtcNow,
+            paymentSurcharge: 5.79m).Value;
+        Pay(sale, method, charged, CardBrand.Visa);
+
+        Assert.Equal(5.79m, sale.PaymentSurcharge);
+        Assert.Equal(100m, sale.EstimatedNetAmount);
+    }
+
+    [Fact]
+    public void What_the_terminal_charges_always_settles_the_exact_amount_due()
+    {
+        var method = PassingOn(
+            Fee(PaymentFeeType.Acquirer, 12.4m),
+            Fee(PaymentFeeType.Anticipation, 1.99m, period: FeePeriod.Monthly),
+            Fee(PaymentFeeType.Transaction, 0.39m, valueType: FeeValueType.Fixed));
+
+        for (var cents = 1; cents <= 30_000; cents += 7)
+        {
+            var due = cents / 100m;
+            foreach (var installments in new[] { 1, 2, 12 })
+            {
+                var rate = 0.124m + 0.0199m * (installments + 1) / 2m;
+                Assert.Equal(due, method.SettledBy(Charge(due, rate, 0.39m), null, installments));
+            }
+        }
+    }
+
+    [Fact]
+    public void When_the_store_pays_the_fees_the_whole_charge_settles_the_sale() =>
+        Assert.Equal(100m, Card(Fee(PaymentFeeType.Acquirer, 5m)).SettledBy(100m, CardBrand.Visa, 1));
+
+    [Fact]
+    public void Fees_of_the_whole_payment_cannot_be_passed_on()
+    {
+        var fees = new[] { Fee(PaymentFeeType.Acquirer, 10m), Fee(PaymentFeeType.Anticipation, 14m, period: FeePeriod.Monthly) };
+
+        // 14% a month over 12 installments is 91%, plus 10%.
+        Assert.Equal("payment.passed_fees_too_high",
+            Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true).Error.Code);
+        Assert.True(Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 11, fees: fees, passFeesToCustomer: true).IsSuccess);
+        Assert.True(Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 12, fees: fees).IsSuccess);
+    }
 }

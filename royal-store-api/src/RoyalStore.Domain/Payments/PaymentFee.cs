@@ -57,18 +57,26 @@ public sealed class PaymentFee : Entity
     /// installment is brought forward, as simple interest: the k-th one falls due k months after the sale,
     /// so on average the money is anticipated (n + 1) / 2 months. A month counts as 30 days.
     /// </summary>
-    public decimal AmountOn(decimal paymentAmount, int installments)
+    public decimal AmountOn(decimal paymentAmount, int installments) =>
+        Math.Round(paymentAmount * RateFor(installments) + FixedFor(installments), 2, MidpointRounding.AwayFromZero);
+
+    /// <summary>The fee's share of the payment (0.05 = 5%); zero for a fixed amount.</summary>
+    internal decimal RateFor(int installments) =>
+        ValueType == FeeValueType.Percentage ? Value / 100m * PeriodsFor(installments) : 0m;
+
+    /// <summary>The fee's fixed amount; zero for a percentage.</summary>
+    internal decimal FixedFor(int installments) =>
+        ValueType == FeeValueType.Fixed ? Value * PeriodsFor(installments) : 0m;
+
+    private decimal PeriodsFor(int installments)
     {
-        var charge = ValueType == FeeValueType.Percentage ? paymentAmount * Value / 100m : Value;
         var averageMonths = (installments + 1) / 2m;
-        var periods = Period switch
+        return Period switch
         {
             FeePeriod.Monthly => averageMonths,
             FeePeriod.Daily => averageMonths * 30m,
             _ => 1m,
         };
-
-        return Math.Round(charge * periods, 2, MidpointRounding.AwayFromZero);
     }
 
     internal static Result<PaymentFee> Create(Guid tenantId, Guid paymentId, PaymentFeeSpec spec)

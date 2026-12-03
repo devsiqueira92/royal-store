@@ -43,6 +43,11 @@ public sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
             .HasDefaultValue(0m)
             .IsRequired();
 
+        builder.Property(e => e.PaymentSurcharge)
+            .HasColumnType("decimal(18,2)")
+            .HasDefaultValue(0m)
+            .IsRequired();
+
         builder.Property(e => e.TaxAmount)
             .HasColumnType("decimal(18,2)")
             .HasDefaultValue(0m)

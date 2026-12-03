@@ -1,11 +1,11 @@
-using RoyalStore.Domain.Payments;
+using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Abstractions.Data;
 
-/// <summary><paramref name="PaymentMethods"/>: the distinct methods the sale was paid with, in the
-/// order of its payment lines (a split payment lists more than one).</summary>
+/// <summary><paramref name="Payments"/>: the lines the sale was settled with, named after their catalog
+/// method (a split payment has more than one).</summary>
 public sealed record SaleWithSellerName(
     Sale Sale,
     string? SellerName,
-    IReadOnlyList<PaymentMethodType> PaymentMethods);
+    IReadOnlyList<SalePaymentDetailsResponse> Payments);

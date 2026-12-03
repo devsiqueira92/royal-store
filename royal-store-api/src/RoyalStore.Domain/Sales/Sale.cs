@@ -27,6 +27,11 @@ public sealed class Sale : Entity, IAuditableEntity
 
     public decimal LoyaltyDiscountApplied { get; private set; }
     public decimal PaymentDiscountApplied { get; private set; }
+
+    /// <summary>Payment fees charged to the customer on top of the sale; zero when the store pays them. Part
+    /// of <see cref="TotalAmount"/>.</summary>
+    public decimal PaymentSurcharge { get; private set; }
+
     public decimal TaxAmount { get; private set; }
     public decimal TotalAmount { get; private set; }
 
@@ -71,7 +76,7 @@ public sealed class Sale : Entity, IAuditableEntity
         decimal subtotal, decimal discountAmount, decimal loyaltyDiscountApplied, decimal paymentDiscountApplied,
         decimal taxAmount, decimal totalAmount, decimal cashbackApplied, decimal cashbackRemaining,
         FulfillmentMode fulfillmentMode, string? branchId, SaleAddress address, SaleCustomerSnapshot? customerSnapshot,
-        DateTime soldAt, DateTime syncedAt)
+        DateTime soldAt, DateTime syncedAt, decimal paymentSurcharge)
         : base(id)
     {
         TenantId = tenantId;
@@ -82,6 +87,7 @@ public sealed class Sale : Entity, IAuditableEntity
         DiscountAmount = discountAmount;
         LoyaltyDiscountApplied = loyaltyDiscountApplied;
         PaymentDiscountApplied = paymentDiscountApplied;
+        PaymentSurcharge = paymentSurcharge;
         TaxAmount = taxAmount;
         TotalAmount = totalAmount;
         EstimatedNetAmount = totalAmount;
@@ -101,7 +107,7 @@ public sealed class Sale : Entity, IAuditableEntity
         decimal subtotal, decimal discountAmount, decimal loyaltyDiscountApplied, decimal paymentDiscountApplied,
         decimal taxAmount, decimal totalAmount, decimal cashbackApplied, decimal cashbackRemaining,
         FulfillmentMode fulfillmentMode, string? branchId, SaleAddress address, SaleCustomerSnapshot? customerSnapshot,
-        DateTime soldAt, DateTime syncedAt)
+        DateTime soldAt, DateTime syncedAt, decimal paymentSurcharge = 0m)
     {
         if (id == Guid.Empty)
             return Error.Validation("sale.id_required", "Sale ID is required.");
@@ -126,6 +132,9 @@ public sealed class Sale : Entity, IAuditableEntity
 
         if (paymentDiscountApplied < 0)
             return Error.Validation("sale.payment_discount_negative", "Payment method discount cannot be negative.");
+
+        if (paymentSurcharge < 0)
+            return Error.Validation("sale.payment_surcharge_negative", "Payment surcharge cannot be negative.");
 
         if (taxAmount < 0)
             return Error.Validation("sale.tax_negative", "Tax amount cannot be negative.");
@@ -153,13 +162,13 @@ public sealed class Sale : Entity, IAuditableEntity
         // and sent downstream to fiscal document generation. Tax is informational only — displayed
         // alongside the total, never folded into it.
         if (Math.Abs(subtotal - discountAmount - loyaltyDiscountApplied - paymentDiscountApplied
-                     - cashbackApplied - totalAmount) > ReconciliationTolerance)
+                     - cashbackApplied + paymentSurcharge - totalAmount) > ReconciliationTolerance)
             return Error.Validation("sale.totals_do_not_reconcile",
-                "Subtotal less every discount less cashback must equal the total.");
+                "Subtotal less every discount less cashback plus the payment surcharge must equal the total.");
 
         return new Sale(id, tenantId, cashShiftId, userId, customerId, subtotal, discountAmount,
             loyaltyDiscountApplied, paymentDiscountApplied, taxAmount, totalAmount, cashbackApplied,
-            cashbackRemaining, fulfillmentMode, branchId?.Trim(), address, customerSnapshot, soldAt, syncedAt);
+            cashbackRemaining, fulfillmentMode, branchId?.Trim(), address, customerSnapshot, soldAt, syncedAt, paymentSurcharge);
     }
 
     /// <summary>Records what this sale earned, once, after the ledger computes it from the earning

@@ -1,64 +1,33 @@
-<div class="sale-totals">
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.subtotal' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().subtotal | currency: 'BRL'
-    }}</span>
+@let data = totals();
+
+<dl class="sale-totals">
+  <div class="sale-totals__row">
+    <dt>{{ 'sale.details.totals.subtotal' | translate }}</dt>
+    <dd>{{ data.subtotal | currency: 'BRL' }}</dd>
   </div>
 
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.discountAmount' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().discountAmount | currency: 'BRL'
-    }}</span>
-  </div>
+  @for (deduction of deductions(); track deduction.key) {
+    <div class="sale-totals__row sale-totals__row--deduction">
+      <dt>{{ 'sale.details.totals.' + deduction.key | translate }}</dt>
+      <dd>−{{ deduction.amount | currency: 'BRL' }}</dd>
+    </div>
+  }
 
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.loyaltyDiscountApplied' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().loyaltyDiscountApplied | currency: 'BRL'
-    }}</span>
-  </div>
+  @if (data.paymentSurcharge > 0) {
+    <div class="sale-totals__row">
+      <dt>{{ 'sale.details.totals.paymentSurcharge' | translate }}</dt>
+      <dd>+{{ data.paymentSurcharge | currency: 'BRL' }}</dd>
+    </div>
+  }
 
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.paymentDiscountApplied' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().paymentDiscountApplied | currency: 'BRL'
-    }}</span>
+  <div class="sale-totals__row sale-totals__row--total">
+    <dt>{{ 'sale.details.totals.totalAmount' | translate }}</dt>
+    <dd>{{ data.totalAmount | currency: 'BRL' }}</dd>
   </div>
+</dl>
 
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.taxAmount' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().taxAmount | currency: 'BRL'
-    }}</span>
-  </div>
-
-  <div class="sale-totals__card">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.cashbackApplied' | translate
-    }}</span>
-    <span class="sale-totals__value">{{
-      totals().cashbackApplied | currency: 'BRL'
-    }}</span>
-  </div>
-
-  <div class="sale-totals__card sale-totals__card--total">
-    <span class="sale-totals__label">{{
-      'sale.details.totals.totalAmount' | translate
-    }}</span>
-    <span class="sale-totals__value sale-totals__value--total">{{
-      totals().totalAmount | currency: 'BRL'
-    }}</span>
-  </div>
-</div>
+@if (data.taxAmount > 0) {
+  <p class="sale-totals__note">
+    {{ 'sale.details.totals.taxIncluded' | translate: { amount: (data.taxAmount | currency: 'BRL') } }}
+  </p>
+}

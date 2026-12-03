@@ -1,5 +1,6 @@
 import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 import {
+  CardBrand,
   FeePeriod,
   FeeValueType,
   PaymentFeeType,
@@ -18,12 +19,25 @@ export interface SalePaymentFee {
   amount: number;
 }
 
+/** One line the sale was settled with. */
+export interface SalePaymentDetails {
+  /** The store's own name for the method. */
+  name: string;
+  paymentMethod: PaymentMethodType;
+  /** Null when it is not a card. */
+  brand: CardBrand | null;
+  installments: number;
+  amount: number;
+}
+
 export interface SaleDetails {
   id: string;
   subtotal: number;
   discountAmount: number;
   loyaltyDiscountApplied: number;
   paymentDiscountApplied: number;
+  /** Payment fees charged to the customer, part of the total. */
+  paymentSurcharge: number;
   taxAmount: number;
   totalAmount: number;
   cashbackApplied: number;
@@ -34,8 +48,8 @@ export interface SaleDetails {
   sellerName: string | null;
   customerName: string | null;
   customerLoyaltyTierName: string | null;
-  /** Methods the sale was paid with; several on a split payment. */
-  paymentMethods: PaymentMethodType[];
+  /** Several on a split payment. */
+  payments: SalePaymentDetails[];
   soldAt: string;
   items: SaleItemDetails[];
 }

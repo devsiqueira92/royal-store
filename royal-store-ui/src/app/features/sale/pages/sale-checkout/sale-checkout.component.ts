@@ -34,6 +34,7 @@ import { DiscountMode } from '../../interfaces/sale-totals.interface';
 import { RegisterSaleRequest } from '../../interfaces/register-sale-request.interface';
 import { SalePriceListOption } from '../../interfaces/sale-price-list-option.interface';
 import { Customer } from '../../interfaces/customer.interface';
+import { NO_FEES } from '@app/features/payment-method/utils/payment-fees.util';
 import { PaymentEntry, PaymentState } from '../../interfaces/payment.interface';
 import {
   CASHBACK_FISCAL_TYPE,
@@ -246,6 +247,7 @@ export class SaleCheckoutComponent implements OnInit {
       cashbackBalance: this.cashbackBalance() ?? 0,
       useCashback: this.useCashback(),
       paymentRate: this.payment()?.details.discountRate ?? 0,
+      passedFees: this.payment()?.details.passedFees ?? NO_FEES,
     }),
   );
 

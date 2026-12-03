@@ -41,8 +41,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   margin-top: 1.25rem;
   font-size: 0.875rem;
+
+  small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  small:not(.payment-method-form__error) {
+    color: light-dark(var(--p-surface-600), var(--p-surface-300));
+  }
 }
 
 .payment-method-form__fees {

@@ -1,3 +1,4 @@
+import { NO_FEES } from '@app/features/payment-method/utils/payment-fees.util';
 import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 import { PaymentMethod } from '@app/features/payment-method/interfaces/payment-method.interface';
 import {
@@ -23,6 +24,7 @@ const method = (paymentMethod: PaymentMethodType, paymentType: string): PaymentM
   maxInstallments: 1,
   acceptedBrands: [],
   fees: [],
+  passFeesToCustomer: false,
   discount: 0,
   active: true,
 });
@@ -37,6 +39,7 @@ describe('buildCheckoutTotals', () => {
       cashbackBalance: 0,
       useCashback: false,
       paymentRate: 0,
+      passedFees: NO_FEES,
     });
 
     expect(totals.loyaltyRate).toBe(0.1);
@@ -53,10 +56,28 @@ describe('buildCheckoutTotals', () => {
       cashbackBalance: 500,
       useCashback: true,
       paymentRate: 0.1,
+      passedFees: NO_FEES,
     });
 
     expect(totals.cashbackApplied).toBe(90);
     expect(totals.total).toBe(0);
+  });
+});
+
+describe('fees passed on to the customer', () => {
+  it('are added over what is left to pay', () => {
+    const totals = buildCheckoutTotals({
+      subtotal: 120,
+      saleDiscount: 10,
+      tax: 0,
+      customer: customer(0),
+      cashbackBalance: 10,
+      useCashback: true,
+      paymentRate: 0,
+      passedFees: { rate: 0.05, fixed: 0.5 },
+    });
+
+    expect(totals).toMatchObject({ due: 100, surcharge: 5.79, total: 105.79 });
   });
 });
 
@@ -70,6 +91,7 @@ describe('estimateCashbackEarned', () => {
       cashbackBalance: 10,
       useCashback: true,
       paymentRate: 0,
+      passedFees: NO_FEES,
     });
 
     expect(estimateCashbackEarned(totals)).toBe(4.5);
@@ -84,6 +106,7 @@ describe('estimateCashbackEarned', () => {
       cashbackBalance: 0,
       useCashback: false,
       paymentRate: 0,
+      passedFees: NO_FEES,
     });
 
     expect(estimateCashbackEarned(totals)).toBe(0);

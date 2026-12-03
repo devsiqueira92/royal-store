@@ -13,6 +13,7 @@ public record PaymentResponse(
     int MaxInstallments,
     IReadOnlyList<string> AcceptedBrands,
     IReadOnlyList<PaymentFeeDto> Fees,
+    bool PassFeesToCustomer,
     int Discount,
     bool Active)
 {
@@ -29,6 +30,7 @@ public record PaymentResponse(
             .ThenBy(f => f.Type)
             .ThenBy(f => f.ValueType)
             .Select(PaymentFeeDto.From)],
+        payment.PassFeesToCustomer,
         payment.Discount,
         payment.Active);
 }

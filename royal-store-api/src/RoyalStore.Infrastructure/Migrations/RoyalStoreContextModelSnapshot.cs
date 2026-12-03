@@ -2588,6 +2588,9 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("PassFeesToCustomer")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("integer");
 
@@ -2965,6 +2968,11 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasDefaultValue(0m);
 
                     b.Property<decimal>("PaymentDiscountApplied")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("PaymentSurcharge")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0m);

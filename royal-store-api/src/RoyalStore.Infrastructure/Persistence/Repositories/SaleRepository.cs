@@ -58,11 +58,17 @@ public sealed class SaleRepository : ISaleRepository
         var methodById = await _context.Payments
             .AsNoTracking()
             .Where(p => paymentIds.Contains(p.Id))
-            .ToDictionaryAsync(p => p.Id, p => p.PaymentMethod, ct);
-        var paymentMethods = paymentIds
-            .Where(methodById.ContainsKey)
-            .Select(id => methodById[id])
-            .Distinct()
+            .Select(p => new { p.Id, p.Name, p.PaymentMethod })
+            .ToDictionaryAsync(p => p.Id, ct);
+        // Always found: a payment line requires its method, and methods are never deleted.
+        var payments = sale.Payments
+            .OrderByDescending(p => p.Amount)
+            .Select(p => new SalePaymentDetailsResponse(
+                methodById[p.PaymentId].Name,
+                methodById[p.PaymentId].PaymentMethod,
+                p.Card.Flag,
+                p.Card.Installments ?? 1,
+                p.Amount))
             .ToList();
 
         var sellerName = sale.UserId is null
@@ -76,7 +82,7 @@ public sealed class SaleRepository : ISaleRepository
                   .Select(u => u.UserName)
                   .FirstOrDefaultAsync(ct);
 
-        return new SaleWithSellerName(sale, sellerName, paymentMethods);
+        return new SaleWithSellerName(sale, sellerName, payments);
     }
 
     // Same Include-the-aggregate shape as GetDetailsByIdAsync (059 research Decision 1), extended with

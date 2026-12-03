@@ -710,12 +710,13 @@
       "title": "Detalhes da venda",
       "subtitle": "Referência {{reference}}",
       "back": "Voltar ao histórico",
-      "notFound": "Venda não encontrada.",
+      "notFound": "Não foi possível abrir esta venda. Ela pode não existir mais.",
       "printReceipt": "Imprimir cupom",
       "groups": {
-        "totals": "Totais",
-        "fees": "Taxas e valor recebido",
-        "parties": "Vendedor e cliente",
+        "summary": "Resumo",
+        "fees": "O que a loja recebe",
+        "payments": "Pagamento",
+        "parties": "Cliente e vendedor",
         "items": "Itens",
         "fiscal": "Dados fiscais"
       },
@@ -730,29 +731,31 @@
         "discountAmount": "Desconto",
         "loyaltyDiscountApplied": "Desconto fidelidade",
         "paymentDiscountApplied": "Desconto no pagamento",
-        "taxAmount": "Impostos",
+        "paymentSurcharge": "Taxas do pagamento",
         "cashbackApplied": "Cashback aplicado",
-        "totalAmount": "Total"
+        "totalAmount": "Total",
+        "taxIncluded": "Tributos aproximados: {{amount}}, já inclusos no preço."
       },
       "parties": {
         "fulfillmentMode": "Modalidade",
         "sellerName": "Vendedor",
         "customerName": "Cliente",
-        "customerLoyaltyTierName": "Nível de fidelidade",
-        "paymentMethods": "Forma de pagamento",
-        "soldAt": "Vendido em"
+        "soldAt": "Vendido em",
+        "walkIn": "Venda balcão"
       },
       "items": {
         "columns": {
           "productName": "Produto",
-          "sku": "SKU",
           "quantity": "Qtd",
           "unitPrice": "Preço unitário",
           "totalPrice": "Total"
         },
-        "empty": "Nenhum item."
+        "empty": "Nenhum item.",
+        "each": "{{amount}} cada"
       },
       "fiscal": {
+        "hint": "Classificação e alíquotas de cada item",
+        "empty": "Os itens desta venda não têm dados fiscais.",
         "columns": {
           "productName": "Produto",
           "origin": "Origem",
@@ -768,7 +771,8 @@
           "stateRate": "Alíquota estadual",
           "municipalRate": "Alíquota municipal"
         }
-      }
+      },
+      "loading": "Carregando a venda"
     },
     "stats": {
       "todaySales": "Hoje · Vendas",
@@ -848,6 +852,7 @@
         "title": "Pagamento",
         "empty": "Nenhuma forma de pagamento ativa.",
         "installment": "{{count}}x de {{amount}}",
+        "installmentTotal": "Total {{amount}}",
         "cashReceived": "Valor recebido",
         "cashQuick": "Valores rápidos",
         "cashExact": "Valor exato",
@@ -863,6 +868,7 @@
         "showAll": "Ver mais {{count}} item(ns)",
         "showLess": "Ver menos",
         "subtotal": "Subtotal",
+        "surcharge": "Taxas do pagamento",
         "saleDiscount": "Desconto da venda",
         "saleDiscountApplied": "Desconto aplicado",
         "paymentDiscount": "Desconto da forma de pagamento",
@@ -885,6 +891,7 @@
         "anonymousCustomer": "Consumidor não identificado",
         "subtotal": "Subtotal",
         "discount": "Desconto",
+        "surcharge": "Taxas do pagamento",
         "total": "Total",
         "taxNotice": "Val. aprox. dos tributos (Lei 12.741/2012): {{amount}} ({{percent}}%)",
         "payment": "Forma de pagamento",
@@ -1002,6 +1009,7 @@
     "edit": "Editar {{name}}",
     "toggleActive": "Ativar ou desativar forma de pagamento",
     "brandOther": "Outra",
+    "feesPassed": "Pagas pelo cliente",
     "columns": {
       "method": "Forma",
       "type": "Tipo",
@@ -1023,6 +1031,10 @@
       "type": "Tipo de pagamento",
       "maxInstallments": "Máximo de parcelas",
       "discount": "Desconto",
+      "passFees": "Repassar taxas ao cliente",
+      "passFeesOn": "As taxas são somadas ao total no caixa, e a loja recebe o valor cheio da venda.",
+      "passFeesOff": "A loja paga as taxas: elas são descontadas do que você recebe.",
+      "passFeesTooHigh": "As taxas somam 100% ou mais em algum parcelamento. Reduza-as para poder repassar.",
       "status": "Ativa",
       "cancel": "Cancelar",
       "submit": "Salvar alterações",

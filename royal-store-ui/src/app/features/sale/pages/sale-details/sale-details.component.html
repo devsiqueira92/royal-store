@@ -1,10 +1,11 @@
-@if (sale(); as data) {
-  <app-detail-layout
-    [router]="['/sales/history']"
-    title="sale.details.title"
-    [subtitle]="'sale.details.subtitle' | translate: { reference: reference() }"
-    backText="sale.details.back"
-  >
+<app-detail-layout
+  [router]="['/sales/history']"
+  title="sale.details.title"
+  [subtitle]="reference() ? ('sale.details.subtitle' | translate: { reference: reference() }) : ''"
+  backText="sale.details.back"
+>
+  <!-- On its own: an @if with several nodes is not projected into the header's slot. -->
+  @if (sale()) {
     <app-button
       actions-panel
       icon="pi pi-print"
@@ -12,49 +13,92 @@
       severity="secondary"
       (onClick)="showReceiptPreview.set(true)"
     ></app-button>
+  }
 
-    <section class="sale-details__group">
-      <h2 class="sale-details__group-title">
-        {{ 'sale.details.groups.totals' | translate }}
-      </h2>
-      <app-sale-totals [totals]="data"></app-sale-totals>
-    </section>
+  @if (sale(); as data) {
+    <ul class="sale-details__facts">
+      <li>
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        <span class="sr-only">{{ 'sale.details.parties.soldAt' | translate }}:</span>
+        {{ data.soldAt | date: 'dd/MM/yyyy HH:mm' }}
+      </li>
+      <li>
+        <i [class]="isPickup() ? 'pi pi-shopping-bag' : 'pi pi-truck'" aria-hidden="true"></i>
+        <span class="sr-only">{{ 'sale.details.parties.fulfillmentMode' | translate }}:</span>
+        {{ 'sale.history.fulfillmentMode.' + data.fulfillmentMode.toLowerCase() | translate }}
+      </li>
+    </ul>
 
-    <section class="sale-details__group">
-      <h2 class="sale-details__group-title">
-        {{ 'sale.details.groups.fees' | translate }}
-      </h2>
-      <app-sale-payment-fees [sale]="data" />
-    </section>
+    <div class="sale-details__grid">
+      <aside class="sale-details__aside">
+        <section class="sale-details__card" aria-labelledby="sale-summary">
+          <h2 id="sale-summary" class="sale-details__card-title">{{ 'sale.details.groups.summary' | translate }}</h2>
+          <app-sale-totals [totals]="data" />
 
-    <section class="sale-details__group">
-      <h2 class="sale-details__group-title">
-        {{ 'sale.details.groups.parties' | translate }}
-      </h2>
-      <app-sale-parties [parties]="data"></app-sale-parties>
-    </section>
+          <h3 class="sale-details__divider">{{ 'sale.details.groups.fees' | translate }}</h3>
+          <app-sale-payment-fees [sale]="data" />
+        </section>
 
-    <section class="sale-details__group">
-      <h2 class="sale-details__group-title">
-        {{ 'sale.details.groups.items' | translate }}
-      </h2>
-      <app-sale-items [items]="data.items"></app-sale-items>
-    </section>
+        <section class="sale-details__card" aria-labelledby="sale-payments">
+          <h2 id="sale-payments" class="sale-details__card-title">{{ 'sale.details.groups.payments' | translate }}</h2>
+          <app-sale-payments [payments]="data.payments" />
+        </section>
 
-    <section class="sale-details__group">
-      <h2 class="sale-details__group-title">
-        {{ 'sale.details.groups.fiscal' | translate }}
-      </h2>
-      <app-sale-fiscal [items]="data.items"></app-sale-fiscal>
+        <section class="sale-details__card" aria-labelledby="sale-parties">
+          <h2 id="sale-parties" class="sale-details__card-title">{{ 'sale.details.groups.parties' | translate }}</h2>
+          <app-sale-parties [parties]="data" />
+        </section>
+      </aside>
+
+      <div class="sale-details__main">
+        <section class="sale-details__card" aria-labelledby="sale-items">
+          <h2 id="sale-items" class="sale-details__card-title">
+            {{ 'sale.details.groups.items' | translate }}
+            <span class="sale-details__count">{{ data.items.length }}</span>
+          </h2>
+          <app-sale-items [items]="data.items" />
+        </section>
+
+        <!-- Looked up now and then, by whoever does the accounting: closed until asked for. -->
+        <details class="sale-details__card sale-details__fiscal">
+          <summary>
+            <span>
+              <span class="sale-details__card-title">{{ 'sale.details.groups.fiscal' | translate }}</span>
+              <small>{{ 'sale.details.fiscal.hint' | translate }}</small>
+            </span>
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
+          </summary>
+          <app-sale-fiscal [items]="data.items" />
+        </details>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <section class="sale-details__card sale-details__failed">
+      <i class="pi pi-receipt" aria-hidden="true"></i>
+      <p>{{ 'sale.details.notFound' | translate }}</p>
+      <p-button
+        [label]="'sale.history.retry' | translate"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="load()"
+      />
     </section>
-  </app-detail-layout>
-} @else if (!isLoading()) {
-  <section class="sale-details">
-    <p class="sale-details__not-found">
-      {{ 'sale.details.notFound' | translate }}
-    </p>
-  </section>
-}
+  } @else {
+    <!-- Same boxes as the loaded page, so nothing jumps when the sale arrives. -->
+    <p-skeleton class="sale-details__facts" width="14rem" height="1.3125rem" />
+    <div class="sale-details__grid" role="status" [attr.aria-label]="'sale.details.loading' | translate">
+      <div class="sale-details__aside">
+        <p-skeleton height="18rem" borderRadius="0.75rem" />
+        <p-skeleton height="7rem" borderRadius="0.75rem" />
+      </div>
+      <div class="sale-details__main">
+        <p-skeleton height="16rem" borderRadius="0.75rem" />
+        <p-skeleton height="4.5rem" borderRadius="0.75rem" />
+      </div>
+    </div>
+  }
+</app-detail-layout>
 
 <p-dialog
   styleClass="sale-details__receipt-dialog"

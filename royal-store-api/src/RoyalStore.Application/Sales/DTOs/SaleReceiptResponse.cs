@@ -4,7 +4,7 @@ namespace RoyalStore.Application.Sales.DTOs;
 
 public record SaleReceiptResponse(
     string ReceiptCode, string SoldAt, string? CustomerName, string? StoreName,
-    decimal Subtotal, decimal DiscountAmount, decimal TaxAmount, decimal TotalAmount,
+    decimal Subtotal, decimal DiscountAmount, decimal PaymentSurcharge, decimal TaxAmount, decimal TotalAmount,
     IReadOnlyList<ReceiptItemResponse> Items, IReadOnlyList<ReceiptPaymentResponse> Payments)
 {
     public static SaleReceiptResponse From(
@@ -15,7 +15,7 @@ public record SaleReceiptResponse(
 
         return new(
             receiptCode, sale.SoldAt.ToString("dd/MM/yyyy HH:mm:ss"), sale.CustomerSnapshot?.Name, storeName,
-            sale.Subtotal, discountAmount, sale.TaxAmount, sale.TotalAmount,
+            sale.Subtotal, discountAmount, sale.PaymentSurcharge, sale.TaxAmount, sale.TotalAmount,
             items, payments);
     }
 }

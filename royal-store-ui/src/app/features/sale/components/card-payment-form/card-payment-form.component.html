@@ -63,7 +63,9 @@
                     : { count: option.value, amount: (option.amount | currency) }
               }}
             </span>
-            @if (option.value === 1) {
+            @if (option.total !== null) {
+              <small>{{ 'sale.checkout.payment.installmentTotal' | translate: { amount: (option.total | currency) } }}</small>
+            } @else if (option.value === 1) {
               <small>{{ 'sale.current.payment.singleCharge' | translate }}</small>
             }
           </span>

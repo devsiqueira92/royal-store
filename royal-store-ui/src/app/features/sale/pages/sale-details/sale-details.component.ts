@@ -5,17 +5,22 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { SkeletonModule } from 'primeng/skeleton';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 import { SaleFacade } from '../../facade/sale.facade';
 import { SaleDetails } from '../../interfaces/sale-details.interface';
 import { SaleTotalsComponent } from '../../components/sale-totals/sale-totals.component';
 import { SalePaymentFeesComponent } from '../../components/sale-payment-fees/sale-payment-fees.component';
+import { SalePaymentsComponent } from '../../components/sale-payments/sale-payments.component';
 import { SalePartiesComponent } from '../../components/sale-parties/sale-parties.component';
 import { SaleItemsComponent } from '../../components/sale-items/sale-items.component';
 import { SaleFiscalComponent } from '../../components/sale-fiscal/sale-fiscal.component';
@@ -25,10 +30,14 @@ import { DetailLayoutComponent } from '@app/shared/components/layouts/detail-lay
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     TranslatePipe,
+    ButtonModule,
     DialogModule,
+    SkeletonModule,
     SaleTotalsComponent,
     SalePaymentFeesComponent,
+    SalePaymentsComponent,
     SalePartiesComponent,
     SaleItemsComponent,
     SaleFiscalComponent,
@@ -54,7 +63,7 @@ export class SaleDetailsComponent {
   protected readonly saleDetails = toSignal(this.saleFacade.saleDetails$, {
     initialValue: null as SaleDetails | null,
   });
-  protected readonly isLoading = toSignal(
+  private readonly isLoading = toSignal(
     this.saleFacade.isLoadingSaleDetails$,
     { initialValue: false },
   );
@@ -66,16 +75,35 @@ export class SaleDetailsComponent {
   });
 
   protected readonly reference = computed(
-    () => this.sale()?.id.slice(-5) ?? '',
+    () => this.routeSaleId()?.slice(-5) ?? '',
+  );
+
+  protected readonly isPickup = computed(
+    () => this.sale()?.fulfillmentMode.toLowerCase() === 'pickup',
+  );
+
+  /** Set once the request went out: before that, "not loading" does not mean it failed. */
+  private readonly requestedId = signal<string | null>(null);
+  protected readonly failed = computed(
+    () =>
+      this.requestedId() === this.routeSaleId() &&
+      !this.isLoading() &&
+      !this.sale(),
   );
 
   constructor() {
     effect(() => {
-      const routeSaleId = this.routeSaleId();
-      if (routeSaleId) {
-        this.saleFacade.loadSaleDetails(routeSaleId);
-      }
+      this.routeSaleId();
+      untracked(() => this.load());
     });
+  }
+
+  protected load(): void {
+    const id = this.routeSaleId();
+    if (id) {
+      this.saleFacade.loadSaleDetails(id);
+      this.requestedId.set(id);
+    }
   }
 
   protected closeReceiptPreview(): void {

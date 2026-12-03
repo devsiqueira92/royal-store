@@ -1,0 +1,61 @@
+@use '../sale-details-tokens' as t;
+
+:host {
+  display: block;
+}
+
+.sale-payments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sale-payments__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sale-payments__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  color: t.$text-muted;
+}
+
+.sale-payments__text,
+.sale-payments__amount {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: t.$text;
+}
+
+.sale-payments__text {
+  flex: 1;
+}
+
+.sale-payments__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sale-payments__amount {
+  align-items: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sale-payments__detail {
+  font-size: 0.75rem;
+  color: t.$text-muted;
+}

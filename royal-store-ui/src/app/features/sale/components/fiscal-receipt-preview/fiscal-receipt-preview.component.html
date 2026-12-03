@@ -104,6 +104,12 @@
               <span>−{{ receipt.discountAmount | currency }}</span>
             </div>
           }
+          @if (receipt.paymentSurcharge > 0) {
+            <div class="fiscal-receipt__row">
+              <span>{{ 'sale.checkout.receipt.surcharge' | translate }}</span>
+              <span>+{{ receipt.paymentSurcharge | currency }}</span>
+            </div>
+          }
           <div class="fiscal-receipt__row fiscal-receipt__row--total">
             <span>{{ 'sale.checkout.receipt.total' | translate }}</span>
             <span>{{ receipt.totalAmount | currency }}</span>

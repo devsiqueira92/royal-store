@@ -24,7 +24,7 @@ describe('PaymentMethodType', () => {
   });
 
   it('labels checkout options with the name the store gave and skips cashback', () => {
-    const base = { maxInstallments: 1, acceptedBrands: [], fees: [], discount: 0, active: true };
+    const base = { maxInstallments: 1, acceptedBrands: [], fees: [], passFeesToCustomer: false, discount: 0, active: true };
     const options = toSelectableOptions([
       { ...base, id: 'a', name: 'Pix da loja', paymentMethod: PaymentMethodType.PixDynamic, paymentType: '17' },
       { ...base, id: 'b', name: 'Cashback', paymentMethod: PaymentMethodType.CashbackOrLoyalty, paymentType: '19' },

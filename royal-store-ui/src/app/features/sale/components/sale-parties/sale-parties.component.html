@@ -1,63 +1,20 @@
-<div class="sale-parties">
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.fulfillmentMode' | translate
-    }}</span>
-    <p-tag
-      [value]="
-        ('sale.history.fulfillmentMode.' +
-          parties().fulfillmentMode.toLowerCase()) | translate
-      "
-      [severity]="fulfillmentModeSeverity(parties().fulfillmentMode)"
-    />
-  </div>
+@let data = parties();
 
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.sellerName' | translate
-    }}</span>
-    <span class="sale-parties__value">{{
-      parties().sellerName || '—'
-    }}</span>
-  </div>
-
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.customerName' | translate
-    }}</span>
-    <span class="sale-parties__value">{{
-      parties().customerName || '—'
-    }}</span>
-  </div>
-
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.customerLoyaltyTierName' | translate
-    }}</span>
-    <span class="sale-parties__value">{{
-      parties().customerLoyaltyTierName || '—'
-    }}</span>
-  </div>
-
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.paymentMethods' | translate
-    }}</span>
-    <span class="sale-parties__value">
-      @for (method of parties().paymentMethods; track method; let last = $last) {
-        {{ method | paymentMethodType | translate }}{{ last ? '' : ', ' }}
-      } @empty {
-        —
+<dl class="sale-parties">
+  <div class="sale-parties__row">
+    <i class="pi pi-user" aria-hidden="true"></i>
+    <dt>{{ 'sale.details.parties.customerName' | translate }}</dt>
+    <dd>
+      {{ data.customerName || ('sale.details.parties.walkIn' | translate) }}
+      @if (data.customerLoyaltyTierName; as tier) {
+        <p-tag [value]="tier" icon="pi pi-star" severity="secondary" />
       }
-    </span>
+    </dd>
   </div>
 
-  <div class="sale-parties__card">
-    <span class="sale-parties__label">{{
-      'sale.details.parties.soldAt' | translate
-    }}</span>
-    <span class="sale-parties__value sale-parties__value--mono">{{
-      parties().soldAt | date: dateFormat
-    }}</span>
+  <div class="sale-parties__row">
+    <i class="pi pi-id-card" aria-hidden="true"></i>
+    <dt>{{ 'sale.details.parties.sellerName' | translate }}</dt>
+    <dd>{{ data.sellerName || '—' }}</dd>
   </div>
-</div>
+</dl>

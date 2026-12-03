@@ -113,6 +113,13 @@
         <dd class="summary__money">−{{ line.amount | currency }}</dd>
       </div>
     }
+
+    @if (totals().surcharge > 0) {
+      <div class="summary__row">
+        <dt>{{ 'sale.checkout.summary.surcharge' | translate }}</dt>
+        <dd class="summary__money">+{{ totals().surcharge | currency }}</dd>
+      </div>
+    }
   </dl>
 
   <div class="summary__total" aria-live="polite" aria-atomic="true">

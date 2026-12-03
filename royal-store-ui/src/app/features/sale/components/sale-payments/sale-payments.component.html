@@ -1,0 +1,36 @@
+<ul class="sale-payments">
+  @for (payment of payments(); track $index) {
+    <li class="sale-payments__item">
+      <span class="sale-payments__icon" aria-hidden="true">
+        @if (payment.brand; as brand) {
+          <app-card-brand-icon [brand]="brand" [width]="32" />
+        } @else {
+          <i [class]="icon(payment.paymentMethod)"></i>
+        }
+      </span>
+      <span class="sale-payments__text">
+        <span class="sale-payments__name">{{ payment.name }}</span>
+        @if (payment.brand; as brand) {
+          <span class="sale-payments__detail">
+            {{ brandLabels[brand] ?? ('paymentMethod.brandOther' | translate) }}
+          </span>
+        }
+      </span>
+      <span class="sale-payments__amount">
+        {{ payment.amount | currency: 'BRL' }}
+        @if (payment.installments > 1) {
+          <span class="sale-payments__detail">
+            {{
+              'sale.checkout.payment.installment'
+                | translate
+                  : {
+                      count: payment.installments,
+                      amount: (payment.amount / payment.installments | currency: 'BRL'),
+                    }
+            }}
+          </span>
+        }
+      </span>
+    </li>
+  }
+</ul>

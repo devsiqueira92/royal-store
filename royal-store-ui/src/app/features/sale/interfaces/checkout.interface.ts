@@ -15,6 +15,10 @@ export interface CheckoutTotals {
   cashbackApplied: number;
   discountTotal: number;
   tax: number;
+  /** What the sale comes to before `surcharge`. */
+  due: number;
+  /** Payment fees the customer pays on top of `due`. */
+  surcharge: number;
   total: number;
 }
 

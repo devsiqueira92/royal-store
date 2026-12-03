@@ -1,51 +1,39 @@
+@use '../sale-details-tokens' as t;
+
 :host {
   display: block;
 }
 
 .sale-fees {
-  max-width: 32rem;
-  padding: 0.75rem 0.875rem;
-  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
-  border-radius: 0.75rem;
-  background: light-dark(var(--p-surface-0), var(--p-surface-900));
-}
-
-.sale-fees__list {
   margin: 0;
 }
 
 .sale-fees__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.375rem;
-  font-size: 0.875rem;
-  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+  @include t.amount-row;
 
-  dt small {
-    margin-left: 0.375rem;
-    color: light-dark(var(--p-surface-500), var(--p-surface-400));
-  }
-
-  dd {
-    margin: 0;
+  small {
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
 }
 
-.sale-fees__row--net {
-  margin-top: 0.375rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
-  font-size: 1rem;
+.sale-fees__net {
+  @include t.amount-row;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
   font-weight: 600;
+  color: t.$text;
+
+  dd {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
 }
 
 .sale-fees__note {
-  margin: 0.25rem 0;
-  font-size: 0.8125rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
   line-height: 1.5;
-  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+  color: t.$text-muted;
 }

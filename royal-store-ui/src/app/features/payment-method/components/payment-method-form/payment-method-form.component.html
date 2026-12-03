@@ -45,6 +45,30 @@
       </p-floatlabel>
     </div>
 
+    <div class="payment-method-form__status">
+      <label for="paymentPassFees">
+        {{ 'paymentMethod.form.passFees' | translate }}
+        <small id="paymentPassFeesHint">
+          {{
+            (formGroup.controls.passFeesToCustomer.value
+              ? 'paymentMethod.form.passFeesOn'
+              : 'paymentMethod.form.passFeesOff'
+            ) | translate
+          }}
+        </small>
+        @if (formGroup.controls.passFeesToCustomer.hasError('passedFeesTooHigh')) {
+          <small class="payment-method-form__error" role="alert">
+            {{ 'paymentMethod.form.passFeesTooHigh' | translate }}
+          </small>
+        }
+      </label>
+      <p-toggleswitch
+        inputId="paymentPassFees"
+        formControlName="passFeesToCustomer"
+        [attr.aria-describedby]="'paymentPassFeesHint'"
+      />
+    </div>
+
     @if (editing) {
       <div class="payment-method-form__status">
         <span>{{ 'paymentMethod.form.status' | translate }}</span>

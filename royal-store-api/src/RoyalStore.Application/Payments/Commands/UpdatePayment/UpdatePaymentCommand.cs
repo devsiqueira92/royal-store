@@ -14,4 +14,5 @@ public record UpdatePaymentCommand(
     int MaxInstallments,
     IReadOnlyList<string>? AcceptedBrands = null,
     IReadOnlyList<PaymentFeeDto>? Fees = null,
-    int? Discount = null) : IRequest<Result<PaymentResponse>>, IPaymentRequest;
+    int? Discount = null,
+    bool? PassFeesToCustomer = null) : IRequest<Result<PaymentResponse>>, IPaymentRequest;

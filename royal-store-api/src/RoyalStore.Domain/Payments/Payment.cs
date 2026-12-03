@@ -38,6 +38,10 @@ public sealed class Payment : Entity, IAuditableEntity
 
     public IReadOnlyCollection<PaymentFee> Fees => _fees.AsReadOnly();
 
+    /// <summary>The customer pays the fees: the sale's total is raised so that, once they are taken, the
+    /// store is left with what it would have charged without them.</summary>
+    public bool PassFeesToCustomer { get; private set; }
+
     public int Discount { get; private set; }
     public bool Active { get; private set; }
 
@@ -61,13 +65,15 @@ public sealed class Payment : Entity, IAuditableEntity
         int maxInstallments,
         IReadOnlyCollection<CardBrand>? acceptedBrands = null,
         IReadOnlyCollection<PaymentFeeSpec>? fees = null,
-        int discount = 0)
+        int discount = 0,
+        bool passFeesToCustomer = false)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("payment.tenant_required", "Tenant identifier is required.");
 
         var payment = new Payment(tenantId);
-        var update = payment.Update(name, paymentMethod, maxInstallments, acceptedBrands, fees, discount);
+        var update = payment.Update(name, paymentMethod, maxInstallments, acceptedBrands, fees, discount,
+            passFeesToCustomer);
         return update.IsSuccess ? payment : update.Error;
     }
 
@@ -85,7 +91,8 @@ public sealed class Payment : Entity, IAuditableEntity
         int maxInstallments,
         IReadOnlyCollection<CardBrand>? acceptedBrands,
         IReadOnlyCollection<PaymentFeeSpec>? fees,
-        int discount)
+        int discount,
+        bool passFeesToCustomer = false)
     {
         name = name?.Trim() ?? string.Empty;
         if (name.Length == 0)
@@ -118,6 +125,10 @@ public sealed class Payment : Entity, IAuditableEntity
         if (newFees.IsFailure)
             return Result.Failure(newFees.Error);
 
+        if (passFeesToCustomer && !CanBePassedOn(newFees.Value, brands, maxInstallments))
+            return Result.Failure(Error.Validation("payment.passed_fees_too_high",
+                "Fees passed on to the customer must add up to less than 100% of the payment."));
+
         Name = name;
         NormalizedName = Normalize(name);
         PaymentMethod = paymentMethod;
@@ -125,6 +136,7 @@ public sealed class Payment : Entity, IAuditableEntity
         MaxInstallments = maxInstallments;
         AcceptedBrands = brands;
         Discount = discount;
+        PassFeesToCustomer = passFeesToCustomer;
         _fees.Clear();
         _fees.AddRange(newFees.Value);
 
@@ -197,8 +209,37 @@ public sealed class Payment : Entity, IAuditableEntity
     /// any count. Different kinds add up (2.5% of the acquirer + R$ 0.40 per transaction).
     /// </summary>
     public IReadOnlyList<PaymentFee> FeesFor(CardBrand? brand, int installments) =>
+        Select(_fees, brand, installments);
+
+    /// <summary>
+    /// How much of the sale an amount charged with this method settles. The whole of it, unless the
+    /// customer pays the fees: then what is left once they are taken. The terminal does the inverse,
+    /// (due + fixed) / (1 - rate), to find what to charge.
+    /// </summary>
+    public decimal SettledBy(decimal chargedAmount, CardBrand? brand, int installments)
+    {
+        if (!PassFeesToCustomer)
+            return chargedAmount;
+
+        var fees = FeesFor(brand, installments);
+        var settled = chargedAmount * (1m - fees.Sum(f => f.RateFor(installments)))
+                      - fees.Sum(f => f.FixedFor(installments));
+        return Math.Round(settled, 2, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>At 100% no amount, however high, would leave anything for the store.</summary>
+    private static bool CanBePassedOn(List<PaymentFee> fees, List<CardBrand> acceptedBrands, int maxInstallments)
+    {
+        var brands = (acceptedBrands.Count > 0 ? acceptedBrands : [.. Enum.GetValues<CardBrand>()])
+            .Select(b => (CardBrand?)b).Append(null);
+
+        return brands.All(brand => Enumerable.Range(1, maxInstallments)
+            .All(count => Select(fees, brand, count).Sum(f => f.RateFor(count)) < 1m));
+    }
+
+    private static List<PaymentFee> Select(List<PaymentFee> fees, CardBrand? brand, int installments) =>
     [
-        .. _fees
+        .. fees
             .Where(f => !f.IsLateCharge
                         && (f.Brand is null || f.Brand == brand)
                         && (f.Installments is null || f.Installments == installments))

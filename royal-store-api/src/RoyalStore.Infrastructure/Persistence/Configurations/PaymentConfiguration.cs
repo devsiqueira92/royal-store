@@ -42,6 +42,8 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(e => e.Discount).IsRequired();
 
+        builder.Property(e => e.PassFeesToCustomer).IsRequired();
+
         builder.Property(e => e.Active).IsRequired();
 
         builder.Property(e => e.CreatedAt).IsRequired();

@@ -16,6 +16,7 @@ const method = (type: PaymentMethodType, name: string, config: Partial<PaymentMe
   maxInstallments: 1,
   acceptedBrands: [],
   fees: [],
+  passFeesToCustomer: false,
   discount: 0,
   active: true,
   ...config,
@@ -66,6 +67,7 @@ describe('PaymentPanelComponent', () => {
     fixture = TestBed.createComponent(PaymentPanelComponent);
     fixture.componentInstance.paymentChange.subscribe(value => (state = value));
     fixture.componentRef.setInput('total', 300);
+    fixture.componentRef.setInput('due', 300);
     await fixture.whenStable();
   });
 
@@ -110,6 +112,22 @@ describe('PaymentPanelComponent', () => {
 
     await setInstallments(2);
     expect(state.details.card).toEqual({ flag: null, type: null, installments: 2 });
+  });
+
+  it('tells the fees the customer pays, for the brand and installments chosen', async () => {
+    const fees = [
+      { type: 'acquirer' as const, valueType: 'percentage' as const, value: 5, brand: 'elo' as const, installments: 3, period: null, description: null },
+    ];
+    methods$.next([{ ...credit, fees, passFeesToCustomer: true }]);
+    await pick('Crédito');
+    await click('.card-payment__flag', 'Elo');
+    expect(state.details.passedFees).toEqual({ rate: 0, fixed: 0 });
+    await setInstallments(3);
+    expect(state.details.passedFees).toEqual({ rate: 0.05, fixed: 0 });
+
+    methods$.next([{ ...credit, fees }]);
+    await fixture.whenStable();
+    expect(state.details.passedFees).toEqual({ rate: 0, fixed: 0 });
   });
 
   it('starts over when the method changes', async () => {

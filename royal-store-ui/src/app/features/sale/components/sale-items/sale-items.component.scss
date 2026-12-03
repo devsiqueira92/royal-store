@@ -1,17 +1,85 @@
+@use '../sale-details-tokens' as t;
+
 :host {
   display: block;
 }
 
-.sale-items__amount-col {
-  text-align: right;
-  white-space: nowrap;
+.sale-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  color: t.$text;
+
+  th,
+  td {
+    padding: 0.75rem 0;
+    text-align: left;
+    vertical-align: top;
+
+    & + th,
+    & + td {
+      padding-left: 1rem;
+    }
+  }
+
+  thead th {
+    padding-top: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: t.$text-muted;
+  }
+
+  th:first-child {
+    width: 60%;
+  }
+
+  tbody tr {
+    border-top: 1px solid t.$border;
+
+    &:last-child > * {
+      padding-bottom: 0;
+    }
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  .sale-items__number {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-.sale-items__mono {
+.sale-items__name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sale-items__sku {
   font-family: var(--app-font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  color: t.$text-muted;
 }
 
 .sale-items__total {
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.sale-items__unit-inline {
+  display: none;
+  font-size: 0.75rem;
+  color: t.$text-muted;
+}
+
+@media (max-width: 560px) {
+  .sale-items__unit {
+    display: none;
+  }
+
+  .sale-items__unit-inline {
+    display: block;
+  }
 }

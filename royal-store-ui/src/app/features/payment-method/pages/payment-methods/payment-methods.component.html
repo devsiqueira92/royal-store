@@ -47,7 +47,12 @@
             {{ paymentMethod.paymentMethod | paymentMethodType | translate }}
           </td>
           <td>{{ paymentMethod.maxInstallments }}x</td>
-          <td>{{ paymentMethod.fees.length || '—' }}</td>
+          <td>
+            {{ paymentMethod.fees.length || '—' }}
+            @if (paymentMethod.passFeesToCustomer && paymentMethod.fees.length) {
+              <small class="payment-method-cell__passed">{{ 'paymentMethod.feesPassed' | translate }}</small>
+            }
+          </td>
           <td>{{ paymentMethod.discount }}%</td>
           <td>
             <app-switch
