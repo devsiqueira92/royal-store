@@ -2103,7 +2103,11 @@
       "products": "Produtos que mudam de preço",
       "lists": "Listas atualizadas",
       "losses": "Prejuízo em {{count}} produto(s)",
-      "saved": "Produtos atualizados: {{count}}"
+      "saved": "Produtos atualizados: {{count}}",
+      "hint": "Ajuste os preços que quiser antes de atualizar. Enter vai para o próximo.",
+      "priceOf": "Novo preço de {{name}}",
+      "reset": "Voltar {{name}} ao preço sugerido ({{price}})",
+      "invalid": "Informe um preço maior que zero nos campos destacados."
     }
   },
   "account": {

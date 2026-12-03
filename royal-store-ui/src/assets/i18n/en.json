@@ -2103,7 +2103,11 @@
       "products": "Products changing price",
       "lists": "Price lists updated",
       "losses": "{{count}} product(s) at a loss",
-      "saved": "Products updated: {{count}}"
+      "saved": "Products updated: {{count}}",
+      "hint": "Adjust any price before updating. Enter goes to the next one.",
+      "priceOf": "New price of {{name}}",
+      "reset": "Back to the suggested price of {{name}} ({{price}})",
+      "invalid": "Enter a price above zero in the highlighted fields."
     }
   },
   "account": {

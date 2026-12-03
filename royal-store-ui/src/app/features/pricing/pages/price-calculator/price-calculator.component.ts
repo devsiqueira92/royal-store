@@ -1,5 +1,5 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -322,6 +322,7 @@ export class PriceCalculatorComponent {
     () => this.rows().find(row => row.product.id === this.applyId() && !row.result.error) ?? null,
   );
   protected readonly applyingMany = signal(false);
+  protected readonly applyMany = viewChild(PricingApplyManyComponent);
   protected readonly isApplying = signal(false);
   protected readonly priceLists = toSignal(this.priceListFacade.priceLists$, { initialValue: [] });
   private readonly listsPending = toSignal(this.priceListFacade.isLoading$, { initialValue: false });
@@ -474,16 +475,11 @@ export class PriceCalculatorComponent {
     });
   }
 
-  protected applySelected(): void {
-    const rows = this.selectedRows();
-    this.savePrices(
-      rows.map(({ product, result }) => ({ productId: product.id, salePrice: result.price })),
-      this.translate.instant('pricing.applyMany.saved', { count: rows.length }),
-      () => {
-        this.applyingMany.set(false);
-        this.selectAll(false);
-      },
-    );
+  protected saveMany(prices: readonly ProductDefaultPrice[]): void {
+    this.savePrices(prices, this.translate.instant('pricing.applyMany.saved', { count: prices.length }), () => {
+      this.applyingMany.set(false);
+      this.selectAll(false);
+    });
   }
 
   /** A refusal is told by the error interceptor; the dialog stays open to try again. */

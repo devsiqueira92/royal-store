@@ -1,40 +1,85 @@
-<div class="many">
-  <div class="many__scroll" tabindex="0" role="region" [attr.aria-label]="'pricing.applyMany.products' | translate">
+<div #content class="many" tabindex="-1">
+  <p class="many__note">{{ 'pricing.applyMany.hint' | translate }}</p>
+
+  <div class="many__scroll" role="region" [attr.aria-label]="'pricing.applyMany.products' | translate">
     <table class="many__products">
       <thead>
         <tr>
           <th scope="col">{{ 'pricing.table.product' | translate }}</th>
-          <th scope="col">{{ 'pricing.table.current' | translate }}</th>
           <th scope="col">{{ 'pricing.apply.newPrice' | translate }}</th>
+          <td class="many__reset"></td>
         </tr>
       </thead>
       <tbody>
-        @for (row of rows(); track row.product.id) {
+        @for (line of lines(); track line.row.product.id) {
+          @let product = line.row.product;
           <tr>
-            <th scope="row">{{ row.product.name }}</th>
-            <td class="many__old">
-              @if (row.currentPrice !== null) {
-                {{ row.currentPrice | currency }}
-              } @else {
-                —
-              }
-            </td>
+            <th scope="row">
+              {{ product.name }}
+              <span class="many__details">
+                @if (line.row.currentPrice !== null) {
+                  {{ 'pricing.apply.current' | translate: { price: (line.row.currentPrice | currency) } }} ·
+                }
+                <span [class.many__loss]="(line.margin ?? 0) < 0">
+                  {{ (isContribution() ? 'pricing.apply.contribution' : 'pricing.apply.margin') | translate }}
+                  @if (line.margin !== null) {
+                    {{ line.margin | number: '1.0-1' }}%
+                  } @else {
+                    —
+                  }
+                </span>
+              </span>
+            </th>
             <td class="many__new">
-              @if (row.gap; as gap) {
-                <i
-                  class="pi"
-                  [class.pi-arrow-up]="gap.position === 'below'"
-                  [class.pi-arrow-down]="gap.position === 'above'"
-                  aria-hidden="true"
-                ></i>
+              <i
+                class="pi"
+                [class.pi-arrow-up]="line.gap?.position === 'below'"
+                [class.pi-arrow-down]="line.gap?.position === 'above'"
+                aria-hidden="true"
+              ></i>
+              <!-- A plain input: hundreds of PrimeNG ones take seconds to open (493 of them, 5 s against 0.2 s). -->
+              <input
+                #field
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                [appNumberInput]="format"
+                [ngModel]="line.price"
+                (ngModelChange)="setPrice(product.id, $event)"
+                [readonly]="saving()"
+                [attr.aria-invalid]="!line.valid"
+                [attr.aria-label]="'pricing.applyMany.priceOf' | translate: { name: product.name }"
+                (focus)="selectAll($event)"
+                (keydown.enter)="$event.preventDefault(); focusField($index + 1)"
+              />
+            </td>
+            <td class="many__reset">
+              @if (line.edited) {
+                <p-button
+                  icon="pi pi-undo"
+                  severity="secondary"
+                  size="small"
+                  [text]="true"
+                  [rounded]="true"
+                  [disabled]="saving()"
+                  [ariaLabel]="
+                    'pricing.applyMany.reset' | translate: { name: product.name, price: (line.row.result.price | currency) }
+                  "
+                  [pTooltip]="'pricing.apply.suggested' | translate: { price: (line.row.result.price | currency) }"
+                  tooltipPosition="left"
+                  (onClick)="resetPrice(line.row, $index)"
+                />
               }
-              {{ row.result.price | currency }}
             </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
+
+  @if (hasInvalid()) {
+    <p class="many__note many__loss" role="alert">{{ 'pricing.applyMany.invalid' | translate }}</p>
+  }
 
   @if (listsLoading()) {
     <p-skeleton height="4rem" />
@@ -81,7 +126,7 @@
       icon="pi pi-check"
       [loading]="saving()"
       [disabled]="listsLoading()"
-      (onClick)="applied.emit()"
+      (onClick)="submit()"
     />
   </div>
 </div>

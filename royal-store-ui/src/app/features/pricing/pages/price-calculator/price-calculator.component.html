@@ -631,24 +631,30 @@
   }
 </p-dialog>
 
-<!-- The suggested prices of every selected product. -->
+<!--
+  New prices of every selected product. A click outside does not close it: typed prices would be lost. Its own
+  focus on opening comes late and would move someone already typing to another product's price.
+-->
 <p-dialog
   [visible]="applyingMany() && selectedRows().length > 0"
   (visibleChange)="!$event && applyingMany.set(false)"
+  [focusOnShow]="false"
+  (onShow)="applyMany()?.focusContent()"
   [modal]="true"
-  [dismissableMask]="true"
   [draggable]="false"
   [resizable]="false"
   [style]="{ width: 'min(100vw - 2rem, 34rem)' }"
   [header]="'pricing.applyMany.title' | translate: { count: selectedRows().length }"
 >
-  @if (selectedRows().length) {
+  <!-- Created on every opening, so a cancelled edit does not come back. -->
+  @if (applyingMany() && selectedRows().length) {
     <app-pricing-apply-many
       [rows]="selectedRows()"
       [priceLists]="priceLists()"
       [listsLoading]="listsLoading()"
+      [isContribution]="isContribution()"
       [saving]="isApplying()"
-      (applied)="applySelected()"
+      (applied)="saveMany($event)"
       (cancelled)="applyingMany.set(false)"
     />
   }
