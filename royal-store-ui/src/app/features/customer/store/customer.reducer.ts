@@ -1,6 +1,7 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { Customer } from '../interfaces/customer.interface';
 import { CashbackEntry } from '../interfaces/cashback-entry.interface';
+import { ContactTerms } from '../interfaces/contact-consent.interface';
 import { CustomerSearchItem } from '../interfaces/customer-search-item.interface';
 import { CustomerActions } from './customer.actions';
 
@@ -12,6 +13,8 @@ export interface CustomerState {
   isLoading: boolean;
   isLoadingHistory: boolean;
   isLoadingBalance: boolean;
+  /** The published texts a customer accepts to be phoned, the current one last. */
+  contactTerms: ContactTerms[];
   /** Results of the checkout customer search (at most 5). */
   searchResults: CustomerSearchItem[];
   isSearching: boolean;
@@ -26,6 +29,7 @@ export const initialCustomerState: CustomerState = {
   isLoading: false,
   isLoadingHistory: false,
   isLoadingBalance: false,
+  contactTerms: [],
   searchResults: [],
   isSearching: false,
   error: null,
@@ -163,6 +167,14 @@ export const customerFeature = createFeature({
       cashbackBalance: null,
       isLoadingBalance: false,
     })),
+    on(
+      CustomerActions.loadContactTermsSuccess,
+      (state, { contactTerms }): CustomerState => ({ ...state, contactTerms }),
+    ),
+    on(
+      CustomerActions.loadContactTermsFailure,
+      (state, { error }): CustomerState => ({ ...state, error }),
+    ),
     on(CustomerActions.searchCustomers, (state): CustomerState => ({
       ...state,
       isSearching: true,

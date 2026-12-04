@@ -14,6 +14,7 @@ using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Identity;
 using RoyalStore.Domain.Labels;
 using RoyalStore.Domain.Loyalty;
+using RoyalStore.Domain.Notifications;
 using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Permissions;
 using RoyalStore.Domain.Profiles;
@@ -48,6 +49,7 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<Supplier> Suppliers { get; set; } = null!;
     public DbSet<Customer> Customers { get; set; } = null!;
     public DbSet<CustomerAddress> CustomerAddresses { get; set; } = null!;
+    public DbSet<ContactConsentEntry> ContactConsentEntries { get; set; } = null!;
     public DbSet<LoyaltyTier> LoyaltyTiers { get; set; } = null!;
     public DbSet<CashbackEntry> CashbackEntries { get; set; } = null!;
     public DbSet<CashbackRedemption> CashbackRedemptions { get; set; } = null!;
@@ -76,6 +78,10 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<BillingProfile> BillingProfiles { get; set; } = null!;
     public DbSet<UserPreferences> UserPreferences { get; set; } = null!;
     public DbSet<AccountDeletionRequest> AccountDeletionRequests { get; set; } = null!;
+
+    // Notifications (070).
+    public DbSet<Notification> Notifications { get; set; } = null!;
+    public DbSet<NotificationDelivery> NotificationDeliveries { get; set; } = null!;
 
     // Global reference data — shared across all tenants, no TenantId, no query filter.
     public DbSet<IbptTax> IbptTaxes { get; set; } = null!;
@@ -201,6 +207,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
         modelBuilder.Entity<CustomerAddress>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
+        modelBuilder.Entity<ContactConsentEntry>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
         modelBuilder.Entity<LoyaltyTier>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
@@ -278,6 +287,12 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<UserPreferences>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<Notification>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<NotificationDelivery>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         // AccountDeletionRequest is deliberately unfiltered: a system record the purge worker reads

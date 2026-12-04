@@ -18,6 +18,8 @@ import { SwitchComponent } from '@app/shared/components/switch/switch.component'
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { DatepickerFieldComponent } from '@app/shared/components/form-fields/datepicker-field/datepicker-field.component';
 import { formatDateOnly } from '@app/shared/utils/date-only.util';
+import { ContactConsentFieldComponent } from '@app/features/customer/components/contact-consent-field/contact-consent-field.component';
+import { ContactConsentRequest } from '@app/features/customer/interfaces/contact-consent.interface';
 import { CreateCustomerRequest } from '@app/features/customer/interfaces/create-customer-request.interface';
 import { Customer } from '../../interfaces/customer.interface';
 
@@ -50,6 +52,7 @@ interface QuickCustomerFormControls {
     SwitchComponent,
     InputFieldComponent,
     DatepickerFieldComponent,
+    ContactConsentFieldComponent,
   ],
   templateUrl: './customer-picker.component.html',
   styleUrl: './customer-picker.component.scss',
@@ -74,7 +77,8 @@ export class CustomerPickerComponent {
 
   customerSelected = output<string | null>();
   cashbackToggled = output<boolean>();
-  /** Quick add: name + optional birth date. The parent creates it and selects the result. */
+  /** Quick add: name, optional birth date and whether they accept to be phoned. The parent creates it
+   * and selects the result. */
   customerCreated = output<CreateCustomerRequest>();
 
   protected readonly mayHaveMore = computed(
@@ -90,6 +94,7 @@ export class CustomerPickerComponent {
     }),
     birthDate: new FormControl<Date | null>(null),
   });
+  protected readonly contactConsentRequest = signal<ContactConsentRequest | null>(null);
 
   constructor() {
     // The created customer comes back selected: the quick form is done.
@@ -104,6 +109,7 @@ export class CustomerPickerComponent {
   protected openCreate(): void {
     const term = this.search().value.trim();
     this.createForm.reset({ name: /\d/.test(term) ? '' : term, birthDate: null });
+    this.contactConsentRequest.set(null);
     this.createOpen.set(true);
   }
 
@@ -126,7 +132,11 @@ export class CustomerPickerComponent {
     }
 
     const { name, birthDate } = this.createForm.getRawValue();
-    this.customerCreated.emit({ name: name.trim(), birthDate: formatDateOnly(birthDate) });
+    this.customerCreated.emit({
+      name: name.trim(),
+      birthDate: formatDateOnly(birthDate),
+      contactConsent: this.contactConsentRequest() ?? undefined,
+    });
   }
 
   protected initial(name: string): string {

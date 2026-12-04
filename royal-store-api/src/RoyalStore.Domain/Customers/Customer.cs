@@ -13,13 +13,21 @@ namespace RoyalStore.Domain.Customers;
 public sealed class Customer : Entity, IAuditableEntity
 {
     private readonly List<CustomerAddress> _addresses = [];
+    private readonly List<ContactConsentEntry> _contactConsentHistory = [];
 
     public Guid TenantId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string? Document { get; private set; }
     public string? Phone { get; private set; }
     public DateOnly? BirthDate { get; private set; }
-    public bool TermsAccepted { get; private set; }
+
+    /// <summary>Since when the customer accepts to be phoned with offers and gifts; null while they do not.</summary>
+    public DateTimeOffset? ContactAcceptedAt { get; private set; }
+
+    /// <summary>Which <see cref="ContactTerms"/> they accepted; null together with
+    /// <see cref="ContactAcceptedAt"/>.</summary>
+    public int? ContactTermsVersion { get; private set; }
+
     public Guid LoyaltyTierId { get; private set; }
     public bool IsActive { get; private set; }
 
@@ -31,8 +39,13 @@ public sealed class Customer : Entity, IAuditableEntity
     /// <see cref="AddAddress"/>) — never assume it's populated otherwise.</summary>
     public IReadOnlyList<CustomerAddress> Addresses => _addresses.AsReadOnly();
 
+    /// <summary>Every time they accepted to be phoned or took it back (071). Kept as proof, never loaded to decide
+    /// anything: that is <see cref="ContactAcceptedAt"/>.</summary>
+    public IReadOnlyList<ContactConsentEntry> ContactConsentHistory => _contactConsentHistory.AsReadOnly();
+
     /// <summary>Optimistic concurrency token, bumped by every address change so two concurrent
-    /// address edits can't both commit and break the one-default rule (045 research Decision 4).</summary>
+    /// address edits can't both commit and break the one-default rule (045 research Decision 4), and by every
+    /// contact consent change, so the history never gets the same one twice.</summary>
     public int Version { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -43,7 +56,7 @@ public sealed class Customer : Entity, IAuditableEntity
     private Customer() : base(Guid.NewGuid()) { }
 
     private Customer(Guid id, Guid tenantId, string name, string? document, string? phone,
-        DateOnly? birthDate, bool termsAccepted, Guid loyaltyTierId)
+        DateOnly? birthDate, Guid loyaltyTierId)
         : base(id)
     {
         TenantId = tenantId;
@@ -51,13 +64,12 @@ public sealed class Customer : Entity, IAuditableEntity
         Document = document;
         Phone = phone;
         BirthDate = birthDate;
-        TermsAccepted = termsAccepted;
         LoyaltyTierId = loyaltyTierId;
         IsActive = true;
     }
 
     public static Result<Customer> Create(Guid tenantId, string name, string? document,
-        string? phone, bool termsAccepted, Guid loyaltyTierId, DateOnly? birthDate = null)
+        string? phone, Guid loyaltyTierId, DateOnly? birthDate = null)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("customer.tenant_required", "Tenant identifier is required.");
@@ -77,7 +89,7 @@ public sealed class Customer : Entity, IAuditableEntity
         var normalizedDocument = string.IsNullOrWhiteSpace(document) ? null : DocumentValidator.Normalize(document);
 
         return new Customer(Guid.NewGuid(), tenantId, name.Trim(), normalizedDocument,
-            NormalizePhone(phone), birthDate, termsAccepted, loyaltyTierId);
+            NormalizePhone(phone), birthDate, loyaltyTierId);
     }
 
     public Result Update(string name, string? phone, DateOnly? birthDate = null)
@@ -92,10 +104,55 @@ public sealed class Customer : Entity, IAuditableEntity
         return Result.Success();
     }
 
-    public Result AcceptTerms()
+    /// <summary>The customer accepts to be phoned with offers and gifts. Accepting the same version again changes
+    /// nothing: the first date is the one that counts.</summary>
+    /// <param name="termsVersion">The version of the text they were told, which must still be the current one.</param>
+    public Result AcceptContact(int termsVersion, DateTimeOffset now)
     {
-        TermsAccepted = true;
+        if (ContactTermsVersion == termsVersion)
+            return Result.Success();
+
+        if (termsVersion != ContactTerms.Current.Version)
+            return Result.Failure(Error.Conflict("customer.contact_terms_outdated",
+                "The contact terms have changed. Open the form again and read the new text to the customer."));
+
+        ContactAcceptedAt = now;
+        ContactTermsVersion = termsVersion;
+        RecordContactConsent(ContactConsentAction.Accepted, termsVersion, now);
         return Result.Success();
+    }
+
+    /// <summary>The customer no longer wants to be phoned. Changes nothing when they had not accepted.</summary>
+    public void WithdrawContact(DateTimeOffset now)
+    {
+        if (ContactTermsVersion is not { } termsVersion)
+            return;
+
+        ContactAcceptedAt = null;
+        ContactTermsVersion = null;
+        RecordContactConsent(ContactConsentAction.Withdrawn, termsVersion, now);
+    }
+
+    private void RecordContactConsent(ContactConsentAction action, int termsVersion, DateTimeOffset now)
+    {
+        _contactConsentHistory.Add(new ContactConsentEntry(TenantId, Id, action, termsVersion, now));
+        Version++;
+    }
+
+    /// <summary>The day from <paramref name="from"/> to <paramref name="to"/>, both included, on which someone born
+    /// on <paramref name="birthDate"/> has a birthday; null when there is none. Someone born on 29 February has it
+    /// on the 28th in common years. The day of birth itself is not a birthday.</summary>
+    public static DateOnly? BirthdayBetween(DateOnly birthDate, DateOnly from, DateOnly to)
+    {
+        // More than one year to look at when the range crosses New Year.
+        for (var year = to.Year; year >= from.Year && year > birthDate.Year; year--)
+        {
+            var birthday = birthDate.AddYears(year - birthDate.Year);
+            if (birthday >= from && birthday <= to)
+                return birthday;
+        }
+
+        return null;
     }
 
     /// <summary>Reassigns the customer's tier. Existence of <paramref name="loyaltyTierId"/> is the

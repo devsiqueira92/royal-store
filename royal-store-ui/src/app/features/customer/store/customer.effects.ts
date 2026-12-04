@@ -184,6 +184,31 @@ export const loadCashbackHistory = createEffect(
   },
 );
 
+export const loadContactTerms = createEffect(
+  (actions$ = inject(Actions), customerService = inject(CustomerService)) => {
+    return actions$.pipe(
+      ofType(CustomerActions.loadContactTerms),
+      switchMap(() =>
+        customerService.getContactTerms().pipe(
+          map(contactTerms =>
+            CustomerActions.loadContactTermsSuccess({ contactTerms }),
+          ),
+          catchError(error =>
+            of(
+              CustomerActions.loadContactTermsFailure({
+                error: toError(error),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
 // switchMap: a newer term cancels the request still in flight, so results never arrive out of order.
 export const searchCustomers = createEffect(
   (actions$ = inject(Actions), customerService = inject(CustomerService)) => {

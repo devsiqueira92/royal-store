@@ -6,6 +6,7 @@ import { Customer } from '../interfaces/customer.interface';
 import { CreateCustomerRequest } from '../interfaces/create-customer-request.interface';
 import { UpdateCustomerRequest } from '../interfaces/update-customer-request.interface';
 import { CashbackEntry } from '../interfaces/cashback-entry.interface';
+import { ContactTerms } from '../interfaces/contact-consent.interface';
 import { CustomerSearchItem } from '../interfaces/customer-search-item.interface';
 
 @Injectable({
@@ -43,6 +44,11 @@ export class CustomerService {
 
   getById(id: string): Observable<Customer> {
     return this.http.get<Customer>(`${this.apiUrl}/${id}`);
+  }
+
+  /** Every published text a customer accepts to be phoned, the current one last. */
+  getContactTerms(): Observable<ContactTerms[]> {
+    return this.http.get<ContactTerms[]>(`${this.apiUrl}/contact-terms`);
   }
 
   getCashbackHistory(id: string): Observable<CashbackEntry[]> {

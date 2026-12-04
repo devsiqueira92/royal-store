@@ -11,8 +11,6 @@
       "openMenu": "Open navigation menu",
       "closeMenu": "Close navigation menu",
       "lightMode": "Switch to light mode",
-      "notifications": "Notifications",
-      "noNotifications": "No notifications yet.",
       "account": "My account",
       "profile": "Profile",
       "logout": "Sign out"
@@ -968,6 +966,13 @@
       "cancel": "Cancel",
       "submit": "Save customer",
       "createSubmit": "Create customer"
+    },
+    "contactConsent": {
+      "label": "Accepts offers and gifts by phone",
+      "ask": "Read the text to the customer and tick only if they accept. Without it, their birthday creates no notification.",
+      "willAccept": "Saving records that they accepted version {{version}} of the text, with the date and time.",
+      "accepted": "Accepted on {{date}} (version {{version}} of the text).",
+      "willWithdraw": "Saving cancels the acceptance of {{date}} and deletes this customer's birthday notifications."
     },
     "address": {
       "empty": "No addresses yet.",
@@ -2562,6 +2567,28 @@
       "allGood": "No product below minimum stock.",
       "outOfStock": "Out of stock",
       "lowStock": "Low"
+    }
+  },
+  "notification": {
+    "title": "Notifications",
+    "unreadCount": "Unread notifications: {{count}}",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet.",
+    "loadFailed": "The notifications could not be loaded.",
+    "retry": "Try again",
+    "loadMore": "Show older",
+    "customerBirthday": {
+      "title": "{{name}}'s birthday",
+      "today": "Their birthday is today.",
+      "yesterday": "Their birthday was yesterday.",
+      "past": "Their birthday was on {{date}}.",
+      "call": "Call to offer a gift or a deal.",
+      "noPhone": "There is no phone on file."
+    },
+    "unknown": {
+      "title": "New notification",
+      "text": "Reload the page to see the details."
     }
   }
 }

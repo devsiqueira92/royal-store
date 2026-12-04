@@ -30,9 +30,6 @@ public sealed class ExpenseRecurrenceRepository : IExpenseRecurrenceRepository
             .OrderBy(r => r.Description)
             .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<Guid>> GetAllTenantIdsAsync(CancellationToken ct = default) =>
-        await _context.Tenants.Select(t => t.Id).ToListAsync(ct);
-
     public Task UpdateAsync(ExpenseRecurrence recurrence, CancellationToken ct = default)
     {
         _context.ExpenseRecurrences.Update(recurrence);

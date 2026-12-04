@@ -17,6 +17,7 @@ public sealed class CreateCustomerCommandHandler
     private readonly ISecurityAuditService _auditService;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
+    private readonly TimeProvider _timeProvider;
 
     public CreateCustomerCommandHandler(
         ICustomerRepository customerRepository,
@@ -24,7 +25,8 @@ public sealed class CreateCustomerCommandHandler
         IUnitOfWork unitOfWork,
         ISecurityAuditService auditService,
         ITenantContext tenantContext,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        TimeProvider timeProvider)
     {
         _customerRepository = customerRepository;
         _loyaltyTierRepository = loyaltyTierRepository;
@@ -32,6 +34,7 @@ public sealed class CreateCustomerCommandHandler
         _auditService = auditService;
         _tenantContext = tenantContext;
         _currentUserService = currentUserService;
+        _timeProvider = timeProvider;
     }
 
     public async Task<Result<CustomerResponse>> Handle(
@@ -65,12 +68,18 @@ public sealed class CreateCustomerCommandHandler
             return Error.Validation("customer.tier_not_found", "Loyalty tier not found.");
 
         var customerResult = Customer.Create(
-            tenantId, command.Name, command.Document, command.Phone, termsAccepted: false, tier.Id,
-            command.BirthDate);
+            tenantId, command.Name, command.Document, command.Phone, tier.Id, command.BirthDate);
         if (customerResult.IsFailure)
             return customerResult.Error;
 
         var customer = customerResult.Value;
+
+        if (command.ContactConsent is { Accepted: true, TermsVersion: { } termsVersion })
+        {
+            var accepted = customer.AcceptContact(termsVersion, _timeProvider.GetUtcNow());
+            if (accepted.IsFailure)
+                return accepted.Error;
+        }
 
         // Blank entries are dropped; the marked one, or else the first, is the default (046 FR-006,
         // FR-012). AddAsync below inserts the whole graph.

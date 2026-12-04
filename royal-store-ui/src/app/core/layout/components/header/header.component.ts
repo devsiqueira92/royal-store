@@ -8,7 +8,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
-import { PopoverModule } from 'primeng/popover';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LayoutService } from '../../services/layout.service';
 import { ThemeService } from '../../services/theme.service';
@@ -19,6 +18,7 @@ import { DialogManagerService } from '@app/shared/services/dialog.service';
 import { CashShiftComponent } from '@app/shared/components/modal/cash-shift/cash-shift.component';
 import { BrandLogoComponent } from '@app/shared/components/brand-logo/brand-logo.component';
 import { OpenCashShiftComponent } from '@app/features/cash-shift/components/open-cash-shift/open-cash-shift.component';
+import { NotificationBellComponent } from '@app/features/notification/components/notification-bell/notification-bell.component';
 
 /**
  * Application bar of the authenticated shell.
@@ -31,7 +31,7 @@ import { OpenCashShiftComponent } from '@app/features/cash-shift/components/open
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-header',
-  imports: [MenuModule, PopoverModule, TranslatePipe, BrandLogoComponent],
+  imports: [MenuModule, TranslatePipe, BrandLogoComponent, NotificationBellComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })

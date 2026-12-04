@@ -10,4 +10,5 @@ public record CreateCustomerCommand(
     string? Phone,
     Guid? LoyaltyTierId,
     DateOnly? BirthDate = null,
-    IReadOnlyList<CustomerAddressRequest>? Addresses = null) : IRequest<Result<CustomerResponse>>;
+    IReadOnlyList<CustomerAddressRequest>? Addresses = null,
+    ContactConsentRequest? ContactConsent = null) : IRequest<Result<CustomerResponse>>;

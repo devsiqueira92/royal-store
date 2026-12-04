@@ -1,3 +1,5 @@
+@use 'appbar';
+
 :host {
   display: block;
   position: sticky;
@@ -36,30 +38,8 @@
   height: 2.25rem;
 }
 
-/* 2.75rem keeps every icon control at the minimum comfortable target size. */
 .appbar__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--p-text-muted-color);
-  cursor: pointer;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
-
-  i {
-    font-size: 1.0625rem;
-  }
-
-  &:hover {
-    background: light-dark(var(--p-surface-100), var(--p-surface-800));
-    color: var(--p-text-color);
-  }
+  @include appbar.icon-button;
 
   &[aria-pressed='true'] {
     color: var(--p-primary-color);
@@ -126,22 +106,6 @@
   @media (max-width: 47.99rem) {
     display: none;
   }
-}
-
-.appbar__notifications {
-  width: 16rem;
-}
-
-.appbar__notifications-title {
-  color: var(--p-text-color);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.appbar__notifications-empty {
-  margin-top: 0.35rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.8125rem;
 }
 
 /* ------------------------------------------------------------ shift chip -- */

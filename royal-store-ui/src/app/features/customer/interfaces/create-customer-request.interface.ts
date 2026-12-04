@@ -1,3 +1,4 @@
+import { ContactConsentRequest } from './contact-consent.interface';
 import { CustomerAddressRequest } from './customer-address-request.interface';
 
 export interface CreateCustomerRequest {
@@ -7,4 +8,5 @@ export interface CreateCustomerRequest {
   birthDate?: string | null;
   loyaltyTierId?: string | null;
   addresses?: CustomerAddressRequest[];
+  contactConsent?: ContactConsentRequest;
 }

@@ -25,5 +25,8 @@ public sealed class DependencyInjection : IInstallService
 
         // Session + security-log bookkeeping shared by Login and Refresh (068).
         services.AddScoped<Auth.Services.SessionTracker>();
+
+        // The one way in for every notification (070).
+        services.AddScoped<Notifications.NotificationPublisher>();
     }
 }

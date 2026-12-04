@@ -1030,6 +1030,53 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.ToTable("UnitMeasureOptions", (string)null);
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Customers.ContactConsentEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TermsVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ContactConsentEntries", (string)null);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Customers.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1039,6 +1086,12 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<string>("BirthDate")
                         .HasColumnType("text")
                         .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<DateTimeOffset?>("ContactAcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ContactTermsVersion")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1084,11 +1137,6 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("TermsAccepted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1112,7 +1160,10 @@ namespace RoyalStore.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "PhoneHash");
 
-                    b.ToTable("Customers", (string)null);
+                    b.ToTable("Customers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Customers_ContactConsent_Complete", "(\"ContactAcceptedAt\" IS NULL) = (\"ContactTermsVersion\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Customers.CustomerAddress", b =>
@@ -2551,6 +2602,120 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.ToTable("LoyaltyTiers", (string)null);
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateOnly>("OccurredOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Type", "SourceId", "OccurredOn")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Notifications_Event");
+
+                    b.ToTable("Notifications", (string)null);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Notifications.NotificationDelivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId", "Channel")
+                        .HasDatabaseName("IX_NotificationDeliveries_Unread")
+                        .HasFilter("\"ReadAt\" IS NULL");
+
+                    b.HasIndex("NotificationId", "UserId", "Channel")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Channel", "CreatedAt", "Id");
+
+                    b.ToTable("NotificationDeliveries", (string)null);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Payments.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3693,6 +3858,15 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Customers.ContactConsentEntry", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Customers.Customer", null)
+                        .WithMany("ContactConsentHistory")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Customers.Customer", b =>
                 {
                     b.HasOne("RoyalStore.Domain.Loyalty.LoyaltyTier", "LoyaltyTier")
@@ -3834,6 +4008,23 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasForeignKey("CashbackEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Notifications.NotificationDelivery", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Notifications.Notification", "Notification")
+                        .WithMany("Deliveries")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RoyalStore.Domain.Identity.UserEntity", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Payments.PaymentFee", b =>
@@ -4223,6 +4414,8 @@ namespace RoyalStore.Infrastructure.Migrations
             modelBuilder.Entity("RoyalStore.Domain.Customers.Customer", b =>
                 {
                     b.Navigation("Addresses");
+
+                    b.Navigation("ContactConsentHistory");
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Expenses.Expense", b =>
@@ -4230,6 +4423,11 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Notifications.Notification", b =>
+                {
+                    b.Navigation("Deliveries");
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Payments.Payment", b =>

@@ -1,4 +1,5 @@
 using FluentValidation;
+using RoyalStore.Application.Customers.DTOs;
 
 namespace RoyalStore.Application.Customers.Commands.CreateCustomer;
 
@@ -13,6 +14,8 @@ public sealed class CreateCustomerValidator : AbstractValidator<CreateCustomerCo
         RuleFor(x => x.Phone)
             .MaximumLength(20).WithMessage("Phone must not exceed 20 characters.")
             .When(x => x.Phone is not null);
+
+        RuleFor(x => x.ContactConsent!).SetValidator(new ContactConsentRequestValidator());
 
         // Structural only: field rules live in PostalAddress.Create, list rules in the aggregate.
         RuleForEach(x => x.Addresses)

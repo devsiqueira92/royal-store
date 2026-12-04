@@ -163,7 +163,7 @@ public sealed class ExpenseRecurrenceWorker : BackgroundService
     private async Task<IReadOnlyList<Guid>> GetTenantIdsAsync(CancellationToken ct)
     {
         await using var scope = _scopeFactory.CreateAsyncScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IExpenseRecurrenceRepository>();
-        return await repository.GetAllTenantIdsAsync(ct);
+        var repository = scope.ServiceProvider.GetRequiredService<ITenantRepository>();
+        return await repository.GetAllIdsAsync(ct);
     }
 }

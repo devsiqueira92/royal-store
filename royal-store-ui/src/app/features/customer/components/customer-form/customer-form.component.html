@@ -29,6 +29,11 @@
       label="customer.form.birthDate"
     ></app-datepicker-field>
 
+    <app-contact-consent-field
+      [consent]="contactConsent()"
+      [(request)]="contactConsentRequest"
+    ></app-contact-consent-field>
+
     <app-select-field
       controlName="loyaltyTierId"
       [parentForm]="formGroup"

@@ -1,0 +1,87 @@
+@if (items().length) {
+  <ul class="inbox" [attr.aria-busy]="loading()">
+    @for (item of items(); track item.id) {
+      <li>
+        @if (item.link; as link) {
+          <a
+            class="item"
+            [class.item--unread]="item.unread"
+            [routerLink]="link.commands"
+            [queryParams]="link.queryParams"
+            (click)="opened.emit(item)"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="item"
+            [class.item--unread]="item.unread"
+            (click)="opened.emit(item)"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (hasMore()) {
+    <div class="more">
+      <p-button
+        [label]="(moreFailed() ? 'notification.retry' : 'notification.loadMore') | translate"
+        [icon]="moreFailed() ? 'pi pi-refresh' : 'pi pi-angle-down'"
+        size="small"
+        [text]="true"
+        [loading]="loadingMore()"
+        (onClick)="moreRequested.emit()"
+      />
+    </div>
+  }
+} @else if (loading()) {
+  <div class="placeholder" role="status">
+    <span class="sr-only">{{ 'layout.loading' | translate }}</span>
+    @for (line of [1, 2, 3]; track line) {
+      <p-skeleton height="3.25rem" />
+    }
+  </div>
+} @else if (failed()) {
+  <div class="message" role="alert">
+    <span>{{ 'notification.loadFailed' | translate }}</span>
+    <p-button
+      [label]="'notification.retry' | translate"
+      icon="pi pi-refresh"
+      size="small"
+      [text]="true"
+      (onClick)="retried.emit()"
+    />
+  </div>
+} @else {
+  <p class="message">{{ 'notification.empty' | translate }}</p>
+}
+
+<ng-template #content let-item>
+  <span class="item__icon"><i [class]="item.icon" aria-hidden="true"></i></span>
+  <span class="item__body">
+    <span class="item__title">{{ item.titleKey | translate: item.params }}</span>
+    <span class="item__text">
+      @for (key of item.textKeys; track key) {
+        {{ key | translate: item.params }}
+      }
+    </span>
+    <time class="item__time" [attr.datetime]="item.createdAt">
+      {{ item.createdAt | date: 'dd/MM HH:mm' }}
+    </time>
+  </span>
+  @if (item.unread) {
+    <span class="item__dot">
+      <span class="sr-only">{{ 'notification.unread' | translate }}</span>
+    </span>
+  }
+</ng-template>

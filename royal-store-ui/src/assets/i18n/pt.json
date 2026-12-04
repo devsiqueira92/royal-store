@@ -11,8 +11,6 @@
       "openMenu": "Abrir menu de navegação",
       "closeMenu": "Fechar menu de navegação",
       "lightMode": "Ativar modo claro",
-      "notifications": "Notificações",
-      "noNotifications": "Nenhuma notificação por enquanto.",
       "account": "Minha conta",
       "profile": "Perfil",
       "logout": "Sair"
@@ -968,6 +966,13 @@
       "cancel": "Cancelar",
       "submit": "Salvar cliente",
       "createSubmit": "Criar cliente"
+    },
+    "contactConsent": {
+      "label": "Aceita receber ofertas e brindes por telefone",
+      "ask": "Leia o texto para o cliente e marque só se ele aceitar. Sem o aceite, o aniversário não gera notificação.",
+      "willAccept": "Ao salvar, o aceite da versão {{version}} do texto fica registrado com a data e a hora.",
+      "accepted": "Aceito em {{date}} (versão {{version}} do texto).",
+      "willWithdraw": "Ao salvar, o aceite de {{date}} é cancelado e as notificações de aniversário deste cliente são apagadas."
     },
     "address": {
       "empty": "Ainda não há endereços.",
@@ -2562,6 +2567,28 @@
       "allGood": "Nenhum produto abaixo do estoque mínimo.",
       "outOfStock": "Esgotado",
       "lowStock": "Baixo"
+    }
+  },
+  "notification": {
+    "title": "Notificações",
+    "unreadCount": "Notificações não lidas: {{count}}",
+    "unread": "Não lida",
+    "markAllRead": "Marcar todas como lidas",
+    "empty": "Nenhuma notificação por enquanto.",
+    "loadFailed": "Não foi possível carregar as notificações.",
+    "retry": "Tentar novamente",
+    "loadMore": "Ver mais antigas",
+    "customerBirthday": {
+      "title": "Aniversário de {{name}}",
+      "today": "Faz aniversário hoje.",
+      "yesterday": "Fez aniversário ontem.",
+      "past": "Fez aniversário em {{date}}.",
+      "call": "Ligue para oferecer um brinde ou uma oferta.",
+      "noPhone": "Não tem telefone cadastrado."
+    },
+    "unknown": {
+      "title": "Nova notificação",
+      "text": "Atualize a página para ver os detalhes."
     }
   }
 }

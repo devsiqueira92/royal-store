@@ -70,6 +70,8 @@ import { accountFeature } from './features/profile/store/account.reducer';
 import { accountStore } from './features/profile/store/account.store';
 import { dashboardFeature } from './features/dashboard/store/dashboard.reducer';
 import { dashboardStore } from './features/dashboard/store/dashboard.store';
+import { notificationFeature } from './features/notification/store/notification.reducer';
+import { notificationStore } from './features/notification/store/notification.store';
 
 registerLocaleData(localeEn);
 
@@ -119,6 +121,7 @@ export const appConfig: ApplicationConfig = {
       [labelFeature.name]: labelFeature.reducer,
       [accountFeature.name]: accountFeature.reducer,
       [dashboardFeature.name]: dashboardFeature.reducer,
+      [notificationFeature.name]: notificationFeature.reducer,
     }),
     provideEffects(
       authStore,
@@ -144,6 +147,7 @@ export const appConfig: ApplicationConfig = {
       labelStore,
       accountStore,
       dashboardStore,
+      notificationStore,
     ),
     provideAppInitializer(() => {
       inject(Store).dispatch(AuthActions.checkAuthProfile());

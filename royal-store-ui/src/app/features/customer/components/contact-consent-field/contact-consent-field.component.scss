@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  // Same rhythm as the fields around it.
+  margin-bottom: 1.5rem;
+}
+
+.contact-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+
+  &--accepted {
+    border-color: var(--p-primary-color);
+  }
+}
+
+.contact-consent__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+  cursor: pointer;
+}
+
+.contact-consent__text,
+.contact-consent__status {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+// Quoted: these are the customer's words, not the app's.
+.contact-consent__text {
+  padding-left: 0.75rem;
+  border-left: 3px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  color: light-dark(var(--p-surface-700), var(--p-surface-200));
+}
+
+.contact-consent__status {
+  color: light-dark(var(--p-surface-600), var(--p-surface-300));
+
+  &[data-status='accepted'] {
+    color: light-dark(var(--p-green-700), var(--p-green-300));
+  }
+
+  &[data-status='willWithdraw'] {
+    color: light-dark(var(--p-orange-700), var(--p-orange-300));
+  }
+}

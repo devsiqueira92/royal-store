@@ -28,4 +28,7 @@ public sealed class TenantRepository : ITenantRepository
 
     public Task<Tenant?> FindByIdAsync(Guid id, CancellationToken ct = default) =>
         _context.Tenants.FirstOrDefaultAsync(t => t.Id == id, ct);
+
+    public async Task<IReadOnlyList<Guid>> GetAllIdsAsync(CancellationToken ct = default) =>
+        await _context.Tenants.Select(t => t.Id).ToListAsync(ct);
 }

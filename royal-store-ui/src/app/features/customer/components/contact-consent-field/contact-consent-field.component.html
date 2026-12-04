@@ -1,0 +1,34 @@
+<div class="contact-consent" [class.contact-consent--accepted]="accepted()">
+  <label class="contact-consent__choice">
+    <!-- Nothing to accept until the text arrives; taking it back never waits for it. -->
+    <p-checkbox
+      [binary]="true"
+      [inputId]="inputId"
+      [pt]="describedBy"
+      [ngModel]="accepted()"
+      [disabled]="!consent() && !terms()"
+      (ngModelChange)="toggle($event)"
+    />
+    <span>{{ 'customer.contactConsent.label' | translate }}</span>
+  </label>
+
+  @if (terms(); as terms) {
+    <p class="contact-consent__text" lang="pt-BR" [id]="textId">{{ terms.text }}</p>
+  }
+
+  <p
+    class="contact-consent__status"
+    role="status"
+    [attr.data-status]="status()"
+    [id]="statusId"
+  >
+    {{
+      'customer.contactConsent.' + status()
+        | translate
+          : {
+              date: (consent()?.acceptedAt | date: 'dd/MM/yyyy HH:mm'),
+              version: terms()?.version ?? consent()?.termsVersion,
+            }
+    }}
+  </p>
+</div>

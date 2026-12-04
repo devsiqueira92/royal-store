@@ -1,0 +1,25 @@
+/* Icon control of the app bar. 2.75rem keeps it at the minimum comfortable target size. */
+@mixin icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--p-text-muted-color);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+
+  i {
+    font-size: 1.0625rem;
+  }
+
+  &:hover {
+    background: light-dark(var(--p-surface-100), var(--p-surface-800));
+    color: var(--p-text-color);
+  }
+}

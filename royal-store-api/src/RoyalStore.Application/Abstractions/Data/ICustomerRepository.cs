@@ -27,6 +27,12 @@ public interface ICustomerRepository
     /// </summary>
     Task<IReadOnlyList<Customer>> SearchActiveAsync(
         string? normalizedName, string? documentOrPhone, int take, CancellationToken ct = default);
+
+    /// <summary>Every active customer that has a birth date and accepts to be phoned (071). All of them, because the
+    /// column is encrypted: whoever wants a day has to decrypt and compare. A blind index would spare that, but with
+    /// only 366 possible values it would also give most of the protection away.</summary>
+    Task<IReadOnlyList<CustomerBirthDate>> GetContactableBirthDatesAsync(CancellationToken ct = default);
+
     Task<bool> ExistsByDocumentAsync(string normalizedDocument, Guid? excludeId, CancellationToken ct = default);
     Task UpdateAsync(Customer customer, CancellationToken ct = default);
 }

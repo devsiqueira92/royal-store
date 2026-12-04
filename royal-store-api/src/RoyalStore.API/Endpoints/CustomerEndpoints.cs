@@ -9,6 +9,7 @@ using RoyalStore.Application.Customers.Commands.ReactivateCustomer;
 using RoyalStore.Application.Customers.Commands.ReactivateCustomerAddress;
 using RoyalStore.Application.Customers.Commands.UpdateCustomer;
 using RoyalStore.Application.Customers.Commands.UpdateCustomerAddress;
+using RoyalStore.Application.Customers.Queries.GetContactTerms;
 using RoyalStore.Application.Customers.Queries.GetCustomerById;
 using RoyalStore.Application.Customers.Queries.GetCustomerCashbackBalance;
 using RoyalStore.Application.Customers.Queries.GetCustomerCashbackHistory;
@@ -37,6 +38,7 @@ public sealed class CustomerEndpoints : IEndpointDefinition
 
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("search", Search).RequireAuthorization(PolicyNames.StaffRead);
+        routes.MapGet("contact-terms", GetContactTerms).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("{id:guid}/cashback-balance", GetCashbackBalance).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("{id:guid}/cashback-history", GetCashbackHistory).RequireAuthorization(PolicyNames.StaffRead);
@@ -123,6 +125,13 @@ public sealed class CustomerEndpoints : IEndpointDefinition
         CancellationToken ct)
     {
         var result = await mediator.Send(new SearchCustomersQuery(search), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>The published texts a customer accepts to be phoned with offers and gifts, the current one last.</summary>
+    private static async Task<IResult> GetContactTerms(IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetContactTermsQuery(), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

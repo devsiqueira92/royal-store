@@ -1,4 +1,5 @@
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { ContactConsent } from './contact-consent.interface';
 import {
   CustomerAddress,
   CustomerAddressFormControls,
@@ -10,6 +11,8 @@ export interface Customer {
   document?: string | null;
   phone?: string | null;
   birthDate?: string | null;
+  // Null while they do not accept to be phoned with offers and gifts.
+  contactConsent: ContactConsent | null;
   loyaltyTierId: string;
   loyaltyTierName: string;
   loyaltyTierCashbackPercentage: number;

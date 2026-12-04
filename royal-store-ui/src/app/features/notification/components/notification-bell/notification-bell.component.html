@@ -1,0 +1,58 @@
+<button
+  #bell
+  type="button"
+  class="bell"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-label]="'notification.title' | translate"
+  [attr.aria-describedby]="unreadCount() ? 'notification-unread' : null"
+  (click)="panel.toggle($event)"
+>
+  <i class="pi pi-bell" aria-hidden="true"></i>
+  @if (unreadCount()) {
+    <span class="bell__badge" aria-hidden="true">{{ badge() }}</span>
+  }
+</button>
+
+<!-- Always there, so a screen reader hears the number change. -->
+<span id="notification-unread" class="sr-only" role="status">
+  @if (unreadCount()) {
+    {{ 'notification.unreadCount' | translate: { count: unreadCount() } }}
+  }
+</span>
+
+<p-popover
+  #panel
+  styleClass="notification-panel"
+  [ariaLabel]="'notification.title' | translate"
+  (onShow)="onShow()"
+  (onHide)="onHide()"
+>
+  <div class="panel">
+    <div class="panel__header">
+      <!-- The panel is attached to the end of the page: the focus has to be brought here. -->
+      <h2 class="panel__title" tabindex="-1" autofocus>{{ 'notification.title' | translate }}</h2>
+      @if (unreadCount() && items().length) {
+        <p-button
+          [label]="'notification.markAllRead' | translate"
+          size="small"
+          [text]="true"
+          (onClick)="markAllAsRead()"
+        />
+      }
+    </div>
+
+    <app-notification-list
+      class="panel__list"
+      [items]="items()"
+      [loading]="list().isLoading"
+      [failed]="loadFailed()"
+      [hasMore]="list().hasMore"
+      [loadingMore]="list().isLoadingMore"
+      [moreFailed]="list().loadMoreFailed"
+      (opened)="open($event)"
+      (retried)="reload()"
+      (moreRequested)="loadMore()"
+    />
+  </div>
+</p-popover>

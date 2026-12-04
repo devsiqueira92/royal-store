@@ -94,6 +94,13 @@ public sealed class CustomerRepository : ICustomerRepository
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<CustomerBirthDate>> GetContactableBirthDatesAsync(CancellationToken ct = default) =>
+        await _context.Customers
+            .AsNoTracking()
+            .Where(c => c.IsActive && c.BirthDate != null && c.ContactAcceptedAt != null)
+            .Select(c => new CustomerBirthDate(c.Id, c.Name, c.BirthDate!.Value, c.Phone != null))
+            .ToListAsync(ct);
+
     public async Task<bool> ExistsByDocumentAsync(string normalizedDocument, Guid? excludeId, CancellationToken ct = default)
     {
         var hash = _context.ComputeBlindIndex<Customer>(nameof(Customer.Document), normalizedDocument);

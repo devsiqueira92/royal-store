@@ -6,6 +6,7 @@ using RoyalStore.Application.Abstractions.Security;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Customers.DTOs;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Notifications;
 
 namespace RoyalStore.Application.Customers.Commands.UpdateCustomer;
 
@@ -14,25 +15,31 @@ public sealed class UpdateCustomerCommandHandler
 {
     private readonly ICustomerRepository _customerRepository;
     private readonly ILoyaltyTierRepository _loyaltyTierRepository;
+    private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ISecurityAuditService _auditService;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
+    private readonly TimeProvider _timeProvider;
 
     public UpdateCustomerCommandHandler(
         ICustomerRepository customerRepository,
         ILoyaltyTierRepository loyaltyTierRepository,
+        INotificationRepository notificationRepository,
         IUnitOfWork unitOfWork,
         ISecurityAuditService auditService,
         ITenantContext tenantContext,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        TimeProvider timeProvider)
     {
         _customerRepository = customerRepository;
         _loyaltyTierRepository = loyaltyTierRepository;
+        _notificationRepository = notificationRepository;
         _unitOfWork = unitOfWork;
         _auditService = auditService;
         _tenantContext = tenantContext;
         _currentUserService = currentUserService;
+        _timeProvider = timeProvider;
     }
 
     public async Task<Result<CustomerResponse>> Handle(
@@ -62,6 +69,21 @@ public sealed class UpdateCustomerCommandHandler
             var assignResult = customer.AssignTier(tier.Id);
             if (assignResult.IsFailure)
                 return assignResult.Error;
+        }
+
+        if (command.ContactConsent is { Accepted: true, TermsVersion: { } termsVersion })
+        {
+            var accepted = customer.AcceptContact(termsVersion, _timeProvider.GetUtcNow());
+            if (accepted.IsFailure)
+                return accepted.Error;
+        }
+        else if (command.ContactConsent is { Accepted: false })
+        {
+            customer.WithdrawContact(_timeProvider.GetUtcNow());
+
+            // Each of them asks someone to phone the customer (071).
+            await _notificationRepository.RemoveAsync(
+                NotificationType.CustomerBirthday, customer.Id, cancellationToken);
         }
 
         // New entries are added, edited ones fully replaced; addresses left out are untouched (046 FR-016).

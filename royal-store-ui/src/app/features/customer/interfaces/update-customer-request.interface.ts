@@ -1,3 +1,4 @@
+import { ContactConsentRequest } from './contact-consent.interface';
 import { CustomerAddressChangeRequest } from './customer-address-request.interface';
 
 export interface UpdateCustomerRequest {
@@ -7,4 +8,5 @@ export interface UpdateCustomerRequest {
   loyaltyTierId?: string | null;
   // Addresses left out stay as they are on the API.
   addresses?: CustomerAddressChangeRequest[];
+  contactConsent?: ContactConsentRequest;
 }

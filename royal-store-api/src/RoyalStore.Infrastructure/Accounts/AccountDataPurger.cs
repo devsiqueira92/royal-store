@@ -60,6 +60,7 @@ internal sealed class AccountDataPurger(RoyalStoreContext context, ILogger<Accou
         await context.UserSessions.IgnoreQueryFilters().Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
         await context.UserSecurityEvents.IgnoreQueryFilters().Where(e => e.UserId == userId).ExecuteDeleteAsync(ct);
         await context.UserPreferences.IgnoreQueryFilters().Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
+        await context.NotificationDeliveries.IgnoreQueryFilters().Where(d => d.UserId == userId).ExecuteDeleteAsync(ct);
         await context.UserPermissionGrants.IgnoreQueryFilters().Where(g => g.UserId == userId).ExecuteDeleteAsync(ct);
         await context.Profiles.IgnoreQueryFilters().Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
 

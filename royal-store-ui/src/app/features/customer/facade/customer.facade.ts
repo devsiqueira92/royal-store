@@ -10,6 +10,7 @@ import {
   selectSelectedCustomer,
   selectCashbackHistory,
   selectCashbackBalance,
+  selectContactTerms,
   selectIsLoading,
   selectIsLoadingHistory,
   selectIsLoadingBalance,
@@ -29,6 +30,8 @@ export class CustomerFacade {
   selectedCustomer$ = this.store.select(selectSelectedCustomer);
   cashbackHistory$ = this.store.select(selectCashbackHistory);
   cashbackBalance$ = this.store.select(selectCashbackBalance);
+  /** Every published text, the current one last; call `loadContactTerms` first. */
+  contactTerms$ = this.store.select(selectContactTerms);
   isLoading$ = this.store.select(selectIsLoading);
   isLoadingHistory$ = this.store.select(selectIsLoadingHistory);
   isLoadingBalance$ = this.store.select(selectIsLoadingBalance);
@@ -80,6 +83,10 @@ export class CustomerFacade {
 
   loadCashbackBalance(id: string): void {
     this.store.dispatch(CustomerActions.loadCashbackBalance({ id }));
+  }
+
+  loadContactTerms(): void {
+    this.store.dispatch(CustomerActions.loadContactTerms());
   }
 
   clearCashbackBalance(): void {

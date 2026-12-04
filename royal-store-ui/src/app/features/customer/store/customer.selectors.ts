@@ -5,6 +5,7 @@ export const {
   selectSelectedCustomer,
   selectCashbackHistory,
   selectCashbackBalance,
+  selectContactTerms,
   selectIsLoading,
   selectIsLoadingHistory,
   selectIsLoadingBalance,

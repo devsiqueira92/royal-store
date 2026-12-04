@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import {
   FormArray,
@@ -16,6 +17,7 @@ import { combineLatest, filter, map, take, tap } from 'rxjs';
 import { Options } from '@app/shared/interceptors/options.interface';
 import { CustomerFormControls } from '../../interfaces/customer.interface';
 import { CashbackEntry } from '../../interfaces/cashback-entry.interface';
+import { ContactConsentRequest } from '../../interfaces/contact-consent.interface';
 import {
   CustomerAddress,
   CustomerAddressFormControls,
@@ -38,6 +40,7 @@ import { ButtonComponent } from '@app/shared/components/button/button.component'
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CustomerCashbackHistoryComponent } from '../customer-cashback-history/customer-cashback-history.component';
 import { CustomerAddressesComponent } from '../customer-addresses/customer-addresses.component';
+import { ContactConsentFieldComponent } from '../contact-consent-field/contact-consent-field.component';
 import { AsyncPipe } from '@angular/common';
 import { DatepickerFieldComponent } from '@app/shared/components/form-fields/datepicker-field/datepicker-field.component';
 import {
@@ -54,6 +57,7 @@ import {
     SelectFieldComponent,
     FormLayoutComponent,
     ButtonComponent,
+    ContactConsentFieldComponent,
     CustomerAddressesComponent,
     CustomerCashbackHistoryComponent,
     AsyncPipe,
@@ -85,6 +89,17 @@ export class CustomerFormComponent {
     () =>
       this.detailsSidebarService.contentToRender()?.props?.mode === 'create',
   );
+
+  protected readonly contactConsent = toSignal(
+    this.customerFacade.selectedCustomer$.pipe(
+      map(customer => customer?.contactConsent ?? null),
+    ),
+    { initialValue: null },
+  );
+
+  /** What changed on this form about accepting contact; null when nothing did. */
+  protected readonly contactConsentRequest =
+    signal<ContactConsentRequest | null>(null);
 
   protected readonly cashbackHistory = toSignal(
     this.customerFacade.cashbackHistory$,
@@ -145,6 +160,7 @@ export class CustomerFormComponent {
       this.formGroup.getRawValue();
 
     const addresses = this.formGroup.controls.addresses;
+    const contactConsent = this.contactConsentRequest() ?? undefined;
 
     if (id) {
       this.customerFacade.updateCustomer(id, {
@@ -153,6 +169,7 @@ export class CustomerFormComponent {
         birthDate: formatDateOnly(birthDate),
         loyaltyTierId,
         addresses: toCustomerAddressChangeRequests(addresses),
+        contactConsent,
       });
     } else {
       this.customerFacade.createCustomer({
@@ -162,6 +179,7 @@ export class CustomerFormComponent {
         birthDate: formatDateOnly(birthDate),
         loyaltyTierId,
         addresses: toCustomerAddressRequests(addresses),
+        contactConsent,
       });
     }
   }

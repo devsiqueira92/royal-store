@@ -70,25 +70,7 @@
     <i [class]="isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
   </button>
 
-  <button
-    type="button"
-    class="appbar__icon-btn"
-    [attr.aria-label]="'layout.header.notifications' | translate"
-    (click)="notifications.toggle($event)"
-  >
-    <i class="pi pi-bell" aria-hidden="true"></i>
-  </button>
-
-  <p-popover #notifications>
-    <div class="appbar__notifications">
-      <p class="appbar__notifications-title">
-        {{ 'layout.header.notifications' | translate }}
-      </p>
-      <p class="appbar__notifications-empty">
-        {{ 'layout.header.noNotifications' | translate }}
-      </p>
-    </div>
-  </p-popover>
+  <app-notification-bell />
 
   <button
     type="button"
