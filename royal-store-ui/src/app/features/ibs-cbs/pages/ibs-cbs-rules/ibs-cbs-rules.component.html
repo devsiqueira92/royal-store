@@ -1,0 +1,106 @@
+<section class="ibs-cbs-page">
+  <header class="ibs-cbs-page__header">
+    <div>
+      <h1 class="ibs-cbs-page__title">{{ 'ibsCbs.title' | translate }}</h1>
+      <p class="ibs-cbs-page__subtitle">{{ 'ibsCbs.subtitle' | translate }}</p>
+    </div>
+    <p-button
+      [label]="'ibsCbs.newRule' | translate"
+      icon="pi pi-plus"
+      [disabled]="warning() === 'noTable'"
+      (onClick)="create()"
+    />
+  </header>
+
+  @if (warning(); as key) {
+    <p-message severity="warn" icon="pi pi-exclamation-triangle" styleClass="ibs-cbs-page__warning">
+      {{ 'ibsCbs.warning.' + key | translate }}
+    </p-message>
+  }
+
+  <div class="ibs-cbs-page__panel">
+    <p-table [value]="rows()" [loading]="isLoading()" dataKey="rule.id">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'ibsCbs.columns.operation' | translate }}</th>
+          <th>{{ 'ibsCbs.columns.appliesTo' | translate }}</th>
+          <th>{{ 'ibsCbs.columns.classification' | translate }}</th>
+          <th class="ibs-cbs-page__number">{{ 'ibsCbs.columns.reduction' | translate }}</th>
+          <th class="ibs-cbs-page__action-col"></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        <tr>
+          <td>
+            <p-tag [value]="'ibsCbs.operations.' + row.rule.operation | translate" severity="info" />
+          </td>
+          <td>
+            @if (row.ncm) {
+              <span class="ibs-cbs-page__condition">
+                {{
+                  (row.isFullNcm ? 'ibsCbs.ncm.exact' : 'ibsCbs.ncm.prefix')
+                    | translate: { ncm: row.ncm }
+                }}
+              </span>
+            }
+            @if (row.rule.taxProfileTemplateId) {
+              <span class="ibs-cbs-page__condition">
+                {{ 'ibsCbs.profile' | translate: { name: row.profileName ?? '—' } }}
+              </span>
+            }
+            @if (!row.ncm && !row.rule.taxProfileTemplateId) {
+              <span class="ibs-cbs-page__condition">{{ 'ibsCbs.everything' | translate }}</span>
+            }
+          </td>
+          <td>
+            <strong class="ibs-cbs-page__code">{{ row.rule.classificationCode }}</strong>
+            @if (row.classification; as classification) {
+              <span class="ibs-cbs-page__name">{{ classification.name }}</span>
+            } @else if (!isLoading()) {
+              <span class="ibs-cbs-page__expired">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                {{ 'ibsCbs.notInForce' | translate }}
+              </span>
+            }
+          </td>
+          <td class="ibs-cbs-page__number">
+            @if (row.classification; as classification) {
+              {{ classification.ibsReduction }}% / {{ classification.cbsReduction }}%
+            } @else {
+              —
+            }
+          </td>
+          <td>
+            <div class="ibs-cbs-page__actions">
+              <p-button
+                icon="pi pi-pencil"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                [ariaLabel]="'ibsCbs.edit' | translate"
+                (onClick)="edit(row.rule)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                [rounded]="true"
+                [text]="true"
+                severity="danger"
+                [ariaLabel]="'ibsCbs.delete' | translate"
+                (onClick)="remove(row.rule, $event)"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">{{ 'ibsCbs.empty' | translate }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  @if (rows().length > 1) {
+    <p class="ibs-cbs-page__note">{{ 'ibsCbs.orderNote' | translate }}</p>
+  }
+</section>

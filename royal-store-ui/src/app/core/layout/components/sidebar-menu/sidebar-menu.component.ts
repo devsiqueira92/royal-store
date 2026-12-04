@@ -130,6 +130,7 @@ export class SidebarMenuComponent {
           icon: 'pi pi-receipt',
           route: '/tax-profile-templates',
         },
+        { labelKey: 'layout.nav.ibsCbsRules', icon: 'pi pi-percentage', route: '/ibs-cbs-rules' },
         { labelKey: 'layout.nav.profile', icon: 'pi pi-user', route: '/profile' },
         // Testing aid: replays the initial setup for a user who already finished it.
         {

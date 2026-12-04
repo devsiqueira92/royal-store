@@ -72,6 +72,8 @@ import { dashboardFeature } from './features/dashboard/store/dashboard.reducer';
 import { dashboardStore } from './features/dashboard/store/dashboard.store';
 import { notificationFeature } from './features/notification/store/notification.reducer';
 import { notificationStore } from './features/notification/store/notification.store';
+import { ibsCbsFeature } from './features/ibs-cbs/store/ibs-cbs.reducer';
+import { ibsCbsStore } from './features/ibs-cbs/store/ibs-cbs.store';
 
 registerLocaleData(localeEn);
 
@@ -122,6 +124,7 @@ export const appConfig: ApplicationConfig = {
       [accountFeature.name]: accountFeature.reducer,
       [dashboardFeature.name]: dashboardFeature.reducer,
       [notificationFeature.name]: notificationFeature.reducer,
+      [ibsCbsFeature.name]: ibsCbsFeature.reducer,
     }),
     provideEffects(
       authStore,
@@ -148,6 +151,7 @@ export const appConfig: ApplicationConfig = {
       accountStore,
       dashboardStore,
       notificationStore,
+      ibsCbsStore,
     ),
     provideAppInitializer(() => {
       inject(Store).dispatch(AuthActions.checkAuthProfile());

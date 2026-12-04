@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.rule-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.rule-form__hint {
+  // Under its field, which leaves room below for an error message.
+  margin: -0.25rem 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--p-text-muted-color);
+}
+
+.rule-form__duplicated {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+}
+
+.rule-form__details {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0 0 0.625rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--p-text-muted-color);
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.rule-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding-top: 1rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+}

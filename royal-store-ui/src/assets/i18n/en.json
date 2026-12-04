@@ -34,6 +34,7 @@
       "sellers": "Sellers",
       "paymentMethods": "Payment methods",
       "taxProfiles": "Tax profiles",
+      "ibsCbsRules": "IBS and CBS rules",
       "profile": "My profile",
       "finance": "Finance",
       "expenses": "Expenses",
@@ -763,7 +764,8 @@
           "cfop": "CFOP",
           "icmsCst": "ICMS CST",
           "pisCofinsCst": "PIS/COFINS CST",
-          "ivaCst": "IVA CST",
+          "ivaCst": "IBS/CBS CST",
+          "classTrib": "cClassTrib",
           "nationalRate": "National rate",
           "federalRate": "Federal rate",
           "importedFederalRate": "Imported federal rate",
@@ -1467,6 +1469,63 @@
       "cancel": "Cancel",
       "submit": "Save template",
       "createSubmit": "Create template"
+    }
+  },
+  "ibsCbs": {
+    "title": "IBS and CBS rules",
+    "subtitle": "They set the cClassTrib of each item on the invoice, by operation, NCM and tax profile. The CST comes with it.",
+    "newRule": "New rule",
+    "edit": "Edit rule",
+    "delete": "Delete rule",
+    "deleteConfirm": "Delete this rule? Sales already registered do not change.",
+    "empty": "No rules yet.",
+    "orderNote": "In each operation, the first rule on the list that fits the item applies: the longest NCM comes first, then the one with a tax profile.",
+    "everything": "All items",
+    "profile": "Tax profile: {{name}}",
+    "notInForce": "Not in force today",
+    "ncm": {
+      "exact": "NCM {{ncm}}",
+      "prefix": "NCM starting with {{ncm}}"
+    },
+    "warning": {
+      "noTable": "The official CST and cClassTrib tables have not been loaded yet. Rules cannot be created without them.",
+      "noGeneralRule": "There is no sale rule for all items. Without it, whatever no other rule covers is sold with no cClassTrib."
+    },
+    "operations": {
+      "sale": "Sale",
+      "saleReturn": "Return",
+      "gift": "Gift or donation",
+      "transfer": "Transfer"
+    },
+    "columns": {
+      "operation": "Operation",
+      "appliesTo": "Applies to",
+      "classification": "cClassTrib",
+      "reduction": "IBS / CBS reduction"
+    },
+    "form": {
+      "create": "New rule",
+      "edit": "Edit rule",
+      "subtitle": "IBS and CBS treatment on the invoice",
+      "section": {
+        "when": "When to use it",
+        "whenHint": "With no NCM and no profile, it applies to all items",
+        "treatment": "Treatment",
+        "treatmentHint": "The CST only filters the cClassTrib list"
+      },
+      "operation": "Operation",
+      "ncm": "NCM (optional)",
+      "duplicated": "There is already a rule for this operation, NCM and profile. Edit that one or change the conditions.",
+      "ncmHint": "Whole or just the beginning, from 2 to 8 digits. E.g. 6109 covers every T-shirt.",
+      "profile": "Tax profile (optional)",
+      "cst": "CST",
+      "classification": "cClassTrib",
+      "reduction": "IBS / CBS reduction",
+      "legalReference": "Legal basis",
+      "effectiveEnd": "Valid until",
+      "cancel": "Cancel",
+      "submit": "Save rule",
+      "createSubmit": "Create rule"
     }
   },
   "landing": {

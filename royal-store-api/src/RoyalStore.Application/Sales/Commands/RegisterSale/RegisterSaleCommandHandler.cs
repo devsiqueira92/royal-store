@@ -5,6 +5,7 @@ using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Abstractions.Loyalty;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Accounts.Common;
+using RoyalStore.Application.Fiscal;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
@@ -35,6 +36,7 @@ public sealed class RegisterSaleCommandHandler
     private readonly IFiscalReceiptQueue _fiscalQueue;
     private readonly ICashShiftRepository _cashShiftRepository;
     private readonly IPriceListRepository _priceListRepository;
+    private readonly IIbsCbsRepository _ibsCbsRepository;
 
     public RegisterSaleCommandHandler(
         ISaleRepository saleRepository,
@@ -48,7 +50,8 @@ public sealed class RegisterSaleCommandHandler
         ICurrentUserService currentUserService,
         IFiscalReceiptQueue fiscalQueue,
         ICashShiftRepository cashShiftRepository,
-        IPriceListRepository priceListRepository)
+        IPriceListRepository priceListRepository,
+        IIbsCbsRepository ibsCbsRepository)
     {
         _saleRepository = saleRepository;
         _productRepository = productRepository;
@@ -62,6 +65,7 @@ public sealed class RegisterSaleCommandHandler
         _fiscalQueue = fiscalQueue;
         _cashShiftRepository = cashShiftRepository;
         _priceListRepository = priceListRepository;
+        _ibsCbsRepository = ibsCbsRepository;
     }
 
     public async Task<Result<RegisterSaleResponse>> Handle(
@@ -305,6 +309,12 @@ public sealed class RegisterSaleCommandHandler
         var ibptByCode = await _ibptTaxRepository.GetCurrentByCodesAsync(
             ncmCodes, DateOnly.FromDateTime(soldAt), cancellationToken);
 
+        // Each product's treatment in a sale. Without one the line goes on with no cClassTrib: a missing rule must not
+        // stop the checkout (072).
+        var ibsCbsRules = await _ibsCbsRepository.GetRulesAsync(FiscalOperation.Sale, cancellationToken);
+        var ibsCbsByCode = await _ibsCbsRepository.GetClassificationsByCodeAsync(
+            ibsCbsRules.Select(r => r.ClassificationCode).Distinct().ToList(), FiscalDay.Of(soldAt), cancellationToken);
+
         var items = new List<SaleItem>();
         var subtotal = 0m;
         var taxAmount = 0m;
@@ -327,7 +337,12 @@ public sealed class RegisterSaleCommandHandler
                 return Error.Validation("sale.price_not_found",
                     $"Product '{product.Name}' has no price on the default list.");
 
-            var itemResult = SaleItemEnricher.Enrich(line, tenantId, saleId, product, variant, unitPrice, ibptTax);
+            var ibsCbsRule = IbsCbsRule.MostSpecific(
+                ibsCbsRules, FiscalOperation.Sale, product.TaxProfileTemplateId, product.Ncm);
+            var ibsCbs = ibsCbsRule is null ? null : ibsCbsByCode.GetValueOrDefault(ibsCbsRule.ClassificationCode);
+
+            var itemResult = SaleItemEnricher.Enrich(
+                line, tenantId, saleId, product, variant, unitPrice, ibptTax, ibsCbs);
             if (itemResult.IsFailure)
                 return itemResult.Error;
 

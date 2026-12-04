@@ -1,0 +1,86 @@
+<form class="rule-form" [formGroup]="form">
+  <app-form-layout
+    title="ibsCbs.form.section.when"
+    headerDetails="ibsCbs.form.section.whenHint"
+    [index]="1"
+    [collapsedPanel]="false"
+  >
+    <app-select-field
+      controlName="operation"
+      [parentForm]="form"
+      label="ibsCbs.form.operation"
+      [options]="operationOptions"
+    />
+    <app-input-field
+      controlName="ncmPrefix"
+      [parentForm]="form"
+      label="ibsCbs.form.ncm"
+      inputmode="decimal"
+    />
+    <p class="rule-form__hint">{{ 'ibsCbs.form.ncmHint' | translate }}</p>
+    <app-select-field
+      controlName="taxProfileTemplateId"
+      [parentForm]="form"
+      label="ibsCbs.form.profile"
+      [options]="profileOptions()"
+      [showClear]="true"
+      [filter]="profileOptions().length > 8"
+    />
+    <p class="rule-form__duplicated" role="status">
+      @if (submitted() && isDuplicated() && !isSaving()) {
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        {{ 'ibsCbs.form.duplicated' | translate }}
+      }
+    </p>
+  </app-form-layout>
+
+  <app-form-layout
+    title="ibsCbs.form.section.treatment"
+    headerDetails="ibsCbs.form.section.treatmentHint"
+    [index]="2"
+    [collapsedPanel]="false"
+  >
+    <app-select-field
+      controlName="cst"
+      [parentForm]="form"
+      label="ibsCbs.form.cst"
+      [options]="cstOptions()"
+      [showClear]="true"
+      [filter]="true"
+    />
+    <app-select-field
+      controlName="classificationCode"
+      [parentForm]="form"
+      label="ibsCbs.form.classification"
+      [options]="classificationOptions()"
+      [filter]="true"
+    />
+
+    @if (classification(); as classification) {
+      <div class="rule-form__details" role="status">
+        <p>{{ classification.description }}</p>
+        <dl>
+          <dt>{{ 'ibsCbs.form.reduction' | translate }}</dt>
+          <dd>{{ classification.ibsReduction }}% / {{ classification.cbsReduction }}%</dd>
+          @if (classification.legalReference) {
+            <dt>{{ 'ibsCbs.form.legalReference' | translate }}</dt>
+            <dd>{{ classification.legalReference }}</dd>
+          }
+          @if (classification.effectiveEnd) {
+            <dt>{{ 'ibsCbs.form.effectiveEnd' | translate }}</dt>
+            <dd>{{ classification.effectiveEnd | plainDate: 'dd/MM/yyyy' }}</dd>
+          }
+        </dl>
+      </div>
+    }
+  </app-form-layout>
+
+  <div class="rule-form__footer">
+    <app-button label="ibsCbs.form.cancel" severity="secondary" (onClick)="close()" />
+    <app-button
+      [label]="rule ? 'ibsCbs.form.submit' : 'ibsCbs.form.createSubmit'"
+      [loading]="isSaving()"
+      (onClick)="submit()"
+    />
+  </div>
+</form>

@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.ibs-cbs-page {
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.ibs-cbs-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ibs-cbs-page__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+.ibs-cbs-page__subtitle,
+.ibs-cbs-page__note {
+  margin: 0.25rem 0 0;
+  max-width: 45rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--p-text-muted-color);
+}
+
+.ibs-cbs-page__note {
+  margin-top: 0.75rem;
+}
+
+p-message {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.ibs-cbs-page__panel {
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  overflow: hidden;
+}
+
+.ibs-cbs-page__condition,
+.ibs-cbs-page__name,
+.ibs-cbs-page__expired {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.ibs-cbs-page__code,
+.ibs-cbs-page__number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ibs-cbs-page__name {
+  max-width: 32rem;
+  color: var(--p-text-muted-color);
+}
+
+.ibs-cbs-page__expired {
+  color: light-dark(var(--p-orange-700), var(--p-orange-300));
+}
+
+.ibs-cbs-page__action-col {
+  width: 6rem;
+}
+
+.ibs-cbs-page__actions {
+  display: flex;
+  gap: 0.25rem;
+}

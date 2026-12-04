@@ -34,6 +34,7 @@
       "sellers": "Vendedores",
       "paymentMethods": "Formas de pagamento",
       "taxProfiles": "Perfis fiscais",
+      "ibsCbsRules": "Regras de IBS e CBS",
       "profile": "Meu perfil",
       "finance": "Financeiro",
       "expenses": "Despesas",
@@ -763,7 +764,8 @@
           "cfop": "CFOP",
           "icmsCst": "CST ICMS",
           "pisCofinsCst": "CST PIS/COFINS",
-          "ivaCst": "CST IVA",
+          "ivaCst": "CST IBS/CBS",
+          "classTrib": "cClassTrib",
           "nationalRate": "Alíquota nacional",
           "federalRate": "Alíquota federal",
           "importedFederalRate": "Alíquota federal importado",
@@ -1467,6 +1469,63 @@
       "cancel": "Cancelar",
       "submit": "Salvar modelo",
       "createSubmit": "Criar modelo"
+    }
+  },
+  "ibsCbs": {
+    "title": "Regras de IBS e CBS",
+    "subtitle": "Definem o cClassTrib de cada item na nota, conforme a operação, o NCM e o perfil fiscal. O CST vem junto com ele.",
+    "newRule": "Nova regra",
+    "edit": "Editar regra",
+    "delete": "Excluir regra",
+    "deleteConfirm": "Excluir esta regra? As vendas já registradas não mudam.",
+    "empty": "Nenhuma regra cadastrada.",
+    "orderNote": "Em cada operação, vale a primeira regra da lista que servir para o item: o NCM mais completo vem antes e, em seguida, a que tem perfil fiscal.",
+    "everything": "Todos os itens",
+    "profile": "Perfil fiscal: {{name}}",
+    "notInForce": "Fora de vigência hoje",
+    "ncm": {
+      "exact": "NCM {{ncm}}",
+      "prefix": "NCM que começa com {{ncm}}"
+    },
+    "warning": {
+      "noTable": "As tabelas oficiais de CST e cClassTrib ainda não foram carregadas. Sem elas não dá para criar regras.",
+      "noGeneralRule": "Falta uma regra de venda para todos os itens. Sem ela, o que nenhuma outra regra cobrir é vendido sem cClassTrib."
+    },
+    "operations": {
+      "sale": "Venda",
+      "saleReturn": "Devolução",
+      "gift": "Brinde ou doação",
+      "transfer": "Transferência"
+    },
+    "columns": {
+      "operation": "Operação",
+      "appliesTo": "Aplica-se a",
+      "classification": "cClassTrib",
+      "reduction": "Redução IBS / CBS"
+    },
+    "form": {
+      "create": "Nova regra",
+      "edit": "Editar regra",
+      "subtitle": "Tratamento de IBS e CBS na nota",
+      "section": {
+        "when": "Quando usar",
+        "whenHint": "Sem NCM nem perfil, vale para todos os itens",
+        "treatment": "Tratamento",
+        "treatmentHint": "O CST só filtra a lista de cClassTrib"
+      },
+      "operation": "Operação",
+      "ncm": "NCM (opcional)",
+      "duplicated": "Já existe uma regra para esta operação, NCM e perfil. Edite a que existe ou mude as condições.",
+      "ncmHint": "Completo ou só o começo, de 2 a 8 dígitos. Ex.: 6109 vale para todas as camisetas.",
+      "profile": "Perfil fiscal (opcional)",
+      "cst": "CST",
+      "classification": "cClassTrib",
+      "reduction": "Redução IBS / CBS",
+      "legalReference": "Base legal",
+      "effectiveEnd": "Vale até",
+      "cancel": "Cancelar",
+      "submit": "Salvar regra",
+      "createSubmit": "Criar regra"
     }
   },
   "landing": {

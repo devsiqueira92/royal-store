@@ -116,6 +116,11 @@ export const routes: Routes = [
             (m) => m.TAX_PROFILE_TEMPLATE_ROUTES,
           ),
       },
+      {
+        path: 'ibs-cbs-rules',
+        loadChildren: () =>
+          import('./features/ibs-cbs/ibs-cbs.routes').then((m) => m.IBS_CBS_ROUTES),
+      },
       //   {
       //     path: '',
       //     redirectTo: 'dashboard',

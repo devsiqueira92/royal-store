@@ -8,7 +8,7 @@ interface FiscalColumn {
 }
 
 const COLUMNS: readonly FiscalColumn[] = [
-  ...(['origin', 'ncm', 'cest', 'cfop', 'icmsCst', 'pisCofinsCst', 'ivaCst'] as const).map(key => ({
+  ...(['origin', 'ncm', 'cest', 'cfop', 'icmsCst', 'pisCofinsCst', 'ivaCst', 'classTrib'] as const).map(key => ({
     key,
     isRate: false,
   })),

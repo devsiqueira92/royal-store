@@ -1815,6 +1815,173 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.ToTable("IbptTaxes", (string)null);
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsClassification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<decimal>("CbsReduction")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<string>("CstCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("EffectiveEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("EffectiveStart")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("IbsReduction")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<string>("Indicators")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.Property<string>("LegalReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RateType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CstCode");
+
+                    b.HasIndex("Code", "EffectiveStart")
+                        .IsUnique();
+
+                    b.ToTable("IbsCbsClassifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_IbsCbsClassifications_Code", "length(\"Code\") = 6 AND substr(\"Code\", 1, 3) = \"CstCode\"");
+
+                            t.HasCheckConstraint("CK_IbsCbsClassifications_Period", "\"EffectiveEnd\" >= \"EffectiveStart\"");
+
+                            t.HasCheckConstraint("CK_IbsCbsClassifications_Reductions", "\"IbsReduction\" >= 0 AND \"IbsReduction\" <= 100 AND \"CbsReduction\" >= 0 AND \"CbsReduction\" <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsCst", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly?>("EffectiveEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("EffectiveStart")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Indicators")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IbsCbsCsts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_IbsCbsCsts_Period", "\"EffectiveEnd\" >= \"EffectiveStart\"");
+                        });
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClassificationCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("NcmPrefix")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("TaxProfileTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxProfileTemplateId");
+
+                    b.HasIndex("TenantId", "Operation", "TaxProfileTemplateId", "NcmPrefix")
+                        .IsUnique()
+                        .HasDatabaseName("IX_IbsCbsRules_Conditions");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "Operation", "TaxProfileTemplateId", "NcmPrefix"), false);
+
+                    b.ToTable("IbsCbsRules", (string)null);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Identity.ConfirmationResendRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3972,6 +4139,24 @@ namespace RoyalStore.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsClassification", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Fiscal.IbsCbsCst", null)
+                        .WithMany()
+                        .HasForeignKey("CstCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsRule", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Catalog.TaxProfileTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TaxProfileTemplateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Identity.UserSecurityEvent", b =>
                 {
                     b.HasOne("RoyalStore.Domain.Identity.UserEntity", null)
@@ -4231,6 +4416,11 @@ namespace RoyalStore.Infrastructure.Migrations
                                 .HasMaxLength(10)
                                 .HasColumnType("character varying(10)")
                                 .HasColumnName("Cfop");
+
+                            b1.Property<string>("ClassTrib")
+                                .HasMaxLength(6)
+                                .HasColumnType("character varying(6)")
+                                .HasColumnName("ClassTrib");
 
                             b1.Property<string>("IcmsCst")
                                 .HasMaxLength(10)

@@ -24,7 +24,8 @@ public static class SaleItemEnricher
         Product product,
         ProductVariant variant,
         decimal unitPrice,
-        IbptTax? ibptTax)
+        IbptTax? ibptTax,
+        IbsCbsClassification? ibsCbs = null)
     {
         var fiscalProfile = product.ResolveFiscalProfile();
         if (fiscalProfile.IsFailure)
@@ -45,10 +46,11 @@ public static class SaleItemEnricher
             Cfop: fiscalProfile.Value.Cfop,
             IcmsCst: fiscalProfile.Value.IcmsCst,
             PisCofinsCst: fiscalProfile.Value.PisCofinsCst,
-            IvaCst: fiscalProfile.Value.IvaCst,
+            IvaCst: ibsCbs?.CstCode ?? fiscalProfile.Value.IvaCst,
             Nbs: product.Nbs,
             IssCode: product.IssCode,
-            IsSelectiveTax: fiscalProfile.Value.IsSelectiveTax);
+            IsSelectiveTax: fiscalProfile.Value.IsSelectiveTax,
+            ClassTrib: ibsCbs?.Code);
 
         // Only the rate the line's origin actually uses is kept — the other federal column
         // never applied to this item, so storing it would misrepresent which rate was charged.

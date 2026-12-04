@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RoyalStore.Domain.Catalog;
+using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Infrastructure.Persistence.Configurations;
@@ -65,6 +66,7 @@ public sealed class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
             fiscal.Property(f => f.IcmsCst).HasColumnName("IcmsCst").HasMaxLength(10);
             fiscal.Property(f => f.PisCofinsCst).HasColumnName("PisCofinsCst").HasMaxLength(10);
             fiscal.Property(f => f.IvaCst).HasColumnName("IvaCst").HasMaxLength(10);
+            fiscal.Property(f => f.ClassTrib).HasColumnName("ClassTrib").HasMaxLength(IbsCbsClassification.CodeLength);
             fiscal.Property(f => f.Nbs).HasColumnName("Nbs").HasMaxLength(20);
             fiscal.Property(f => f.IssCode).HasColumnName("IssCode").HasMaxLength(20);
             fiscal.Property(f => f.IsSelectiveTax).HasColumnName("IsSelectiveTax").HasDefaultValue(false).IsRequired();

@@ -11,6 +11,8 @@ export interface SaleItemDetails {
   icmsCst: string | null;
   pisCofinsCst: string | null;
   ivaCst: string | null;
+  /** `cClassTrib` of IBS/CBS. */
+  classTrib: string | null;
   nationalRate: number | null;
   federalRate: number | null;
   importedFederalRate: number | null;

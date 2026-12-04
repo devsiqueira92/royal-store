@@ -6,6 +6,7 @@ using RoyalStore.Application.Sales.Commands.RegisterSale;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Sales;
 using static RoyalStore.Infrastructure.Tests.Fakes;
@@ -19,6 +20,8 @@ public sealed class RegisterSalePaymentTests
 
     private readonly PriceList _priceList = PriceList.SeedDefaults(Tenant)[0];
     private readonly Product _product;
+    private IReadOnlyList<IbsCbsRule> _ibsCbsRules = [];
+    private IReadOnlyDictionary<string, IbsCbsClassification> _ibsCbsInForce = new Dictionary<string, IbsCbsClassification>();
     private Sale? _saved;
 
     public RegisterSalePaymentTests()
@@ -57,7 +60,10 @@ public sealed class RegisterSalePaymentTests
             Fake<ICurrentUserService>(("get_CurrentUserId", _ => "user")),
             Fake<IFiscalReceiptQueue>(),
             Fake<ICashShiftRepository>(("GetOpenByUserIdAsync", _ => Task.FromResult<CashShift?>(shift))),
-            Fake<IPriceListRepository>(("GetDefaultAsync", _ => Task.FromResult<PriceList?>(_priceList))));
+            Fake<IPriceListRepository>(("GetDefaultAsync", _ => Task.FromResult<PriceList?>(_priceList))),
+            Fake<IIbsCbsRepository>(
+                ("GetRulesAsync", _ => Task.FromResult(_ibsCbsRules)),
+                ("GetClassificationsByCodeAsync", _ => Task.FromResult(_ibsCbsInForce))));
 
         return handler.Handle(new RegisterSaleCommand(
             [new RegisterSaleItem(_product.Variants.Single().Id, _product.Id, 1)],
@@ -84,6 +90,27 @@ public sealed class RegisterSalePaymentTests
         Assert.True(result.IsSuccess, result.Error.Message);
         Assert.Equal((105.79m, 5.79m, 100m), (_saved!.TotalAmount, _saved.PaymentSurcharge, _saved.EstimatedNetAmount));
         Assert.Equal(105.79m, _saved.Payments.Single().Amount);
+    }
+
+    [Fact]
+    public async Task The_line_keeps_the_ibs_cbs_treatment_and_is_sold_without_one()
+    {
+        (string?, string?) Line() => (_saved!.Items.Single().Fiscal.IvaCst, _saved.Items.Single().Fiscal.ClassTrib);
+
+        await Register(Card(passFees: false), 100m);
+        Assert.Equal(("01", null), Line());
+
+        // A rule, but its classification is not in force on the day.
+        _ibsCbsRules = [IbsCbsRule.Create(Tenant, FiscalOperation.Sale, null, "6109", "200003").Value];
+        await Register(Card(passFees: false), 100m);
+        Assert.Equal(("01", null), Line());
+
+        _ibsCbsInForce = new Dictionary<string, IbsCbsClassification>
+        {
+            ["200003"] = IbsCbsClassification.Create("200003", "Nome", "Texto", new DateOnly(2026, 1, 1)).Value,
+        };
+        await Register(Card(passFees: false), 100m);
+        Assert.Equal(("200", "200003"), Line());
     }
 
     [Fact]

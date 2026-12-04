@@ -85,10 +85,13 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
 
     // Global reference data — shared across all tenants, no TenantId, no query filter.
     public DbSet<IbptTax> IbptTaxes { get; set; } = null!;
+    public DbSet<IbsCbsCst> IbsCbsCsts { get; set; } = null!;
+    public DbSet<IbsCbsClassification> IbsCbsClassifications { get; set; } = null!;
     public DbSet<OriginOption> OriginOptions { get; set; } = null!;
 
     public DbSet<UnitMeasureOption> UnitMeasureOptions { get; set; } = null!;
     public DbSet<PriceList> PriceLists { get; set; } = null!;
+    public DbSet<IbsCbsRule> IbsCbsRules { get; set; } = null!;
     public DbSet<ProductPrice> ProductPrices { get; set; } = null!;
     public DbSet<ProductCostItem> ProductCostItems { get; set; } = null!;
     public DbSet<CostCompositionList> CostCompositionLists { get; set; } = null!;
@@ -247,6 +250,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<ExpenseAttachment>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<IbsCbsRule>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<PriceList>()
