@@ -5,6 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY } from 'rxjs';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { defaultPreferences } from '@app/features/profile/utils/preferences-options.util';
 import { initialAccountState } from '@app/features/profile/store/account.reducer';
 
@@ -14,6 +15,7 @@ import { SidebarMenuComponent } from './sidebar-menu.component';
 describe('SidebarMenuComponent', () => {
   let component: SidebarMenuComponent;
   let fixture: ComponentFixture<SidebarMenuComponent>;
+  const flags = { ibsCbsRules: false, sellers: true, accountSecurity: false, accountBilling: false };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,6 +27,7 @@ describe('SidebarMenuComponent', () => {
         provideTranslateService({}),
         provideMockStore({ initialState: { account: initialAccountState } }),
         provideMockActions(() => EMPTY),
+        { provide: FEATURE_FLAGS, useValue: flags },
       ],
     }).compileComponents();
 
@@ -69,5 +72,10 @@ describe('SidebarMenuComponent', () => {
 
     expect(hrefs()).not.toContain('/loyalty');
     expect(hrefs()).toContain('/customers');
+  });
+
+  it('shows a flagged entry only while its flag is on', () => {
+    expect(fixture.nativeElement.querySelector('a[href="/sellers"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/ibs-cbs-rules"]')).toBeNull();
   });
 });

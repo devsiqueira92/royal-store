@@ -22,7 +22,7 @@
     @for (item of items(); track item.variantId) {
       <app-sale-line-item
         [item]="item"
-        [maxQuantity]="stockLimits()[item.variantId] ?? null"
+        [maxQuantity]="item.maxQuantity ?? null"
         (quantityChange)="onQuantityChange(item.variantId, $event)"
         (remove)="removeItem.emit(item.variantId)"
       ></app-sale-line-item>

@@ -1,0 +1,17 @@
+using System.Text.Json.Serialization;
+
+namespace RoyalStore.Application.Sales.Queries.GetPosProducts;
+
+/// <summary>
+/// Keyset key of the POS catalog: by product name, then by size inside the product. The ids keep products with the
+/// same name, and variants with the same size, in a stable order (067 FR-010).
+/// </summary>
+public sealed record PosProductsCursor(
+    [property: JsonRequired] string NormalizedName,
+    [property: JsonRequired] Guid ProductId,
+    [property: JsonRequired] string Size,
+    [property: JsonRequired] Guid VariantId);
+
+/// <summary>One sellable variant of a page, with its place in the list.</summary>
+public sealed record PosProductRow(
+    PosProductsCursor Key, Domain.Catalog.Product Product, Domain.Catalog.ProductVariant Variant);

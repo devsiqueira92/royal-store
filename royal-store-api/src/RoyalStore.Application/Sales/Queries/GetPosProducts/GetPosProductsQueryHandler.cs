@@ -1,53 +1,48 @@
 using MediatR;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Common;
+using RoyalStore.Application.Common.Pagination;
+using RoyalStore.Application.DTOs;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Common;
 
 namespace RoyalStore.Application.Sales.Queries.GetPosProducts;
 
-public sealed class GetPosProductsQueryHandler
-    : IRequestHandler<GetPosProductsQuery, Result<IReadOnlyList<PosProductDto>>>
+public sealed class GetPosProductsQueryHandler(
+    IProductRepository productRepository, IIbptTaxRepository ibptTaxRepository)
+    : IRequestHandler<GetPosProductsQuery, Result<CursorPageResponse<PosProductDto>>>
 {
-    private readonly IProductRepository _productRepository;
-    private readonly IIbptTaxRepository _ibptTaxRepository;
-
-    public GetPosProductsQueryHandler(
-        IProductRepository productRepository,
-        IIbptTaxRepository ibptTaxRepository)
-    {
-        _productRepository = productRepository;
-        _ibptTaxRepository = ibptTaxRepository;
-    }
-
-    public async Task<Result<IReadOnlyList<PosProductDto>>> Handle(
+    public async Task<Result<CursorPageResponse<PosProductDto>>> Handle(
         GetPosProductsQuery request,
         CancellationToken cancellationToken)
     {
-        // PosProductDto.From carries the product-level fiscal classification (Type, Origin,
-        // IsSelectiveTax, IVA/ICMS/PIS-COFINS CSTs, CFOP) and stock-tracking (Product.StockTrack);
-        // no extra loading is needed here since the full Product + ProductVariant graphs are materialised,
-        // along with the product's price on the default price list.
-        var products = await _productRepository.GetForPosAsync(request.CategoryId, cancellationToken);
+        var page = request.Page ?? new PageRequest();
+        var after = CursorCodec.Decode<PosProductsCursor>(page.Cursor);
+        if (after.IsFailure)
+            return Result<CursorPageResponse<PosProductDto>>.Failure(after.Error);
 
-        var codes = products
-            .Select(p => p.Ncm)
+        var term = TextSearchNormalizer.Normalize(request.Search);
+        var filter = new PosProductsFilter(request.CategoryId, request.InStockOnly,
+            term.Length == 0 ? null : new PosProductsSearch(term, request.Search!.Trim().ToLowerInvariant()));
+
+        // One extra row tells whether another page exists (067 FR-008). The rows carry the full product
+        // PosProductDto.From needs: fiscal classification, cover and default-list price.
+        var rows = await productRepository.GetPosPageAsync(filter, after.Value, page.Size + 1, cancellationToken);
+
+        var codes = rows
+            .Select(r => r.Product.Ncm)
             .Where(ncm => !string.IsNullOrWhiteSpace(ncm))
             .Select(ncm => ncm!)
             .Distinct()
             .ToList();
 
         var asOf = DateOnly.FromDateTime(DateTime.UtcNow);
-        var ibptByCode = await _ibptTaxRepository.GetCurrentByCodesAsync(codes, asOf, cancellationToken);
+        var ibptByCode = await ibptTaxRepository.GetCurrentByCodesAsync(codes, asOf, cancellationToken);
 
-        IReadOnlyList<PosProductDto> response = products
-            .SelectMany(product => product.Variants.Select(variant => PosProductDto.From(
-                product,
-                variant,
-                product.Ncm is not null && ibptByCode.TryGetValue(product.Ncm, out var ibptTax) ? ibptTax : null)))
-            .OrderBy(dto => dto.ProductName)
-            .ThenBy(dto => dto.VariantSize)
-            .ToList();
-
-        return Result<IReadOnlyList<PosProductDto>>.Success(response);
+        var response = CursorPage.Create(rows, page.Size, r => r.Key, r => PosProductDto.From(
+            r.Product,
+            r.Variant,
+            r.Product.Ncm is not null && ibptByCode.TryGetValue(r.Product.Ncm, out var ibptTax) ? ibptTax : null));
+        return Result<CursorPageResponse<PosProductDto>>.Success(response);
     }
 }

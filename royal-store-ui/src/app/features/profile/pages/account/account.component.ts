@@ -4,22 +4,23 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { TranslatePipe } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MessageModule } from 'primeng/message';
 import { TabsModule } from 'primeng/tabs';
 import { filter, map, startWith } from 'rxjs';
+import { FEATURE_FLAGS, FeatureFlag } from '@app/core/feature-flags/feature-flags';
 import { DetailLayoutComponent } from '@app/shared/components/layouts/detail-layout/detail-layout.component';
 import { AccountTab } from '../../interfaces/user-account.interface';
-import { MOCK_CURRENT_PASSWORD } from '../../services/user-account-mock.service';
 
 interface AccountTabLink {
   value: AccountTab;
   icon: string;
+  /** Shown only while this flag is on. */
+  flag?: FeatureFlag;
 }
 
 const TABS: readonly AccountTabLink[] = [
   { value: 'profile', icon: 'pi pi-user' },
-  { value: 'security', icon: 'pi pi-lock' },
-  { value: 'billing', icon: 'pi pi-credit-card' },
+  { value: 'security', icon: 'pi pi-lock', flag: 'accountSecurity' },
+  { value: 'billing', icon: 'pi pi-credit-card', flag: 'accountBilling' },
   { value: 'preferences', icon: 'pi pi-sliders-h' },
   { value: 'privacy', icon: 'pi pi-eye-slash' },
 ];
@@ -40,7 +41,6 @@ const TABS: readonly AccountTabLink[] = [
     RouterOutlet,
     TranslatePipe,
     ConfirmDialogModule,
-    MessageModule,
     TabsModule,
     DetailLayoutComponent,
   ],
@@ -52,8 +52,9 @@ export class AccountComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly tabs = TABS;
-  protected readonly mockPassword = MOCK_CURRENT_PASSWORD;
+  private readonly flags = inject(FEATURE_FLAGS);
+
+  protected readonly tabs = TABS.filter(({ flag }) => !flag || this.flags[flag]);
 
   /** Child route path → highlighted tab. */
   protected readonly activeTab = toSignal(

@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { combineLatest, debounceTime, map, skip } from 'rxjs';
+import { combineLatest, debounceTime, map, Observable, skip } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { RegisterSaleRequest } from '../interfaces/register-sale-request.interface';
 import { GetSalesListParams } from '../interfaces/get-sales-list-params.interface';
@@ -8,8 +8,7 @@ import { FulfillmentMode } from '../interfaces/checkout.interface';
 import { SaleActions } from '../store/sale.actions';
 import {
   selectError,
-  selectPosProducts,
-  selectIsLoadingProducts,
+  selectPosProductsList,
   selectSales,
   selectIsLoadingSales,
   selectIsLoadingMoreSales,
@@ -29,17 +28,22 @@ import {
 import { SaleLineItem } from '../interfaces/sale-line-item.interface';
 import { DiscountMode } from '../interfaces/sale-totals.interface';
 import { SalePricingItem } from '../interfaces/sale-price-list-option.interface';
-import { filterPosProducts } from '../interfaces/pos-product-search.util';
+import { GetPosProductsParams } from '../interfaces/get-pos-products-params.interface';
+import { PosProduct } from '../interfaces/pos-product.interface';
+import { singlePosMatch } from '../interfaces/pos-product-search.util';
+import { SaleService } from '../services/sale.service';
+import { MAX_PAGE_SIZE } from '@app/shared/interfaces/cursor-page.interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SaleFacade {
   private store = inject(Store);
+  private readonly saleService = inject(SaleService);
 
   error$ = this.store.select(selectError);
-  posProducts$ = this.store.select(selectPosProducts);
-  isLoadingProducts$ = this.store.select(selectIsLoadingProducts);
+  /** The POS catalog loaded so far, with its filters and paging state. */
+  readonly posProductsList = this.store.selectSignal(selectPosProductsList);
   sales$ = this.store.select(selectSales);
   isLoadingSales$ = this.store.select(selectIsLoadingSales);
   isLoadingMoreSales$ = this.store.select(selectIsLoadingMoreSales);
@@ -56,18 +60,9 @@ export class SaleFacade {
   cart$ = this.store.select(selectCart);
   cartItems$ = this.store.select(selectCartItems);
 
-  // All active products for the selected category are loaded upfront (no pagination — see
-  // loadPosProducts), so search just filters that in-memory list client-side, the same way the
-  // barcode scanner already does, instead of round-tripping to the server on every keystroke.
+  /** What is typed in the POS search; kept here so it survives a trip to checkout. */
   private readonly _searchTerm = signal('');
   readonly searchTerm = this._searchTerm.asReadonly();
-
-  filteredPosProducts$ = combineLatest([
-    this.posProducts$,
-    toObservable(this._searchTerm).pipe(debounceTime(300)),
-  ]).pipe(
-    map(([products, term]) => filterPosProducts(products, term)),
-  );
 
   setSearchTerm(term: string): void {
     this._searchTerm.set(term);
@@ -132,8 +127,34 @@ export class SaleFacade {
     this._fulfillmentModeFilter.set(fulfillmentMode);
   }
 
-  loadPosProducts(categoryId?: string): void {
-    this.store.dispatch(SaleActions.loadPosProducts({ categoryId }));
+  /** (Re)starts the POS catalog with these filters: first page. */
+  loadPosProducts(params: GetPosProductsParams): void {
+    this.store.dispatch(SaleActions.loadPosProducts({ params }));
+  }
+
+  /** Next page of the POS catalog; ignored while loading or when there is none. */
+  loadMorePosProducts(): void {
+    this.store.dispatch(SaleActions.loadMorePosProducts());
+  }
+
+  /**
+   * Asks the API for the one product `search` points at, without touching the list on screen. Sold-out
+   * products are looked up too, so scanning one can say so instead of finding nothing.
+   */
+  findPosProduct({ categoryId, inStockOnly, search = '' }: GetPosProductsParams): Observable<PosProduct | null> {
+    return this.saleService
+      .getProducts({ categoryId, search }, { pageSize: MAX_PAGE_SIZE })
+      .pipe(
+        map(
+          ({ items, hasMore }) =>
+            singlePosMatch(items, search, false) ??
+            singlePosMatch(
+              inStockOnly ? items.filter(({ soldOut }) => !soldOut) : items,
+              search,
+              !hasMore,
+            ),
+        ),
+      );
   }
 
   /** (Re)starts the sales history with these filters: first page. */

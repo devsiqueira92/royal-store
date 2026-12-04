@@ -45,8 +45,7 @@
       "costCompositions": "Composição de custos",
       "labels": "Etiquetas",
       "overview": "Visão geral",
-      "dashboard": "Painel",
-      "onboarding": "Configuração inicial"
+      "dashboard": "Painel"
     },
     "drawer": {
       "close": "Fechar"
@@ -658,9 +657,14 @@
       "subtitle": "Toque em um item para adicioná-lo à venda.",
       "allCategories": "Todas",
       "soldOut": "Produto esgotado",
+      "inStockOnly": "Somente com estoque",
       "addItem": "Adicionar à venda",
       "searchPlaceholder": "Buscar produtos",
       "empty": "Nenhum produto encontrado.",
+      "loadMore": "Carregar mais",
+      "loadingMore": "Carregando mais produtos...",
+      "loadMoreFailed": "Não foi possível carregar mais produtos.",
+      "retry": "Tentar novamente",
       "enterHint": "Enter adiciona o produto quando a busca encontra um só",
       "enterToAdd": "Enter adiciona {{name}}",
       "sizes": {
@@ -2177,7 +2181,6 @@
   "account": {
     "title": "Minha conta",
     "subtitle": "Gerencie seus dados, segurança, assinatura e preferências em um só lugar.",
-    "demoNotice": "Modo demonstração: todos os dados são fictícios e nenhuma alteração é enviada ao servidor. Senha atual simulada: {{password}}.",
     "tabs": {
       "profile": "Perfil",
       "security": "Segurança",

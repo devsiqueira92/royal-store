@@ -104,6 +104,17 @@
   white-space: nowrap;
 }
 
+.pos__stock-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+
+  label {
+    cursor: pointer;
+  }
+}
+
 .pos__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
@@ -121,6 +132,16 @@
   text-align: center;
   font-size: 0.875rem;
   color: light-dark(var(--p-surface-400), var(--p-surface-500));
+}
+
+.pos__end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
 }
 
 .pos__sale {

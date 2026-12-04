@@ -51,8 +51,6 @@ export class CurrentSaleComponent {
   );
 
   items = input<SaleLineItem[]>([]);
-  /** Stock ceiling per variant id; a missing entry means no limit. */
-  stockLimits = input<Readonly<Partial<Record<string, number>>>>({});
 
   quantityChange = output<{ variantId: string; quantity: number }>();
   removeItem = output<string>();

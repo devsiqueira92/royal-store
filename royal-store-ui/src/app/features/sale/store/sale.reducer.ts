@@ -1,5 +1,6 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { PosProduct } from '../interfaces/pos-product.interface';
+import { GetPosProductsParams } from '../interfaces/get-pos-products-params.interface';
 import { RegisterSaleResponse } from '../interfaces/register-sale-response.interface';
 import { SaleListItem } from '../interfaces/sale-list-item.interface';
 import { SaleDetails } from '../interfaces/sale-details.interface';
@@ -15,8 +16,8 @@ import { EMPTY_SALE_CART, SaleCart } from '../interfaces/sale-cart.interface';
 import { SaleActions } from './sale.actions';
 
 export interface SaleState {
-  posProducts: PosProduct[];
-  isLoadingProducts: boolean;
+  /** POS catalog, cursor-paged for infinite scroll (067). */
+  posProductsList: PagedListState<PosProduct, GetPosProductsParams>;
   /** Sales history, cursor-paged for infinite scroll (067). */
   salesList: PagedListState<SaleListItem, GetSalesListParams>;
   saleDetails: SaleDetails | null;
@@ -34,8 +35,7 @@ export interface SaleState {
 }
 
 export const initialSaleState: SaleState = {
-  posProducts: [],
-  isLoadingProducts: false,
+  posProductsList: initialPagedListState<PosProduct, GetPosProductsParams>(),
   salesList: initialPagedListState<SaleListItem, GetSalesListParams>(),
   saleDetails: null,
   isLoadingSaleDetails: false,
@@ -53,19 +53,22 @@ export const saleFeature = createFeature({
   name: 'sale',
   reducer: createReducer(
     initialSaleState,
-    on(SaleActions.loadPosProducts, (state): SaleState => ({
+    on(SaleActions.loadPosProducts, (state, { params }): SaleState => ({
       ...state,
-      isLoadingProducts: true,
+      posProductsList: pagedList.firstPageRequested(state.posProductsList, params),
       error: null,
     })),
-    on(SaleActions.loadPosProductsSuccess, (state, { products }): SaleState => ({
+    on(SaleActions.loadMorePosProducts, (state): SaleState => ({
       ...state,
-      posProducts: products,
-      isLoadingProducts: false,
+      posProductsList: pagedList.nextPageRequested(state.posProductsList),
     })),
-    on(SaleActions.loadPosProductsFailure, (state, { error }): SaleState => ({
+    on(SaleActions.loadPosProductsSuccess, (state, { page, append }): SaleState => ({
       ...state,
-      isLoadingProducts: false,
+      posProductsList: pagedList.pageLoaded(state.posProductsList, page, append),
+    })),
+    on(SaleActions.loadPosProductsFailure, (state, { error, append }): SaleState => ({
+      ...state,
+      posProductsList: pagedList.pageFailed(state.posProductsList, append),
       error,
     })),
     on(SaleActions.loadSales, (state, { params }): SaleState => ({

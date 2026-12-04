@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Products.DTOs;
 using RoyalStore.Application.Products.Queries.GetProducts;
+using RoyalStore.Application.Sales.Queries.GetPosProducts;
 using RoyalStore.Domain.Catalog;
 
 namespace RoyalStore.Infrastructure.Persistence.Repositories;
@@ -279,30 +280,76 @@ public sealed class ProductRepository : IProductRepository
         return await query.ToListAsync(ct);
     }
 
-    public async Task<IReadOnlyList<Product>> GetForPosAsync(Guid? categoryId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<PosProductRow>> GetPosPageAsync(
+        PosProductsFilter filter, PosProductsCursor? after, int take, CancellationToken ct = default)
     {
-        var query = _context.Products
-            .AsNoTracking()
-            .Include(p => p.Category)
-            .Include(p => p.Supplier)
-            .Include(p => p.Variants)
-            .Include(p => p.Photos)
-            .Include(p => p.TaxProfileTemplate)
-            // POS shows the price on the store's default list: ProductPrices joined to PriceLists
-            // filtered by IsDefault.
-            .Include(p => p.Prices.Where(pp => pp.PriceList.IsDefault))
-                .ThenInclude(pp => pp.PriceList)
+        var products = _context.Products
             .Where(p => p.IsActive && p.Prices.Any(pp => pp.PriceList.IsDefault));
 
-        if (categoryId.HasValue)
-            query = query.Where(p => p.CategoryId == categoryId.Value);
+        if (filter.CategoryId.HasValue)
+            products = products.Where(p => p.CategoryId == filter.CategoryId.Value);
+
+        var rows = products.SelectMany(p => p.Variants, (p, v) => new { Product = p, Variant = v });
+
+        // Mirrors PosProductDto.SoldOut.
+        if (filter.InStockOnly)
+            rows = rows.Where(r => !r.Product.StockTrack || r.Variant.StockQuantity > 0);
+
+        if (filter.Search is { } search)
+        {
+            var pattern = "%" + search.Normalized + "%";
+            rows = rows.Where(r =>
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedName"), pattern) ||
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedSku"), pattern) ||
+                EF.Functions.Like(EF.Property<string>(r.Variant, "NormalizedSku"), pattern) ||
+                r.Variant.Barcode!.ToLower().Contains(search.Barcode));
+        }
+
+        // Keyset: same columns and direction as the ORDER BY below (067 FR-007).
+        if (after is not null)
+            rows = rows.Where(r => EF.Functions.GreaterThan(
+                ValueTuple.Create(
+                    EF.Property<string>(r.Product, "NormalizedName"), r.Product.Id, r.Variant.Size ?? "", r.Variant.Id),
+                ValueTuple.Create(after.NormalizedName, after.ProductId, after.Size, after.VariantId)));
+
+        var keys = await rows
+            .OrderBy(r => EF.Property<string>(r.Product, "NormalizedName"))
+            .ThenBy(r => r.Product.Id)
+            .ThenBy(r => r.Variant.Size ?? "")
+            .ThenBy(r => r.Variant.Id)
+            .Take(take)
+            .Select(r => new PosProductsCursor(
+                EF.Property<string>(r.Product, "NormalizedName"), r.Product.Id, r.Variant.Size ?? "", r.Variant.Id))
+            .ToListAsync(ct);
+
+        if (keys.Count == 0)
+            return [];
+
+        var productIds = keys.Select(k => k.ProductId).Distinct().ToList();
+        var variantIds = keys.Select(k => k.VariantId).ToList();
 
         // Split query: Variants, Photos and Prices are sibling collections; one statement would
         // multiply their rows per product.
-        return await query
-            .OrderBy(p => p.Name)
+        var loaded = await _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Include(p => p.Variants.Where(v => variantIds.Contains(v.Id)))
+            .Include(p => p.Photos)
+            .Include(p => p.TaxProfileTemplate)
+            // POS shows the price on the store's default list.
+            .Include(p => p.Prices.Where(pp => pp.PriceList.IsDefault))
+                .ThenInclude(pp => pp.PriceList)
+            .Where(p => productIds.Contains(p.Id))
             .AsSplitQuery()
-            .ToListAsync(ct);
+            .ToDictionaryAsync(p => p.Id, ct);
+
+        // A variant deleted between the two reads is skipped.
+        return keys
+            .Select(key => (Key: key, Product: loaded.GetValueOrDefault(key.ProductId)))
+            .Select(x => (x.Key, x.Product, Variant: x.Product?.Variants.FirstOrDefault(v => v.Id == x.Key.VariantId)))
+            .Where(x => x.Variant is not null)
+            .Select(x => new PosProductRow(x.Key, x.Product!, x.Variant!))
+            .ToList();
     }
 
     public async Task<IReadOnlyList<Product>> GetForCheckoutAsync(

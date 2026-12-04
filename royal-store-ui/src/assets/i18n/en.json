@@ -45,8 +45,7 @@
       "costCompositions": "Cost compositions",
       "labels": "Labels",
       "overview": "Overview",
-      "dashboard": "Dashboard",
-      "onboarding": "Initial setup"
+      "dashboard": "Dashboard"
     },
     "drawer": {
       "close": "Close"
@@ -658,9 +657,14 @@
       "subtitle": "Tap an item to add it to the sale.",
       "allCategories": "All",
       "soldOut": "Product sold out",
+      "inStockOnly": "In stock only",
       "addItem": "Add to sale",
       "searchPlaceholder": "Search products",
       "empty": "No products found.",
+      "loadMore": "Load more",
+      "loadingMore": "Loading more products...",
+      "loadMoreFailed": "Could not load more products.",
+      "retry": "Try again",
       "enterHint": "Enter adds the product when the search finds just one",
       "enterToAdd": "Enter adds {{name}}",
       "sizes": {
@@ -2177,7 +2181,6 @@
   "account": {
     "title": "My account",
     "subtitle": "Manage your details, security, subscription and preferences in one place.",
-    "demoNotice": "Demo mode: all data is fictional and nothing is sent to the server. Simulated current password: {{password}}.",
     "tabs": {
       "profile": "Profile",
       "security": "Security",

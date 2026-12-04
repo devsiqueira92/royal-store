@@ -1,5 +1,6 @@
 using RoyalStore.Application.Products.DTOs;
 using RoyalStore.Application.Products.Queries.GetProducts;
+using RoyalStore.Application.Sales.Queries.GetPosProducts;
 using RoyalStore.Domain.Catalog;
 
 namespace RoyalStore.Application.Abstractions.Data;
@@ -43,7 +44,13 @@ public interface IProductRepository
     Task<ProductsSummary> GetSummaryAsync(Guid? categoryId, Guid? supplierId, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
     Task<IReadOnlyList<Product>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default);
-    Task<IReadOnlyList<Product>> GetForPosAsync(Guid? categoryId, CancellationToken ct = default);
+
+    /// <summary>
+    /// One page of the variants the POS can sell (active product with a price on the default list), by product
+    /// name and size, strictly after <paramref name="after"/> (null → first page). Read-only.
+    /// </summary>
+    Task<IReadOnlyList<PosProductRow>> GetPosPageAsync(
+        PosProductsFilter filter, PosProductsCursor? after, int take, CancellationToken ct = default);
 
     /// <summary>
     /// Loads, in a single round trip, the active products owning the supplied variants together with

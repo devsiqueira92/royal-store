@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PosProduct } from '../interfaces/pos-product.interface';
+import { GetPosProductsParams } from '../interfaces/get-pos-products-params.interface';
 import { RegisterSaleRequest } from '../interfaces/register-sale-request.interface';
 import { RegisterSaleResponse } from '../interfaces/register-sale-response.interface';
 import { GetSalesListParams } from '../interfaces/get-sales-list-params.interface';
@@ -17,9 +18,12 @@ import {
 export const SaleActions = createActionGroup({
   source: 'Sale',
   events: {
-    'Load Pos Products': props<{ categoryId?: string }>(),
-    'Load Pos Products Success': props<{ products: PosProduct[] }>(),
-    'Load Pos Products Failure': props<{ error: string }>(),
+    /** (Re)starts the POS catalog with these filters: first page. */
+    'Load Pos Products': props<{ params?: GetPosProductsParams }>(),
+    /** Next page of the POS catalog (infinite scroll). */
+    'Load More Pos Products': emptyProps(),
+    'Load Pos Products Success': props<{ page: CursorPage<PosProduct>; append: boolean }>(),
+    'Load Pos Products Failure': props<{ error: string; append: boolean }>(),
     /** (Re)starts the list with these filters: first page. */
     'Load Sales': props<{ params?: GetSalesListParams }>(),
     /** Next page of the current list (infinite scroll). */

@@ -4,8 +4,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LayoutService } from '../../services/layout.service';
 import { DeviceService } from '../../services/device.service';
+import { FEATURE_FLAGS, FeatureFlag } from '@app/core/feature-flags/feature-flags';
 import { AccountFacade } from '@app/features/profile/facade/account.facade';
-import { ONBOARDING_REPLAY_PARAM } from '@app/features/onboarding/guards/onboarding.guard';
 
 const LOYALTY_ROUTE = '/loyalty';
 
@@ -15,7 +15,8 @@ interface NavItem {
   readonly route: string;
   /** `true` keeps the item highlighted only on an exact URL match. */
   readonly exact?: boolean;
-  readonly queryParams?: Readonly<Record<string, string>>;
+  /** Shown only while this flag is on. */
+  readonly flag?: FeatureFlag;
 }
 
 interface NavGroup {
@@ -48,6 +49,7 @@ export class SidebarMenuComponent {
   private readonly layoutService = inject(LayoutService);
   private readonly device = inject(DeviceService);
   private readonly accountFacade = inject(AccountFacade);
+  private readonly flags = inject(FEATURE_FLAGS);
 
   protected readonly isMobile = this.device.isMobile;
   protected readonly visible = this.layoutService.sidebarVisible;
@@ -113,7 +115,7 @@ export class SidebarMenuComponent {
       items: [
         { labelKey: 'layout.nav.customers', icon: 'pi pi-id-card', route: '/customers' },
         { labelKey: 'layout.nav.loyalty', icon: 'pi pi-star', route: '/loyalty' },
-        { labelKey: 'layout.nav.sellers', icon: 'pi pi-users', route: '/sellers' },
+        { labelKey: 'layout.nav.sellers', icon: 'pi pi-users', route: '/sellers', flag: 'sellers' },
       ],
     },
     {
@@ -130,27 +132,26 @@ export class SidebarMenuComponent {
           icon: 'pi pi-receipt',
           route: '/tax-profile-templates',
         },
-        { labelKey: 'layout.nav.ibsCbsRules', icon: 'pi pi-percentage', route: '/ibs-cbs-rules' },
-        { labelKey: 'layout.nav.profile', icon: 'pi pi-user', route: '/profile' },
-        // Testing aid: replays the initial setup for a user who already finished it.
         {
-          labelKey: 'layout.nav.onboarding',
-          icon: 'pi pi-sparkles',
-          route: '/onboarding',
-          queryParams: { [ONBOARDING_REPLAY_PARAM]: 'true' },
+          labelKey: 'layout.nav.ibsCbsRules',
+          icon: 'pi pi-percentage',
+          route: '/ibs-cbs-rules',
+          flag: 'ibsCbsRules',
         },
+        { labelKey: 'layout.nav.profile', icon: 'pi pi-user', route: '/profile' },
       ],
     },
   ];
 
-  /** The menu as shown: "Fidelidade" leaves when the user's preferences turn loyalty off. */
+  /** The menu as shown: without unreleased features, nor "Fidelidade" when the user's preferences turn loyalty off. */
   protected readonly visibleGroups = computed<readonly NavGroup[]>(() => {
-    return this.accountFacade.useLoyalty()
-      ? this.groups
-      : this.groups.map(group => ({
-          ...group,
-          items: group.items.filter(item => item.route !== LOYALTY_ROUTE),
-        }));
+    const useLoyalty = this.accountFacade.useLoyalty();
+    return this.groups.map(group => ({
+      ...group,
+      items: group.items.filter(
+        ({ flag, route }) => (!flag || this.flags[flag]) && (useLoyalty || route !== LOYALTY_ROUTE),
+      ),
+    }));
   });
 
   protected updateVisibility(isVisible: boolean): void {

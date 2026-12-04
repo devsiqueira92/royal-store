@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { PosProduct } from '../interfaces/pos-product.interface';
+import { GetPosProductsParams } from '../interfaces/get-pos-products-params.interface';
 import { RegisterSaleRequest } from '../interfaces/register-sale-request.interface';
 import { RegisterSaleResponse } from '../interfaces/register-sale-response.interface';
 import { SaleListItem } from '../interfaces/sale-list-item.interface';
@@ -30,13 +31,23 @@ export class SaleService {
     return this.http.post<RegisterSaleResponse>(this.apiUrl, request);
   }
 
-  getProducts(categoryId?: string): Observable<PosProduct[]> {
-    let params = new HttpParams();
-    if (categoryId) {
-      params = params.set('category-id', categoryId);
+  /** One page of the variants the POS can sell, by name; `page` absent → first page. */
+  getProducts(
+    filters?: GetPosProductsParams,
+    page?: CursorPageParams,
+  ): Observable<CursorPage<PosProduct>> {
+    let params = withCursorPageParams(new HttpParams(), page);
+    if (filters?.categoryId) {
+      params = params.set('category-id', filters.categoryId);
+    }
+    if (filters?.inStockOnly) {
+      params = params.set('in-stock', true);
+    }
+    if (filters?.search) {
+      params = params.set('search', filters.search);
     }
 
-    return this.http.get<PosProduct[]>(`${this.apiUrl}/products`, { params });
+    return this.http.get<CursorPage<PosProduct>>(`${this.apiUrl}/products`, { params });
   }
 
   /** Active price lists, default first, each with the cart priced on it. */

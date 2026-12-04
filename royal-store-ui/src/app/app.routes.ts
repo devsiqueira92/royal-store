@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './core/layout/components/admin-layout/admin-layout.component';
 import { authGuard } from './core/auth/guards/auth.guard';
+import { featureFlagGuard } from './core/feature-flags/feature-flag.guard';
 import { onboardingGuard, onboardingPendingGuard } from './features/onboarding/guards/onboarding.guard';
 
 export const routes: Routes = [
@@ -49,6 +50,7 @@ export const routes: Routes = [
       },
       {
         path: 'sellers',
+        canMatch: [featureFlagGuard('sellers')],
         loadChildren: () => import('./features/seller/seller.routes').then((m) => m.SELLER_ROUTES),
       },
       {
@@ -118,6 +120,7 @@ export const routes: Routes = [
       },
       {
         path: 'ibs-cbs-rules',
+        canMatch: [featureFlagGuard('ibsCbsRules')],
         loadChildren: () =>
           import('./features/ibs-cbs/ibs-cbs.routes').then((m) => m.IBS_CBS_ROUTES),
       },

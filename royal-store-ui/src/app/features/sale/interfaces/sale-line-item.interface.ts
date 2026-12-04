@@ -7,6 +7,8 @@ export interface SaleLineItem {
   variantColor?: string;
   unitPrice: number;
   quantity: number;
+  /** Stock when the item was last added; absent when the product has no stock control (no limit). */
+  maxQuantity?: number;
   coverPhotoUrl?: string;
 
   // Fiscal / IBPT tax data carried from the catalog

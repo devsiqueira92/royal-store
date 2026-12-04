@@ -20,7 +20,7 @@ import { USER_ACCOUNT_MOCK } from '../mocks/user-profile.mock';
 const LATENCY_MS = 700;
 
 /** Accepted by the mock as "the current password"; anything else fails. */
-export const MOCK_CURRENT_PASSWORD = 'royal123';
+const MOCK_CURRENT_PASSWORD = 'royal123';
 
 /**
  * Stand-in for the future `api/me/*` endpoints. Same shape a real HTTP service

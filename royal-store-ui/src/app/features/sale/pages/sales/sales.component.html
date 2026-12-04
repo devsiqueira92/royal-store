@@ -49,6 +49,15 @@
       </span>
     </p-iconfield>
 
+    <div class="pos__stock-filter">
+      <p-toggleswitch
+        inputId="pos-in-stock-only"
+        [ngModel]="inStockOnly()"
+        (ngModelChange)="onInStockOnlyChange($event)"
+      />
+      <label for="pos-in-stock-only">{{ 'sale.pos.inStockOnly' | translate }}</label>
+    </div>
+
     <div class="pos__grid" [class.pos__grid--loading]="isLoading()">
       @for (product of products(); track product.variantId) {
         <app-product-card
@@ -56,7 +65,38 @@
           (add)="addProduct($event)"
         ></app-product-card>
       } @empty {
-        <p class="pos__empty">{{ 'sale.pos.empty' | translate }}</p>
+        @if (!isLoading()) {
+          <p class="pos__empty">{{ 'sale.pos.empty' | translate }}</p>
+        }
+      }
+    </div>
+
+    <div
+      class="pos__end"
+      appInfiniteScroll
+      [infiniteScrollDisabled]="infiniteScrollDisabled()"
+      (reachedEnd)="loadMore()"
+    >
+      @if (isLoadingMore()) {
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>{{ 'sale.pos.loadingMore' | translate }}</span>
+      } @else if (loadMoreFailed()) {
+        <span>{{ 'sale.pos.loadMoreFailed' | translate }}</span>
+        <p-button
+          [label]="'sale.pos.retry' | translate"
+          icon="pi pi-refresh"
+          [text]="true"
+          size="small"
+          (onClick)="loadMore()"
+        />
+      } @else if (hasMore() && loadsByButton()) {
+        <p-button
+          [label]="'sale.pos.loadMore' | translate"
+          icon="pi pi-chevron-down"
+          [outlined]="true"
+          size="small"
+          (onClick)="loadMore()"
+        />
       }
     </div>
   </div>
@@ -64,7 +104,6 @@
   <app-current-sale
     class="pos__sale"
     [items]="items()"
-    [stockLimits]="stockLimits()"
     (quantityChange)="changeQuantity($event.variantId, $event.quantity)"
     (removeItem)="removeItem($event)"
     (clear)="clearSale()"

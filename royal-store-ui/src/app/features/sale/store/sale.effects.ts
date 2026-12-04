@@ -6,7 +6,7 @@ import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { SaleService } from '../services/sale.service';
 import { CashShiftActions } from '../../cash-shift/store/cash-shift.actions';
 import { SaleActions } from './sale.actions';
-import { selectSalesList } from './sale.selectors';
+import { selectPosProductsList, selectSalesList } from './sale.selectors';
 
 export const registerSale = createEffect(
   (actions$ = inject(Actions), saleService = inject(SaleService)) => {
@@ -66,22 +66,35 @@ export const refreshCashShiftAfterSale = createEffect(
   },
 );
 
+/** First page and next pages of the POS catalog; works like `loadSales` below. */
 export const loadPosProducts = createEffect(
-  (actions$ = inject(Actions), saleService = inject(SaleService)) => {
+  (
+    actions$ = inject(Actions),
+    store = inject(Store),
+    saleService = inject(SaleService),
+  ) => {
     return actions$.pipe(
-      ofType(SaleActions.loadPosProducts),
-      switchMap(({ categoryId }) =>
-        saleService.getProducts(categoryId).pipe(
-          map(products => SaleActions.loadPosProductsSuccess({ products })),
+      ofType(SaleActions.loadPosProducts, SaleActions.loadMorePosProducts),
+      withLatestFrom(store.select(selectPosProductsList)),
+      filter(
+        ([action, list]) =>
+          action.type === SaleActions.loadPosProducts.type || list.isLoadingMore,
+      ),
+      switchMap(([action, list]) => {
+        const append = action.type === SaleActions.loadMorePosProducts.type;
+        const page = append ? { cursor: list.nextCursor ?? undefined } : undefined;
+        return saleService.getProducts(list.params, page).pipe(
+          map(result => SaleActions.loadPosProductsSuccess({ page: result, append })),
           catchError((error: HttpErrorResponse) =>
             of(
               SaleActions.loadPosProductsFailure({
                 error: error.error?.message ?? 'error.unknowError',
+                append,
               }),
             ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   },
   {

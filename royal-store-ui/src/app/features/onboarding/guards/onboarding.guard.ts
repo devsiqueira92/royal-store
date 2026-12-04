@@ -6,8 +6,8 @@ import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { AccountPreferences } from '@app/features/profile/interfaces/user-account.interface';
 
 export const ONBOARDING_URL = '/onboarding';
-/** `/onboarding?replay=true` opens the setup even when it was finished (menu entry, for testing). */
-export const ONBOARDING_REPLAY_PARAM = 'replay';
+/** `/onboarding?replay=true` opens the setup even when it was finished (for testing). */
+const ONBOARDING_REPLAY_PARAM = 'replay';
 
 /**
  * Resolves the signed-in user's saved preferences: `null` when they never saved any (the API

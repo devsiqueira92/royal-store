@@ -3,10 +3,6 @@
   title="account.title"
   subtitle="account.subtitle"
 >
-  <p-message severity="info" icon="pi pi-info-circle">
-    {{ 'account.demoNotice' | translate: { password: mockPassword } }}
-  </p-message>
-
   <!-- Wrapper owns the class: overrides target its descendants, not a PrimeNG host. -->
   <div class="account-page__tabs">
     <p-tabs [value]="activeTab()" [scrollable]="true">

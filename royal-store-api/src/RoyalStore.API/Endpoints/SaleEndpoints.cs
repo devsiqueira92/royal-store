@@ -78,10 +78,15 @@ public sealed class SaleEndpoints : IEndpointDefinition
 
     private static async Task<IResult> GetProducts(
         [FromQuery(Name = "category-id")] Guid? categoryId,
+        [FromQuery(Name = "in-stock")] bool? inStock,
+        [FromQuery(Name = "search")] string? search,
+        [FromQuery(Name = "cursor")] string? cursor,
+        [FromQuery(Name = "page-size")] int? pageSize,
         IMediator mediator,
         CancellationToken ct)
     {
-        var result = await mediator.Send(new GetPosProductsQuery(categoryId), ct);
+        var result = await mediator.Send(
+            new GetPosProductsQuery(categoryId, inStock ?? false, search, new PageRequest(cursor, pageSize)), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

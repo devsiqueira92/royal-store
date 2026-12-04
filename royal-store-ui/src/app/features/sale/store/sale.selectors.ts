@@ -3,8 +3,7 @@ import { saleFeature } from './sale.reducer';
 
 export const {
   selectError,
-  selectPosProducts,
-  selectIsLoadingProducts,
+  selectPosProductsList,
   selectSalesList,
   selectSaleDetails,
   selectIsLoadingSaleDetails,

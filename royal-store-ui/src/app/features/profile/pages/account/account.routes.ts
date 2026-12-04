@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { featureFlagGuard } from '@app/core/feature-flags/feature-flag.guard';
 import { AccountComponent } from './account.component';
 import { AccountProfileTabComponent } from '../../components/account-profile-tab/account-profile-tab.component';
 import { AccountSecurityTabComponent } from '../../components/account-security-tab/account-security-tab.component';
@@ -19,10 +20,12 @@ export const ACCOUNT_ROUTES: Routes = [
       },
       {
         path: 'security',
+        canMatch: [featureFlagGuard('accountSecurity', '/profile')],
         component: AccountSecurityTabComponent,
       },
       {
         path: 'billing',
+        canMatch: [featureFlagGuard('accountBilling', '/profile')],
         component: AccountBillingTabComponent,
       },
       {
