@@ -288,7 +288,7 @@ export class ProductFormComponent {
 
       stockTrack: new FormControl(true),
       taxProfileTemplateId: new FormControl(null, [Validators.required]),
-      ncm: new FormControl('71132000', [Validators.maxLength(10)]),
+      ncm: new FormControl(null, [Validators.maxLength(10)]),
       origin: new FormControl('0', [Validators.required]),
       nbs: new FormControl({ value: null, disabled: true }),
       issCode: new FormControl({ value: null, disabled: true }),
