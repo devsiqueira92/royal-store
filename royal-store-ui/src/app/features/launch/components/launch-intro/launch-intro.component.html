@@ -1,0 +1,14 @@
+<app-brand-mark class="intro__mark" (finished)="onMarkReady()" />
+
+<span class="intro__word" [style.--ratio]="wordRatio">
+  <svg [attr.viewBox]="viewBox" focusable="false" aria-hidden="true">
+    @for (letter of letters; track $index) {
+      @if ($index < typed()) {
+        <path [class.intro__light]="letter.light" [attr.d]="letter.d" />
+      }
+    }
+    @if (stage() === 'typing') {
+      <rect class="intro__caret" [attr.x]="caretX()" y="84" width="7" height="88" rx="2" />
+    }
+  </svg>
+</span>

@@ -2652,5 +2652,74 @@
       "title": "New notification",
       "text": "Reload the page to see the details."
     }
+  },
+  "launch": {
+    "meta": {
+      "title": "Axius Store: coming soon"
+    },
+    "badge": "Last places with special conditions",
+    "title": "Coming soon: a simpler way to run your store.",
+    "lead": "Sales, stock and finances in one system. The launch is near.",
+    "support": {
+      "title": "In-person technical support",
+      "text": "Our technicians help you face to face, close to your store."
+    },
+    "offer": "Sign up now to use the system with special conditions.",
+    "cta": "Sign up",
+    "form": {
+      "title": "Secure your special conditions",
+      "storeName": "Store name",
+      "contactHint": "Enter an email, a phone or both.",
+      "email": "Email",
+      "phone": "Phone",
+      "contactRequired": "Enter an email or a phone.",
+      "consentRequired": "We need your permission to keep your contact.",
+      "termsLoading": "Loading the consent text…",
+      "termsFailed": "The consent text could not be loaded.",
+      "retry": "Try again",
+      "submit": "Sign up",
+      "error": {
+        "termsChanged": "The consent text changed. Read the new one and accept it again.",
+        "tooMany": "Too many attempts. Wait a minute and try again.",
+        "invalid": "Check the details and try again.",
+        "failed": "The sign-up could not be completed. Try again in a moment."
+      }
+    },
+    "success": {
+      "title": "Sign-up received",
+      "text": "We will tell you about the launch and the special conditions through the contact you gave."
+    },
+    "privacy": {
+      "open": "How we use your data",
+      "title": "How we use your data",
+      "who": {
+        "title": "Who is responsible",
+        "text": "Axius Store. Write about your data to contato@axius-store.com.br."
+      },
+      "what": {
+        "title": "What we keep",
+        "text": "Store name, email and/or phone, the date of the sign-up and the version of the text you accepted."
+      },
+      "why": {
+        "title": "What for",
+        "text": "To tell you about the launch, send product news and present the special conditions. We only do it with your permission. Without it, you cannot sign up."
+      },
+      "visits": {
+        "title": "Visit count",
+        "text": "We record the date and time the page was opened, with nothing that identifies you. A mark in your browser avoids counting the same visit twice."
+      },
+      "sharing": {
+        "title": "Who we share it with",
+        "text": "We do not sell your data. It is kept in hosting services we hire, which may have servers outside Brazil."
+      },
+      "howLong": {
+        "title": "For how long",
+        "text": "Until you cancel or until the launch campaign ends, whichever comes first."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can confirm, access, correct or delete your data and withdraw your permission at any time, free of charge, at the email above. You can also complain to the ANPD."
+      }
+    }
   }
 }

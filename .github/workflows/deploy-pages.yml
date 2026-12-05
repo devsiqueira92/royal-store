@@ -59,6 +59,13 @@ jobs:
       - name: SPA fallback for deep links
         run: cp dist/royal-store-ui/browser/index.html dist/royal-store-ui/browser/404.html
 
+      # The 404.html fallback answers with status 404, which ad platforms and link previews
+      # refuse. The launch page is the link people share, so it gets a file of its own (200).
+      - name: Launch page served with status 200
+        run: |
+          mkdir -p dist/royal-store-ui/browser/lancamento
+          cp dist/royal-store-ui/browser/index.html dist/royal-store-ui/browser/lancamento/index.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  /* The dialog scrolls and would cut the first field's floating label. */
+  padding-top: 0.625rem;
+}
+
+.signup__hint {
+  margin: 0 0 0.75rem;
+  color: var(--ls-ink-2);
+  font-size: 0.875rem;
+}
+
+.signup__error {
+  margin: 0 0 0.75rem;
+  color: var(--p-red-600);
+  font-size: 0.8125rem;
+}
+
+:host-context(.app-dark) .signup__error {
+  color: var(--p-red-400);
+}
+
+.signup__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  color: var(--ls-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.signup__submit {
+  display: block;
+}
+
+:host ::ng-deep .signup__submit .p-button {
+  min-height: 3rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.signup__link {
+  border: 0;
+  background: none;
+  color: var(--ls-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.signup__privacy {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.25rem auto 0;
+  font-size: 0.8125rem;
+}

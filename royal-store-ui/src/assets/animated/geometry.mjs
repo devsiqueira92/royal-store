@@ -109,13 +109,20 @@ const GLYPH = {
 const WORD = [['A', 16, 8], ['X', 16, 20], ['I', 16, 24], ['U', 16, 20], ['S', 16, 44],
   ['S', 10, 12], ['T', 10, 10], ['O', 10, 20], ['R', 10, 18], ['E', 10, 0]];
 
-export function wordmark(T = [0, 0, 1]) {
-  let cur = 0, bold = '', light = '';
-  for (const [ch, s, gap] of WORD) {
+/** One path per letter, in order. `end` is the letter's right edge, for a typing caret. */
+export function wordmarkLetters(T = [0, 0, 1]) {
+  let cur = 0;
+  return WORD.map(([ch, s, gap]) => {
     const p = new PB([T[0] + cur * T[2], T[1], T[2]]);
-    const w = GLYPH[ch](p, s);
-    if (s === 16) bold += p.s; else light += p.s;
-    cur += w + gap;
-  }
-  return { bold, light, width: cur };
+    const end = cur + GLYPH[ch](p, s);
+    cur = end + gap;
+    return { d: p.s, light: s !== 16, end: T[0] + end * T[2] };
+  });
+}
+
+export function wordmark(T = [0, 0, 1]) {
+  const letters = wordmarkLetters(T);
+  const join = (light) => letters.filter((l) => l.light === light).map((l) => l.d).join('');
+  // The last letter has no space after it, so its edge is the width.
+  return { bold: join(false), light: join(true), width: (letters.at(-1).end - T[0]) / T[2] };
 }

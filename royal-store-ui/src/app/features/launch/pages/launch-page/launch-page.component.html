@@ -1,0 +1,102 @@
+<div class="launch__backdrop" aria-hidden="true"><div class="launch__grid"></div></div>
+
+<main class="launch" [class.launch--ready]="introDone()" [class.launch--split]="formOpen() && hasRoom()">
+  <div class="launch__pitch">
+    <app-launch-intro class="launch__logo" (finished)="introDone.set(true)" />
+
+    <!-- Closed until the opening ends. Growing it is what lifts the logo to its place. -->
+    <div class="launch__reveal" [inert]="!introDone()">
+      <div class="launch__content">
+        <p class="launch__badge">{{ 'launch.badge' | translate }}</p>
+        <h1 class="launch__title">{{ 'launch.title' | translate }}</h1>
+        <p class="launch__lead">{{ 'launch.lead' | translate }}</p>
+
+        <section class="launch__support">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <div>
+            <h2>{{ 'launch.support.title' | translate }}</h2>
+            <p>{{ 'launch.support.text' | translate }}</p>
+          </div>
+        </section>
+
+        <p class="launch__offer">{{ 'launch.offer' | translate }}</p>
+
+        <div class="launch__actions">
+          @if (!(formOpen() && hasRoom())) {
+            @if (signedUp()) {
+              <p class="launch__done">
+                <i class="pi pi-check-circle" aria-hidden="true"></i>
+                {{ 'launch.success.title' | translate }}
+              </p>
+            } @else {
+              <button type="button" class="launch__cta" (click)="formOpen.set(true)">
+                {{ 'launch.cta' | translate }}
+              </button>
+            }
+          }
+
+          <button type="button" class="launch__privacy" (click)="privacyOpen.set(true)">
+            {{ 'launch.privacy.open' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (formOpen() && hasRoom()) {
+    <section class="launch__panel" aria-labelledby="launch-panel-title">
+      <h2 id="launch-panel-title">{{ formTitle() | translate }}</h2>
+      <ng-container [ngTemplateOutlet]="signup" />
+    </section>
+  }
+</main>
+
+<p-dialog
+  [header]="formTitle() | translate"
+  [visible]="formOpen() && !hasRoom()"
+  (visibleChange)="$event || formOpen.set(false)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '28rem', maxWidth: '94vw' }"
+>
+  <ng-container [ngTemplateOutlet]="signup" />
+</p-dialog>
+
+<p-dialog
+  [header]="'launch.privacy.title' | translate"
+  [visible]="privacyOpen()"
+  (visibleChange)="privacyOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [style]="{ width: '36rem', maxWidth: '94vw' }"
+>
+  <dl class="launch__notice">
+    @for (item of privacyItems; track item) {
+      <dt>{{ 'launch.privacy.' + item + '.title' | translate }}</dt>
+      <dd>{{ 'launch.privacy.' + item + '.text' | translate }}</dd>
+    }
+  </dl>
+</p-dialog>
+
+<ng-template #signup>
+  @if (signedUp()) {
+    <div class="launch__success" role="status">
+      <i class="pi pi-check-circle" aria-hidden="true"></i>
+      <p>{{ 'launch.success.text' | translate }}</p>
+    </div>
+  } @else {
+    <app-launch-signup-form
+      [form]="form"
+      [terms]="terms()"
+      [termsFailed]="termsFailed()"
+      [sending]="sending()"
+      [error]="error()"
+      (submitted)="signUp()"
+      (retryTerms)="loadTerms()"
+      (privacyOpened)="privacyOpen.set(true)"
+    />
+  }
+</ng-template>

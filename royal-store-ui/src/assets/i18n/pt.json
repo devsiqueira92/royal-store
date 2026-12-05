@@ -2652,5 +2652,74 @@
       "title": "Nova notificação",
       "text": "Atualize a página para ver os detalhes."
     }
+  },
+  "launch": {
+    "meta": {
+      "title": "Axius Store: em breve"
+    },
+    "badge": "Últimas vagas com condições especiais",
+    "title": "Em breve, um jeito mais simples de cuidar da sua loja.",
+    "lead": "Vendas, estoque e financeiro em um só sistema. O lançamento está chegando.",
+    "support": {
+      "title": "Suporte técnico presencial",
+      "text": "Nossos técnicos atendem você pessoalmente, perto do seu estabelecimento."
+    },
+    "offer": "Inscreva-se agora para usar o sistema com condições especiais.",
+    "cta": "Inscrever-se",
+    "form": {
+      "title": "Garanta suas condições especiais",
+      "storeName": "Nome da loja",
+      "contactHint": "Informe e-mail, telefone ou os dois.",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "contactRequired": "Informe um e-mail ou um telefone.",
+      "consentRequired": "Precisamos da sua autorização para guardar o contato.",
+      "termsLoading": "Carregando o termo de autorização…",
+      "termsFailed": "Não foi possível carregar o termo de autorização.",
+      "retry": "Tentar novamente",
+      "submit": "Inscrever-se",
+      "error": {
+        "termsChanged": "O termo de autorização mudou. Leia o novo texto e autorize de novo.",
+        "tooMany": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+        "invalid": "Confira os dados informados e tente de novo.",
+        "failed": "Não foi possível concluir a inscrição. Tente de novo em instantes."
+      }
+    },
+    "success": {
+      "title": "Inscrição recebida",
+      "text": "Avisaremos sobre o lançamento e as condições especiais pelo contato informado."
+    },
+    "privacy": {
+      "open": "Como usamos seus dados",
+      "title": "Como usamos seus dados",
+      "who": {
+        "title": "Quem é responsável",
+        "text": "Axius Store. Fale sobre seus dados por contato@axius-store.com.br."
+      },
+      "what": {
+        "title": "O que guardamos",
+        "text": "Nome da loja, e-mail e/ou telefone, a data da inscrição e a versão do termo que você autorizou."
+      },
+      "why": {
+        "title": "Para quê",
+        "text": "Avisar do lançamento, enviar novidades do produto e apresentar as condições especiais. Só fazemos isso com a sua autorização. Sem ela, não há como fazer a inscrição."
+      },
+      "visits": {
+        "title": "Contagem de visitas",
+        "text": "Registramos a data e a hora em que a página foi aberta, sem dados que identifiquem você. Uma marca no seu navegador evita contar a mesma visita duas vezes."
+      },
+      "sharing": {
+        "title": "Com quem compartilhamos",
+        "text": "Não vendemos seus dados. Eles ficam em serviços de hospedagem contratados, que podem ter servidores fora do Brasil."
+      },
+      "howLong": {
+        "title": "Por quanto tempo",
+        "text": "Até você cancelar ou até o fim da divulgação do lançamento, o que vier primeiro."
+      },
+      "rights": {
+        "title": "Seus direitos",
+        "text": "Você pode confirmar, acessar, corrigir ou excluir seus dados e cancelar a autorização quando quiser, sem custo, pelo e-mail acima. Também pode reclamar à ANPD."
+      }
+    }
   }
 }

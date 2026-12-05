@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Domain.Customers;
+using RoyalStore.Domain.Launch;
 using RoyalStore.Domain.Profiles;
 using RoyalStore.Domain.Sales;
 using RoyalStore.Domain.Suppliers;
@@ -37,6 +38,8 @@ public sealed class RoyalStoreModelEncryptionTests
         { typeof(CustomerAddress), nameof(CustomerAddress.Number) },
         { typeof(CustomerAddress), nameof(CustomerAddress.Complement) },
         { typeof(CustomerAddress), nameof(CustomerAddress.AdditionalInfo) },
+        { typeof(LaunchSignup), nameof(LaunchSignup.Email) },
+        { typeof(LaunchSignup), nameof(LaunchSignup.Phone) },
         { typeof(Profile), nameof(Profile.Document) },
         { typeof(Profile), nameof(Profile.Email) },
         { typeof(Profile), nameof(Profile.Phone) },
@@ -64,6 +67,8 @@ public sealed class RoyalStoreModelEncryptionTests
     public static TheoryData<Type, string, string[]> BlindIndexes => new()
     {
         { typeof(Customer), "DocumentHash", [nameof(Customer.TenantId), "DocumentHash"] },
+        { typeof(LaunchSignup), "EmailHash", ["EmailHash"] },
+        { typeof(LaunchSignup), "PhoneHash", ["PhoneHash"] },
         { typeof(Profile), "DocumentHash", [nameof(Profile.TenantId), "DocumentHash"] },
         { typeof(Profile), "EmailHash", [nameof(Profile.TenantId), "EmailHash"] },
         { typeof(Supplier), "CnpjHash", [nameof(Supplier.TenantId), "CnpjHash"] },
@@ -103,7 +108,7 @@ public sealed class RoyalStoreModelEncryptionTests
     {
         var tables = PiiEncryptionBackfillSeeder.BuildPlans(Model).ToDictionary(p => p.Table);
 
-        Assert.Equal(["CustomerAddresses", "Customers", "Profiles", "Sales", "Suppliers", "Tenants"],
+        Assert.Equal(["CustomerAddresses", "Customers", "LaunchSignups", "Profiles", "Sales", "Suppliers", "Tenants"],
             tables.Keys.Order());
         Assert.Equal(["AddressNumber", "AddressStreet"], tables["Sales"].EncryptedColumns.Order());
         Assert.Equal("Id", tables["Sales"].KeyColumn);

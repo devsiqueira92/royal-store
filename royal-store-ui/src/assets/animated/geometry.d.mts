@@ -33,4 +33,11 @@ export declare function f(n: number): string;
 export declare function geo(g: SymbolGeometry, d?: number): SymbolShape;
 export declare function poly(pts: readonly Point[], T?: Transform): string;
 export declare function symbolPaths(g: SymbolGeometry, s: SymbolScheme, T?: Transform, d?: number): string;
+export interface WordmarkLetter {
+  d: string;
+  light: boolean;
+  end: number;
+}
+
+export declare function wordmarkLetters(T?: Transform): WordmarkLetter[];
 export declare function wordmark(T?: Transform): { bold: string; light: string; width: number };

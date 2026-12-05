@@ -2607,6 +2607,73 @@ namespace RoyalStore.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Launch.LaunchSignup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Email)
+                        .HasAnnotation("RoyalStore:BlindIndexSource", "Email");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("PhoneHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
+                        .HasAnnotation("RoyalStore:BlindIndexSource", "Phone");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("TermsVersion")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmailHash")
+                        .IsUnique()
+                        .HasFilter("\"EmailHash\" IS NOT NULL");
+
+                    b.HasIndex("PhoneHash")
+                        .IsUnique()
+                        .HasFilter("\"PhoneHash\" IS NOT NULL");
+
+                    b.HasIndex("AcceptedAt", "Id");
+
+                    b.ToTable("LaunchSignups", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LaunchSignups_Contact", "\"Email\" IS NOT NULL OR \"Phone\" IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Launch.LaunchVisit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("VisitedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LaunchVisits", (string)null);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Loyalty.CashbackEntry", b =>
                 {
                     b.Property<Guid>("Id")

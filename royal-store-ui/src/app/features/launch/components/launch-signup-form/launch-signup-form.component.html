@@ -1,0 +1,64 @@
+<form class="signup" [formGroup]="form()" (ngSubmit)="submit()">
+  <app-input-field
+    [parentForm]="form()"
+    controlName="storeName"
+    autocomplete="organization"
+    label="launch.form.storeName"
+  />
+
+  <p class="signup__hint">{{ 'launch.form.contactHint' | translate }}</p>
+
+  <app-input-field
+    [parentForm]="form()"
+    controlName="email"
+    type="email"
+    inputmode="email"
+    autocomplete="email"
+    label="launch.form.email"
+  />
+  <app-phone-input-field
+    [parentForm]="form()"
+    controlName="phone"
+    autocomplete="tel"
+    label="launch.form.phone"
+  />
+
+  @if (form().errors?.['contactRequired'] && form().touched && form().controls.phone.touched) {
+    <p class="signup__error" role="alert">{{ 'launch.form.contactRequired' | translate }}</p>
+  }
+
+  @if (terms(); as terms) {
+    <label class="signup__consent" for="launch-consent">
+      <p-checkbox [binary]="true" inputId="launch-consent" formControlName="consent" />
+      <span lang="pt-BR">{{ terms.text }}</span>
+    </label>
+    @if (form().controls.consent.touched && form().controls.consent.invalid) {
+      <p class="signup__error" role="alert">{{ 'launch.form.consentRequired' | translate }}</p>
+    }
+  } @else if (termsFailed()) {
+    <p class="signup__error" role="alert">
+      {{ 'launch.form.termsFailed' | translate }}
+      <button type="button" class="signup__link" (click)="retryTerms.emit()">
+        {{ 'launch.form.retry' | translate }}
+      </button>
+    </p>
+  } @else {
+    <p class="signup__hint" role="status">{{ 'launch.form.termsLoading' | translate }}</p>
+  }
+
+  @if (error(); as error) {
+    <p class="signup__error" role="alert">{{ 'launch.form.error.' + error | translate }}</p>
+  }
+
+  <app-button
+    class="signup__submit"
+    type="submit"
+    label="launch.form.submit"
+    [loading]="sending()"
+    [disabled]="sending() || !terms()"
+  />
+
+  <button type="button" class="signup__link signup__privacy" (click)="privacyOpened.emit()">
+    {{ 'launch.privacy.open' | translate }}
+  </button>
+</form>

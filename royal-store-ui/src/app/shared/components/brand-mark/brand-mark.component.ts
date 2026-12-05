@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { MAIN, SMALL, poly } from '@root/src/assets/animated/geometry.mjs';
@@ -31,6 +32,8 @@ export class BrandMarkComponent {
   /** Small cut: use at <= 32px. */
   readonly small = input(false);
   readonly animated = input(true);
+  /** The mark is complete: the animation ended, or there was none to play. */
+  readonly finished = output<void>();
 
   private readonly progress = signal(0);
   private readonly frame = computed(() =>
@@ -56,6 +59,7 @@ export class BrandMarkComponent {
     afterNextRender(() => {
       if (!this.animated() || this.reducedMotion || typeof IntersectionObserver === 'undefined') {
         this.progress.set(1);
+        this.finished.emit();
         return;
       }
 
@@ -91,6 +95,9 @@ export class BrandMarkComponent {
       const t = Math.min((now - start) / DURATION_MS, 1);
       this.progress.set(t);
       this.rafId = t < 1 ? requestAnimationFrame(tick) : 0;
+      if (t === 1) {
+        this.finished.emit();
+      }
     };
     this.rafId = requestAnimationFrame(tick);
   }
