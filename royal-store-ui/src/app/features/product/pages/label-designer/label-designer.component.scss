@@ -45,26 +45,36 @@
   color: light-dark(var(--p-surface-400), var(--p-surface-500));
 }
 
+// Mobile first: one column, then format + editor, then all three side by side.
+// The editor's track is `minmax(0, 1fr)` so it shrinks with the screen instead of
+// pushing its canvas past the panel; the canvas scales to whatever width it gets.
 .label-designer-page__layout {
   display: grid;
-  grid-template-columns: minmax(18rem, 27rem) 1fr minmax(18rem, 24rem);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 
-  @media (max-width: 1200px) {
-    grid-template-columns: minmax(18rem, 27rem) 1fr;
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
 
     .label-designer-page__panel--right {
       grid-column: 1 / -1;
     }
   }
 
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+  @media (min-width: 1600px) {
+    grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr) minmax(17rem, 22rem);
+
+    .label-designer-page__panel--right {
+      grid-column: auto;
+      position: sticky;
+      top: 1rem;
+    }
   }
 }
 
 .label-designer-page__panel {
+  min-width: 0;
   padding: 1rem;
   border-radius: 0.75rem;
   background: light-dark(var(--p-surface-0), var(--p-surface-900));

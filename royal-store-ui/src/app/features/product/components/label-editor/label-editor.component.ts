@@ -1,11 +1,16 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
+  inject,
   input,
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,9 +32,11 @@ import {
 } from '../../utils/label-barcode.util';
 import { LabelElementPropertiesComponent } from '../label-element-properties/label-element-properties.component';
 
-/** Canvas width in px the label is scaled to (height follows the aspect ratio). */
+/** Largest canvas in px; it shrinks to the stage's width (height follows the aspect ratio). */
 const CANVAS_MAX_WIDTH_PX = 420;
 const CANVAS_MAX_HEIGHT_PX = 320;
+/** The canvas's left + right border, outside its scaled width. */
+const CANVAS_BORDER_PX = 2;
 /** Drag, resize and arrow-key moves snap to this grid (mm). */
 const SNAP_MM = 0.5;
 /** Arrow-key step while Shift is held (mm). */
@@ -164,6 +171,11 @@ export class LabelEditorComponent {
     return computeBarcodeGeometry(text, element.width);
   });
 
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+
+  /** Content width of the stage in px: the canvas never grows past it. */
+  private readonly stageWidth = signal(CANVAS_MAX_WIDTH_PX);
+
   /** px per mm. */
   protected readonly scale = computed(() => {
     const w = this.labelWidth();
@@ -171,8 +183,20 @@ export class LabelEditorComponent {
     if (w <= 0 || h <= 0) {
       return 0;
     }
-    return Math.min(CANVAS_MAX_WIDTH_PX / w, CANVAS_MAX_HEIGHT_PX / h);
+    const maxWidth = Math.min(CANVAS_MAX_WIDTH_PX, this.stageWidth() - CANVAS_BORDER_PX);
+    return Math.max(0, Math.min(maxWidth / w, CANVAS_MAX_HEIGHT_PX / h));
   });
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const observer = new ResizeObserver(([entry]) =>
+        this.stageWidth.set(entry.contentRect.width),
+      );
+      observer.observe(this.stage().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   protected readonly hasLabel = computed(() => this.scale() > 0);
 
