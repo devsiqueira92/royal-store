@@ -17,17 +17,29 @@ import { SelectFieldComponent } from '@app/shared/components/form-fields/select-
 import { LabelSheetPrintComponent } from '../../components/label-sheet-print/label-sheet-print.component';
 import { LabelFacade } from '../../facade/label.facade';
 import { ProductFacade } from '../../facade/product.facade';
-import { Label, LabelElement, LabelSheetSpec } from '../../interfaces/label-format.interface';
+import {
+  Label,
+  LabelElement,
+  LabelPaperType,
+  LabelSheetSpec,
+} from '../../interfaces/label-format.interface';
 import { Product } from '../../interfaces/product.interface';
 import { normalizeLabelElements } from '../../utils/label-field.util';
 import { buildLabelPrintItems } from '../../utils/label-print.util';
+import { toRollPageSpec } from '../../utils/label-sheet-layout.util';
 import { parseLabelConfiguration } from '../../utils/label-template-payload.util';
 
 interface LabelPrintSelectionControls {
   labelId: FormControl<string | null>;
 }
 
-const toSheetSpec = ({ format }: Label): LabelSheetSpec => ({
+/** Roll formats print one row per page; sheet formats keep their paper. */
+const toSheetSpec = ({ format }: Label): LabelSheetSpec => {
+  const spec = toFormatSpec(format);
+  return format.paperType === LabelPaperType.Roll ? toRollPageSpec(spec) : spec;
+};
+
+const toFormatSpec = (format: Label['format']): LabelSheetSpec => ({
   paperWidth: format.paperWidth,
   paperHeight: format.paperHeight,
   labelWidth: format.labelWidth,

@@ -48,6 +48,21 @@ export const toLabelSheetSpec = (
 });
 
 /**
+ * Print page of a thermal roll: exactly one row of labels per page. The page is
+ * one label tall and starts at the label's top edge; the printer's gap sensor
+ * feeds the liner between labels, so vertical margins and spacing are left out.
+ * Paper height drops out too: a page taller than one row would drift off the
+ * gaps whenever it is not a whole number of label pitches.
+ */
+export const toRollPageSpec = (spec: LabelSheetSpec): LabelSheetSpec => ({
+  ...spec,
+  paperHeight: spec.labelHeight,
+  marginTop: 0,
+  marginBottom: 0,
+  verticalSpacing: 0,
+});
+
+/**
  * Grid placement, same formula as the backend:
  *   X = MarginLeft + Column × (LabelWidth + HorizontalSpacing)
  *   Y = MarginTop  + Row    × (LabelHeight + VerticalSpacing)

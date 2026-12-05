@@ -50,8 +50,10 @@ public static class SystemLabelConfigurations
             paperWidth: 216m, paperHeight: 279m, labelWidth: 33m, labelHeight: 18m, columns: 6,
             horizontalSpacing: 2m, verticalSpacing: 0m, marginTop: 12.7m, marginRight: 4m, marginBottom: 12.7m, marginLeft: 4m),
         Format(RollFormatId, "Rolo térmico 3 colunas (33 × 21,3 mm)", LabelPaperType.Roll,
-            paperWidth: 107m, paperHeight: 300m, labelWidth: 33m, labelHeight: 21.3m, columns: 3,
-            horizontalSpacing: 2m, verticalSpacing: 2m, marginTop: 2m, marginRight: 2m, marginBottom: 2m, marginLeft: 2m),
+            // One row per page: the page is one label tall and the 2 mm vertical spacing is the gap the
+            // printer's sensor feeds. A taller page drifts off the gaps unless it is a whole number of pitches.
+            paperWidth: 107m, paperHeight: 21.3m, labelWidth: 33m, labelHeight: 21.3m, columns: 3,
+            horizontalSpacing: 2m, verticalSpacing: 2m, marginTop: 0m, marginRight: 2m, marginBottom: 0m, marginLeft: 2m),
     ];
 
     public static object[] Templates =>
