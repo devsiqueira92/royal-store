@@ -1623,7 +1623,7 @@
       "certificatePassword": "Certificate password",
       "csc": "CSC (security code)",
       "cscId": "CSC ID",
-      "privacy": "The certificate and its password go straight to Focus NFe and are not stored in Royal Store.",
+      "privacy": "The certificate and its password go straight to Focus NFe and are not stored in Axius Store.",
       "keepHint": "Leave the certificate and CSC blank to keep the ones already registered."
     },
     "certificate": {
@@ -1652,7 +1652,8 @@
   },
   "landing": {
     "meta": {
-      "title": "Axius Store | Point of sale, inventory and dashboard for stores"
+      "title": "Axius Store | Software for clothing and accessories stores",
+      "description": "POS, stock by size and colour, cash control, customers with cashback and a sales dashboard for fashion stores. Runs in the browser, nothing to install."
     },
     "brand": {
       "logoAlt": "Axius Store",
@@ -2519,7 +2520,7 @@
       },
       "communication": {
         "title": "Product e-mails",
-        "subtitle": "Content Royal Store sends by e-mail.",
+        "subtitle": "Content Axius Store sends by e-mail.",
         "newsletter": {
           "title": "Newsletter",
           "hint": "News and management tips, once a month."
@@ -2773,16 +2774,31 @@
   },
   "launch": {
     "meta": {
-      "title": "Axius Store: coming soon"
+      "title": "Axius Store | Launch with special conditions",
+      "description": "Sign up for the launch of Axius Store, the system for clothing and accessories stores, and secure special conditions. In-person support near your store."
     },
     "badge": "Last places with special conditions",
-    "title": "Coming soon: a simpler way to run your store.",
-    "lead": "Sales, stock and finances in one system. The launch is near.",
-    "support": {
-      "title": "In-person technical support",
-      "text": "Our technicians help you face to face, close to your store."
+    "title": "The system that understands your fashion store.",
+    "lead": "Sales, stock, customers and finances in one place, the way clothing and accessories stores work.",
+    "highlights": {
+      "fashion": {
+        "title": "Made for fashion",
+        "text": "Every item with its size and colour variants, each with its own stock and label. Nothing bolted onto a generic product list."
+      },
+      "support": {
+        "title": "In-person support",
+        "text": "Help close to your store, to get everything running and answer your questions."
+      },
+      "loyalty": {
+        "title": "Customers who come back",
+        "text": "Cashback and a loyalty programme built into the checkout."
+      },
+      "anywhere": {
+        "title": "Nothing to install",
+        "text": "Runs in the browser on a computer, tablet or phone."
+      }
     },
-    "offer": "Sign up now to use the system with special conditions.",
+    "offer": "Sign up now and secure special launch conditions.",
     "cta": "Sign up",
     "form": {
       "title": "Secure your special conditions",

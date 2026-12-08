@@ -6,7 +6,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -18,8 +17,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Title } from '@angular/platform-browser';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { map } from 'rxjs';
 import { phoneValidator } from '@app/shared/validators/phone.validator';
@@ -32,6 +30,14 @@ import { LaunchService } from '../../services/launch.service';
 const ROOM_FOR_PANEL = '(min-width: 64rem) and (min-height: 42rem)';
 
 const PRIVACY_ITEMS = ['who', 'what', 'why', 'visits', 'sharing', 'howLong', 'rights'] as const;
+
+/** What sets the system apart, first what it is made for. Texts under `launch.highlights.<key>`. */
+const HIGHLIGHTS = [
+  { key: 'fashion', icon: 'pi-tags' },
+  { key: 'support', icon: 'pi-map-marker' },
+  { key: 'loyalty', icon: 'pi-heart' },
+  { key: 'anywhere', icon: 'pi-desktop' },
+] as const;
 
 const contactRequired = (form: AbstractControl): ValidationErrors | null =>
   form.get('email')?.value || form.get('phone')?.value ? null : { contactRequired: true };
@@ -64,6 +70,7 @@ export class LaunchPageComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly privacyItems = PRIVACY_ITEMS;
+  protected readonly highlights = HIGHLIGHTS;
 
   protected readonly introDone = signal(false);
   protected readonly formOpen = signal(false);
@@ -105,10 +112,6 @@ export class LaunchPageComponent {
   );
 
   constructor() {
-    const title = inject(Title);
-    const pageTitle = toSignal(inject(TranslateService).stream('launch.meta.title'));
-    effect(() => title.setTitle(pageTitle() ?? 'Axius Store'));
-
     // A visit that could not be counted is no reason to bother the visitor.
     this.launchService
       .registerVisit()

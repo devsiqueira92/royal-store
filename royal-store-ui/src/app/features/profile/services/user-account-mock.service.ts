@@ -81,7 +81,7 @@ export class UserAccountMockService {
 
   startTwoFactorSetup(): Observable<TwoFactorSetup> {
     const secret = this.randomBase32(32);
-    const label = encodeURIComponent(`Royal Store:${this.state.profile.email}`);
+    const label = encodeURIComponent(`Axius Store:${this.state.profile.email}`);
     return this.respond({
       secret,
       otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=Royal%20Store&digits=6&period=30`,

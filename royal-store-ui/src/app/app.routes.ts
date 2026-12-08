@@ -10,11 +10,13 @@ export const routes: Routes = [
   {
     path: 'homepage',
     pathMatch: 'full',
+    data: { seo: { title: 'landing.meta.title', description: 'landing.meta.description' } },
     loadChildren: () => import('./features/landing/landing.routes').then((m) => m.LANDING_ROUTES),
   },
   // Public sign-up of stores interested in the launch. The deploy also serves this path (deploy-pages.yml).
   {
     path: 'lancamento',
+    data: { seo: { title: 'launch.meta.title', description: 'launch.meta.description' } },
     loadChildren: () => import('./features/launch/launch.routes').then((m) => m.LAUNCH_ROUTES),
   },
   {

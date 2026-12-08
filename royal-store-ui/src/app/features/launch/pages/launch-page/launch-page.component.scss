@@ -122,32 +122,62 @@
   font-weight: 600;
 }
 
-.launch__support {
+/* Two columns where they fit; on narrow or short screens only the titles, so one screen still holds the page. */
+.launch__highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.4dvh, 0.875rem);
+  width: 100%;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.launch__highlight {
   @include ls.glass;
 
   display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  max-width: 38rem;
-  padding: clamp(0.625rem, 2dvh, 1.125rem) 1.125rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: clamp(0.5rem, 1.6dvh, 0.875rem) 1rem;
   border-radius: var(--ls-radius);
   text-align: left;
 
   i {
+    flex: none;
+    margin-top: 0.125rem;
     color: var(--ls-accent);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
   }
 
   h2 {
     margin: 0;
-    font-size: clamp(1rem, 2.6dvh, 1.1875rem);
+    font-size: clamp(0.9375rem, 2.2dvh, 1.0625rem);
     font-weight: 700;
   }
 
   p {
     margin: 0.125rem 0 0;
     color: var(--ls-ink-2);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  @media (max-height: 46rem), (max-width: 40rem) and (max-height: 56rem) {
+    align-items: center;
+
+    i {
+      margin-top: 0;
+    }
+
+    p {
+      display: none;
+    }
   }
 }
 

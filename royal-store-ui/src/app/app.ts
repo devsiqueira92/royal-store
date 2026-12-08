@@ -8,6 +8,7 @@ import { ToastModule } from 'primeng/toast';
 import { OriginOptionFacade } from './core/origin-option/facade/origin-option.facade';
 import { ConfirmPopupModule } from 'primeng/confirmpopup';
 import { CashShiftFacade } from './features/cash-shift/facade/cash-shift.facade';
+import { SeoService } from './core/seo/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -26,6 +27,7 @@ export class App {
   protected readonly shouldPushContent = computed(() => this.canPushContent());
   constructor() {
     this.translate.addLangs(['pt', 'en']);
+    inject(SeoService).init();
   }
 
   private canPushContent() {

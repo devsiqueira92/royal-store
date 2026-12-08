@@ -1,12 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>RoyalStoreUi</title>
+    <!-- SEO: these defaults describe the homepage. The app keeps them in step with each route (SeoService), and the
+      deploy writes each public page's own values into its HTML (scripts/seo-pages.mjs). -->
+    <title>Axius Store | Sistema para lojas de roupas e acessórios</title>
+    <meta
+      name="description"
+      content="PDV, estoque com tamanhos e cores, controle de caixa, clientes com cashback e dashboard de vendas para lojas de moda. Roda no navegador, sem instalação."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://axius-store.com.br/homepage" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Axius Store" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Axius Store | Sistema para lojas de roupas e acessórios" />
+    <meta
+      property="og:description"
+      content="PDV, estoque com tamanhos e cores, controle de caixa, clientes com cashback e dashboard de vendas para lojas de moda. Roda no navegador, sem instalação."
+    />
+    <meta property="og:url" content="https://axius-store.com.br/homepage" />
+    <meta property="og:image" content="https://axius-store.com.br/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Axius Store: sistema para lojas de roupas e acessórios" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Axius Store | Sistema para lojas de roupas e acessórios" />
+    <meta
+      name="twitter:description"
+      content="PDV, estoque com tamanhos e cores, controle de caixa, clientes com cashback e dashboard de vendas para lojas de moda. Roda no navegador, sem instalação."
+    />
+    <meta name="twitter:image" content="https://axius-store.com.br/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://axius-store.com.br/#organization",
+            "name": "Axius Store",
+            "url": "https://axius-store.com.br/homepage",
+            "logo": "https://axius-store.com.br/icon-512.png"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Axius Store",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "pt-BR",
+            "url": "https://axius-store.com.br/homepage",
+            "image": "https://axius-store.com.br/og-image.png",
+            "description": "Sistema de gestão para lojas de roupas e acessórios: PDV, estoque com tamanhos e cores, controle de caixa, clientes com cashback e dashboard de vendas.",
+            "publisher": { "@id": "https://axius-store.com.br/#organization" }
+          }
+        ]
+      }
+    </script>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="icon" type="image/svg+xml" href="assets/icons/symbol-color.svg" />
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="application-name" content="Axius Store" />
+    <meta name="apple-mobile-web-app-title" content="Axius Store" />
+    <meta name="theme-color" content="#047857" />
     <!-- Inter: display=swap so text paints immediately with the fallback metrics
        instead of flashing invisible while the webfont loads. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

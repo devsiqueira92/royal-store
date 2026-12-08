@@ -11,62 +11,55 @@ public sealed class ResendEmailService(
     IOptions<PasswordResetOptions> passwordResetOptions)
     : IEmailService
 {
-    public async Task SendEmailVerificationAsync(
+    private string SiteUrl => passwordResetOptions.Value.ClientAppBaseUrl;
+
+    public Task SendEmailVerificationAsync(
         string toEmail,
         string userId,
         string encodedToken,
         CancellationToken cancellationToken = default)
     {
-        var verificationUrl =
-            $"{passwordResetOptions.Value.ClientAppBaseUrl}/auth/verify-email?userId={userId}&token={encodedToken}";
-
-        var message = BuildMessage(
-            toEmail,
-            "Confirm your account",
-            $"<p>Click the link below to confirm your account:</p><p><a href=\"{verificationUrl}\">{verificationUrl}</a></p>");
-
-        await resend.EmailSendAsync(message, cancellationToken);
+        var verificationUrl = $"{SiteUrl.TrimEnd('/')}/auth/verify-email?userId={userId}&token={encodedToken}";
+        return SendAsync(toEmail, EmailTemplates.EmailVerification(verificationUrl), cancellationToken);
     }
 
-    public async Task SendPasswordResetAsync(
+    public Task SendPasswordResetAsync(
         string toEmail,
         string resetUrl,
-        CancellationToken cancellationToken = default)
-    {
-        var message = BuildMessage(
-            toEmail,
-            "Reset your password",
-            $"<p>Click the link below to reset your password:</p><p><a href=\"{resetUrl}\">{resetUrl}</a></p>");
+        CancellationToken cancellationToken = default) =>
+        SendAsync(toEmail,
+            EmailTemplates.PasswordReset(resetUrl, passwordResetOptions.Value.TokenExpiryMinutes),
+            cancellationToken);
 
-        await resend.EmailSendAsync(message, cancellationToken);
-    }
-
-    public async Task SendAccountDeletionScheduledAsync(
+    public Task SendAccountDeletionScheduledAsync(
         string toEmail,
         DateTimeOffset scheduledFor,
         bool wholeStore,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        SendAsync(toEmail, EmailTemplates.AccountDeletionScheduled(scheduledFor, wholeStore), cancellationToken);
+
+    private async Task SendAsync(string toEmail, EmailContent content, CancellationToken cancellationToken)
     {
-        var what = wholeStore
-            ? "your account and all of your store's data"
-            : "your account";
-
-        var message = BuildMessage(
-            toEmail,
-            "Your account deletion is scheduled",
-            $"<p>We received your request: {what} will be permanently deleted on " +
-            $"<strong>{scheduledFor:yyyy-MM-dd}</strong>.</p>" +
-            "<p>Access was blocked immediately. If you did not request this, contact support before that date.</p>");
-
-        await resend.EmailSendAsync(message, cancellationToken);
-    }
-
-    private EmailMessage BuildMessage(string toEmail, string subject, string htmlBody) =>
-        new()
+        var email = EmailLayout.Render(content, SiteUrl);
+        var message = new EmailMessage
         {
             From = $"{resendOptions.Value.FromName} <{resendOptions.Value.FromEmail}>",
             To = toEmail,
-            Subject = subject,
-            HtmlBody = htmlBody,
+            Subject = email.Subject,
+            HtmlBody = email.Html,
+            TextBody = email.Text,
+            Attachments =
+            [
+                new EmailAttachment
+                {
+                    Filename = EmailLayout.LogoFileName,
+                    Content = EmailLayout.Logo,
+                    ContentType = "image/png",
+                    ContentId = EmailLayout.LogoContentId,
+                },
+            ],
         };
+
+        await resend.EmailSendAsync(message, cancellationToken);
+    }
 }

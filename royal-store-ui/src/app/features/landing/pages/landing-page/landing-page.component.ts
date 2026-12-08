@@ -5,12 +5,10 @@ import {
   DOCUMENT,
   afterNextRender,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map, startWith } from 'rxjs';
 import { BillingCycle, LandingPriceView } from '../../models/landing.model';
@@ -72,10 +70,8 @@ export class LandingPageComponent {
   protected readonly activeSection = signal<string | null>(null);
 
   private readonly document = inject(DOCUMENT);
-  private readonly title = inject(Title);
   private readonly translate = inject(TranslateService);
 
-  private readonly pageTitle = toSignal(this.translate.stream('landing.meta.title'));
   protected readonly lang = toSignal(
     this.translate.onLangChange.pipe(
       map(event => event.lang),
@@ -111,13 +107,6 @@ export class LandingPageComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-
-    effect(() => {
-      const pageTitle = this.pageTitle();
-      if (typeof pageTitle === 'string' && pageTitle.length > 0) {
-        this.title.setTitle(pageTitle);
-      }
-    });
 
     afterNextRender(() => {
       const observer = this.observeSections();

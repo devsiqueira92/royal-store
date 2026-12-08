@@ -33,6 +33,7 @@
   <ItemGroup>
     <!-- Reference data the migrations load. -->
     <EmbeddedResource Include="Migrations\Data\*.sql" />
+    <EmbeddedResource Include="Email\Assets\*.png" />
   </ItemGroup>
 
 </Project>

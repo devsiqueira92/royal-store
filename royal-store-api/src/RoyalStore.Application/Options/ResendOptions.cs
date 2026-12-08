@@ -11,7 +11,7 @@ public sealed class ResendOptions
     [EmailAddress]
     public string FromEmail { get; init; } = string.Empty;
 
-    public string FromName { get; init; } = "Royal Store";
+    public string FromName { get; init; } = "Axius Store";
 
     public bool SendRealEmails { get; init; } = false;
 }

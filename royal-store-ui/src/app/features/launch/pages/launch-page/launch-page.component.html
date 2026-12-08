@@ -11,13 +11,17 @@
         <h1 class="launch__title">{{ 'launch.title' | translate }}</h1>
         <p class="launch__lead">{{ 'launch.lead' | translate }}</p>
 
-        <section class="launch__support">
-          <i class="pi pi-map-marker" aria-hidden="true"></i>
-          <div>
-            <h2>{{ 'launch.support.title' | translate }}</h2>
-            <p>{{ 'launch.support.text' | translate }}</p>
-          </div>
-        </section>
+        <ul class="launch__highlights">
+          @for (item of highlights; track item.key) {
+            <li class="launch__highlight">
+              <i class="pi {{ item.icon }}" aria-hidden="true"></i>
+              <div>
+                <h2>{{ 'launch.highlights.' + item.key + '.title' | translate }}</h2>
+                <p>{{ 'launch.highlights.' + item.key + '.text' | translate }}</p>
+              </div>
+            </li>
+          }
+        </ul>
 
         <p class="launch__offer">{{ 'launch.offer' | translate }}</p>
 

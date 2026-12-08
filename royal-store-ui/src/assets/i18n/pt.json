@@ -1623,7 +1623,7 @@
       "certificatePassword": "Senha do certificado",
       "csc": "CSC (código de segurança)",
       "cscId": "ID do CSC",
-      "privacy": "O certificado e a senha vão direto para a Focus NFe e não ficam guardados no Royal Store.",
+      "privacy": "O certificado e a senha vão direto para a Focus NFe e não ficam guardados na Axius Store.",
       "keepHint": "Deixe o certificado e o CSC em branco para manter os que já estão registrados."
     },
     "certificate": {
@@ -1652,7 +1652,8 @@
   },
   "landing": {
     "meta": {
-      "title": "Axius Store | PDV, estoque e dashboard para lojas"
+      "title": "Axius Store | Sistema para lojas de roupas e acessórios",
+      "description": "PDV, estoque com tamanhos e cores, controle de caixa, clientes com cashback e dashboard de vendas para lojas de moda. Roda no navegador, sem instalação."
     },
     "brand": {
       "logoAlt": "Axius Store",
@@ -2519,7 +2520,7 @@
       },
       "communication": {
         "title": "Comunicação do produto",
-        "subtitle": "Conteúdos que a Royal Store envia por e-mail.",
+        "subtitle": "Conteúdos que a Axius Store envia por e-mail.",
         "newsletter": {
           "title": "Newsletter",
           "hint": "Novidades e dicas de gestão, uma vez por mês."
@@ -2773,16 +2774,31 @@
   },
   "launch": {
     "meta": {
-      "title": "Axius Store: em breve"
+      "title": "Axius Store | Lançamento com condições especiais",
+      "description": "Inscreva-se no lançamento da Axius Store, o sistema para lojas de roupas e acessórios, e garanta condições especiais. Suporte presencial perto da sua loja."
     },
     "badge": "Últimas vagas com condições especiais",
-    "title": "Em breve, um jeito mais simples de cuidar da sua loja.",
-    "lead": "Vendas, estoque e financeiro em um só sistema. O lançamento está chegando.",
-    "support": {
-      "title": "Suporte técnico presencial",
-      "text": "Nossos técnicos atendem você pessoalmente, perto do seu estabelecimento."
+    "title": "O sistema que entende a sua loja de moda.",
+    "lead": "Vendas, estoque, clientes e financeiro em um só lugar, do jeito que lojas de roupas e acessórios trabalham.",
+    "highlights": {
+      "fashion": {
+        "title": "Feito para moda",
+        "text": "Cada peça com suas variações de tamanho e cor, estoque e etiqueta próprios. Nada adaptado de um cadastro genérico."
+      },
+      "support": {
+        "title": "Suporte presencial",
+        "text": "Atendimento perto da sua loja, para colocar tudo em funcionamento e tirar dúvidas."
+      },
+      "loyalty": {
+        "title": "Clientes que voltam",
+        "text": "Cashback e programa de fidelidade integrados ao caixa."
+      },
+      "anywhere": {
+        "title": "Sem instalação",
+        "text": "Funciona no navegador do computador, tablet ou celular."
+      }
     },
-    "offer": "Inscreva-se agora para usar o sistema com condições especiais.",
+    "offer": "Inscreva-se agora e garanta condições especiais de lançamento.",
     "cta": "Inscrever-se",
     "form": {
       "title": "Garanta suas condições especiais",

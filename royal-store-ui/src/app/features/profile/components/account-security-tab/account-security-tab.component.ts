@@ -229,7 +229,7 @@ export class AccountSecurityTabComponent implements OnInit {
   }
 
   protected downloadBackupCodes(): void {
-    const content = `Royal Store — backup codes\n\n${this.backupCodes().join('\n')}\n`;
+    const content = `Axius Store — backup codes\n\n${this.backupCodes().join('\n')}\n`;
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
     const link = document.createElement('a');
     link.href = url;
