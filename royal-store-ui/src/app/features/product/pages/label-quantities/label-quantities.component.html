@@ -1,0 +1,67 @@
+<section class="label-quantities-page">
+  <header class="label-quantities-page__header">
+    <a routerLink="/products" class="label-quantities-page__back">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ 'product.labelQuantities.back' | translate }}
+    </a>
+    <div class="label-quantities-page__heading">
+      <div>
+        <h1 class="label-quantities-page__title">
+          {{ 'product.labelQuantities.title' | translate }}
+        </h1>
+        <p class="label-quantities-page__subtitle">
+          {{ 'product.labelQuantities.subtitle' | translate }}
+        </p>
+      </div>
+      <div class="label-quantities-page__actions">
+        @if (hasChanges()) {
+          <p-button
+            [label]="'product.labelQuantities.reset' | translate"
+            icon="pi pi-refresh"
+            severity="secondary"
+            [text]="true"
+            (onClick)="resetQuantities()"
+          />
+        }
+        <p-button
+          [label]="'product.labelQuantities.continue' | translate"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          [disabled]="totalLabels() === 0"
+          routerLink="/products/labels"
+        />
+      </div>
+    </div>
+  </header>
+
+  <div class="label-quantities-page__panel">
+    <div class="label-quantities-page__toolbar">
+      <div class="label-quantities-page__stock-filter">
+        <p-toggleswitch
+          inputId="label-quantities-in-stock-only"
+          [ngModel]="onlyInStock()"
+          (ngModelChange)="onOnlyInStockChange($event)"
+        />
+        <label for="label-quantities-in-stock-only">
+          {{ 'product.labelQuantities.inStockOnly' | translate }}
+        </label>
+      </div>
+      @if (hiddenCount() > 0) {
+        <span class="label-quantities-page__hidden" aria-live="polite">
+          {{ 'product.labelQuantities.hidden' | translate: { count: hiddenCount() } }}
+        </span>
+      }
+    </div>
+    <app-label-quantities-table
+      [rows]="rows()"
+      [loading]="isLoading()"
+      (quantityChanged)="onQuantityChanged($event)"
+    />
+    <footer class="label-quantities-page__total" aria-live="polite">
+      {{
+        'product.labelQuantities.total'
+          | translate: { count: totalLabels(), lines: rows().length }
+      }}
+    </footer>
+  </div>
+</section>

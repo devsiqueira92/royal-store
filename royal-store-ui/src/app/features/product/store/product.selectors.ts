@@ -8,6 +8,8 @@ export const {
   selectSelectedLabelProducts,
   selectLabelProducts,
   selectIsLoadingLabelProducts,
+  selectLabelQuantities,
+  selectLabelOnlyInStock,
   selectSummary,
   selectIsLoading,
   selectError,

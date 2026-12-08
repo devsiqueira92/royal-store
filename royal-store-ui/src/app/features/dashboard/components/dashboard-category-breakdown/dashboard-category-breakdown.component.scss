@@ -1,5 +1,7 @@
 @use '../../dashboard' as d;
 
+@include d.keyframes;
+
 :host {
   display: block;
   min-width: 0;
@@ -111,6 +113,12 @@
   // Rounded data-end, square at the baseline.
   border-radius: 0 4px 4px 0;
   background: var(--dash-s1);
+  transform-origin: left;
+  @include d.enter(dash-grow-x);
+
+  @include d.motion {
+    transition: width d.$update d.$ease-out;
+  }
 }
 
 .bar__marker {
@@ -123,6 +131,12 @@
   background: d.$ink;
   // Surface ring keeps the tick visible where it crosses the bar.
   box-shadow: 0 0 0 1px d.$surface;
+  // The comparison tick lands once its bar has grown.
+  @include d.enter(dash-fade, 250ms, d.$enter - 150ms);
+
+  @include d.motion {
+    transition: left d.$update d.$ease-out;
+  }
 }
 
 .sr-only {

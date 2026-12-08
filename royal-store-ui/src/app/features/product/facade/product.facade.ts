@@ -19,6 +19,8 @@ import {
   selectSelectedProduct,
   selectSelectedLabelProducts,
   selectLabelProducts,
+  selectLabelQuantities,
+  selectLabelOnlyInStock,
   selectIsLoadingLabelProducts,
   selectSummary,
   selectIsLoading,
@@ -45,6 +47,9 @@ export class ProductFacade {
   selectedLabelProducts$ = this.store.select(selectSelectedLabelProducts);
   /** Full products of the ticked rows; filled by `loadLabelProducts()`. */
   labelProducts$ = this.store.select(selectLabelProducts);
+  /** Labels per print line edited on the quantities step; missing lines use their default. */
+  labelQuantities$ = this.store.select(selectLabelQuantities);
+  labelOnlyInStock$ = this.store.select(selectLabelOnlyInStock);
   isLoadingLabelProducts$ = this.store.select(selectIsLoadingLabelProducts);
   summary$ = this.store.select(selectSummary);
   productVariants$ = this.store.select(productVariants);
@@ -188,5 +193,18 @@ export class ProductFacade {
   /** Fetches the full products of the ticked rows for the label pages. */
   loadLabelProducts(): void {
     this.store.dispatch(ProductActions.loadLabelProducts());
+  }
+
+  setLabelQuantity(key: string, quantity: number): void {
+    this.store.dispatch(ProductActions.setLabelQuantity({ key, quantity }));
+  }
+
+  setLabelOnlyInStock(onlyInStock: boolean): void {
+    this.store.dispatch(ProductActions.setLabelOnlyInStock({ onlyInStock }));
+  }
+
+  /** Back to each line's default amount. */
+  resetLabelQuantities(): void {
+    this.store.dispatch(ProductActions.resetLabelQuantities());
   }
 }

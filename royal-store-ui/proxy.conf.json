@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://api.axius-store.com.br",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

@@ -25,7 +25,7 @@ import {
 } from '../../interfaces/label-format.interface';
 import { Product } from '../../interfaces/product.interface';
 import { normalizeLabelElements } from '../../utils/label-field.util';
-import { buildLabelPrintItems } from '../../utils/label-print.util';
+import { buildLabelPrintItems, LabelQuantities } from '../../utils/label-print.util';
 import { toRollPageSpec } from '../../utils/label-sheet-layout.util';
 import { parseLabelConfiguration } from '../../utils/label-template-payload.util';
 
@@ -119,8 +119,20 @@ export class LabelPrintComponent {
       : [];
   });
 
+  private readonly quantities = toSignal(this.productFacade.labelQuantities$, {
+    initialValue: {} as LabelQuantities,
+  });
+
+  private readonly onlyInStock = toSignal(this.productFacade.labelOnlyInStock$, {
+    initialValue: false,
+  });
+
+  /** One item per physical label, repeated by the amounts set on the quantities step. */
   protected readonly items = computed(() =>
-    buildLabelPrintItems(this.selectedProducts(), this.priceLists()),
+    buildLabelPrintItems(this.selectedProducts(), this.priceLists(), {
+      quantities: this.quantities(),
+      onlyInStock: this.onlyInStock(),
+    }),
   );
 
   constructor() {

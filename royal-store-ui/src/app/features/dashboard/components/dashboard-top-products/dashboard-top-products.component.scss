@@ -1,5 +1,7 @@
 @use '../../dashboard' as d;
 
+@include d.keyframes;
+
 :host {
   display: block;
   min-width: 0;
@@ -41,6 +43,7 @@
   gap: 0.625rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid d.$border;
+  @include d.enter(dash-fade-up, 400ms);
 
   &:last-child {
     border-bottom: 0;
@@ -87,6 +90,12 @@
   height: 100%;
   border-radius: 999px;
   background: var(--dash-s1);
+  transform-origin: left;
+  @include d.enter(dash-grow-x);
+
+  @include d.motion {
+    transition: width d.$update d.$ease-out;
+  }
 }
 
 .list__figures {

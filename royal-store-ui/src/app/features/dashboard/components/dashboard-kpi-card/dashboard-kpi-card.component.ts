@@ -1,8 +1,21 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SkeletonModule } from 'primeng/skeleton';
+import { countUpFrame, digitsOf, easeOutCubic } from '../../utils/count-up.util';
 import { Delta } from '../../utils/dashboard.util';
+
+const COUNT_UP_MS = 650;
 
 /**
  * How a rise should read: `positive` (more is better — revenue), `negative` (more is worse) or
@@ -34,6 +47,19 @@ export class DashboardKpiCardComponent {
   readonly sparkline = input<readonly number[] | null>(null);
   readonly loading = input<boolean>(false);
 
+  /** The value as drawn: counts up to `value()` on load and on every change. */
+  protected readonly shownValue = signal<string | null>(null);
+
+  private frame = 0;
+
+  constructor() {
+    effect(() => {
+      const target = this.value();
+      untracked(() => this.countTo(target));
+    });
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
+  }
+
   protected readonly tone = computed(() => {
     const delta = this.delta();
     if (!delta || delta.direction === 'flat' || this.polarity() === 'neutral') {
@@ -54,6 +80,12 @@ export class DashboardKpiCardComponent {
     }
   });
 
+  /** Zero or one path, for a keyed `@for` that redraws the line when it changes. */
+  protected readonly sparkPaths = computed(() => {
+    const path = this.sparkPath();
+    return path ? [path] : [];
+  });
+
   protected readonly sparkPath = computed(() => {
     const points = this.sparkline();
     if (!points || points.length < 2) {
@@ -68,4 +100,25 @@ export class DashboardKpiCardComponent {
       })
       .join(' ');
   });
+
+  /** Counts from what is shown now (zero at first) to `target`; instant under reduced motion. */
+  private countTo(target: string | null): void {
+    cancelAnimationFrame(this.frame);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (target === null || reduced) {
+      this.shownValue.set(target);
+      return;
+    }
+    const shown = this.shownValue();
+    const from = shown === null ? 0 : digitsOf(shown);
+    const start = performance.now();
+    const step = (now: number): void => {
+      const progress = Math.min(1, (now - start) / COUNT_UP_MS);
+      this.shownValue.set(countUpFrame(target, from, easeOutCubic(progress)));
+      if (progress < 1) {
+        this.frame = requestAnimationFrame(step);
+      }
+    };
+    step(start);
+  }
 }

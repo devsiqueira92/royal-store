@@ -1,0 +1,52 @@
+<p-table [value]="rows()" [loading]="loading()" dataKey="key">
+  <ng-template #header>
+    <tr>
+      <th>{{ 'product.labelQuantities.columns.product' | translate }}</th>
+      <th>{{ 'product.labelQuantities.columns.sku' | translate }}</th>
+      <th class="label-quantities-table__quantity-col">
+        {{ 'product.labelQuantities.columns.quantity' | translate }}
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-row>
+    <tr [class.label-quantities-table__row--empty]="row.quantity === 0">
+      <td class="label-quantities-table__name">{{ row.name }}</td>
+      <td class="label-quantities-table__sku">{{ row.sku }}</td>
+      <td class="label-quantities-table__quantity-col">
+        <p-inputnumber
+          [ngModel]="row.quantity"
+          (ngModelChange)="onQuantity(row, $event)"
+          [min]="0"
+          [max]="maxQuantity"
+          [showButtons]="true"
+          buttonLayout="horizontal"
+          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="pi pi-minus"
+          [useGrouping]="false"
+          size="small"
+          inputStyleClass="label-quantities-table__input"
+          [ariaLabel]="
+            'product.labelQuantities.quantityAria' | translate: { name: row.name }
+          "
+        />
+        @if (row.quantity !== row.defaultQuantity) {
+          <span class="label-quantities-table__default">
+            {{
+              'product.labelQuantities.default'
+                | translate: { count: row.defaultQuantity }
+            }}
+          </span>
+        }
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="3" class="label-quantities-table__empty">
+        {{ 'product.labelQuantities.empty' | translate }}
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -59,5 +59,9 @@ export const ProductActions = createActionGroup({
     'Load Label Products': emptyProps(),
     'Load Label Products Success': props<{ products: Product[] }>(),
     'Load Label Products Failure': props<{ error: string }>(),
+    // Labels per print line (variant id, or product id when it has no variants).
+    'Set Label Quantity': props<{ key: string; quantity: number }>(),
+    'Reset Label Quantities': emptyProps(),
+    'Set Label Only In Stock': props<{ onlyInStock: boolean }>(),
   },
 });

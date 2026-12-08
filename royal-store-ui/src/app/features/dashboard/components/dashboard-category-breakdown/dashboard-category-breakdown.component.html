@@ -34,8 +34,8 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of rows(); track row.key) {
-          <tr>
+        @for (row of rows(); track row.key; let i = $index) {
+          <tr [style.--i]="i">
             <th scope="row" class="table__name">
               @switch (row.kind) {
                 @case ('uncategorized') {

@@ -21,6 +21,13 @@ export interface ProductState {
   /** Full products for the ticked rows, fetched when a label page opens. */
   labelProducts: Product[];
   isLoadingLabelProducts: boolean;
+  /**
+   * Labels to print per line, edited on the quantities step. A line without an entry
+   * prints its default amount (see `buildLabelPrintLines`).
+   */
+  labelQuantities: Record<string, number>;
+  /** Quantities step switch: list and print only the lines that have stock. */
+  labelOnlyInStock: boolean;
   summary: ProductsSummary | null;
   /** Product drawer: loading one product or saving it. The list has its own flags. */
   isLoading: boolean;
@@ -33,6 +40,8 @@ export const initialProductState: ProductState = {
   selectedLabelProducts: [],
   labelProducts: [],
   isLoadingLabelProducts: false,
+  labelQuantities: {},
+  labelOnlyInStock: false,
   summary: null,
   isLoading: false,
   error: null,
@@ -260,6 +269,29 @@ export const productFeature = createFeature({
         ...state,
         selectedLabelProducts: [],
         labelProducts: [],
+        labelQuantities: {},
+        labelOnlyInStock: false,
+      }),
+    ),
+
+    on(
+      ProductActions.setLabelQuantity,
+      (state, { key, quantity }): ProductState => ({
+        ...state,
+        labelQuantities: { ...state.labelQuantities, [key]: quantity },
+      }),
+    ),
+
+    on(ProductActions.resetLabelQuantities, (state): ProductState => ({
+      ...state,
+      labelQuantities: {},
+    })),
+
+    on(
+      ProductActions.setLabelOnlyInStock,
+      (state, { onlyInStock }): ProductState => ({
+        ...state,
+        labelOnlyInStock: onlyInStock,
       }),
     ),
 

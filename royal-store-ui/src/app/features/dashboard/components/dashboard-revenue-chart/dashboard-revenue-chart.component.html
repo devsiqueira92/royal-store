@@ -43,15 +43,21 @@
           @for (line of gridLines(); track line.top) {
             <line class="chart__grid" x1="0" [attr.x2]="width" [attr.y1]="(line.top / 100) * height" [attr.y2]="(line.top / 100) * height" />
           }
-          @if (currentArea(); as area) {
-            <path class="chart__area" [attr.d]="area" />
-          }
-          <path class="chart__line chart__line--compare" [attr.d]="comparePath()" />
-          <path class="chart__line chart__line--current" [attr.d]="currentPath()" />
         </svg>
 
-        @if (endLabel(); as end) {
-          <span class="chart__end-label" [style.left.%]="end.left" [style.top.%]="end.top">{{ end.label }}</span>
+        <!-- Keyed by the points array: new data rebuilds the series, replaying the reveal. -->
+        @for (series of [points()]; track series) {
+          <svg class="chart__series" [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            @if (currentArea(); as area) {
+              <path class="chart__area" [attr.d]="area" />
+            }
+            <path class="chart__line chart__line--compare" [attr.d]="comparePath()" />
+            <path class="chart__line chart__line--current" [attr.d]="currentPath()" />
+          </svg>
+
+          @if (endLabel(); as end) {
+            <span class="chart__end-label" [style.left.%]="end.left" [style.top.%]="end.top">{{ end.label }}</span>
+          }
         }
 
         @if (active(); as a) {

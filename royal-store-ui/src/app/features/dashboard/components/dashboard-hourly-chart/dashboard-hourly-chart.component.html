@@ -15,6 +15,7 @@
       @for (bar of bars(); track bar.hour; let i = $index) {
         <span
           class="bars__slot"
+          [style.--i]="i"
           tabindex="0"
           [attr.aria-label]="'dashboard.hourly.aria' | translate: { hour: bar.hour, count: bar.count }"
           (mouseenter)="hovered.set(i)"

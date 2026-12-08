@@ -25,7 +25,7 @@ import { TopProduct } from '../../interfaces/sales-dashboard.interface';
       } @else {
         <ol class="list">
           @for (row of rows(); track row.productId; let i = $index) {
-            <li class="list__row">
+            <li class="list__row" [style.--i]="i">
               <span class="list__rank" aria-hidden="true">{{ i + 1 }}</span>
               <span class="list__body">
                 <span class="list__name">{{ row.name }}</span>

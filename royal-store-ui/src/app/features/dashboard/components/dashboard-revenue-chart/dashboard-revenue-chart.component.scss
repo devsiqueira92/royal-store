@@ -1,5 +1,7 @@
 @use '../../dashboard' as d;
 
+@include d.keyframes;
+
 :host {
   display: block;
   min-width: 0;
@@ -71,12 +73,20 @@
     outline-offset: 4px;
   }
 
+  // Grid and series are stacked layers of the same plot.
   svg {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
+}
+
+// Both lines and the area unveil left → right, like the month being played back.
+.chart__series {
+  @include d.enter(dash-reveal-x, d.$reveal);
 }
 
 .chart__grid {
@@ -116,6 +126,8 @@
   font-variant-numeric: tabular-nums;
   color: d.$ink;
   pointer-events: none;
+  // Appears as the line reaches it.
+  @include d.enter(dash-fade, 300ms, d.$reveal - 150ms);
 }
 
 .chart__crosshair {

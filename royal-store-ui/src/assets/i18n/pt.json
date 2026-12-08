@@ -495,7 +495,26 @@
       "zoomOut": "Diminuir zoom",
       "zoomIn": "Aumentar zoom",
       "print": "Imprimir",
-      "empty": "Nenhum produto para imprimir"
+      "empty": "Nenhum produto para imprimir",
+      "backToQuantities": "Voltar para quantidades"
+    },
+    "labelQuantities": {
+      "back": "Voltar para produtos",
+      "title": "Quantidade de etiquetas",
+      "subtitle": "Defina quantas etiquetas imprimir para cada produto selecionado",
+      "continue": "Continuar",
+      "reset": "Restaurar padrão",
+      "columns": {
+        "product": "Produto",
+        "sku": "SKU",
+        "quantity": "Etiquetas"
+      },
+      "quantityAria": "Quantidade de etiquetas de {{name}}",
+      "default": "Padrão: {{count}}",
+      "empty": "Nenhum produto selecionado. Volte e marque os produtos na lista.",
+      "total": "{{count}} etiquetas · {{lines}} itens",
+      "inStockOnly": "Somente com estoque",
+      "hidden": "{{count}} sem estoque ocultos (não serão impressos)"
     }
   },
   "category": {

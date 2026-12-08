@@ -48,26 +48,82 @@ const JUSTIFY: Record<LabelElementAlignment, string> = {
 const copiesFor = (stockQuantity: number | null | undefined): number =>
   stockQuantity == null ? 1 : Math.max(Math.trunc(stockQuantity), 0);
 
+/** Most labels one line can ask for: keeps a typo from building thousands of pages. */
+export const MAX_LABEL_QUANTITY = 999;
+
+/** One row of the quantities step: a product without variants, or one variant. */
+export interface LabelPrintLine {
+  /** Variant id, or product id when the product has no variants. */
+  key: string;
+  product: LabelSampleProduct;
+  /** Labels printed while the user has not changed the amount. */
+  defaultQuantity: number;
+  /** False only for a tracked stock at or below zero; untracked stock counts as available. */
+  inStock: boolean;
+}
+
+/** Labels per line, keyed by `LabelPrintLine.key`. */
+export type LabelQuantities = Readonly<Record<string, number>>;
+
 /**
- * One label per unit in stock, per variant (same rule as the previous print screen);
- * a product without variants prints a single label.
+ * One line per variant, defaulting to one label per unit in stock (same rule as the
+ * previous print screen); a product without variants is one line with one label.
  */
+export const buildLabelPrintLines = (
+  products: readonly Product[],
+  priceLists: readonly PriceList[],
+): LabelPrintLine[] =>
+  products.flatMap((product) =>
+    product.variants.length === 0
+      ? [
+          {
+            key: product.id,
+            product: toLabelSampleProduct(product, priceLists),
+            defaultQuantity: 1,
+            inStock: true,
+          },
+        ]
+      : product.variants.map((variant) => ({
+          key: variant.id,
+          product: toLabelSampleProduct(product, priceLists, variant),
+          defaultQuantity: copiesFor(variant.stockQuantity),
+          inStock: variant.stockQuantity == null || variant.stockQuantity > 0,
+        })),
+  );
+
+/** With `onlyInStock`, drops the lines whose tracked stock is gone. */
+export const filterLabelPrintLines = (
+  lines: readonly LabelPrintLine[],
+  onlyInStock: boolean,
+): LabelPrintLine[] => (onlyInStock ? lines.filter((line) => line.inStock) : [...lines]);
+
+export interface LabelPrintOptions {
+  /** Amounts set on the quantities step; missing lines use their default. */
+  quantities?: LabelQuantities;
+  /** Leave out the lines without stock (they print nothing). */
+  onlyInStock?: boolean;
+}
+
+/** The amount the user typed for `line`, or its default; always a whole number in range. */
+export const labelQuantityFor = (line: LabelPrintLine, quantities: LabelQuantities): number => {
+  const quantity = quantities[line.key] ?? line.defaultQuantity;
+  return Number.isFinite(quantity)
+    ? Math.min(Math.max(Math.trunc(quantity), 0), MAX_LABEL_QUANTITY)
+    : 0;
+};
+
+/** Every physical label to print: each line repeated by its quantity. */
 export const buildLabelPrintItems = (
   products: readonly Product[],
   priceLists: readonly PriceList[],
+  { quantities = {}, onlyInStock = false }: LabelPrintOptions = {},
 ): LabelPrintItem[] =>
-  products.flatMap((product) => {
-    if (product.variants.length === 0) {
-      return [{ key: product.id, product: toLabelSampleProduct(product, priceLists) }];
-    }
-    return product.variants.flatMap((variant) => {
-      const data = toLabelSampleProduct(product, priceLists, variant);
-      return Array.from({ length: copiesFor(variant.stockQuantity) }, (_, copy) => ({
-        key: `${variant.id}-${copy}`,
-        product: data,
-      }));
-    });
-  });
+  filterLabelPrintLines(buildLabelPrintLines(products, priceLists), onlyInStock).flatMap((line) =>
+    Array.from({ length: labelQuantityFor(line, quantities) }, (_, copy) => ({
+      key: `${line.key}-${copy}`,
+      product: line.product,
+    })),
+  );
 
 /** Splits `items` into sheets of `perPage` labels. */
 export const paginateLabelItems = (

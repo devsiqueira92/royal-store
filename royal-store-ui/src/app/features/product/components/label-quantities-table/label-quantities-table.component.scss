@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.label-quantities-table__name {
+  font-weight: 500;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+.label-quantities-table__sku {
+  font-variant-numeric: tabular-nums;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.label-quantities-table__quantity-col {
+  width: 13rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+// Lines set to zero stay listed (so they can be raised again) but recede.
+.label-quantities-table__row--empty {
+  .label-quantities-table__name,
+  .label-quantities-table__sku {
+    opacity: 0.55;
+  }
+}
+
+:host ::ng-deep .label-quantities-table__input {
+  width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.label-quantities-table__default {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.label-quantities-table__empty {
+  padding: 2rem;
+  text-align: center;
+  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+}

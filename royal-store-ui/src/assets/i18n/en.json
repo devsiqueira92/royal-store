@@ -495,7 +495,26 @@
       "zoomOut": "Zoom out",
       "zoomIn": "Zoom in",
       "print": "Print",
-      "empty": "No products to print"
+      "empty": "No products to print",
+      "backToQuantities": "Back to quantities"
+    },
+    "labelQuantities": {
+      "back": "Back to products",
+      "title": "Label quantities",
+      "subtitle": "Set how many labels to print for each selected product",
+      "continue": "Continue",
+      "reset": "Restore defaults",
+      "columns": {
+        "product": "Product",
+        "sku": "SKU",
+        "quantity": "Labels"
+      },
+      "quantityAria": "Number of labels for {{name}}",
+      "default": "Default: {{count}}",
+      "empty": "No products selected. Go back and tick products in the list.",
+      "total": "{{count}} labels · {{lines}} items",
+      "inStockOnly": "In stock only",
+      "hidden": "{{count}} out of stock hidden (will not print)"
     }
   },
   "category": {

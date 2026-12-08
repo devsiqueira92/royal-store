@@ -1,5 +1,7 @@
 @use '../../dashboard' as d;
 
+@include d.keyframes;
+
 :host {
   display: block;
   min-width: 0;
@@ -60,7 +62,16 @@
   // Rounded data-end, square on the baseline.
   border-radius: 4px 4px 0 0;
   background: color-mix(in srgb, var(--dash-s1) 32%, transparent);
+  transform-origin: bottom;
   transition: background-color 120ms ease-out;
+  // Rises from the baseline, hour by hour.
+  @include d.enter(dash-grow-y);
+
+  @include d.motion {
+    transition:
+      background-color 120ms ease-out,
+      height d.$update d.$ease-out;
+  }
 
   &--peak,
   &--active {
@@ -75,6 +86,11 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   color: d.$ink;
+  @include d.enter(dash-fade-up, 300ms, d.$enter);
+
+  @include d.motion {
+    transition: bottom d.$update d.$ease-out;
+  }
 }
 
 .bars__tick {

@@ -23,8 +23,8 @@
     </div>
 
     <ul class="methods">
-      @for (row of rows(); track row.id) {
-        <li class="methods__row">
+      @for (row of rows(); track row.id; let i = $index) {
+        <li class="methods__row" [style.--i]="i">
           <span class="methods__swatch" [style.background]="row.color" aria-hidden="true"></span>
           <span class="methods__name">
             <i [class]="row.icon" aria-hidden="true"></i>

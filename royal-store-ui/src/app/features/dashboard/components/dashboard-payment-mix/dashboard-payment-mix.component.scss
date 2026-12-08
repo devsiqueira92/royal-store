@@ -1,5 +1,7 @@
 @use '../../dashboard' as d;
 
+@include d.keyframes;
+
 :host {
   display: block;
   min-width: 0;
@@ -36,12 +38,18 @@
   display: flex;
   gap: 2px; // surface gap between adjacent shares
   height: 0.75rem;
+  // The whole strip unveils left → right; shares then glide when the period changes.
+  @include d.enter(dash-reveal-x, d.$enter);
 }
 
 .mix__segment {
   flex-basis: 0;
   min-width: 3px;
   border-radius: 3px;
+
+  @include d.motion {
+    transition: flex-grow d.$update d.$ease-out;
+  }
 }
 
 .methods {
@@ -63,6 +71,7 @@
   row-gap: 0.125rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid d.$border;
+  @include d.enter(dash-fade-up, 400ms, 150ms);
 
   &:last-child {
     border-bottom: 0;

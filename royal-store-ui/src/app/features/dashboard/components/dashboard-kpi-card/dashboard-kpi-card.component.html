@@ -10,7 +10,11 @@
     <p-skeleton width="60%" height="1.75rem" styleClass="kpi__skeleton" />
     <p-skeleton width="40%" height="0.875rem" />
   } @else {
-    <p class="kpi__value">{{ value() }}</p>
+    <!-- Screen readers get the final figure once; the counting copy is visual only. -->
+    <p class="kpi__value">
+      <span class="sr-only">{{ value() }}</span>
+      <span aria-hidden="true">{{ shownValue() }}</span>
+    </p>
 
     @if (hint()) {
       <p class="kpi__hint">{{ hint() }}</p>
@@ -30,7 +34,8 @@
       </p>
     }
 
-    @if (sparkPath(); as path) {
+    <!-- Keyed by the path: a new period redraws the line. -->
+    @for (path of sparkPaths(); track path) {
       <svg class="kpi__spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path [attr.d]="path" />
       </svg>

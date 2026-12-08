@@ -11,6 +11,13 @@ export const PRODUCT_ROUTES: Routes = [
       ),
   },
   {
+    path: 'labels/quantities',
+    loadComponent: () =>
+      import('./pages/label-quantities/label-quantities.component').then(
+        m => m.LabelQuantitiesComponent,
+      ),
+  },
+  {
     path: 'labels/templates',
     loadComponent: () =>
       import('./pages/label-list/label-list.component').then(
