@@ -34,6 +34,10 @@ export const SaleActions = createActionGroup({
     'Load Sale Details Success': props<{ saleDetails: SaleDetails }>(),
     'Load Sale Details Failure': props<{ error: string }>(),
     'Clear Sale Details': emptyProps(),
+    /** Issues a rejected NFC-e again with the products' current fiscal data. */
+    'Reissue Invoice': props<{ saleId: string }>(),
+    'Reissue Invoice Success': props<{ saleId: string }>(),
+    'Reissue Invoice Failure': props<{ error: string }>(),
     'Load Sale Receipt': props<{ saleId: string }>(),
     'Load Sale Receipt Success': props<{ saleReceipt: SaleReceipt }>(),
     'Load Sale Receipt Failure': props<{ error: string }>(),

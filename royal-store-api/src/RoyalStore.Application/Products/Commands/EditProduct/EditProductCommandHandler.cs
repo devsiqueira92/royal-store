@@ -134,7 +134,7 @@ public sealed class EditProductCommandHandler
             command.Ncm, command.Cest, command.Origin,
             command.Measure.NetWeight, command.Measure.GrossWeight, command.Measure.Width, command.Measure.Height, command.Measure.Length,
             taxProfileTemplate, command.OverrideTaxProfile,
-            command.DefaultCfop, command.IcmsCst, command.PisCofinsCst, command.IvaCst, command.IsSelectiveTax,
+            command.DefaultCfop, command.IcmsCst, command.PisCofinsCst, command.IsSelectiveTax,
             variantsToAdd, variantsToUpdate, costComposition, supplier);
 
         if (!updateResult.IsSuccess)

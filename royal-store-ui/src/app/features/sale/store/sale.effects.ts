@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { catchError, delay, exhaustMap, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { SaleService } from '../services/sale.service';
 import { CashShiftActions } from '../../cash-shift/store/cash-shift.actions';
 import { SaleActions } from './sale.actions';
@@ -182,6 +182,42 @@ export const loadSaleReceipt = createEffect(
           ),
         ),
       ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+export const reissueInvoice = createEffect(
+  (actions$ = inject(Actions), saleService = inject(SaleService)) => {
+    return actions$.pipe(
+      ofType(SaleActions.reissueInvoice),
+      exhaustMap(({ saleId }) =>
+        saleService.reissueInvoice(saleId).pipe(
+          map(() => SaleActions.reissueInvoiceSuccess({ saleId })),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              SaleActions.reissueInvoiceFailure({
+                error: error.error?.message ?? 'error.unknowError',
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+/** The worker usually answers within a couple of seconds: the details are loaded again to show the outcome. */
+export const reloadAfterReissue = createEffect(
+  (actions$ = inject(Actions)) => {
+    return actions$.pipe(
+      ofType(SaleActions.reissueInvoiceSuccess),
+      switchMap(({ saleId }) => of(SaleActions.loadSaleDetails({ saleId })).pipe(delay(3000))),
     );
   },
   {

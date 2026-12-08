@@ -1,0 +1,44 @@
+<div class="certificate" [class.certificate--invalid]="invalid() || error()">
+  <i class="pi pi-shield certificate__icon" aria-hidden="true"></i>
+
+  <div class="certificate__text">
+    @if (file(); as picked) {
+      <span class="certificate__name">{{ picked.name }}</span>
+      <span class="certificate__hint">{{ 'fiscalIssuer.certificate.pickedHint' | translate }}</span>
+    } @else if (registered()) {
+      <span class="certificate__name">{{ 'fiscalIssuer.certificate.onFile' | translate }}</span>
+      <span class="certificate__hint">{{ 'fiscalIssuer.certificate.replaceHint' | translate }}</span>
+    } @else {
+      <span class="certificate__name">{{ 'fiscalIssuer.certificate.none' | translate }}</span>
+      <span class="certificate__hint">{{ 'fiscalIssuer.certificate.noneHint' | translate }}</span>
+    }
+    @if (error(); as key) {
+      <span class="certificate__error" role="alert">{{ 'fiscalIssuer.certificate.error.' + key | translate }}</span>
+    } @else if (invalid()) {
+      <span class="certificate__error" role="alert">{{ 'fiscalIssuer.certificate.error.required' | translate }}</span>
+    }
+  </div>
+
+  <div class="certificate__actions">
+    @if (file()) {
+      <p-button
+        [label]="'fiscalIssuer.certificate.remove' | translate"
+        severity="secondary"
+        [text]="true"
+        [disabled]="disabled()"
+        (onClick)="clear()"
+      />
+    }
+    <label class="p-button p-button-outlined certificate__pick" [class.p-disabled]="disabled()">
+      <i class="pi pi-upload" aria-hidden="true"></i>
+      {{ (file() || registered() ? 'fiscalIssuer.certificate.replace' : 'fiscalIssuer.certificate.pick') | translate }}
+      <input
+        type="file"
+        accept=".pfx,.p12,application/x-pkcs12"
+        class="certificate__input"
+        [disabled]="disabled()"
+        (change)="onChange($event)"
+      />
+    </label>
+  </div>
+</div>

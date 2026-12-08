@@ -39,6 +39,22 @@ public sealed class SaleRepository : ISaleRepository
     public async Task<Sale?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await _context.Sales.FindAsync([id], ct);
 
+    public async Task<Sale?> GetForInvoicingAsync(Guid id, CancellationToken ct = default) =>
+        await _context.Sales
+            .Include(s => s.Items)
+            .Include(s => s.Payments)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
+    public async Task<IReadOnlyList<Guid>> GetPendingInvoiceIdsAsync(DateTime soldAfter, DateTime soldBefore, int take,
+        CancellationToken ct = default) =>
+        await _context.Sales
+            .AsNoTracking()
+            .Where(s => s.FiscalStatus == InvoiceStatus.Pending && s.SoldAt >= soldAfter && s.SoldAt <= soldBefore)
+            .OrderBy(s => s.SoldAt)
+            .Select(s => s.Id)
+            .Take(take)
+            .ToListAsync(ct);
+
     // Mirrors CashShiftRepository.GetByIdWithOperatorNameAsync exactly: Include the aggregate's
     // collection rather than Select-project it, then resolve the display name with a second scalar
     // query (058 research Decision 1/2) — the Select-projection shape broke three times at runtime

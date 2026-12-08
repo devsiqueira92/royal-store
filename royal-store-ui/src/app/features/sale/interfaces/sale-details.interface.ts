@@ -30,6 +30,19 @@ export interface SalePaymentDetails {
   amount: number;
 }
 
+export type SaleInvoiceStatus = 'Pending' | 'Processing' | 'Authorized' | 'Rejected';
+
+/** The sale's NFC-e at the fiscal provider. */
+export interface SaleInvoice {
+  status: SaleInvoiceStatus;
+  /** The 44-digit access key, once authorised. */
+  accessKey: string | null;
+  /** The provider's printable DANFE, once authorised. */
+  danfeUrl: string | null;
+  /** Why it is still pending or was rejected. */
+  errorMessage: string | null;
+}
+
 export interface SaleDetails {
   id: string;
   subtotal: number;
@@ -52,4 +65,5 @@ export interface SaleDetails {
   payments: SalePaymentDetails[];
   soldAt: string;
   items: SaleItemDetails[];
+  invoice: SaleInvoice;
 }

@@ -1,0 +1,46 @@
+@let data = invoice();
+
+<div class="sale-invoice">
+  <p-tag
+    [value]="'sale.details.invoice.status.' + data.status | translate"
+    [severity]="severity()"
+    [icon]="data.status === 'Authorized' ? 'pi pi-check' : data.status === 'Rejected' ? 'pi pi-times' : 'pi pi-clock'"
+  />
+
+  @switch (data.status) {
+    @case ('Authorized') {
+      @if (accessKey(); as key) {
+        <dl class="sale-invoice__key">
+          <dt>{{ 'sale.details.invoice.accessKey' | translate }}</dt>
+          <dd>{{ key }}</dd>
+        </dl>
+      }
+      @if (data.danfeUrl; as url) {
+        <a class="sale-invoice__link" [href]="url" target="_blank" rel="noopener noreferrer">
+          <i class="pi pi-external-link" aria-hidden="true"></i>
+          {{ 'sale.details.invoice.openDanfe' | translate }}
+        </a>
+      }
+    }
+    @case ('Rejected') {
+      <p class="sale-invoice__message sale-invoice__message--error">
+        {{ data.errorMessage || ('sale.details.invoice.rejectedHint' | translate) }}
+      </p>
+      <p class="sale-invoice__hint">{{ 'sale.details.invoice.reissueHint' | translate }}</p>
+      <p-button
+        [label]="'sale.details.invoice.reissue' | translate"
+        icon="pi pi-refresh"
+        size="small"
+        [outlined]="true"
+        [loading]="reissuing()"
+        (onClick)="reissue.emit()"
+      />
+    }
+    @default {
+      @if (data.errorMessage; as message) {
+        <p class="sale-invoice__message">{{ message }}</p>
+      }
+      <p class="sale-invoice__hint">{{ 'sale.details.invoice.pendingHint' | translate }}</p>
+    }
+  }
+</div>

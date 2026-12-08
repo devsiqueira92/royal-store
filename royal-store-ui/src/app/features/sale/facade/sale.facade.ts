@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest, debounceTime, map, Observable, skip } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import { RegisterSaleRequest } from '../interfaces/register-sale-request.interface';
 import { GetSalesListParams } from '../interfaces/get-sales-list-params.interface';
 import { FulfillmentMode } from '../interfaces/checkout.interface';
@@ -16,6 +17,7 @@ import {
   selectSalesLoadMoreFailed,
   selectSaleDetails,
   selectIsLoadingSaleDetails,
+  selectIsReissuingInvoice,
   selectSaleReceipt,
   selectIsLoadingSaleReceipt,
   selectIsRegisteringSale,
@@ -51,6 +53,8 @@ export class SaleFacade {
   salesLoadMoreFailed$ = this.store.select(selectSalesLoadMoreFailed);
   saleDetails$ = this.store.select(selectSaleDetails);
   isLoadingSaleDetails$ = this.store.select(selectIsLoadingSaleDetails);
+  readonly isReissuingInvoice = this.store.selectSignal(selectIsReissuingInvoice);
+  readonly invoiceReissued$ = inject(Actions).pipe(ofType(SaleActions.reissueInvoiceSuccess));
   saleReceipt$ = this.store.select(selectSaleReceipt);
   isLoadingSaleReceipt$ = this.store.select(selectIsLoadingSaleReceipt);
   isRegisteringSale$ = this.store.select(selectIsRegisteringSale);
@@ -169,6 +173,10 @@ export class SaleFacade {
 
   loadSaleDetails(saleId: string): void {
     this.store.dispatch(SaleActions.loadSaleDetails({ saleId }));
+  }
+
+  reissueInvoice(saleId: string): void {
+    this.store.dispatch(SaleActions.reissueInvoice({ saleId }));
   }
 
   clearSaleDetails(): void {

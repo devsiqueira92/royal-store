@@ -12,7 +12,6 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
     public string? DefaultCfop { get; private set; }
     public string? IcmsCst { get; private set; }
     public string? PisCofinsCst { get; private set; }
-    public string? IvaCst { get; private set; }
     public bool IsSelectiveTax { get; private set; }
     public bool IsActive { get; private set; }
     public bool IsDefault { get; private set; }
@@ -27,7 +26,7 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
     private TaxProfileTemplate() : base(Guid.NewGuid()) { }
 
     private TaxProfileTemplate(Guid id, Guid tenantId, string name, string? description, ItemType targetItemType,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst,
         bool isSelectiveTax, bool isDefault)
         : base(id)
     {
@@ -38,7 +37,6 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
         DefaultCfop = defaultCfop;
         IcmsCst = icmsCst;
         PisCofinsCst = pisCofinsCst;
-        IvaCst = ivaCst;
         IsSelectiveTax = isSelectiveTax;
         IsActive = true;
         IsDefault = isDefault;
@@ -66,7 +64,7 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
 
     public static Result<TaxProfileTemplate> Create(
         Guid tenantId, string name, string? description, ItemType targetItemType,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst,
         bool isSelectiveTax, bool isDefault)
     {
         if (tenantId == Guid.Empty)
@@ -77,13 +75,13 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
             return validation.Error;
 
         return new TaxProfileTemplate(Guid.NewGuid(), tenantId, name.Trim(), description, targetItemType,
-            Normalize(defaultCfop), Normalize(icmsCst), Normalize(pisCofinsCst), Normalize(ivaCst),
+            Normalize(defaultCfop), Normalize(icmsCst), Normalize(pisCofinsCst),
             isSelectiveTax, isDefault);
     }
 
     public Result Update(
         string name, string? description,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst,
         bool isSelectiveTax, bool isDefault)
     {
         var validation = Validate(name, TargetItemType, description);
@@ -95,7 +93,6 @@ public sealed class TaxProfileTemplate : Entity, IAuditableEntity
         DefaultCfop = Normalize(defaultCfop);
         IcmsCst = Normalize(icmsCst);
         PisCofinsCst = Normalize(pisCofinsCst);
-        IvaCst = Normalize(ivaCst);
         IsSelectiveTax = isSelectiveTax;
         IsDefault = isDefault;
 

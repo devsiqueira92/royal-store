@@ -50,6 +50,8 @@ import { loyaltyTierFeature } from './core/loyalty-tier/store/loyalty-tier.reduc
 import { loyaltyTierStore } from './core/loyalty-tier/store/loyalty-tier.store';
 import { originOptionFeature } from './core/origin-option/store/origin-option.reducer';
 import { originOptionStore } from './core/origin-option/store/origin-option.store';
+import { fiscalCodeFeature } from './core/fiscal-code/store/fiscal-code.reducer';
+import { fiscalCodeStore } from './core/fiscal-code/store/fiscal-code.store';
 import { paymentMethodFeature } from './features/payment-method/store/payment-method.reducer';
 import { paymentMethodStore } from './features/payment-method/store/payment-method.store';
 import { cashShiftFeature } from './features/cash-shift/store/cash-shift.reducer';
@@ -74,6 +76,8 @@ import { notificationFeature } from './features/notification/store/notification.
 import { notificationStore } from './features/notification/store/notification.store';
 import { ibsCbsFeature } from './features/ibs-cbs/store/ibs-cbs.reducer';
 import { ibsCbsStore } from './features/ibs-cbs/store/ibs-cbs.store';
+import { fiscalIssuerFeature } from './features/fiscal-issuer/store/fiscal-issuer.reducer';
+import { fiscalIssuerStore } from './features/fiscal-issuer/store/fiscal-issuer.store';
 
 registerLocaleData(localeEn);
 
@@ -125,6 +129,8 @@ export const appConfig: ApplicationConfig = {
       [dashboardFeature.name]: dashboardFeature.reducer,
       [notificationFeature.name]: notificationFeature.reducer,
       [ibsCbsFeature.name]: ibsCbsFeature.reducer,
+      [fiscalIssuerFeature.name]: fiscalIssuerFeature.reducer,
+      [fiscalCodeFeature.name]: fiscalCodeFeature.reducer,
     }),
     provideEffects(
       authStore,
@@ -140,6 +146,7 @@ export const appConfig: ApplicationConfig = {
       customerStore,
       loyaltyTierStore,
       originOptionStore,
+      fiscalCodeStore,
       paymentMethodStore,
       cashShiftStore,
       currentSellerStore,
@@ -152,6 +159,7 @@ export const appConfig: ApplicationConfig = {
       dashboardStore,
       notificationStore,
       ibsCbsStore,
+      fiscalIssuerStore,
     ),
     provideAppInitializer(() => {
       inject(Store).dispatch(AuthActions.checkAuthProfile());

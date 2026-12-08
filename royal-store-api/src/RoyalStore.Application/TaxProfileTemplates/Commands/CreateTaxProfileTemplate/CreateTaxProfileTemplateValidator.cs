@@ -1,11 +1,16 @@
+using RoyalStore.Application.Common.Validation;
 using FluentValidation;
+using Microsoft.Extensions.Options;
+using RoyalStore.Application.Common;
 
 namespace RoyalStore.Application.TaxProfileTemplates.Commands.CreateTaxProfileTemplate;
 
 public sealed class CreateTaxProfileTemplateValidator : AbstractValidator<CreateTaxProfileTemplateCommand>
 {
-    public CreateTaxProfileTemplateValidator()
+    public CreateTaxProfileTemplateValidator(IOptions<FeatureOptions> options)
     {
+        var features = options.Value;
+
         RuleFor(x => x.Name)
             .NotEmpty()
             .MaximumLength(100);
@@ -15,9 +20,8 @@ public sealed class CreateTaxProfileTemplateValidator : AbstractValidator<Create
 
         RuleFor(x => x.TargetItemType).IsInEnum();
 
-        When(x => x.DefaultCfop is not null, () => RuleFor(x => x.DefaultCfop).MaximumLength(4));
-        When(x => x.IcmsCst is not null, () => RuleFor(x => x.IcmsCst).MaximumLength(4));
-        When(x => x.PisCofinsCst is not null, () => RuleFor(x => x.PisCofinsCst).MaximumLength(4));
-        When(x => x.IvaCst is not null, () => RuleFor(x => x.IvaCst).MaximumLength(4));
+        RuleFor(x => x.DefaultCfop).NfceCfop(features);
+        RuleFor(x => x.IcmsCst).IcmsCode(features);
+        RuleFor(x => x.PisCofinsCst).PisCofinsCst(features);
     }
 }

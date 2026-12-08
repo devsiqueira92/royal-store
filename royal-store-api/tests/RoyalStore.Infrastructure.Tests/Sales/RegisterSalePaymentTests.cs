@@ -27,7 +27,7 @@ public sealed class RegisterSalePaymentTests
     public RegisterSalePaymentTests()
     {
         var template = TaxProfileTemplate.Create(Tenant, "Padrão", null, ItemType.Product,
-            "5102", "00", "01", "01", isSelectiveTax: false, isDefault: true).Value;
+            "5102", "00", "01", isSelectiveTax: false, isDefault: true).Value;
         _product = Product.CreateProduct(
             Tenant, Guid.NewGuid(), "Camiseta", "CAM-01", false,
             [new ProductPriceInput(_priceList.Id, 100m, null)], [_priceList],
@@ -98,12 +98,12 @@ public sealed class RegisterSalePaymentTests
         (string?, string?) Line() => (_saved!.Items.Single().Fiscal.IvaCst, _saved.Items.Single().Fiscal.ClassTrib);
 
         await Register(Card(passFees: false), 100m);
-        Assert.Equal(("01", null), Line());
+        Assert.Equal((null, null), Line());
 
         // A rule, but its classification is not in force on the day.
         _ibsCbsRules = [IbsCbsRule.Create(Tenant, FiscalOperation.Sale, null, "6109", "200003").Value];
         await Register(Card(passFees: false), 100m);
-        Assert.Equal(("01", null), Line());
+        Assert.Equal((null, null), Line());
 
         _ibsCbsInForce = new Dictionary<string, IbsCbsClassification>
         {

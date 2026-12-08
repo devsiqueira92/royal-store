@@ -30,7 +30,7 @@ public sealed class ProductRepricingTests
     private Product CreateProduct(params ProductPriceInput[] prices)
     {
         var template = TaxProfileTemplate.Create(Tenant, "Padrão", null, ItemType.Product,
-            "5102", "00", "01", "01", isSelectiveTax: false, isDefault: true).Value;
+            "5102", "00", "01", isSelectiveTax: false, isDefault: true).Value;
         return Product.CreateProduct(
             Tenant, Guid.NewGuid(), "Camiseta", "CAM-01", false, prices, Lists,
             10m, null, "UN", "61091000", null, "0", null, null, null, null, null,

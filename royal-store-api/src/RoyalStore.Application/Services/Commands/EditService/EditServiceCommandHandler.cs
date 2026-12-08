@@ -100,7 +100,7 @@ public sealed class EditServiceCommandHandler
             prices.Value, priceLists, command.BaseCostPrice, command.Description, command.UnitOfMeasure,
             command.Nbs, command.IssCode,
             taxProfileTemplate, command.OverrideTaxProfile,
-            command.PisCofinsCst, command.IvaCst, command.IsSelectiveTax,
+            command.PisCofinsCst, command.IsSelectiveTax,
             variantsToAdd, variantsToUpdate, supplier);
 
         if (!updateResult.IsSuccess)

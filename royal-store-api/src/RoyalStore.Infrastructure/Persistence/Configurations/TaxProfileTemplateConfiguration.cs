@@ -28,7 +28,6 @@ public sealed class TaxProfileTemplateConfiguration : IEntityTypeConfiguration<T
         builder.Property(t => t.DefaultCfop).HasMaxLength(4);
         builder.Property(t => t.IcmsCst).HasMaxLength(4);
         builder.Property(t => t.PisCofinsCst).HasMaxLength(4);
-        builder.Property(t => t.IvaCst).HasMaxLength(4);
 
         builder.Property(t => t.IsSelectiveTax)
             .IsRequired()

@@ -244,7 +244,6 @@ export class ProductFormComponent {
       defaultCfop: template.defaultCfop || null,
       icmsCst: template.icmsCst || null,
       pisCofinsCst: template.pisCofinsCst || null,
-      ivaCst: template.ivaCst || null,
       isSelectiveTax: template.isSelectiveTax,
     });
   }
@@ -254,7 +253,6 @@ export class ProductFormComponent {
       'defaultCfop',
       'icmsCst',
       'pisCofinsCst',
-      'ivaCst',
       'isSelectiveTax',
     ] as const;
 
@@ -298,7 +296,6 @@ export class ProductFormComponent {
       defaultCfop: new FormControl({ value: null, disabled: true }),
       icmsCst: new FormControl({ value: null, disabled: true }),
       pisCofinsCst: new FormControl({ value: null, disabled: true }),
-      ivaCst: new FormControl({ value: null, disabled: true }),
       isSelectiveTax: new FormControl(
         { value: false, disabled: true },
         { nonNullable: true },

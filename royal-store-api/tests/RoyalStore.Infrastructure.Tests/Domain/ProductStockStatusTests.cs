@@ -47,7 +47,7 @@ public sealed class ProductStockStatusTests
         Assert.True(priceList.MarkAsDefault(productsWithoutPrice: 0).IsSuccess);
 
         var template = TaxProfileTemplate.Create(TenantId, "Padrão", null, ItemType.Product,
-            "5102", "00", "01", "01", isSelectiveTax: false, isDefault: true).Value;
+            "5102", "00", "01", isSelectiveTax: false, isDefault: true).Value;
 
         var product = Product.CreateProduct(
             TenantId, Guid.NewGuid(), "Camiseta", "CAM-01", stockTrack,

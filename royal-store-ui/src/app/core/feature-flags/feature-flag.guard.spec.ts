@@ -10,7 +10,7 @@ class BlankComponent {}
 describe('featureFlagGuard', () => {
   async function open(sellers: boolean): Promise<string> {
     const flags: FeatureFlags = {
-      ibsCbsRules: false,
+      fiscal: false,
       sellers,
       accountSecurity: false,
       accountBilling: false,

@@ -59,11 +59,7 @@
       ></app-input-field>
     }
 
-    <p-panel
-      styleClass="taxes__advanced"
-      [toggleable]="true"
-      [collapsed]="true"
-    >
+    <p-panel styleClass="taxes__advanced" [toggleable]="true" [collapsed]="true">
       <ng-template #header>
         <div class="taxes__advanced-header">
           <div>
@@ -80,46 +76,46 @@
         </div>
       </ng-template>
 
-      <label class="taxes__override">
-        <p-checkbox
-          [binary]="true"
-          [formControl]="parentForm().controls.overrideTaxProfile"
-          inputId="overrideTaxProfile"
-        />
-        <span class="taxes__override-text">
-          <span class="taxes__override-title">
-            {{ 'product.form.tax.override' | translate }}
+      @if (fiscalEnabled) {
+        <label class="taxes__override">
+          <p-checkbox
+            [binary]="true"
+            [formControl]="parentForm().controls.overrideTaxProfile"
+            inputId="overrideTaxProfile"
+          />
+          <span class="taxes__override-text">
+            <span class="taxes__override-title">
+              {{ 'product.form.tax.override' | translate }}
+            </span>
+            <span class="taxes__override-hint">
+              {{ 'product.form.tax.overrideHint' | translate }}
+            </span>
           </span>
-          <span class="taxes__override-hint">
-            {{ 'product.form.tax.overrideHint' | translate }}
-          </span>
-        </span>
-      </label>
+        </label>
 
-      <div class="taxes__row taxes__row--2">
-        @if (!isService()) {
-          <app-input-field
+        <div class="taxes__row taxes__row--2">
+          @if (!isService()) {
+            <app-fiscal-code-select-field
+              kind="cfops"
+              [parentForm]="parentForm()"
+              controlName="defaultCfop"
+              label="product.form.tax.defaultCfop"
+            />
+            <app-fiscal-code-select-field
+              kind="icms"
+              [parentForm]="parentForm()"
+              controlName="icmsCst"
+              label="product.form.tax.icmsCst"
+            />
+          }
+          <app-fiscal-code-select-field
+            kind="pisCofins"
             [parentForm]="parentForm()"
-            controlName="defaultCfop"
-            label="product.form.tax.defaultCfop"
-          ></app-input-field>
-          <app-input-field
-            [parentForm]="parentForm()"
-            controlName="icmsCst"
-            label="product.form.tax.icmsCst"
-          ></app-input-field>
-        }
-        <app-input-field
-          [parentForm]="parentForm()"
-          controlName="pisCofinsCst"
-          label="product.form.tax.pisCofinsCst"
-        ></app-input-field>
-        <app-input-field
-          [parentForm]="parentForm()"
-          controlName="ivaCst"
-          label="product.form.tax.ivaCst"
-        ></app-input-field>
-      </div>
+            controlName="pisCofinsCst"
+            label="product.form.tax.pisCofinsCst"
+          />
+        </div>
+      }
 
       <label class="taxes__override taxes__override--selective">
         <p-checkbox

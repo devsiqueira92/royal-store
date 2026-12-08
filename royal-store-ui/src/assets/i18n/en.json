@@ -35,6 +35,7 @@
       "paymentMethods": "Payment methods",
       "taxProfiles": "Tax profiles",
       "ibsCbsRules": "IBS and CBS rules",
+      "fiscalIssuer": "Fiscal issuer",
       "profile": "My profile",
       "finance": "Finance",
       "expenses": "Expenses",
@@ -136,7 +137,9 @@
     "invalidStateRegistration": "Use 8 to 14 digits, or ISENTO.",
     "passwordRules": "Use at least 8 characters, with a letter and a number.",
     "nameTaken": "Another payment method already has this name.",
-    "paymentTypeInUse": "This method already has sales: its type cannot change."
+    "paymentTypeInUse": "This method already has sales: its type cannot change.",
+    "issuerStateRegistration": "Enter the state registration as digits only (up to 20). An NFC-e issuer cannot be ISENTO.",
+    "fiscalCodeNotInList": "This code is not in the official table for the store's regime. Pick another."
   },
   "product": {
     "title": "Products",
@@ -271,7 +274,6 @@
         "defaultCfop": "Default CFOP",
         "icmsCst": "ICMS CST",
         "pisCofinsCst": "PIS/COFINS CST",
-        "ivaCst": "IVA CST",
         "selective": "Selective Tax (Imposto Seletivo)",
         "selectiveHint": "Applies to goods deemed harmful to health or the environment"
       },
@@ -741,7 +743,8 @@
         "payments": "Payment",
         "parties": "Customer and seller",
         "items": "Items",
-        "fiscal": "Tax data"
+        "fiscal": "Tax data",
+        "invoice": "Invoice (NFC-e)"
       },
       "fees": {
         "estimatedNet": "Estimated amount received",
@@ -796,7 +799,22 @@
           "municipalRate": "Municipal rate"
         }
       },
-      "loading": "Loading the sale"
+      "loading": "Loading the sale",
+      "invoice": {
+        "status": {
+          "Pending": "Pending",
+          "Processing": "Processing",
+          "Authorized": "Authorized",
+          "Rejected": "Rejected"
+        },
+        "accessKey": "Access key",
+        "openDanfe": "Open DANFE",
+        "pendingHint": "Issuing is tried again every few minutes, for up to 7 days after the sale.",
+        "rejectedHint": "SEFAZ refused the invoice.",
+        "reissueHint": "Fix the product's fiscal data (NCM, CFOP, CST/CSOSN) or the issuer's and issue it again. The sale's prices and totals do not change.",
+        "reissue": "Reissue NFC-e",
+        "reissued": "NFC-e sent to be issued again."
+      }
     },
     "stats": {
       "todaySales": "Today · Sales",
@@ -1476,13 +1494,8 @@
       "descriptionPlaceholder": "Internal notes about when to use this template",
       "targetItemType": "Applies to",
       "defaultCfop": "Default CFOP",
-      "defaultCfopPlaceholder": "e.g. 5102",
       "icmsCst": "ICMS CST",
-      "icmsCstPlaceholder": "e.g. 00",
       "pisCofinsCst": "PIS/COFINS CST",
-      "pisCofinsCstPlaceholder": "e.g. 01",
-      "ivaCst": "IVA CST",
-      "ivaCstPlaceholder": "e.g. 000",
       "isSelectiveTax": "Selective Tax (Imposto Seletivo)",
       "isSelectiveTaxHint": "Applies to goods deemed harmful to health or the environment",
       "isDefault": "Default template",
@@ -1491,7 +1504,8 @@
       "deactivate": "Deactivate",
       "cancel": "Cancel",
       "submit": "Save template",
-      "createSubmit": "Create template"
+      "createSubmit": "Create template",
+      "ibsCbsHint": "The IBS/CBS CST and cClassTrib come from the IBS and CBS rules, not from the profile."
     }
   },
   "ibsCbs": {
@@ -1549,6 +1563,91 @@
       "cancel": "Cancel",
       "submit": "Save rule",
       "createSubmit": "Create rule"
+    }
+  },
+  "fiscalIssuer": {
+    "title": "Fiscal issuer (NFC-e)",
+    "subtitle": "Data of the company that issues the invoices, its tax regime and SEFAZ credentials. Sent to Focus NFe, which signs and transmits each NFC-e.",
+    "firstSetup": "To issue NFC-e, fill in the company data and upload the A1 digital certificate and the CSC. Until then, sales keep their invoice pending.",
+    "saved": "Issuer saved and registered at Focus NFe.",
+    "save": "Save and register",
+    "discard": "Discard changes",
+    "status": {
+      "ready": "Ready to issue",
+      "notReady": "Issuing not set up"
+    },
+    "company": {
+      "title": "Company",
+      "subtitle": "As shown in the NFC-e header.",
+      "legalName": "Legal name",
+      "tradeName": "Trade name",
+      "cnpj": "CNPJ",
+      "stateRegistration": "State registration"
+    },
+    "address": {
+      "title": "Address",
+      "zipCode": "Zip code",
+      "street": "Street",
+      "number": "Number",
+      "complement": "Complement",
+      "district": "District",
+      "city": "City",
+      "state": "State",
+      "zipCodeNotFound": "Zip code not found. Fill in the address manually."
+    },
+    "taxation": {
+      "title": "Taxation",
+      "subtitle": "The regime (CRT) sets which ICMS table the tax profiles must use.",
+      "taxRegime": "Tax regime (CRT)",
+      "environment": "Environment",
+      "nfceSeries": "NFC-e series",
+      "icmsHint": {
+        "csosn": "Simples Nacional and MEI use CSOSN (3 digits, e.g. 102) in the tax profiles' ICMS field.",
+        "cst": "The normal regime uses CST (2 digits, e.g. 00) in the tax profiles' ICMS field."
+      },
+      "productionWarning": "In production the invoices have legal value. Test in homologation first."
+    },
+    "taxRegime": {
+      "1": "1 - Simples Nacional",
+      "2": "2 - Simples Nacional (over sub-limit)",
+      "3": "3 - Normal regime",
+      "4": "4 - MEI"
+    },
+    "environment": {
+      "1": "Homologation (test)",
+      "2": "Production"
+    },
+    "credentials": {
+      "title": "Certificate and CSC",
+      "subtitle": "The A1 certificate (.pfx) and the CSC are issued by your state's SEFAZ.",
+      "certificatePassword": "Certificate password",
+      "csc": "CSC (security code)",
+      "cscId": "CSC ID",
+      "privacy": "The certificate and its password go straight to Focus NFe and are not stored in Royal Store.",
+      "keepHint": "Leave the certificate and CSC blank to keep the ones already registered."
+    },
+    "certificate": {
+      "none": "No certificate uploaded",
+      "noneHint": "The A1 certificate's .pfx or .p12 file.",
+      "onFile": "Certificate registered at Focus NFe",
+      "replaceHint": "Upload another only to replace or renew it.",
+      "pickedHint": "Sent when you save.",
+      "pick": "Choose file",
+      "replace": "Replace certificate",
+      "remove": "Remove",
+      "expiresOn": "Valid until",
+      "status": {
+        "missing": "No certificate",
+        "valid": "Certificate valid",
+        "expiring": "Certificate expiring",
+        "expired": "Certificate expired"
+      },
+      "error": {
+        "type": "Use a .pfx or .p12 file.",
+        "size": "File too large for an A1 certificate.",
+        "read": "The file could not be read.",
+        "required": "Upload the A1 certificate to start issuing."
+      }
     }
   },
   "landing": {

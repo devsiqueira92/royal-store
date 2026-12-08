@@ -24,7 +24,8 @@ public record SaleDetailsResponse(
     /// <summary>Lines the sale was settled with; several on a split payment.</summary>
     IReadOnlyList<SalePaymentDetailsResponse> Payments,
     DateTime SoldAt,
-    IReadOnlyList<SaleItemDetailsResponse> Items)
+    IReadOnlyList<SaleItemDetailsResponse> Items,
+    SaleInvoiceResponse Invoice)
 {
     public static SaleDetailsResponse From(Sale sale, string? sellerName,
         IReadOnlyList<SalePaymentDetailsResponse> payments) => new(
@@ -45,5 +46,17 @@ public record SaleDetailsResponse(
         sale.CustomerSnapshot?.LoyaltyTierName,
         payments,
         sale.SoldAt,
-        sale.Items.Select(SaleItemDetailsResponse.From).ToList());
+        sale.Items.Select(SaleItemDetailsResponse.From).ToList(),
+        SaleInvoiceResponse.From(sale));
+}
+
+/// <summary>The sale's NFC-e: where it stands at the fiscal provider.</summary>
+/// <param name="Status">Name of an <see cref="InvoiceStatus"/>: Pending, Processing, Authorized, Rejected.</param>
+/// <param name="AccessKey">The 44-digit access key once authorised.</param>
+/// <param name="DanfeUrl">The provider's printable DANFE once authorised.</param>
+/// <param name="ErrorMessage">Why it is still pending or was rejected.</param>
+public sealed record SaleInvoiceResponse(string Status, string? AccessKey, string? DanfeUrl, string? ErrorMessage)
+{
+    public static SaleInvoiceResponse From(Sale sale) =>
+        new(sale.FiscalStatus.ToString(), sale.ExternalInvoiceId, sale.ReceiptPrintUrl, sale.FiscalErrorMessage);
 }

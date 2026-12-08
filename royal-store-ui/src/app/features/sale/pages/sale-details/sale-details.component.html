@@ -39,6 +39,17 @@
           <app-sale-payment-fees [sale]="data" />
         </section>
 
+        @if (fiscalEnabled) {
+          <section class="sale-details__card" aria-labelledby="sale-invoice">
+            <h2 id="sale-invoice" class="sale-details__card-title">{{ 'sale.details.groups.invoice' | translate }}</h2>
+            <app-sale-invoice
+              [invoice]="data.invoice"
+              [reissuing]="isReissuingInvoice()"
+              (reissue)="reissueInvoice()"
+            />
+          </section>
+        }
+
         <section class="sale-details__card" aria-labelledby="sale-payments">
           <h2 id="sale-payments" class="sale-details__card-title">{{ 'sale.details.groups.payments' | translate }}</h2>
           <app-sale-payments [payments]="data.payments" />

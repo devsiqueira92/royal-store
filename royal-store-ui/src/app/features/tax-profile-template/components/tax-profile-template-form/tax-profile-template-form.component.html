@@ -1,5 +1,9 @@
 <form class="tax-profile-template-form" [formGroup]="formGroup">
-  <app-form-layout title="taxProfileTemplate.form.section.details" [index]="1" [collapsedPanel]="false">
+  <app-form-layout
+    title="taxProfileTemplate.form.section.details"
+    [index]="1"
+    [collapsedPanel]="false"
+  >
     <app-input-field
       controlName="name"
       [parentForm]="formGroup"
@@ -23,10 +27,17 @@
 
     @if (!isCreateMode()) {
       <div class="tax-profile-template-form__field">
-        <span class="tax-profile-template-form__label">{{ 'taxProfileTemplate.form.status' | translate }}</span>
+        <span class="tax-profile-template-form__label">{{
+          'taxProfileTemplate.form.status' | translate
+        }}</span>
         <div class="tax-profile-template-form__status">
           <p-tag
-            [value]="(isActive() ? 'taxProfileTemplate.status.active' : 'taxProfileTemplate.status.inactive') | translate"
+            [value]="
+              (isActive()
+                ? 'taxProfileTemplate.status.active'
+                : 'taxProfileTemplate.status.inactive'
+              ) | translate
+            "
             [severity]="isActive() ? 'success' : 'danger'"
           />
           @if (isActive()) {
@@ -48,37 +59,36 @@
     [index]="2"
     [collapsedPanel]="false"
   >
-    <div class="form__row form__row--2">
-      <app-input-field
-        controlName="defaultCfop"
-        [parentForm]="formGroup"
-        label="taxProfileTemplate.form.defaultCfop"
-        placeholder="taxProfileTemplate.form.defaultCfopPlaceholder"
-      ></app-input-field>
+    @if (fiscalEnabled) {
+      <div class="form__row form__row--2">
+        <app-fiscal-code-select-field
+          kind="cfops"
+          controlName="defaultCfop"
+          [parentForm]="formGroup"
+          label="taxProfileTemplate.form.defaultCfop"
+        />
 
-      <app-input-field
-        controlName="icmsCst"
-        [parentForm]="formGroup"
-        label="taxProfileTemplate.form.icmsCst"
-        placeholder="taxProfileTemplate.form.icmsCstPlaceholder"
-      ></app-input-field>
-    </div>
+        <app-fiscal-code-select-field
+          kind="icms"
+          controlName="icmsCst"
+          [parentForm]="formGroup"
+          label="taxProfileTemplate.form.icmsCst"
+        />
+      </div>
 
-    <div class="form__row form__row--2">
-      <app-input-field
-        controlName="pisCofinsCst"
-        [parentForm]="formGroup"
-        label="taxProfileTemplate.form.pisCofinsCst"
-        placeholder="taxProfileTemplate.form.pisCofinsCstPlaceholder"
-      ></app-input-field>
+      <div class="form__row form__row--2">
+        <app-fiscal-code-select-field
+          kind="pisCofins"
+          controlName="pisCofinsCst"
+          [parentForm]="formGroup"
+          label="taxProfileTemplate.form.pisCofinsCst"
+        />
+      </div>
 
-      <app-input-field
-        controlName="ivaCst"
-        [parentForm]="formGroup"
-        label="taxProfileTemplate.form.ivaCst"
-        placeholder="taxProfileTemplate.form.ivaCstPlaceholder"
-      ></app-input-field>
-    </div>
+      <p class="tax-profile-template-form__hint">
+        {{ 'taxProfileTemplate.form.ibsCbsHint' | translate }}
+      </p>
+    }
 
     <app-toggle-field
       [parentForm]="formGroup"
@@ -96,10 +106,16 @@
   </app-form-layout>
 
   <div class="tax-profile-template-form__footer">
-    <app-button label="taxProfileTemplate.form.cancel" severity="secondary" (onClick)="onClose()"></app-button>
+    <app-button
+      label="taxProfileTemplate.form.cancel"
+      severity="secondary"
+      (onClick)="onClose()"
+    ></app-button>
 
     <app-button
-      [label]="isCreateMode() ? 'taxProfileTemplate.form.createSubmit' : 'taxProfileTemplate.form.submit'"
+      [label]="
+        isCreateMode() ? 'taxProfileTemplate.form.createSubmit' : 'taxProfileTemplate.form.submit'
+      "
       [disabled]="formGroup.invalid"
       (onClick)="onSubmit()"
     ></app-button>

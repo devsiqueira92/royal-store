@@ -593,10 +593,6 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<string>("IvaCst")
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -948,10 +944,6 @@ namespace RoyalStore.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
-
-                    b.Property<string>("IvaCst")
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1719,6 +1711,152 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("FinancialAccounts", (string)null);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.Cfop", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<DateOnly?>("EffectiveEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("EffectiveStart")
+                        .HasColumnType("date");
+
+                    b.Property<short>("FuelIndicator")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsAnnulment")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCommunication")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDevolution")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsIbsCbsExcluded")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsNfe")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsReturn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsShipment")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTransport")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code", "EffectiveStart")
+                        .IsUnique();
+
+                    b.ToTable("Cfops", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Cfops_Code", "length(\"Code\") = 4");
+
+                            t.HasCheckConstraint("CK_Cfops_FuelIndicator", "\"FuelIndicator\" BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_Cfops_Period", "\"EffectiveEnd\" >= \"EffectiveStart\"");
+                        });
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.FiscalIssuer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("CertificateExpiresOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Cnpj")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("Environment")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HomologationToken")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("NfceSeries")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductionToken")
+                        .HasColumnType("text")
+                        .HasAnnotation("RoyalStore:Encrypted", true);
+
+                    b.Property<string>("ProviderCompanyId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("StateRegistration")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TaxRegime")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TradeName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique();
+
+                    b.ToTable("FiscalIssuers", (string)null);
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbptTax", b =>
@@ -4204,6 +4342,66 @@ namespace RoyalStore.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Fiscal.FiscalIssuer", b =>
+                {
+                    b.OwnsOne("RoyalStore.Domain.Billing.BillingAddress", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("FiscalIssuerId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("character varying(80)")
+                                .HasColumnName("AddressCity");
+
+                            b1.Property<string>("Complement")
+                                .HasMaxLength(60)
+                                .HasColumnType("character varying(60)")
+                                .HasColumnName("AddressComplement");
+
+                            b1.Property<string>("District")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("character varying(80)")
+                                .HasColumnName("AddressDistrict");
+
+                            b1.Property<string>("Number")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("AddressNumber");
+
+                            b1.Property<string>("State")
+                                .IsRequired()
+                                .HasMaxLength(2)
+                                .HasColumnType("character varying(2)")
+                                .HasColumnName("AddressState");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasMaxLength(150)
+                                .HasColumnType("character varying(150)")
+                                .HasColumnName("AddressStreet");
+
+                            b1.Property<string>("ZipCode")
+                                .IsRequired()
+                                .HasMaxLength(8)
+                                .HasColumnType("character varying(8)")
+                                .HasColumnName("AddressZipCode");
+
+                            b1.HasKey("FiscalIssuerId");
+
+                            b1.ToTable("FiscalIssuers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FiscalIssuerId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Fiscal.IbsCbsClassification", b =>

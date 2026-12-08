@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.certificate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px dashed light-dark(var(--p-surface-300), var(--p-surface-600));
+  border-radius: 0.5rem;
+}
+
+.certificate--invalid {
+  border-color: var(--p-red-400);
+}
+
+.certificate__icon {
+  font-size: 1.25rem;
+  color: var(--p-primary-color);
+}
+
+.certificate__text {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.certificate__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.certificate__hint {
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}
+
+.certificate__error {
+  font-size: 0.8125rem;
+  color: var(--p-red-500);
+}
+
+.certificate__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.certificate__pick {
+  position: relative;
+  gap: 0.5rem;
+  cursor: pointer;
+
+  &:focus-within {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.certificate__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

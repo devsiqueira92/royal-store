@@ -12,6 +12,5 @@ public record CreateTaxProfileTemplateCommand(
     string? DefaultCfop,
     string? IcmsCst,
     string? PisCofinsCst,
-    string? IvaCst,
     bool IsSelectiveTax,
     bool IsDefault) : IRequest<Result<TaxProfileTemplateResponse>>;

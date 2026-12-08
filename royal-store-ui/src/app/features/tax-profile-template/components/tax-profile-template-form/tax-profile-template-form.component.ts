@@ -6,12 +6,14 @@ import { ConfirmationService } from 'primeng/api';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import {
   TaxProfileTemplate,
   TaxProfileTemplateFormControls,
   TaxProfileTemplateTargetItemType,
 } from '@app/core/tax-profile-template/interfaces/tax-profile-template.interface';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { FiscalCodeSelectFieldComponent } from '@app/shared/components/form-fields/fiscal-code-select-field/fiscal-code-select-field.component';
 import { TextareaFieldComponent } from '@app/shared/components/form-fields/textarea-field/textarea-field.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { ToggleFieldComponent } from '@app/shared/components/form-fields/toggle-field/toggle-field.component';
@@ -28,6 +30,7 @@ import { Options } from '@app/shared/interceptors/options.interface';
     TagModule,
     ButtonModule,
     InputFieldComponent,
+    FiscalCodeSelectFieldComponent,
     TextareaFieldComponent,
     SelectFieldComponent,
     ToggleFieldComponent,
@@ -43,6 +46,8 @@ export class TaxProfileTemplateFormComponent {
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly translateService = inject(TranslateService);
+
+  protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
 
   protected readonly isCreateMode = computed(
     () => this.detailsSidebarService.contentToRender()?.props?.mode === 'create',
@@ -115,7 +120,6 @@ export class TaxProfileTemplateFormComponent {
       defaultCfop,
       icmsCst,
       pisCofinsCst,
-      ivaCst,
       isSelectiveTax,
       isDefault,
     } = this.formGroup.getRawValue();
@@ -128,7 +132,6 @@ export class TaxProfileTemplateFormComponent {
         defaultCfop: this.normalize(defaultCfop),
         icmsCst: this.normalize(icmsCst),
         pisCofinsCst: this.normalize(pisCofinsCst),
-        ivaCst: this.normalize(ivaCst),
         isSelectiveTax,
         isDefault,
       });
@@ -144,7 +147,6 @@ export class TaxProfileTemplateFormComponent {
         defaultCfop: this.normalize(defaultCfop),
         icmsCst: this.normalize(icmsCst),
         pisCofinsCst: this.normalize(pisCofinsCst),
-        ivaCst: this.normalize(ivaCst),
         isSelectiveTax,
         isDefault,
       });
@@ -167,7 +169,6 @@ export class TaxProfileTemplateFormComponent {
       defaultCfop: null,
       icmsCst: null,
       pisCofinsCst: null,
-      ivaCst: null,
       isSelectiveTax: false,
       isDefault: false,
     });
@@ -183,7 +184,6 @@ export class TaxProfileTemplateFormComponent {
       defaultCfop: template?.defaultCfop ?? null,
       icmsCst: template?.icmsCst ?? null,
       pisCofinsCst: template?.pisCofinsCst ?? null,
-      ivaCst: template?.ivaCst ?? null,
       isSelectiveTax: template?.isSelectiveTax ?? false,
       isDefault: template?.isDefault ?? false,
     });
@@ -194,10 +194,9 @@ export class TaxProfileTemplateFormComponent {
       name: new FormControl(null, [Validators.required, Validators.maxLength(100)]),
       description: new FormControl(null, [Validators.maxLength(500)]),
       targetItemType: new FormControl('0', [Validators.required]),
-      defaultCfop: new FormControl(null, [Validators.maxLength(4)]),
-      icmsCst: new FormControl(null, [Validators.maxLength(4)]),
-      pisCofinsCst: new FormControl(null, [Validators.maxLength(4)]),
-      ivaCst: new FormControl(null, [Validators.maxLength(4)]),
+      defaultCfop: new FormControl(null),
+      icmsCst: new FormControl(null),
+      pisCofinsCst: new FormControl(null),
       isSelectiveTax: new FormControl(false, { nonNullable: true }),
       isDefault: new FormControl(false, { nonNullable: true }),
     });

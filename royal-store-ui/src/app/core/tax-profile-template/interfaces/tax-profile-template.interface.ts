@@ -12,7 +12,6 @@ export interface TaxProfileTemplate {
   defaultCfop?: string;
   icmsCst?: string;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax: boolean;
   isActive: boolean;
   isDefault: boolean;
@@ -31,7 +30,6 @@ export interface TaxProfileTemplateFormControls {
   defaultCfop: FormControl<string | null>;
   icmsCst: FormControl<string | null>;
   pisCofinsCst: FormControl<string | null>;
-  ivaCst: FormControl<string | null>;
   isSelectiveTax: FormControl<boolean>;
   isDefault: FormControl<boolean>;
 }

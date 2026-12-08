@@ -7,6 +7,7 @@ export const {
   selectSalesList,
   selectSaleDetails,
   selectIsLoadingSaleDetails,
+  selectIsReissuingInvoice,
   selectSaleReceipt,
   selectIsLoadingSaleReceipt,
   selectIsRegisteringSale,
