@@ -152,7 +152,6 @@ public sealed class AccountEndpoints : IEndpointDefinition
         return result.ToHttpResult(r =>
         {
             httpContext.Response.ClearAuthCookie(authCookieOptions.Value);
-            httpContext.Response.ClearLoggedInCookie(authCookieOptions.Value);
             return TypedResults.Accepted("/api/account/deletion", r);
         });
     }

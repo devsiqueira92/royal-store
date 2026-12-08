@@ -18,6 +18,9 @@ builder.Services.InstallServicesFromAssemblies(
 
 var app = builder.Build();
 
+// First: everything after it (logging, rate limits, sessions) must see the real client IP.
+app.UseForwardedHeaders();
+
 app.UseSerilogRequestLogging();
 
 if (app.Environment.IsDevelopment())

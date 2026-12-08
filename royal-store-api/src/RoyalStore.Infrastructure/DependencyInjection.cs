@@ -115,7 +115,7 @@ public sealed class DependencyInjection : IInstallService
                 {
                     OnMessageReceived = context =>
                     {
-                        var cookieName = configuration["AuthCookie:CookieName"] ?? "access_token";
+                        var cookieName = configuration["AuthCookie:CookieName"] ?? "__Host-access_token";
                         if (context.Request.Cookies.TryGetValue(cookieName, out var token))
                             context.Token = token;
 

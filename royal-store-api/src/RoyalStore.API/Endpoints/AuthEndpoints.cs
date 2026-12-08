@@ -65,7 +65,6 @@ public sealed class AuthEndpoints : IEndpointDefinition
         return result.ToHttpResult(token =>
         {
             httpContext.Response.SetAuthCookie(token.Token, token.ExpiresAt, authCookieOptions.Value);
-            httpContext.Response.SetLoggedInCookie(token.ExpiresAt, authCookieOptions.Value);
             return TypedResults.Ok(new { Message = "Login successful." });
         });
     }
@@ -138,7 +137,6 @@ public sealed class AuthEndpoints : IEndpointDefinition
         return result.ToHttpResult(token =>
         {
             httpContext.Response.SetAuthCookie(token.Token, token.ExpiresAt, authCookieOptions.Value);
-            httpContext.Response.SetLoggedInCookie(token.ExpiresAt, authCookieOptions.Value);
             return TypedResults.Ok(new { Message = "Token refreshed." });
         });
     }
@@ -154,7 +152,6 @@ public sealed class AuthEndpoints : IEndpointDefinition
         await mediator.Send(new RevokeCurrentSessionCommand(), ct);
 
         httpContext.Response.ClearAuthCookie(authCookieOptions.Value);
-        httpContext.Response.ClearLoggedInCookie(authCookieOptions.Value);
         return TypedResults.Ok(new { Message = "Logged out successfully." });
     }
 
