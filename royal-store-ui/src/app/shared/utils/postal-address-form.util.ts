@@ -1,6 +1,6 @@
 import { FormControl } from '@angular/forms';
 import { Options } from '@app/shared/interceptors/options.interface';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 
 const BRAZILIAN_STATES = [
   'AC',
@@ -72,21 +72,21 @@ export function lockZipCodeLookupFields(controls: ZipCodeLookupControls): void {
 }
 
 /**
- * Fills in what ViaCEP answered and keeps the fields locked, so they always
- * match the zip code. Blank answers (zip codes covering a whole town have no
- * street or neighborhood) clear the field instead of keeping a value from
- * another zip code. ViaCEP's `complemento` describes the zip code's range
- * ("lado ímpar"), not the unit, so it is left alone.
+ * Fills in what the zip code lookup answered and keeps the fields locked, so
+ * they always match the zip code. Blank answers (zip codes covering a whole
+ * town have no street or neighborhood) clear the field instead of keeping a
+ * value from another zip code. The complement is the unit, which the zip code
+ * doesn't tell, so it is left alone.
  */
 export function applyZipCodeLookup(
   controls: ZipCodeLookupControls,
-  address: ViaCepAddress,
+  address: ZipCodeAddress,
 ): void {
   const answers: Record<ZipCodeLookupField, string> = {
-    street: address.logradouro,
-    neighborhood: address.bairro,
-    city: address.localidade,
-    state: address.uf,
+    street: address.street,
+    neighborhood: address.neighborhood,
+    city: address.city,
+    state: address.state,
   };
 
   for (const field of ZIP_CODE_LOOKUP_FIELDS) {

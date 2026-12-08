@@ -18,7 +18,7 @@ import { InputFieldComponent } from '@app/shared/components/form-fields/input-fi
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { TextareaFieldComponent } from '@app/shared/components/form-fields/textarea-field/textarea-field.component';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 
 @Component({
   selector: 'app-customer-address-form',
@@ -41,7 +41,7 @@ export class CustomerAddressFormComponent {
   index = input.required<number>();
 
   remove = output<void>();
-  addressFound = output<ViaCepAddress>();
+  addressFound = output<ZipCodeAddress>();
   addressNotFound = output<string>();
   invalidZipCode = output<void>();
 

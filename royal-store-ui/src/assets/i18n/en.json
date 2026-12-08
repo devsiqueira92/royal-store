@@ -317,6 +317,7 @@
       "barcode": "Barcode",
       "barcodePlaceholder": "Scan or type",
       "generate": "Generate",
+      "generateSku": "Generate SKU",
       "barcodeValid": "EAN-13 · check digit valid",
       "barcodeInvalid": "EAN-13 · invalid check digit",
       "price": "Price",

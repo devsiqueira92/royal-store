@@ -21,7 +21,7 @@ import { SelectFieldComponent } from '@app/shared/components/form-fields/select-
 import { CnpjInputFieldComponent } from '@app/shared/components/form-fields/cnpj-input-field/cnpj-input-field.component';
 import { cnpjValidator } from '@app/shared/validators/cnpj.validator';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { onlyDigits } from '@app/shared/utils/mask.util';
 import {
@@ -162,7 +162,7 @@ export class AccountBillingTabComponent implements OnInit {
     return INVOICE_SEVERITY[invoice.status];
   }
 
-  protected onAddressFound(address: ViaCepAddress): void {
+  protected onAddressFound(address: ZipCodeAddress): void {
     applyZipCodeLookup(this.lookupControls, address);
   }
 

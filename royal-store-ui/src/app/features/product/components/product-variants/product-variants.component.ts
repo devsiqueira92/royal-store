@@ -91,7 +91,8 @@ export class ProductVariantsComponent {
 
   protected duplicateVariant(index: number): void {
     const source = this.variants().at(index).getRawValue();
-    const group = this.buildVariantGroup({ ...source, id: null });
+    // Barcodes identify a single variant: the copy starts without one.
+    const group = this.buildVariantGroup({ ...source, id: null, barcode: null });
     this.applyVariantVisibility(group);
     const insertIndex = index + 1;
     this.variants().insert(insertIndex, group);
@@ -182,7 +183,8 @@ export class ProductVariantsComponent {
    * tracking: `optionName` is required-and-visible only for a Service;
    * `size`/`color`/`sku`/`barcode`/`stockQuantity`/`minStockQuantity` are
    * Product-only, and among those the stock fields are further gated by
-   * `stockTrack` (required when tracked, optional otherwise) — see
+   * `stockTrack` (required when tracked, optional otherwise; the barcode is
+   * always optional) — see
    * data-model.md FR-010/FR-011/FR-015/FR-016.
    */
   private applyVariantVisibility(
@@ -202,7 +204,6 @@ export class ProductVariantsComponent {
     toggleControl(group.controls.stockQuantity, !isService);
     toggleControl(group.controls.minStockQuantity, !isService);
     this.setRequired(group.controls.sku, trackStockFields);
-    this.setRequired(group.controls.barcode, trackStockFields);
     this.setRequired(group.controls.stockQuantity, trackStockFields);
   }
 

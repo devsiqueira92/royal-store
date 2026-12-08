@@ -19,7 +19,7 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
 import { NotificationService } from '@app/shared/services/notification.service';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import { onlyDigits } from '@app/shared/utils/mask.util';
 import {
   applyZipCodeLookup,
@@ -98,7 +98,7 @@ export class SupplierFormComponent {
     }
   }
 
-  protected onAddressFound(address: ViaCepAddress): void {
+  protected onAddressFound(address: ZipCodeAddress): void {
     applyZipCodeLookup(this.formGroup.controls, address);
   }
 

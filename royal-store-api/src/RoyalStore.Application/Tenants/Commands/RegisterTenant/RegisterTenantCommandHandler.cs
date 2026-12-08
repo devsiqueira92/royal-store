@@ -27,6 +27,7 @@ public sealed class RegisterTenantCommandHandler
     private readonly IProfileRepository _profileRepository;
     private readonly IExpenseCategoryRepository _expenseCategoryRepository;
     private readonly IPriceListRepository _priceListRepository;
+    private readonly IUnitMeasureOptionRepository _unitMeasureOptionRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
     private readonly ISecurityAuditService _securityAuditService;
@@ -39,6 +40,7 @@ public sealed class RegisterTenantCommandHandler
         IProfileRepository profileRepository,
         IExpenseCategoryRepository expenseCategoryRepository,
         IPriceListRepository priceListRepository,
+        IUnitMeasureOptionRepository unitMeasureOptionRepository,
         IUnitOfWork unitOfWork,
         IEmailService emailService,
         ISecurityAuditService securityAuditService)
@@ -50,6 +52,7 @@ public sealed class RegisterTenantCommandHandler
         _profileRepository = profileRepository;
         _expenseCategoryRepository = expenseCategoryRepository;
         _priceListRepository = priceListRepository;
+        _unitMeasureOptionRepository = unitMeasureOptionRepository;
         _unitOfWork = unitOfWork;
         _emailService = emailService;
         _securityAuditService = securityAuditService;
@@ -120,6 +123,10 @@ public sealed class RegisterTenantCommandHandler
                 // And its default price list (061 FR-007) — a product cannot be saved without a price on
                 // the default list, so no store may ever exist without one.
                 await _priceListRepository.AddRangeAsync(PriceList.SeedDefaults(tenant.Id), ct);
+
+                // And its default units of measure — a product needs one (UN by default), and it goes on
+                // the NFC-e as is.
+                await _unitMeasureOptionRepository.AddRangeAsync(UnitMeasureOption.SeedDefaults(tenant.Id), ct);
 
                 await _unitOfWork.SaveChangesAsync(ct);
 

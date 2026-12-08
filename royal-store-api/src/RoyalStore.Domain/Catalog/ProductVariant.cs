@@ -44,9 +44,6 @@ public sealed class ProductVariant : Entity
             if (string.IsNullOrWhiteSpace(sku))
                 return Result.Failure(Error.Validation("variant.sku_required", "SKU is required when stock is tracked."));
 
-            if (string.IsNullOrWhiteSpace(barcode))
-                return Result.Failure(Error.Validation("variant.barcode_required", "Barcode is required when stock is tracked."));
-
             if (!stockQuantity.HasValue)
                 return Result.Failure(Error.Validation("variant.stock_quantity_required", "Stock quantity is required when stock is tracked."));
 

@@ -34,13 +34,25 @@
       [loading]="isUnitOfMeasureOptionsLoading()"
     ></app-select-field>
 
-    <app-input-field
-      controlName="sku"
-      [parentForm]="formGroup()"
-      label="product.form.sku"
-      placeholder="product.form.skuPlaceholder"
-      (blurred)="onReferenceCodeBlur()"
-    ></app-input-field>
+    <div class="product-detail__generated-field">
+      <app-input-field
+        controlName="sku"
+        [parentForm]="formGroup()"
+        label="product.form.sku"
+        placeholder="product.form.skuPlaceholder"
+        (blurred)="onReferenceCodeBlur()"
+      ></app-input-field>
+
+      <button
+        type="button"
+        class="product-detail__generate"
+        [attr.aria-label]="'product.form.generateSku' | translate"
+        [disabled]="formGroup().controls.sku.disabled"
+        (click)="generateReferenceCode()"
+      >
+        <i class="pi pi-bolt" aria-hidden="true"></i>
+      </button>
+    </div>
   </div>
 
   <app-select-field

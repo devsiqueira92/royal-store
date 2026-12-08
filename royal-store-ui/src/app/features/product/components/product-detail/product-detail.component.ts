@@ -19,6 +19,7 @@ import { CategorySelectFieldComponent } from '@app/shared/components/form-fields
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, startWith, switchMap } from 'rxjs';
 import { UnitMeasureOptionFacade } from '@app/core/unit-measure-option/facade/unit-measure-option.facade';
+import { generateSku } from '../../utils/sku.util';
 
 @Component({
   selector: 'app-product-detail',
@@ -98,6 +99,14 @@ export class ProductDetailComponent {
 
   protected onPhotoFilesChange(files: File[]): void {
     this.photoFiles.set(files);
+  }
+
+  /** Fills the reference code from the product name; the variants follow with `-1`, `-2`… */
+  protected generateReferenceCode(): void {
+    const control = this.formGroup().controls.sku;
+    control.setValue(generateSku(this.formGroup().controls.name.value));
+    control.markAsDirty();
+    this.onReferenceCodeBlur();
   }
 
   protected onReferenceCodeBlur(): void {

@@ -317,6 +317,7 @@
       "barcode": "Código de barras",
       "barcodePlaceholder": "Escaneie ou digite",
       "generate": "Gerar",
+      "generateSku": "Gerar SKU",
       "barcodeValid": "EAN-13 · dígito verificador válido",
       "barcodeInvalid": "EAN-13 · dígito verificador inválido",
       "price": "Preço",

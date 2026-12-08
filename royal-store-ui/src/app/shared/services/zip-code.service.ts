@@ -10,30 +10,28 @@ import {
   Observable,
   of,
 } from 'rxjs';
+import { environment } from '@root/src/environments/environment';
 import { BYPASS_GLOBAL_ERROR } from '@app/core/auth/interceptor/bypass-error.context';
-import { ViaCepAddress, ViaCepResponse } from '../interfaces/via-cep.interface';
+import { ZipCodeAddress } from '../interfaces/zip-code-address.interface';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ViaCepService {
-  private http = inject(HttpClient);
-  private readonly apiUrl = 'https://viacep.com.br/ws';
+export class ZipCodeService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/api/zip-codes`;
 
   /**
    * @param zipCode the 8 digits, no separator
-   * @returns null when ViaCEP doesn't know the zip code or can't be reached
+   * @returns null when the zip code is unknown or the lookup can't be reached
    */
-  lookup(zipCode: string): Observable<ViaCepAddress | null> {
+  lookup(zipCode: string): Observable<ZipCodeAddress | null> {
     return this.http
-      .get<ViaCepResponse>(`${this.apiUrl}/${zipCode}/json/`, {
+      .get<ZipCodeAddress>(`${this.apiUrl}/${zipCode}`, {
         // The caller reports the miss itself; the generic error toast would be noise.
         context: new HttpContext().set(BYPASS_GLOBAL_ERROR, true),
       })
-      .pipe(
-        map(response => ('erro' in response ? null : response)),
-        catchError(() => of(null)),
-      );
+      .pipe(catchError(() => of(null)));
   }
 
   /**

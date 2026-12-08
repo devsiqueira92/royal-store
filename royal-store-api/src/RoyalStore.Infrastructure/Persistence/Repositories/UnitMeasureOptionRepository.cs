@@ -16,6 +16,9 @@ public sealed class UnitMeasureOptionRepository : IUnitMeasureOptionRepository
     public async Task AddAsync(UnitMeasureOption option, CancellationToken ct = default) =>
         await _context.UnitMeasureOptions.AddAsync(option, ct);
 
+    public async Task AddRangeAsync(IEnumerable<UnitMeasureOption> options, CancellationToken ct = default) =>
+        await _context.UnitMeasureOptions.AddRangeAsync(options, ct);
+
     public async Task<UnitMeasureOption?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await _context.UnitMeasureOptions.FirstOrDefaultAsync(x => x.Id == id, ct);
 

@@ -19,3 +19,31 @@
     background: light-dark(var(--p-surface-200), var(--p-surface-900));
   }
 }
+
+.product-detail__generated-field {
+  display: flex;
+  gap: 0.5rem;
+
+  app-input-field {
+    flex: 1 1 auto;
+  }
+}
+
+.product-detail__generate {
+  max-height: 37px;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}

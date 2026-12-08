@@ -86,6 +86,23 @@ public sealed class UnitMeasureOption : Entity, IAuditableEntity
         return Result.Success();
     }
 
+    /// <summary>The units every store starts with: what a retail catalog sells by. The store can rename,
+    /// remove or add to them; products keep the code, not the row.</summary>
+    public static IReadOnlyList<UnitMeasureOption> SeedDefaults(Guid tenantId) =>
+    [
+        Create(tenantId, "UN", "Unidade", "Item vendido por unidade.").Value,
+        Create(tenantId, "PC", "Peça", "Item vendido por peça.").Value,
+        Create(tenantId, "PAR", "Par", "Conjunto de duas unidades vendidas juntas.").Value,
+        Create(tenantId, "CX", "Caixa", "Embalagem com várias unidades.").Value,
+        Create(tenantId, "KIT", "Kit", "Conjunto de itens vendidos juntos.").Value,
+        Create(tenantId, "KG", "Quilograma", "Item vendido por peso, em quilos.").Value,
+        Create(tenantId, "G", "Grama", "Item vendido por peso, em gramas.").Value,
+        Create(tenantId, "L", "Litro", "Item vendido por volume, em litros.").Value,
+        Create(tenantId, "ML", "Mililitro", "Item vendido por volume, em mililitros.").Value,
+        Create(tenantId, "M", "Metro", "Item vendido por comprimento, em metros.").Value,
+        Create(tenantId, "M2", "Metro quadrado", "Item vendido por área, em metros quadrados.").Value,
+    ];
+
     /// <summary>The code is what a product stores and the NFC-e sends (<c>uCom</c>): UN, KG, CX…</summary>
     private static Result<string> NormalizeCode(string? code)
     {

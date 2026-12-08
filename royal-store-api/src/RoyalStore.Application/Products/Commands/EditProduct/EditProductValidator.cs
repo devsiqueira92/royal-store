@@ -102,8 +102,6 @@ public sealed class EditProductValidator : AbstractValidator<EditProductCommand>
         {
             if (string.IsNullOrWhiteSpace(sku))
                 context.AddFailure("SKU is required when stock is tracked.");
-            if (string.IsNullOrWhiteSpace(barcode))
-                context.AddFailure("Barcode is required when stock is tracked.");
             if (!stockQuantity.HasValue)
                 context.AddFailure("Stock quantity is required when stock is tracked.");
             if (!minStockQuantity.HasValue)

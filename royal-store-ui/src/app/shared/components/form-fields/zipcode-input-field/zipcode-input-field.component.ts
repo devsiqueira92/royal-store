@@ -33,8 +33,8 @@ import {
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { FormErrorComponent } from '../form-error/form-error.component';
-import { ViaCepService } from '@app/shared/services/via-cep.service';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeService } from '@app/shared/services/zip-code.service';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import {
   applyMask,
   maskInputElement,
@@ -70,7 +70,7 @@ interface LookupResult {
   styleUrl: './zipcode-input-field.component.scss',
 })
 export class ZipcodeInputFieldComponent {
-  private readonly viaCepService = inject(ViaCepService);
+  private readonly zipCodeService = inject(ZipCodeService);
 
   parentForm = input.required<UntypedFormGroup>();
   controlName = input.required<string>();
@@ -87,7 +87,7 @@ export class ZipcodeInputFieldComponent {
 
   blurred = output<void>();
   /** ViaCEP resolved the zip code the user settled on. */
-  addressFound = output<ViaCepAddress>();
+  addressFound = output<ZipCodeAddress>();
   /** ViaCEP doesn't know the zip code or couldn't be reached. */
   addressNotFound = output<string>();
   /** The user left the field empty or with an incomplete/invalid zip code. */
@@ -144,7 +144,7 @@ export class ZipcodeInputFieldComponent {
 
     toObservable(this.control)
       .pipe(
-        switchMap(control => this.viaCepService.settledZipCodes(control)),
+        switchMap(control => this.zipCodeService.settledZipCodes(control)),
         switchMap(digits =>
           this.lookup(digits).pipe(map(address => ({ digits, address }))),
         ),
@@ -181,10 +181,10 @@ export class ZipcodeInputFieldComponent {
    * `loading` covers the request only: it turns on when the lookup starts and
    * off when it answers, is superseded by a newer zip code or the field goes away.
    */
-  private lookup(digits: string): Observable<ViaCepAddress | null> {
+  private lookup(digits: string): Observable<ZipCodeAddress | null> {
     return defer(() => {
       this.loading.set(true);
-      return this.viaCepService.lookup(digits);
+      return this.zipCodeService.lookup(digits);
     }).pipe(finalize(() => this.loading.set(false)));
   }
 
@@ -199,7 +199,7 @@ export class ZipcodeInputFieldComponent {
     }
   }
 
-  private emitLookup(digits: string, address: ViaCepAddress | null): void {
+  private emitLookup(digits: string, address: ZipCodeAddress | null): void {
     this.lastLookup.set({ digits, found: !!address });
     if (address) {
       this.addressFound.emit(address);

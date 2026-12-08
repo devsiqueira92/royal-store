@@ -27,7 +27,7 @@ import {
 } from '../../utils/customer-address-form.util';
 import { CustomerAddressFormComponent } from '../customer-address-form/customer-address-form.component';
 import { NotificationService } from '@app/shared/services/notification.service';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import {
   applyZipCodeLookup,
   clearZipCodeLookupFields,
@@ -114,7 +114,7 @@ export class CustomerAddressesComponent {
     clearZipCodeLookupFields(group.controls);
   }
 
-  protected applyAddress(group: AddressGroup, address: ViaCepAddress): void {
+  protected applyAddress(group: AddressGroup, address: ZipCodeAddress): void {
     applyZipCodeLookup(group.controls, address);
   }
 

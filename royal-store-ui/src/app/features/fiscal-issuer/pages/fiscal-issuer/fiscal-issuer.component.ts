@@ -24,7 +24,7 @@ import { InputFieldComponent } from '@app/shared/components/form-fields/input-fi
 import { PasswordFieldComponent } from '@app/shared/components/form-fields/password-field/password-field.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
-import { ViaCepAddress } from '@app/shared/interfaces/via-cep.interface';
+import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import { PlainDatePipe } from '@app/shared/pipes/plain-date.pipe';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { onlyDigits } from '@app/shared/utils/mask.util';
@@ -190,7 +190,7 @@ export class FiscalIssuerComponent implements OnInit {
     this.form.controls.certificatePassword.reset();
   }
 
-  protected onAddressFound(address: ViaCepAddress): void {
+  protected onAddressFound(address: ZipCodeAddress): void {
     applyZipCodeLookup(this.lookupControls, address);
   }
 
