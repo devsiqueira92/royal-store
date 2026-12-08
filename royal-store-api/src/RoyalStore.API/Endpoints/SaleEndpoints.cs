@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
+using RoyalStore.Application.Fiscal.Commands.ReissueFiscalInvoice;
 using RoyalStore.Application.Common.Pagination;
 using RoyalStore.Application.Loyalty.Commands.ReverseSaleCashback;
 using RoyalStore.Application.Sales.Commands.RegisterSale;
@@ -29,6 +30,10 @@ public sealed class SaleEndpoints : IEndpointDefinition
         routes.MapPost("{id:guid}/cashback/reversal", ReverseCashback)
             .RequireAuthorization(PolicyNames.Permission(Permission.SalesRefund));
 
+        // A rejected NFC-e, issued again with the products' current fiscal data.
+        routes.MapPost("{id:guid}/invoice/reissue", ReissueInvoice).RequireAuthorization(PolicyNames.Admin)
+            .RequireFiscalFeature();
+
         routes.MapGet("{id:guid}/receipt", GetReceipt).RequireAuthorization(PolicyNames.Permission(Permission.SalesCreate));
     }
 
@@ -36,6 +41,13 @@ public sealed class SaleEndpoints : IEndpointDefinition
     {
         var result = await mediator.Send(new GetSaleDetailsQuery(id), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>202: the NFC-e is back in the queue; the sale shows the outcome when the worker is done.</summary>
+    private static async Task<IResult> ReissueInvoice(Guid id, IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new ReissueFiscalInvoiceCommand(id), ct);
+        return result.ToHttpResult(() => TypedResults.Accepted($"/api/sales/{id}"));
     }
 
     private static async Task<IResult> GetReceipt(Guid id, IMediator mediator, CancellationToken ct)

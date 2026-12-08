@@ -37,7 +37,7 @@ public sealed class IbsCbsTests : IDisposable
 
     private async Task<Guid> ProfileAsync(Guid tenant)
     {
-        var profile = TaxProfileTemplate.Create(tenant, "Perfil", null, ItemType.Product, null, null, null, null, false, false).Value;
+        var profile = TaxProfileTemplate.Create(tenant, "Perfil", null, ItemType.Product, null, null, null, false, false).Value;
         await using var context = _database.Context(tenant);
         context.TaxProfileTemplates.Add(profile);
         await context.SaveChangesAsync();

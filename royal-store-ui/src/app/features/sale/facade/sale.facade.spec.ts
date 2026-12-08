@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { firstValueFrom, of } from 'rxjs';
 import { PosProduct } from '../interfaces/pos-product.interface';
 import { SaleService } from '../services/sale.service';
@@ -17,6 +18,7 @@ describe('SaleFacade.findPosProduct', () => {
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({ initialState: { sale: initialSaleState } }),
+        provideMockActions(() => of()),
         { provide: SaleService, useValue: { getProducts } },
       ],
     });

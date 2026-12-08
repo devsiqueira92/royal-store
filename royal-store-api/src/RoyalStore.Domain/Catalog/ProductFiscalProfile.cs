@@ -9,5 +9,4 @@ public sealed record ProductFiscalProfile(
     string? Cfop,
     string? IcmsCst,
     string? PisCofinsCst,
-    string? IvaCst,
     bool IsSelectiveTax);

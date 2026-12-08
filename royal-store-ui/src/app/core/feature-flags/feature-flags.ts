@@ -8,7 +8,9 @@ import { InjectionToken } from '@angular/core';
  * feature is released for good, delete its flag and the places that use it.
  */
 const flags = {
-  ibsCbsRules: false,
+  /** NFC-e issuing: issuer, IBS/CBS rules, the sale's invoice and the official code lists. The API has its own
+   * switch (`Features:Fiscal`): turn both on together. */
+  fiscal: false,
   sellers: false,
   accountSecurity: false,
   accountBilling: false,

@@ -35,8 +35,9 @@ public sealed class UnitMeasureOption : Entity, IAuditableEntity
         if (tenantId == Guid.Empty)
             return Error.Validation("unit_measure_option.tenant_required", "Tenant identifier is required.");
         
-        if (string.IsNullOrWhiteSpace(code))
-            return Error.Validation("unit_measure_option.code_required", "Code is required.");
+        var codeResult = NormalizeCode(code);
+        if (codeResult.IsFailure)
+            return codeResult.Error;
 
         if (string.IsNullOrWhiteSpace(name))
             return Error.Validation("unit_measure_option.name_required", "Name is required.");
@@ -54,11 +55,15 @@ public sealed class UnitMeasureOption : Entity, IAuditableEntity
         if (description.Length > 500)
             return Error.Validation("unit_measure_option.description_too_long", "Description must not exceed 500 characters.");
 
-        return new UnitMeasureOption(Guid.NewGuid(), tenantId, code, name, description);
+        return new UnitMeasureOption(Guid.NewGuid(), tenantId, codeResult.Value, name, description);
     }
 
     public Result Update(string code, string name, string description)
     {
+        var codeResult = NormalizeCode(code);
+        if (codeResult.IsFailure)
+            return Result.Failure(codeResult.Error);
+
         if (string.IsNullOrWhiteSpace(name))
             return Result.Failure(Error.Validation("unit_measure_option.name_required", "Name is required."));
 
@@ -75,9 +80,23 @@ public sealed class UnitMeasureOption : Entity, IAuditableEntity
         if (description.Length > 500)
             return Result.Failure(Error.Validation("unit_measure_option.description_too_long", "Description must not exceed 500 characters."));
 
-        Code = code;
+        Code = codeResult.Value;
         Name = name;
         Description = description;
         return Result.Success();
+    }
+
+    /// <summary>The code is what a product stores and the NFC-e sends (<c>uCom</c>): UN, KG, CX…</summary>
+    private static Result<string> NormalizeCode(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return Error.Validation("unit_measure_option.code_required", "Code is required.");
+
+        code = code.Trim().ToUpperInvariant();
+        if (code.Length > Product.UnitOfMeasureMaxLength)
+            return Error.Validation("unit_measure_option.code_too_long",
+                $"Code must not exceed {Product.UnitOfMeasureMaxLength} characters.");
+
+        return code;
     }
 }

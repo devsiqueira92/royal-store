@@ -31,7 +31,6 @@ export interface CreateProductRequest {
   defaultCfop?: string;
   icmsCst?: string;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax?: boolean;
   supplierId?: string;
 

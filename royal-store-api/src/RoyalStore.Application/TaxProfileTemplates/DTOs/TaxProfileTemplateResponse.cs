@@ -11,7 +11,6 @@ public record TaxProfileTemplateResponse(
     string? DefaultCfop,
     string? IcmsCst,
     string? PisCofinsCst,
-    string? IvaCst,
     bool IsSelectiveTax,
     bool IsActive,
     bool IsDefault,
@@ -23,7 +22,7 @@ public record TaxProfileTemplateResponse(
     public static TaxProfileTemplateResponse From(TaxProfileTemplate template) =>
         new(template.Id, template.TenantId, template.Name, template.Description,
             (int)template.TargetItemType, template.DefaultCfop, template.IcmsCst,
-            template.PisCofinsCst, template.IvaCst, template.IsSelectiveTax,
+            template.PisCofinsCst, template.IsSelectiveTax,
             template.IsActive, template.IsDefault,
             template.CreatedAt, template.CreatedBy, template.UpdatedAt, template.UpdatedBy);
 }

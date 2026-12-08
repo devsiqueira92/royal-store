@@ -85,7 +85,7 @@ public sealed class CreateServiceCommandHandler
             prices.Value, priceLists, command.BaseCostPrice, command.Description, command.UnitOfMeasure,
             command.Nbs, command.IssCode,
             taxProfileTemplate, command.OverrideTaxProfile,
-            command.PisCofinsCst, command.IvaCst, command.IsSelectiveTax, command.Origin,
+            command.PisCofinsCst, command.IsSelectiveTax, command.Origin,
             supplier);
 
         if (!serviceResult.IsSuccess)

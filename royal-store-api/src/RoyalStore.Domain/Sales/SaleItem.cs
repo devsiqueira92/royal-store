@@ -113,6 +113,25 @@ public sealed class SaleItem : Entity
             quantity, unitPrice, costPrice, discountItem, grossPrice - discountItem, catalog, fiscal, taxRates);
     }
 
+    /// <summary>Takes the product's current fiscal classification, so a rejected NFC-e can be issued again after
+    /// the catalog was fixed. Only the fiscal snapshot changes: prices and totals stay as sold.</summary>
+    public Result RefreshFiscal(SaleItemFiscalSnapshot fiscal, ItemType itemType, string? unitMeasure = null)
+    {
+        var result = ValidateFiscal(fiscal, itemType);
+        if (result.IsFailure)
+            return result;
+
+        // The unit goes on the invoice too (uCom/uTrib); a wrong one is fixed on the product, as the fiscal data.
+        var catalog = string.IsNullOrWhiteSpace(unitMeasure) ? Catalog : Catalog with { UnitMeasure = unitMeasure };
+        var catalogResult = ValidateCatalog(catalog);
+        if (catalogResult.IsFailure)
+            return catalogResult;
+
+        Fiscal = fiscal;
+        Catalog = catalog;
+        return Result.Success();
+    }
+
     private static Result ValidateCatalog(SaleItemCatalogSnapshot catalog)
     {
         if (catalog is null)

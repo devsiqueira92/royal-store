@@ -28,7 +28,6 @@ export interface UpdateProductRequest {
   defaultCfop?: string;
   icmsCst?: string;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax?: boolean;
   supplierId?: string;
 

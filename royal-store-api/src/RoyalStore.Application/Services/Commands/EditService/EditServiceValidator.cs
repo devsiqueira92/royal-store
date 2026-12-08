@@ -1,11 +1,16 @@
+using RoyalStore.Application.Common.Validation;
 using FluentValidation;
+using Microsoft.Extensions.Options;
+using RoyalStore.Application.Common;
 
 namespace RoyalStore.Application.Services.Commands.EditService;
 
 public sealed class EditServiceValidator : AbstractValidator<EditServiceCommand>
 {
-    public EditServiceValidator()
+    public EditServiceValidator(IOptions<FeatureOptions> options)
     {
+        var features = options.Value;
+
         RuleFor(x => x.Id).NotEmpty();
 
         RuleFor(x => x.CategoryId).NotEmpty();
@@ -38,8 +43,7 @@ public sealed class EditServiceValidator : AbstractValidator<EditServiceCommand>
         {
             RuleFor(x => x.PisCofinsCst).NotEmpty().MaximumLength(4)
                 .WithMessage("PIS/COFINS CST is required when overriding the tax profile.");
-            RuleFor(x => x.IvaCst).NotEmpty().MaximumLength(4)
-                .WithMessage("IVA CST is required when overriding the tax profile.");
+            RuleFor(x => x.PisCofinsCst).PisCofinsCst(features);
             RuleFor(x => x.IsSelectiveTax).NotNull()
                 .WithMessage("The selective-tax flag is required when overriding the tax profile.");
         });

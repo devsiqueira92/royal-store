@@ -39,18 +39,7 @@ public static class SaleItemEnricher
             OptionName: variant.OptionName,
             UnitMeasure: product.UnitOfMeasure);
 
-        var fiscal = new SaleItemFiscalSnapshot(
-            Origin: product.Origin,
-            Ncm: product.Ncm,
-            Cest: product.Cest,
-            Cfop: fiscalProfile.Value.Cfop,
-            IcmsCst: fiscalProfile.Value.IcmsCst,
-            PisCofinsCst: fiscalProfile.Value.PisCofinsCst,
-            IvaCst: ibsCbs?.CstCode ?? fiscalProfile.Value.IvaCst,
-            Nbs: product.Nbs,
-            IssCode: product.IssCode,
-            IsSelectiveTax: fiscalProfile.Value.IsSelectiveTax,
-            ClassTrib: ibsCbs?.Code);
+        var fiscal = BuildFiscal(product, fiscalProfile.Value, ibsCbs);
 
         // Only the rate the line's origin actually uses is kept — the other federal column
         // never applied to this item, so storing it would misrepresent which rate was charged.
@@ -91,4 +80,26 @@ public static class SaleItemEnricher
 
         return itemResult;
     }
+
+    /// <summary>The product's fiscal classification as it stands now. Also used to reissue a rejected NFC-e.</summary>
+    public static Result<SaleItemFiscalSnapshot> BuildFiscal(Product product, IbsCbsClassification? ibsCbs)
+    {
+        var fiscalProfile = product.ResolveFiscalProfile();
+        return fiscalProfile.IsFailure ? fiscalProfile.Error : BuildFiscal(product, fiscalProfile.Value, ibsCbs);
+    }
+
+    private static SaleItemFiscalSnapshot BuildFiscal(Product product, ProductFiscalProfile profile,
+        IbsCbsClassification? ibsCbs) =>
+        new(
+            Origin: product.Origin,
+            Ncm: product.Ncm,
+            Cest: product.Cest,
+            Cfop: profile.Cfop,
+            IcmsCst: profile.IcmsCst,
+            PisCofinsCst: profile.PisCofinsCst,
+            IvaCst: ibsCbs?.CstCode,
+            Nbs: product.Nbs,
+            IssCode: product.IssCode,
+            IsSelectiveTax: profile.IsSelectiveTax,
+            ClassTrib: ibsCbs?.Code);
 }

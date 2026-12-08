@@ -52,7 +52,6 @@ public record EditProductCommand(
     string? DefaultCfop = null,
     string? IcmsCst = null,
     string? PisCofinsCst = null,
-    string? IvaCst = null,
     bool? IsSelectiveTax = null,
     Guid? SupplierId = null,
     // Replaces the product's price set: one sale price per price list (061 FR-012).

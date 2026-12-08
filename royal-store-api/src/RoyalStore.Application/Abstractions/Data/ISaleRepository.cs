@@ -12,6 +12,14 @@ public interface ISaleRepository
     Task<HashSet<Guid>> GetExistingIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
     Task<Sale?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>The sale, tracked, with its items and payments: what its NFC-e is built from.</summary>
+    Task<Sale?> GetForInvoicingAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>Ids of the current tenant's sales whose NFC-e is still pending, sold between
+    /// <paramref name="soldAfter"/> and <paramref name="soldBefore"/>, oldest first.</summary>
+    Task<IReadOnlyList<Guid>> GetPendingInvoiceIdsAsync(DateTime soldAfter, DateTime soldBefore, int take,
+        CancellationToken ct = default);
+
     /// <summary>The full sale aggregate (with its <see cref="Sale.Items"/> loaded) plus the seller's
     /// display name, already resolved with the same profile-first, login-name-fallback rule used
     /// elsewhere. <c>null</c> when no such sale exists for the current tenant.</summary>

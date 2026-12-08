@@ -35,6 +35,7 @@
       "paymentMethods": "Formas de pagamento",
       "taxProfiles": "Perfis fiscais",
       "ibsCbsRules": "Regras de IBS e CBS",
+      "fiscalIssuer": "Emitente fiscal",
       "profile": "Meu perfil",
       "finance": "Financeiro",
       "expenses": "Despesas",
@@ -136,7 +137,9 @@
     "invalidStateRegistration": "Use de 8 a 14 dígitos, ou ISENTO.",
     "passwordRules": "Use ao menos 8 caracteres, com letra e número.",
     "nameTaken": "Já existe uma forma de pagamento com este nome.",
-    "paymentTypeInUse": "Esta forma já tem vendas: o tipo não pode mudar."
+    "paymentTypeInUse": "Esta forma já tem vendas: o tipo não pode mudar.",
+    "issuerStateRegistration": "Informe a inscrição estadual só com números (até 20). Emissor de NFC-e não pode ser ISENTO.",
+    "fiscalCodeNotInList": "Este código não está na tabela oficial para o regime da loja. Escolha outro."
   },
   "product": {
     "title": "Produtos",
@@ -271,7 +274,6 @@
         "defaultCfop": "CFOP padrão",
         "icmsCst": "CST do ICMS",
         "pisCofinsCst": "CST do PIS/COFINS",
-        "ivaCst": "CST do IVA",
         "selective": "Imposto Seletivo",
         "selectiveHint": "Aplica-se a produtos considerados nocivos à saúde ou ao meio ambiente"
       },
@@ -741,7 +743,8 @@
         "payments": "Pagamento",
         "parties": "Cliente e vendedor",
         "items": "Itens",
-        "fiscal": "Dados fiscais"
+        "fiscal": "Dados fiscais",
+        "invoice": "Nota fiscal (NFC-e)"
       },
       "fees": {
         "estimatedNet": "Valor estimado recebido",
@@ -796,7 +799,22 @@
           "municipalRate": "Alíquota municipal"
         }
       },
-      "loading": "Carregando a venda"
+      "loading": "Carregando a venda",
+      "invoice": {
+        "status": {
+          "Pending": "Pendente",
+          "Processing": "Em processamento",
+          "Authorized": "Autorizada",
+          "Rejected": "Rejeitada"
+        },
+        "accessKey": "Chave de acesso",
+        "openDanfe": "Abrir DANFE",
+        "pendingHint": "A emissão é tentada de novo a cada poucos minutos, por até 7 dias após a venda.",
+        "rejectedHint": "A SEFAZ recusou a nota.",
+        "reissueHint": "Corrija o cadastro fiscal do produto (NCM, CFOP, CST/CSOSN) ou do emitente e emita de novo. Preços e totais da venda não mudam.",
+        "reissue": "Reemitir NFC-e",
+        "reissued": "NFC-e enviada para emissão de novo."
+      }
     },
     "stats": {
       "todaySales": "Hoje · Vendas",
@@ -1476,13 +1494,8 @@
       "descriptionPlaceholder": "Notas internas sobre quando usar este modelo",
       "targetItemType": "Aplica-se a",
       "defaultCfop": "CFOP padrão",
-      "defaultCfopPlaceholder": "ex.: 5102",
       "icmsCst": "CST do ICMS",
-      "icmsCstPlaceholder": "ex.: 00",
       "pisCofinsCst": "CST do PIS/COFINS",
-      "pisCofinsCstPlaceholder": "ex.: 01",
-      "ivaCst": "CST do IVA",
-      "ivaCstPlaceholder": "ex.: 000",
       "isSelectiveTax": "Imposto Seletivo",
       "isSelectiveTaxHint": "Aplica-se a produtos considerados nocivos à saúde ou ao meio ambiente",
       "isDefault": "Modelo padrão",
@@ -1491,7 +1504,8 @@
       "deactivate": "Desativar",
       "cancel": "Cancelar",
       "submit": "Salvar modelo",
-      "createSubmit": "Criar modelo"
+      "createSubmit": "Criar modelo",
+      "ibsCbsHint": "O CST e o cClassTrib do IBS/CBS vêm das Regras de IBS e CBS, não do perfil."
     }
   },
   "ibsCbs": {
@@ -1549,6 +1563,91 @@
       "cancel": "Cancelar",
       "submit": "Salvar regra",
       "createSubmit": "Criar regra"
+    }
+  },
+  "fiscalIssuer": {
+    "title": "Emitente fiscal (NFC-e)",
+    "subtitle": "Dados da empresa que emite as notas, regime tributário e as credenciais da SEFAZ. São enviados à Focus NFe, que assina e transmite cada NFC-e.",
+    "firstSetup": "Para emitir NFC-e, preencha os dados da empresa e envie o certificado digital A1 e o CSC. Enquanto isso, as vendas ficam com a nota pendente.",
+    "saved": "Emitente salvo e registrado na Focus NFe.",
+    "save": "Salvar e registrar",
+    "discard": "Descartar alterações",
+    "status": {
+      "ready": "Pronto para emitir",
+      "notReady": "Emissão não configurada"
+    },
+    "company": {
+      "title": "Empresa",
+      "subtitle": "Como aparece no cabeçalho da NFC-e.",
+      "legalName": "Razão social",
+      "tradeName": "Nome fantasia",
+      "cnpj": "CNPJ",
+      "stateRegistration": "Inscrição estadual"
+    },
+    "address": {
+      "title": "Endereço",
+      "zipCode": "CEP",
+      "street": "Logradouro",
+      "number": "Número",
+      "complement": "Complemento",
+      "district": "Bairro",
+      "city": "Cidade",
+      "state": "UF",
+      "zipCodeNotFound": "CEP não encontrado. Preencha o endereço manualmente."
+    },
+    "taxation": {
+      "title": "Tributação",
+      "subtitle": "O regime (CRT) define qual tabela de ICMS os perfis fiscais devem usar.",
+      "taxRegime": "Regime tributário (CRT)",
+      "environment": "Ambiente",
+      "nfceSeries": "Série da NFC-e",
+      "icmsHint": {
+        "csosn": "Simples Nacional e MEI usam CSOSN (3 dígitos, ex.: 102) no campo ICMS dos perfis fiscais.",
+        "cst": "Regime normal usa CST (2 dígitos, ex.: 00) no campo ICMS dos perfis fiscais."
+      },
+      "productionWarning": "Em produção as notas têm validade fiscal. Teste antes em homologação."
+    },
+    "taxRegime": {
+      "1": "1 - Simples Nacional",
+      "2": "2 - Simples Nacional (excesso de sublimite)",
+      "3": "3 - Regime normal",
+      "4": "4 - MEI"
+    },
+    "environment": {
+      "1": "Homologação (teste)",
+      "2": "Produção"
+    },
+    "credentials": {
+      "title": "Certificado e CSC",
+      "subtitle": "O certificado A1 (.pfx) e o CSC são emitidos pela SEFAZ do seu estado.",
+      "certificatePassword": "Senha do certificado",
+      "csc": "CSC (código de segurança)",
+      "cscId": "ID do CSC",
+      "privacy": "O certificado e a senha vão direto para a Focus NFe e não ficam guardados no Royal Store.",
+      "keepHint": "Deixe o certificado e o CSC em branco para manter os que já estão registrados."
+    },
+    "certificate": {
+      "none": "Nenhum certificado enviado",
+      "noneHint": "Arquivo .pfx ou .p12 do certificado A1.",
+      "onFile": "Certificado registrado na Focus NFe",
+      "replaceHint": "Envie outro só para trocar ou renovar.",
+      "pickedHint": "Será enviado ao salvar.",
+      "pick": "Escolher arquivo",
+      "replace": "Trocar certificado",
+      "remove": "Remover",
+      "expiresOn": "Válido até",
+      "status": {
+        "missing": "Sem certificado",
+        "valid": "Certificado válido",
+        "expiring": "Certificado vencendo",
+        "expired": "Certificado vencido"
+      },
+      "error": {
+        "type": "Use um arquivo .pfx ou .p12.",
+        "size": "Arquivo grande demais para um certificado A1.",
+        "read": "Não foi possível ler o arquivo.",
+        "required": "Envie o certificado A1 para começar a emitir."
+      }
     }
   },
   "landing": {

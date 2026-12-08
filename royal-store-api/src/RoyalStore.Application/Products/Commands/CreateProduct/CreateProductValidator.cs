@@ -1,11 +1,16 @@
+using RoyalStore.Application.Common.Validation;
 using FluentValidation;
+using Microsoft.Extensions.Options;
+using RoyalStore.Application.Common;
 
 namespace RoyalStore.Application.Products.Commands.CreateProduct;
 
 public sealed class CreateProductValidator : AbstractValidator<CreateProductCommand>
 {
-    public CreateProductValidator()
+    public CreateProductValidator(IOptions<FeatureOptions> options)
     {
+        var features = options.Value;
+
         RuleFor(x => x.CategoryId).NotEmpty();
 
         RuleFor(x => x.Name)
@@ -50,8 +55,9 @@ public sealed class CreateProductValidator : AbstractValidator<CreateProductComm
                 .WithMessage("ICMS CST is required when overriding the tax profile.");
             RuleFor(x => x.PisCofinsCst).NotEmpty().MaximumLength(4)
                 .WithMessage("PIS/COFINS CST is required when overriding the tax profile.");
-            RuleFor(x => x.IvaCst).NotEmpty().MaximumLength(4)
-                .WithMessage("IVA CST is required when overriding the tax profile.");
+            RuleFor(x => x.PisCofinsCst).PisCofinsCst(features);
+            RuleFor(x => x.DefaultCfop).NfceCfop(features);
+            RuleFor(x => x.IcmsCst).IcmsCode(features);
             RuleFor(x => x.IsSelectiveTax).NotNull()
                 .WithMessage("The selective-tax flag is required when overriding the tax profile.");
         });

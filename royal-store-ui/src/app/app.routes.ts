@@ -125,9 +125,15 @@ export const routes: Routes = [
       },
       {
         path: 'ibs-cbs-rules',
-        canMatch: [featureFlagGuard('ibsCbsRules')],
+        canMatch: [featureFlagGuard('fiscal')],
         loadChildren: () =>
           import('./features/ibs-cbs/ibs-cbs.routes').then((m) => m.IBS_CBS_ROUTES),
+      },
+      {
+        path: 'fiscal-issuer',
+        canMatch: [featureFlagGuard('fiscal')],
+        loadChildren: () =>
+          import('./features/fiscal-issuer/fiscal-issuer.routes').then((m) => m.FISCAL_ISSUER_ROUTES),
       },
       //   {
       //     path: '',

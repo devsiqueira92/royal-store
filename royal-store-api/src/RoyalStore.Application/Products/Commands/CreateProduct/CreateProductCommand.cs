@@ -27,7 +27,6 @@ public record CreateProductCommand(
     string? DefaultCfop = null,
     string? IcmsCst = null,
     string? PisCofinsCst = null,
-    string? IvaCst = null,
     bool? IsSelectiveTax = null,
     Guid? SupplierId = null,
     // One sale price per price list; the default list is mandatory (061 FR-010). A list sent with

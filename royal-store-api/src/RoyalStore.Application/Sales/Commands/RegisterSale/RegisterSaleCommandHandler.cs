@@ -282,7 +282,7 @@ public sealed class RegisterSaleCommandHandler
                 "This customer's cashback balance changed concurrently. Refresh their balance and retry.");
         }
 
-        await _fiscalQueue.QueueSaleAsync(sale.Id, cancellationToken);
+        await _fiscalQueue.QueueSaleAsync(sale.TenantId, sale.Id, cancellationToken);
 
         return new RegisterSaleResponse(sale.Id, SyncStatus.Created, cashbackApplied, cashbackEarned,
             paymentDiscount, loyaltyDiscount, taxAmount, totalAmount);

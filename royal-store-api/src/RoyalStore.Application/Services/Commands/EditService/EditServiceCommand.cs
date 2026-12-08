@@ -27,7 +27,6 @@ public record EditServiceCommand(
     IReadOnlyList<ServiceVariantInput> VariantsToAdd,
     IReadOnlyList<ServiceVariantUpdateInput> VariantsToUpdate,
     string? PisCofinsCst = null,
-    string? IvaCst = null,
     bool? IsSelectiveTax = null,
     Guid? SupplierId = null)
     : IRequest<Result<ProductResponse>>

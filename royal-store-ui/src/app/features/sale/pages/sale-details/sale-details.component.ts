@@ -7,11 +7,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { map } from 'rxjs';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { NotificationService } from '@app/shared/services/notification.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -22,6 +24,7 @@ import { SaleTotalsComponent } from '../../components/sale-totals/sale-totals.co
 import { SalePaymentFeesComponent } from '../../components/sale-payment-fees/sale-payment-fees.component';
 import { SalePaymentsComponent } from '../../components/sale-payments/sale-payments.component';
 import { SalePartiesComponent } from '../../components/sale-parties/sale-parties.component';
+import { SaleInvoiceComponent } from '../../components/sale-invoice/sale-invoice.component';
 import { SaleItemsComponent } from '../../components/sale-items/sale-items.component';
 import { SaleFiscalComponent } from '../../components/sale-fiscal/sale-fiscal.component';
 import { FiscalReceiptPreviewComponent } from '../../components/fiscal-receipt-preview/fiscal-receipt-preview.component';
@@ -39,6 +42,7 @@ import { DetailLayoutComponent } from '@app/shared/components/layouts/detail-lay
     SalePaymentFeesComponent,
     SalePaymentsComponent,
     SalePartiesComponent,
+    SaleInvoiceComponent,
     SaleItemsComponent,
     SaleFiscalComponent,
     FiscalReceiptPreviewComponent,
@@ -51,6 +55,11 @@ import { DetailLayoutComponent } from '@app/shared/components/layouts/detail-lay
 export class SaleDetailsComponent {
   private readonly saleFacade = inject(SaleFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
+
+  protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
+  protected readonly isReissuingInvoice = this.saleFacade.isReissuingInvoice;
 
   protected readonly showReceiptPreview = signal(false);
 
@@ -92,6 +101,10 @@ export class SaleDetailsComponent {
   );
 
   constructor() {
+    this.saleFacade.invoiceReissued$.pipe(takeUntilDestroyed()).subscribe(() =>
+      this.notificationService.success({ detail: this.translate.instant('sale.details.invoice.reissued') }),
+    );
+
     effect(() => {
       this.routeSaleId();
       untracked(() => this.load());
@@ -103,6 +116,13 @@ export class SaleDetailsComponent {
     if (id) {
       this.saleFacade.loadSaleDetails(id);
       this.requestedId.set(id);
+    }
+  }
+
+  protected reissueInvoice(): void {
+    const id = this.sale()?.id;
+    if (id) {
+      this.saleFacade.reissueInvoice(id);
     }
   }
 

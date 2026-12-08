@@ -1,0 +1,199 @@
+<section class="issuer-page">
+  <header class="issuer-page__header">
+    <div>
+      <h1 class="issuer-page__title">{{ 'fiscalIssuer.title' | translate }}</h1>
+      <p class="issuer-page__subtitle">{{ 'fiscalIssuer.subtitle' | translate }}</p>
+    </div>
+
+    @if (isLoaded()) {
+      <div class="issuer-page__status">
+        @if (issuer()?.canIssue) {
+          <p-tag [value]="'fiscalIssuer.status.ready' | translate" severity="success" icon="pi pi-check" />
+        } @else {
+          <p-tag [value]="'fiscalIssuer.status.notReady' | translate" severity="warn" icon="pi pi-exclamation-triangle" />
+        }
+        <p-tag
+          [value]="'fiscalIssuer.certificate.status.' + certificateStatus() | translate"
+          [severity]="certificateSeverity()"
+        />
+        @if (issuer()?.certificateExpiresOn; as expiresOn) {
+          <span class="issuer-page__muted">
+            {{ 'fiscalIssuer.certificate.expiresOn' | translate }} {{ expiresOn | plainDate: 'dd/MM/yyyy' }}
+          </span>
+        }
+      </div>
+    }
+  </header>
+
+  @if (!isLoaded()) {
+    <div class="issuer-card">
+      <p-skeleton height="2.5rem" styleClass="mb-3" />
+      <p-skeleton height="2.5rem" styleClass="mb-3" />
+      <p-skeleton height="2.5rem" />
+    </div>
+  } @else {
+    @if (isFirstSetup()) {
+      <p-message severity="info" icon="pi pi-info-circle" styleClass="issuer-page__message">
+        {{ 'fiscalIssuer.firstSetup' | translate }}
+      </p-message>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="issuer-page__form">
+      <!-- Company -->
+      <section class="issuer-card">
+        <header class="issuer-card__header">
+          <h2 class="issuer-card__title">{{ 'fiscalIssuer.company.title' | translate }}</h2>
+          <p class="issuer-card__subtitle">{{ 'fiscalIssuer.company.subtitle' | translate }}</p>
+        </header>
+
+        <div class="form-grid">
+          <app-input-field class="lg-6" controlName="legalName" [parentForm]="form" label="fiscalIssuer.company.legalName" />
+          <app-input-field class="lg-6" controlName="tradeName" [parentForm]="form" label="fiscalIssuer.company.tradeName" />
+          <app-cnpj-input-field class="sm-6 lg-6" controlName="cnpj" [parentForm]="form" label="fiscalIssuer.company.cnpj" />
+          <app-input-field
+            class="sm-6 lg-6"
+            controlName="stateRegistration"
+            [parentForm]="form"
+            label="fiscalIssuer.company.stateRegistration"
+            inputmode="numeric"
+          />
+
+          <h3 class="form-section-title">{{ 'fiscalIssuer.address.title' | translate }}</h3>
+
+          <app-zipcode-input-field
+            class="sm-6 lg-3"
+            controlName="zipCode"
+            [parentForm]="form"
+            label="fiscalIssuer.address.zipCode"
+            autocomplete="postal-code"
+            (addressFound)="onAddressFound($event)"
+            (addressNotFound)="onZipCodeNotFound()"
+            (invalidZipCode)="onInvalidZipCode()"
+          />
+          <app-input-field class="sm-6 lg-6" controlName="street" [parentForm]="form" label="fiscalIssuer.address.street" />
+          <app-input-field class="sm-6 lg-3" controlName="number" [parentForm]="form" label="fiscalIssuer.address.number" />
+          <app-input-field class="sm-6 lg-3" controlName="complement" [parentForm]="form" label="fiscalIssuer.address.complement" />
+          <app-input-field class="sm-6 lg-3" controlName="district" [parentForm]="form" label="fiscalIssuer.address.district" />
+          <app-input-field class="sm-6 lg-4" controlName="city" [parentForm]="form" label="fiscalIssuer.address.city" />
+          <app-select-field
+            class="sm-6 lg-2"
+            controlName="state"
+            [parentForm]="form"
+            label="fiscalIssuer.address.state"
+            [options]="stateOptions"
+            [filter]="true"
+          />
+        </div>
+      </section>
+
+      <!-- Taxation -->
+      <section class="issuer-card">
+        <header class="issuer-card__header">
+          <h2 class="issuer-card__title">{{ 'fiscalIssuer.taxation.title' | translate }}</h2>
+          <p class="issuer-card__subtitle">{{ 'fiscalIssuer.taxation.subtitle' | translate }}</p>
+        </header>
+
+        <div class="form-grid">
+          <app-select-field
+            class="lg-6"
+            controlName="taxRegime"
+            [parentForm]="form"
+            label="fiscalIssuer.taxation.taxRegime"
+            [options]="taxRegimeOptions()"
+          />
+          <app-select-field
+            class="sm-6 lg-3"
+            controlName="environment"
+            [parentForm]="form"
+            label="fiscalIssuer.taxation.environment"
+            [options]="environmentOptions()"
+          />
+          <app-input-field
+            class="sm-6 lg-3"
+            controlName="nfceSeries"
+            [parentForm]="form"
+            label="fiscalIssuer.taxation.nfceSeries"
+            inputmode="numeric"
+          />
+        </div>
+
+        <p class="issuer-page__hint">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ 'fiscalIssuer.taxation.icmsHint.' + icmsTable() | translate }}
+        </p>
+
+        @if (isProduction()) {
+          <p-message severity="warn" icon="pi pi-exclamation-triangle" styleClass="issuer-page__message">
+            {{ 'fiscalIssuer.taxation.productionWarning' | translate }}
+          </p-message>
+        }
+      </section>
+
+      <!-- Certificate and CSC -->
+      <section class="issuer-card">
+        <header class="issuer-card__header">
+          <h2 class="issuer-card__title">{{ 'fiscalIssuer.credentials.title' | translate }}</h2>
+          <p class="issuer-card__subtitle">{{ 'fiscalIssuer.credentials.subtitle' | translate }}</p>
+        </header>
+
+        <app-certificate-upload
+          [file]="certificate()"
+          [registered]="issuer()?.registeredAtProvider ?? false"
+          [invalid]="certificateMissing()"
+          [disabled]="isSaving()"
+          (selected)="onCertificateSelected($event)"
+          (cleared)="onCertificateCleared()"
+        />
+
+        <div class="form-grid">
+          @if (certificate()) {
+            <app-password-field
+              class="lg-12"
+              controlName="certificatePassword"
+              [parentForm]="form"
+              label="fiscalIssuer.credentials.certificatePassword"
+              autocomplete="new-password"
+            />
+          }
+          <app-input-field
+            class="sm-6 lg-8"
+            controlName="csc"
+            [parentForm]="form"
+            label="fiscalIssuer.credentials.csc"
+          />
+          <app-input-field
+            class="sm-6 lg-4"
+            controlName="cscId"
+            [parentForm]="form"
+            label="fiscalIssuer.credentials.cscId"
+            inputmode="numeric"
+          />
+        </div>
+
+        <p class="issuer-page__hint">
+          <i class="pi pi-lock" aria-hidden="true"></i>
+          {{
+            (isFirstSetup() ? 'fiscalIssuer.credentials.privacy' : 'fiscalIssuer.credentials.keepHint') | translate
+          }}
+        </p>
+      </section>
+
+      <footer class="issuer-page__footer">
+        <p-button
+          type="button"
+          [label]="'fiscalIssuer.discard' | translate"
+          severity="secondary"
+          [text]="true"
+          [disabled]="isSaving()"
+          (onClick)="onReset()"
+        />
+        <p-button
+          type="submit"
+          [label]="'fiscalIssuer.save' | translate"
+          icon="pi pi-check"
+          [loading]="isSaving()"
+        />
+      </footer>
+    </form>
+  }
+</section>

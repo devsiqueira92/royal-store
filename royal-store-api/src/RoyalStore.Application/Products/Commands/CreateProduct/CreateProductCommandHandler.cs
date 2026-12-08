@@ -104,7 +104,7 @@ public sealed class CreateProductCommandHandler
             command.Ncm, command.Cest, command.Origin,
             command.NetWeight, command.GrossWeight, command.Width, command.Height, command.Length,
             taxProfileTemplate, command.OverrideTaxProfile,
-            command.DefaultCfop, command.IcmsCst, command.PisCofinsCst, command.IvaCst, command.IsSelectiveTax,
+            command.DefaultCfop, command.IcmsCst, command.PisCofinsCst, command.IsSelectiveTax,
             supplier, costComposition);
 
         if (!productResult.IsSuccess)

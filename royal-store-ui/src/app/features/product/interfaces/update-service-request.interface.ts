@@ -22,7 +22,6 @@ export interface UpdateServiceRequest {
   taxProfileTemplateId: string;
   overrideTaxProfile: boolean;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax?: boolean;
   supplierId?: string;
 }

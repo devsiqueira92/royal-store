@@ -91,6 +91,10 @@ export class SaleService {
     return this.http.get<SaleDetails>(`${this.apiUrl}/${id}`);
   }
 
+  reissueInvoice(id: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/invoice/reissue`, null);
+  }
+
   getReceipt(id: string): Observable<SaleReceipt> {
     return this.http.get<SaleReceipt>(`${this.apiUrl}/${id}/receipt`);
   }

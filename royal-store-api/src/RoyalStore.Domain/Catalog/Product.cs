@@ -15,7 +15,10 @@ public sealed class Product : Entity, IAuditableEntity
     public string Sku { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public bool IsActive { get; private set; }
-    public string UnitOfMeasure { get; private set; } = "UN";
+    public const int UnitOfMeasureMaxLength = 6;
+    public const string DefaultUnitOfMeasure = "UN";
+
+    public string UnitOfMeasure { get; private set; } = DefaultUnitOfMeasure;
     public ItemType Type { get; private set; }
     public bool StockTrack { get; private set; }
     public decimal BaseCostPrice { get; private set; }
@@ -27,7 +30,6 @@ public sealed class Product : Entity, IAuditableEntity
     public string? DefaultCfop { get; private set; }
     public string? IcmsCst { get; private set; }
     public string? PisCofinsCst { get; private set; }
-    public string? IvaCst { get; private set; }
     public bool? IsSelectiveTax { get; private set; }
     public Guid TaxProfileTemplateId { get; private set; }
     public TaxProfileTemplate TaxProfileTemplate { get; private set; } = null!;
@@ -66,7 +68,7 @@ public sealed class Product : Entity, IAuditableEntity
         bool stockTrack, decimal baseCostPrice, string? description, string unitOfMeasure,
         string? ncm, string? cest, string origin, string? nbs, string? issCode,
         Guid taxProfileTemplateId, bool overrideTaxProfile,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         ProductMeasure measure)
         : base(id)
     {
@@ -90,9 +92,20 @@ public sealed class Product : Entity, IAuditableEntity
         DefaultCfop = defaultCfop;
         IcmsCst = icmsCst;
         PisCofinsCst = pisCofinsCst;
-        IvaCst = ivaCst;
         IsSelectiveTax = isSelectiveTax;
         Measure = measure;
+    }
+
+    /// <summary>The unit goes out on the NFC-e as is (<c>uCom</c>/<c>uTrib</c>): a code such as UN or KG, at most
+    /// <see cref="UnitOfMeasureMaxLength"/> characters. Empty means UN.</summary>
+    private static Result<string> NormalizeUnitOfMeasure(string? unitOfMeasure)
+    {
+        var unit = string.IsNullOrWhiteSpace(unitOfMeasure) ? DefaultUnitOfMeasure : unitOfMeasure.Trim().ToUpperInvariant();
+        if (unit.Length > UnitOfMeasureMaxLength)
+            return Error.Validation("product.unit_of_measure_too_long",
+                $"The unit of measure must be a code of up to {UnitOfMeasureMaxLength} characters (e.g. UN, KG).");
+
+        return unit;
     }
 
     private static string? Normalize(string? value) =>
@@ -131,7 +144,7 @@ public sealed class Product : Entity, IAuditableEntity
 
     private static Result ValidateTaxOverride(
         TaxProfileTemplate taxProfileTemplate, ItemType expectedTargetType, bool overrideTaxProfile,
-        string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? pisCofinsCst, bool? isSelectiveTax,
         string? defaultCfop = null, string? icmsCst = null, bool requireGoodsFields = false)
     {
         if (taxProfileTemplate is null)
@@ -156,9 +169,6 @@ public sealed class Product : Entity, IAuditableEntity
         if (string.IsNullOrWhiteSpace(pisCofinsCst))
             return Result.Failure(Error.Validation("product.pis_cofins_cst_required", "PIS/COFINS CST is required when overriding the tax profile."));
 
-        if (string.IsNullOrWhiteSpace(ivaCst))
-            return Result.Failure(Error.Validation("product.iva_cst_required", "IVA CST is required when overriding the tax profile."));
-
         if (!isSelectiveTax.HasValue)
             return Result.Failure(Error.Validation("product.is_selective_tax_required", "The selective-tax flag is required when overriding the tax profile."));
 
@@ -175,7 +185,7 @@ public sealed class Product : Entity, IAuditableEntity
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null,
         CostCompositionList? costComposition = null)
     {
@@ -183,6 +193,10 @@ public sealed class Product : Entity, IAuditableEntity
         var common = ValidateCommonFields(tenantId, categoryId, name, sku, baseCostPrice);
         if (!common.IsSuccess)
             return common.Error;
+
+        var unit = NormalizeUnitOfMeasure(unitOfMeasure);
+        if (unit.IsFailure)
+            return unit.Error;
 
         if (string.IsNullOrWhiteSpace(ncm))
             return Error.Validation("product.ncm_required", "NCM is required.");
@@ -192,22 +206,18 @@ public sealed class Product : Entity, IAuditableEntity
             return measureResult.Error;
 
         var overrideResult = ValidateTaxOverride(taxProfileTemplate, ItemType.Product, overrideTaxProfile,
-            pisCofinsCst, ivaCst, isSelectiveTax, defaultCfop, icmsCst, requireGoodsFields: true);
+            pisCofinsCst, isSelectiveTax, defaultCfop, icmsCst, requireGoodsFields: true);
         if (!overrideResult.IsSuccess)
             return overrideResult.Error;
-
-        if (string.IsNullOrWhiteSpace(unitOfMeasure))
-            unitOfMeasure = "UN";
 
         var (tid, cid, trimmedName, trimmedSku, bcp) = common.Value;
 
         var product = new Product(Guid.NewGuid(), tid, cid, trimmedName, trimmedSku, ItemType.Product,
-            stockTrack, bcp, description, unitOfMeasure, Normalize(ncm), Normalize(cest), origin,
+            stockTrack, bcp, description, unit.Value, Normalize(ncm), Normalize(cest), origin,
             null, null, taxProfileTemplate.Id, overrideTaxProfile,
             overrideTaxProfile ? Normalize(defaultCfop) : null,
             overrideTaxProfile ? Normalize(icmsCst) : null,
             overrideTaxProfile ? Normalize(pisCofinsCst) : null,
-            overrideTaxProfile ? Normalize(ivaCst) : null,
             overrideTaxProfile ? isSelectiveTax : null,
             measureResult.Value)
         {
@@ -236,12 +246,16 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax, string origin,
+        string? pisCofinsCst, bool? isSelectiveTax, string origin,
         Supplier? supplier = null)
     {
         var common = ValidateCommonFields(tenantId, categoryId, name, sku, baseCostPrice);
         if (!common.IsSuccess)
             return common.Error;
+
+        var unit = NormalizeUnitOfMeasure(unitOfMeasure);
+        if (unit.IsFailure)
+            return unit.Error;
 
         if (string.IsNullOrWhiteSpace(nbs))
             return Error.Validation("product.nbs_required", "NBS is required.");
@@ -250,21 +264,17 @@ public sealed class Product : Entity, IAuditableEntity
             return Error.Validation("product.iss_code_required", "ISS code is required.");
 
         var overrideResult = ValidateTaxOverride(taxProfileTemplate, ItemType.Service, overrideTaxProfile,
-            pisCofinsCst, ivaCst, isSelectiveTax);
+            pisCofinsCst, isSelectiveTax);
         if (!overrideResult.IsSuccess)
             return overrideResult.Error;
-
-        if (string.IsNullOrWhiteSpace(unitOfMeasure))
-            unitOfMeasure = "UN";
 
         var (tid, cid, trimmedName, trimmedSku, bcp) = common.Value;
 
         var service = new Product(Guid.NewGuid(), tid, cid, trimmedName, trimmedSku, ItemType.Service,
-            stockTrack: false, bcp, description, unitOfMeasure, ncm: null, cest: null, origin: origin,
+            stockTrack: false, bcp, description, unit.Value, ncm: null, cest: null, origin: origin,
             Normalize(nbs), Normalize(issCode), taxProfileTemplate.Id, overrideTaxProfile,
             defaultCfop: null, icmsCst: null,
             overrideTaxProfile ? Normalize(pisCofinsCst) : null,
-            overrideTaxProfile ? Normalize(ivaCst) : null,
             overrideTaxProfile ? isSelectiveTax : null,
             ProductMeasure.Empty)
         {
@@ -287,7 +297,7 @@ public sealed class Product : Entity, IAuditableEntity
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null)
     {
         if (Type != ItemType.Product)
@@ -300,6 +310,10 @@ public sealed class Product : Entity, IAuditableEntity
         if (!common.IsSuccess)
             return common.Error;
 
+        var unit = NormalizeUnitOfMeasure(unitOfMeasure);
+        if (unit.IsFailure)
+            return unit.Error;
+
         if (string.IsNullOrWhiteSpace(ncm))
             return Error.Validation("product.ncm_required", "NCM is required.");
 
@@ -308,7 +322,7 @@ public sealed class Product : Entity, IAuditableEntity
             return measureResult.Error;
 
         var overrideResult = ValidateTaxOverride(taxProfileTemplate, ItemType.Product, overrideTaxProfile,
-            pisCofinsCst, ivaCst, isSelectiveTax, defaultCfop, icmsCst, requireGoodsFields: true);
+            pisCofinsCst, isSelectiveTax, defaultCfop, icmsCst, requireGoodsFields: true);
         if (!overrideResult.IsSuccess)
             return overrideResult.Error;
 
@@ -326,7 +340,7 @@ public sealed class Product : Entity, IAuditableEntity
         StockTrack = stockTrack;
         BaseCostPrice = bcp;
         Description = description;
-        UnitOfMeasure = string.IsNullOrWhiteSpace(unitOfMeasure) ? "UN" : unitOfMeasure;
+        UnitOfMeasure = unit.Value;
         Ncm = Normalize(ncm);
         Cest = Normalize(cest);
         Origin = origin;
@@ -337,7 +351,6 @@ public sealed class Product : Entity, IAuditableEntity
         DefaultCfop = overrideTaxProfile ? Normalize(defaultCfop) : null;
         IcmsCst = overrideTaxProfile ? Normalize(icmsCst) : null;
         PisCofinsCst = overrideTaxProfile ? Normalize(pisCofinsCst) : null;
-        IvaCst = overrideTaxProfile ? Normalize(ivaCst) : null;
         IsSelectiveTax = overrideTaxProfile ? isSelectiveTax : null;
         SupplierId = supplier?.Id;
         Supplier = supplier;
@@ -352,7 +365,7 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null)
     {
         if (Type != ItemType.Service)
@@ -365,6 +378,10 @@ public sealed class Product : Entity, IAuditableEntity
         if (!common.IsSuccess)
             return common.Error;
 
+        var unit = NormalizeUnitOfMeasure(unitOfMeasure);
+        if (unit.IsFailure)
+            return unit.Error;
+
         if (string.IsNullOrWhiteSpace(nbs))
             return Error.Validation("product.nbs_required", "NBS is required.");
 
@@ -372,7 +389,7 @@ public sealed class Product : Entity, IAuditableEntity
             return Error.Validation("product.iss_code_required", "ISS code is required.");
 
         var overrideResult = ValidateTaxOverride(taxProfileTemplate, ItemType.Service, overrideTaxProfile,
-            pisCofinsCst, ivaCst, isSelectiveTax);
+            pisCofinsCst, isSelectiveTax);
         if (!overrideResult.IsSuccess)
             return overrideResult.Error;
 
@@ -388,14 +405,13 @@ public sealed class Product : Entity, IAuditableEntity
         Sku = trimmedSku;
         BaseCostPrice = bcp;
         Description = description;
-        UnitOfMeasure = string.IsNullOrWhiteSpace(unitOfMeasure) ? "UN" : unitOfMeasure;
+        UnitOfMeasure = unit.Value;
         Nbs = Normalize(nbs);
         IssCode = Normalize(issCode);
         TaxProfileTemplateId = taxProfileTemplate.Id;
         TaxProfileTemplate = taxProfileTemplate;
         OverrideTaxProfile = overrideTaxProfile;
         PisCofinsCst = overrideTaxProfile ? Normalize(pisCofinsCst) : null;
-        IvaCst = overrideTaxProfile ? Normalize(ivaCst) : null;
         IsSelectiveTax = overrideTaxProfile ? isSelectiveTax : null;
         SupplierId = supplier?.Id;
         Supplier = supplier;
@@ -411,7 +427,7 @@ public sealed class Product : Entity, IAuditableEntity
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? defaultCfop, string? icmsCst, string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         IReadOnlyList<NewVariantRequest> variantsToAdd,
         IReadOnlyList<VariantUpdateRequest> variantsToUpdate,
         CostCompositionList? costComposition,
@@ -425,7 +441,7 @@ public sealed class Product : Entity, IAuditableEntity
 
         var fieldsResult = UpdateProductFields(categoryId, name, sku, stockTrack, prices, tenantLists, baseCostPrice,
             description, unitOfMeasure, ncm, cest, origin, netWeight, grossWeight, width, height, length,
-            taxProfileTemplate, overrideTaxProfile, defaultCfop, icmsCst, pisCofinsCst, ivaCst, isSelectiveTax,
+            taxProfileTemplate, overrideTaxProfile, defaultCfop, icmsCst, pisCofinsCst, isSelectiveTax,
             supplier);
         if (!fieldsResult.IsSuccess)
             return fieldsResult.Error;
@@ -448,14 +464,14 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
         TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
-        string? pisCofinsCst, string? ivaCst, bool? isSelectiveTax,
+        string? pisCofinsCst, bool? isSelectiveTax,
         IReadOnlyList<NewVariantRequest> variantsToAdd,
         IReadOnlyList<VariantUpdateRequest> variantsToUpdate,
         Supplier? supplier = null)
     {
         var fieldsResult = UpdateServiceFields(categoryId, name, sku, prices, tenantLists, baseCostPrice,
             description, unitOfMeasure, nbs, issCode,
-            taxProfileTemplate, overrideTaxProfile, pisCofinsCst, ivaCst, isSelectiveTax,
+            taxProfileTemplate, overrideTaxProfile, pisCofinsCst, isSelectiveTax,
             supplier);
         if (!fieldsResult.IsSuccess)
             return fieldsResult.Error;
@@ -890,7 +906,7 @@ public sealed class Product : Entity, IAuditableEntity
     public Result<ProductFiscalProfile> ResolveFiscalProfile()
     {
         if (OverrideTaxProfile)
-            return new ProductFiscalProfile(DefaultCfop, IcmsCst, PisCofinsCst, IvaCst, IsSelectiveTax ?? false);
+            return new ProductFiscalProfile(DefaultCfop, IcmsCst, PisCofinsCst, IsSelectiveTax ?? false);
 
         if (TaxProfileTemplate is null)
             return Error.Unexpected("product.tax_profile_not_loaded",
@@ -900,7 +916,6 @@ public sealed class Product : Entity, IAuditableEntity
             TaxProfileTemplate.DefaultCfop,
             TaxProfileTemplate.IcmsCst,
             TaxProfileTemplate.PisCofinsCst,
-            TaxProfileTemplate.IvaCst,
             TaxProfileTemplate.IsSelectiveTax);
     }
 

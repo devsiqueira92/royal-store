@@ -1,22 +1,17 @@
-using RoyalStore.Application.Abstractions.Fiscal;
 using System.Threading.Channels;
+using RoyalStore.Application.Abstractions.Fiscal;
 
 namespace RoyalStore.Infrastructure.Fiscal;
 
 public sealed class FiscalReceiptQueue : IFiscalReceiptQueue
 {
-    private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>();
+    private readonly Channel<FiscalReceiptJob> _channel = Channel.CreateUnbounded<FiscalReceiptJob>();
 
-    public ValueTask QueueSaleAsync(Guid saleId, CancellationToken ct = default)
+    public ValueTask QueueSaleAsync(Guid tenantId, Guid saleId, CancellationToken ct = default)
     {
-        _channel.Writer.TryWrite(saleId);
+        _channel.Writer.TryWrite(new FiscalReceiptJob(tenantId, saleId));
         return ValueTask.CompletedTask;
     }
 
-    public async IAsyncEnumerable<Guid> DequeueAsync(
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
-    {
-        await foreach (var id in _channel.Reader.ReadAllAsync(ct))
-            yield return id;
-    }
+    public IAsyncEnumerable<FiscalReceiptJob> DequeueAsync(CancellationToken ct) => _channel.Reader.ReadAllAsync(ct);
 }

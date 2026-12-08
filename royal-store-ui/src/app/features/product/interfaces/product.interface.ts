@@ -72,7 +72,6 @@ export interface Product {
   defaultCfop?: string;
   icmsCst?: string;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax?: boolean;
 }
 
@@ -131,7 +130,6 @@ export interface ProductFormControls {
   defaultCfop: FormControl<string | null>;
   icmsCst: FormControl<string | null>;
   pisCofinsCst: FormControl<string | null>;
-  ivaCst: FormControl<string | null>;
   isSelectiveTax: FormControl<boolean>;
 
   netWeight: FormControl<number | null>;

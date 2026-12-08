@@ -202,6 +202,18 @@ public sealed class Sale : Entity, IAuditableEntity
         return Result.Success();
     }
 
+    /// <summary>Puts a rejected NFC-e back in the queue. Only a rejection can be reissued: a pending one is already
+    /// retried, an authorized one is final.</summary>
+    public Result ReopenInvoice()
+    {
+        if (FiscalStatus != InvoiceStatus.Rejected)
+            return Result.Failure(Error.Conflict("sale.invoice_not_rejected", "Only a rejected NFC-e can be issued again."));
+
+        FiscalStatus = InvoiceStatus.Pending;
+        FiscalErrorMessage = null;
+        return Result.Success();
+    }
+
     public Result UpdateFiscalStatus(InvoiceStatus newStatus, string? externalInvoiceId,
         string? receiptPrintUrl, string? errorMessage)
     {

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -28,6 +28,11 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RoyalStore.Infrastructure.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference data the migrations load. -->
+    <EmbeddedResource Include="Migrations\Data\*.sql" />
   </ItemGroup>
 
 </Project>

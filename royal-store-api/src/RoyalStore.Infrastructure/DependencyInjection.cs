@@ -183,6 +183,8 @@ public sealed class DependencyInjection : IInstallService
         services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddScoped<IIbptTaxRepository, IbptTaxRepository>();
         services.AddScoped<IIbsCbsRepository, IbsCbsRepository>();
+        services.AddScoped<ICfopRepository, CfopRepository>();
+        services.AddScoped<IFiscalIssuerRepository, FiscalIssuerRepository>();
         services.AddScoped<IOriginOptionRepository, OriginOptionRepository>();
         services.AddScoped<IUnitMeasureOptionRepository, UnitMeasureOptionRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();

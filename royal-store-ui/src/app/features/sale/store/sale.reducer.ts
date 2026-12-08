@@ -22,6 +22,7 @@ export interface SaleState {
   salesList: PagedListState<SaleListItem, GetSalesListParams>;
   saleDetails: SaleDetails | null;
   isLoadingSaleDetails: boolean;
+  isReissuingInvoice: boolean;
   saleReceipt: SaleReceipt | null;
   isLoadingSaleReceipt: boolean;
   isRegisteringSale: boolean;
@@ -39,6 +40,7 @@ export const initialSaleState: SaleState = {
   salesList: initialPagedListState<SaleListItem, GetSalesListParams>(),
   saleDetails: null,
   isLoadingSaleDetails: false,
+  isReissuingInvoice: false,
   saleReceipt: null,
   isLoadingSaleReceipt: false,
   isRegisteringSale: false,
@@ -105,6 +107,20 @@ export const saleFeature = createFeature({
       isLoadingSaleDetails: false,
       error,
     })),
+    on(SaleActions.reissueInvoice, (state): SaleState => ({ ...state, isReissuingInvoice: true })),
+    // Back in the queue: shown as pending until the worker is done and the details are loaded again.
+    on(SaleActions.reissueInvoiceSuccess, (state, { saleId }): SaleState => ({
+      ...state,
+      isReissuingInvoice: false,
+      saleDetails:
+        state.saleDetails?.id === saleId
+          ? {
+              ...state.saleDetails,
+              invoice: { status: 'Pending', accessKey: null, danfeUrl: null, errorMessage: null },
+            }
+          : state.saleDetails,
+    })),
+    on(SaleActions.reissueInvoiceFailure, (state): SaleState => ({ ...state, isReissuingInvoice: false })),
     on(SaleActions.clearSaleDetails, (state): SaleState => ({
       ...state,
       saleDetails: null,

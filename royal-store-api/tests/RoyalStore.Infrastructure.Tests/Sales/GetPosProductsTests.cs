@@ -14,7 +14,7 @@ public sealed class GetPosProductsTests
     {
         var list = PriceList.SeedDefaults(Tenant)[0];
         var template = TaxProfileTemplate.Create(Tenant, "Padrão", null, ItemType.Product,
-            "5102", "00", "01", "01", isSelectiveTax: false, isDefault: true).Value;
+            "5102", "00", "01", isSelectiveTax: false, isDefault: true).Value;
         var product = Product.CreateProduct(
             Tenant, Guid.NewGuid(), sku, sku, stockTrack, [new(list.Id, 100m, null)], [list],
             10m, null, "UN", "61091000", null, "0", null, null, null, null, null,

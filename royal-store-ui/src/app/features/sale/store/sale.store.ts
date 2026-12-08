@@ -6,6 +6,8 @@ import {
   registerSale,
   loadPriceListOptions,
   refreshCashShiftAfterSale,
+  reissueInvoice,
+  reloadAfterReissue,
 } from './sale.effects';
 
 export const saleStore = {
@@ -16,4 +18,6 @@ export const saleStore = {
   registerSale,
   loadPriceListOptions,
   refreshCashShiftAfterSale,
+  reissueInvoice,
+  reloadAfterReissue,
 };

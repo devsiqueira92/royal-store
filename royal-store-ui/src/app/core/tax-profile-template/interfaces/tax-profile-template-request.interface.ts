@@ -7,7 +7,6 @@ export interface CreateTaxProfileTemplateRequest {
   defaultCfop?: string;
   icmsCst?: string;
   pisCofinsCst?: string;
-  ivaCst?: string;
   isSelectiveTax: boolean;
   isDefault: boolean;
 }

@@ -65,7 +65,6 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.DefaultCfop).HasMaxLength(4);
         builder.Property(p => p.IcmsCst).HasMaxLength(4);
         builder.Property(p => p.PisCofinsCst).HasMaxLength(4);
-        builder.Property(p => p.IvaCst).HasMaxLength(4);
 
         builder.Property(p => p.IsSelectiveTax);
 

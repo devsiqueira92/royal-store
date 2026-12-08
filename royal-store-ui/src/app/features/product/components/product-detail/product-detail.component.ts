@@ -52,7 +52,8 @@ export class ProductDetailComponent {
     this.unitMeasureOptionFacade.unitMeasureOptions$.pipe(
       map(options =>
         options.map((option): Options => ({
-          code: option.id,
+          // The product keeps the code (UN, KG…), which goes on the NFC-e as is.
+          code: option.code,
           description: option.name,
         })),
       ),

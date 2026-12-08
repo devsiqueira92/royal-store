@@ -207,7 +207,6 @@ export class ProductFooterComponent {
       defaultCfop: raw.defaultCfop?.trim() || undefined,
       icmsCst: raw.icmsCst?.trim() || undefined,
       pisCofinsCst: raw.pisCofinsCst?.trim() || undefined,
-      ivaCst: raw.ivaCst?.trim() || undefined,
       isSelectiveTax: raw.isSelectiveTax,
       supplierId: raw.supplierId ?? undefined,
       prices,
@@ -251,7 +250,6 @@ export class ProductFooterComponent {
       taxProfileTemplateId: raw.taxProfileTemplateId ?? '',
       overrideTaxProfile: raw.overrideTaxProfile,
       pisCofinsCst: raw.pisCofinsCst?.trim() || undefined,
-      ivaCst: raw.ivaCst?.trim() || undefined,
       isSelectiveTax: raw.isSelectiveTax,
       supplierId: raw.supplierId ?? undefined,
     };

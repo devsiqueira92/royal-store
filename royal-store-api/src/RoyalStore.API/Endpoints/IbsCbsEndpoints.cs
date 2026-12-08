@@ -11,7 +11,7 @@ public sealed class IbsCbsEndpoints : IEndpointDefinition
 {
     public void RegisterEndpoints(WebApplication app)
     {
-        var routes = app.MapGroup("api/ibs-cbs").WithTags("IbsCbs").RequireAuthorization();
+        var routes = app.MapGroup("api/ibs-cbs").WithTags("IbsCbs").RequireAuthorization().RequireFiscalFeature();
 
         routes.MapGet("csts", async (DateOnly? date, IMediator mediator, CancellationToken ct) =>
             (await mediator.Send(new GetIbsCbsCstsQuery(date), ct)).ToHttpResult(r => TypedResults.Ok(r)));
