@@ -19,22 +19,3 @@ public sealed class GetAvailableAddonsQueryHandler(IBillingCatalogRepository cat
             addons.Select(AddonCatalogItemResponse.From).ToList());
     }
 }
-
-/// <summary>The whole catalog, for the platform admin.</summary>
-public sealed record GetBillingCatalogQuery : IRequest<Result<BillingCatalogResponse>>;
-
-public sealed class GetBillingCatalogQueryHandler(IBillingCatalogRepository catalog)
-    : IRequestHandler<GetBillingCatalogQuery, Result<BillingCatalogResponse>>
-{
-    public async Task<Result<BillingCatalogResponse>> Handle(GetBillingCatalogQuery request, CancellationToken ct)
-    {
-        var plans = await catalog.GetPlansAsync(ct);
-        var addons = await catalog.GetAddonsAsync(activeOnly: false, ct);
-        var coupons = await catalog.GetCouponsAsync(ct);
-
-        return new BillingCatalogResponse(
-            plans.Select(PlanResponse.From).ToList(),
-            addons.Select(AddonCatalogItemResponse.From).ToList(),
-            coupons.Select(CouponResponse.From).ToList());
-    }
-}

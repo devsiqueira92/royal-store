@@ -13,17 +13,6 @@ public sealed record BaseSubscriptionRequest(
     int TrialDays,
     IReadOnlyList<string> CouponIds);
 
-/// <summary>A coupon to create at the provider, as the catalog defines it.</summary>
-public sealed record CouponDefinition(
-    Guid CouponId,
-    string Code,
-    string Name,
-    decimal? PercentOff,
-    long? AmountOffInCents,
-    string Currency,
-    CouponDuration Duration,
-    int? DurationInMonths);
-
 /// <summary>A provider invoice event, reduced to what the platform acts on.</summary>
 public sealed record ProviderInvoiceEvent(
     string InvoiceId,
@@ -109,9 +98,6 @@ public interface IBillingGateway
 
     /// <summary>Sets the subscription's discounts to exactly <paramref name="couponIds"/>.</summary>
     Task<Result> ApplyCouponAsync(string subscriptionId, IReadOnlyList<string> couponIds, CancellationToken ct = default);
-
-    /// <returns>The provider coupon id.</returns>
-    Task<Result<string>> CreateCouponAsync(CouponDefinition coupon, CancellationToken ct = default);
 
     /// <summary>A short-lived provider page where the store manages its payment method and invoices.</summary>
     Task<Result<string>> CreatePortalSessionAsync(string customerId, string returnUrl, CancellationToken ct = default);

@@ -114,27 +114,6 @@ public sealed class StripeBillingService(
         return result.IsSuccess ? Result.Success() : Result.Failure(result.Error);
     }
 
-    public Task<Result<string>> CreateCouponAsync(CouponDefinition coupon, CancellationToken ct = default) =>
-        CallAsync("coupon.create", async () =>
-        {
-            var created = await Stripe.Coupons.CreateAsync(new StripeSdk.CouponCreateOptions
-            {
-                Name = coupon.Name,
-                PercentOff = coupon.PercentOff,
-                AmountOff = coupon.AmountOffInCents,
-                Currency = coupon.AmountOffInCents is null ? null : coupon.Currency,
-                Duration = coupon.Duration switch
-                {
-                    CouponDuration.Once => "once",
-                    CouponDuration.Repeating => "repeating",
-                    _ => "forever",
-                },
-                DurationInMonths = coupon.DurationInMonths,
-                Metadata = new Dictionary<string, string> { ["coupon_code"] = coupon.Code },
-            }, Idempotent($"coupon-{coupon.CouponId:N}"), ct);
-            return created.Id;
-        });
-
     public Task<Result<string>> CreatePortalSessionAsync(string customerId, string returnUrl, CancellationToken ct = default) =>
         CallAsync("portal.create", async () =>
         {

@@ -1,23 +1,22 @@
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RoyalStore.Application.Abstractions.Data;
-using RoyalStore.Application.Billing.Catalog.Commands;
 using RoyalStore.Application.Options;
 using RoyalStore.Domain.Billing;
 
 namespace RoyalStore.Infrastructure.Seed;
 
 /// <summary>
-/// Creates the basic plan (R$ 129,90/month, the default) and the founder coupon (40% off, forever) when missing, by
-/// code, through the same commands as the SuperAdmin endpoints. Existing rows are never changed. With Stripe the
-/// coupon is created there too; the plan needs <c>Billing:Catalog:BasicPlan:StripePriceId</c> (a price made in the
-/// Stripe dashboard) and is skipped, logged, without it.
+/// Records the basic plan (R$ 129,90/month, the default) and the founder coupon (40% off, forever) locally when
+/// missing, by code. Nothing is created or changed at Stripe: both are made in the Stripe dashboard and only linked
+/// here by id (<c>Billing:Catalog:BasicPlan:StripePriceId</c>, <c>Billing:Catalog:FounderCoupon:StripeCouponId</c>).
+/// With Stripe and an empty id the row is skipped, logged; with the mock a fake id is used. Existing rows never change.
 /// </summary>
 public static class BillingCatalogSeeder
 {
     private const string MockPriceId = "price_mock_basic";
+    private const string MockCouponId = "coupon_mock_founder";
 
     public static async Task SeedAsync(IServiceProvider serviceProvider)
     {
@@ -29,10 +28,11 @@ public static class BillingCatalogSeeder
         {
             var options = services.GetRequiredService<IOptions<BillingOptions>>().Value;
             var catalog = services.GetRequiredService<IBillingCatalogRepository>();
-            var mediator = services.GetRequiredService<IMediator>();
+            var unitOfWork = services.GetRequiredService<IUnitOfWork>();
 
-            await SeedBasicPlanAsync(options, catalog, mediator, logger);
-            await SeedFounderCouponAsync(options, catalog, mediator, logger);
+            await SeedBasicPlanAsync(options, catalog, logger);
+            await SeedFounderCouponAsync(options, catalog, logger);
+            await unitOfWork.SaveChangesAsync();
         }
         catch (Exception ex)
         {
@@ -41,52 +41,69 @@ public static class BillingCatalogSeeder
         }
     }
 
-    private static async Task SeedBasicPlanAsync(BillingOptions options, IBillingCatalogRepository catalog,
-        IMediator mediator, ILogger logger)
+    private static async Task SeedBasicPlanAsync(BillingOptions options, IBillingCatalogRepository catalog, ILogger logger)
     {
         var plan = options.Catalog.BasicPlan;
         if (await catalog.PlanCodeExistsAsync(plan.Code.Trim().ToUpperInvariant()))
             return;
 
-        var priceId = plan.StripePriceId;
-        if (string.IsNullOrWhiteSpace(priceId))
+        var priceId = ProviderId(options, plan.StripePriceId, MockPriceId);
+        if (priceId is null)
         {
-            if (string.Equals(options.Provider, "Stripe", StringComparison.OrdinalIgnoreCase))
-            {
-                logger.LogWarning(
-                    "Billing catalog: plan {PlanCode} not created, Billing:Catalog:BasicPlan:StripePriceId is empty.",
-                    plan.Code);
-                return;
-            }
-            priceId = MockPriceId;
+            logger.LogWarning(
+                "Billing catalog: plan {PlanCode} not created, Billing:Catalog:BasicPlan:StripePriceId is empty.", plan.Code);
+            return;
         }
 
         var isDefault = await catalog.GetDefaultPlanAsync() is null;
-        var result = await mediator.Send(new CreateSubscriptionPlanCommand(
-            plan.Code, plan.Name, priceId, plan.AmountInCents, plan.TrialDays, isDefault));
+        var created = SubscriptionPlan.Create(plan.Code, plan.Name, priceId, plan.AmountInCents, plan.TrialDays, isDefault);
+        if (created.IsFailure)
+        {
+            logger.LogWarning("Billing catalog: plan {PlanCode} not created: {Error}.", plan.Code, created.Error.Code);
+            return;
+        }
 
-        if (result.IsSuccess)
-            logger.LogInformation("Billing catalog: plan {PlanCode} created (default={IsDefault}).", plan.Code, isDefault);
-        else
-            logger.LogWarning("Billing catalog: plan {PlanCode} not created: {Error}.", plan.Code, result.Error.Code);
+        await catalog.AddPlanAsync(created.Value);
+        logger.LogInformation("Billing catalog: plan {PlanCode} recorded (default={IsDefault}).", plan.Code, isDefault);
     }
 
     private static async Task SeedFounderCouponAsync(BillingOptions options, IBillingCatalogRepository catalog,
-        IMediator mediator, ILogger logger)
+        ILogger logger)
     {
         var code = options.FounderCouponCode?.Trim().ToUpperInvariant();
         if (string.IsNullOrEmpty(code) || await catalog.GetCouponByCodeAsync(code) is not null)
             return;
 
-        var coupon = options.Catalog.FounderCoupon;
-        var result = await mediator.Send(new CreateCouponCommand(
-            code, coupon.Name, CouponKind.Lifetime, coupon.PercentOff, null, CouponDuration.Forever, null,
-            IsStackable: false, ValidFrom: null, ValidUntil: null));
+        var settings = options.Catalog.FounderCoupon;
+        var couponId = ProviderId(options, settings.StripeCouponId, MockCouponId);
+        if (couponId is null)
+        {
+            logger.LogWarning(
+                "Billing catalog: founder coupon {CouponCode} not created, Billing:Catalog:FounderCoupon:StripeCouponId is empty.",
+                code);
+            return;
+        }
 
-        if (result.IsSuccess)
-            logger.LogInformation("Billing catalog: founder coupon {CouponCode} created ({PercentOff}% forever).",
-                code, coupon.PercentOff);
-        else
-            logger.LogWarning("Billing catalog: founder coupon {CouponCode} not created: {Error}.", code, result.Error.Code);
+        var created = Coupon.Create(code, settings.Name, CouponKind.Lifetime, settings.PercentOff, null,
+            CouponDuration.Forever, null, isStackable: false, validFrom: null, validUntil: null);
+        if (created.IsFailure)
+        {
+            logger.LogWarning("Billing catalog: founder coupon {CouponCode} not created: {Error}.", code, created.Error.Code);
+            return;
+        }
+
+        var coupon = created.Value;
+        coupon.LinkStripeCoupon(couponId);
+        await catalog.AddCouponAsync(coupon);
+        logger.LogInformation("Billing catalog: founder coupon {CouponCode} recorded ({PercentOff}% forever).",
+            code, settings.PercentOff);
+    }
+
+    /// <summary>The configured provider id; the mock id when not on Stripe; null when Stripe has none configured.</summary>
+    private static string? ProviderId(BillingOptions options, string configured, string mockId)
+    {
+        if (!string.IsNullOrWhiteSpace(configured))
+            return configured.Trim();
+        return string.Equals(options.Provider, "Stripe", StringComparison.OrdinalIgnoreCase) ? null : mockId;
     }
 }

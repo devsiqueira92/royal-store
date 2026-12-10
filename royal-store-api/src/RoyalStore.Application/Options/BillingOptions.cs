@@ -48,8 +48,8 @@ public sealed class BillingOptions
 }
 
 /// <summary>
-/// Section <c>Billing:Catalog</c>: the plan and the founder coupon created at startup when missing (by code).
-/// Never updates existing rows: later changes go through the SuperAdmin catalog endpoints.
+/// Section <c>Billing:Catalog</c>: the plan and the founder coupon recorded at startup when missing (by code). Both
+/// are created in the Stripe dashboard; this app only links them by id and never changes Stripe's catalog.
 /// </summary>
 public sealed class BillingCatalogOptions
 {
@@ -80,4 +80,10 @@ public sealed class FounderCouponOptions
 {
     public string Name { get; init; } = "Founder";
     public decimal PercentOff { get; init; } = 40m;
+
+    /// <summary>
+    /// The Stripe coupon id (40% off, forever), created in the Stripe dashboard. Empty with the mock provider: a fake
+    /// id is used. Empty with Stripe: the coupon is not seeded (logged).
+    /// </summary>
+    public string StripeCouponId { get; init; } = string.Empty;
 }

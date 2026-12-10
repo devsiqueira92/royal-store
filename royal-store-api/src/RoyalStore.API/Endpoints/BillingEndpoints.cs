@@ -2,7 +2,6 @@ using System.Security.Claims;
 using MediatR;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Abstractions.Billing;
-using RoyalStore.Application.Billing.Catalog.Commands;
 using RoyalStore.Application.Billing.Catalog.Queries;
 using RoyalStore.Application.Billing.Subscriptions.Commands;
 using RoyalStore.Application.Billing.Subscriptions.Queries;
@@ -13,8 +12,8 @@ using RoyalStore.Domain.Const;
 namespace RoyalStore.API.Endpoints;
 
 /// <summary>
-/// Subscription billing: the store's own subscription (its admin), the catalog (the platform's SuperAdmin) and the
-/// Stripe webhook. Every store route works on the caller's tenant only: no route takes a tenant, customer or
+/// Subscription billing: the store's own subscription (its admin) and the Stripe webhook. The catalog (plans, add-ons,
+/// coupons) is managed in the Stripe dashboard, never from here. Every store route works on the caller's tenant only: no route takes a tenant, customer or
 /// subscription id.
 /// </summary>
 public sealed class BillingEndpoints : IEndpointDefinition
@@ -69,17 +68,6 @@ public sealed class BillingEndpoints : IEndpointDefinition
             })
             .WithTags("Billing")
             .RequireAuthorization();
-
-        var admin = app.MapGroup("api/admin/billing").WithTags("BillingAdmin").RequireAuthorization(PolicyNames.SuperAdmin);
-
-        admin.MapGet("catalog", async (IMediator mediator, CancellationToken ct) =>
-            (await mediator.Send(new GetBillingCatalogQuery(), ct)).ToHttpResult(r => TypedResults.Ok(r)));
-        admin.MapPost("plans", async (CreateSubscriptionPlanCommand command, IMediator mediator, CancellationToken ct) =>
-            (await mediator.Send(command, ct)).ToHttpResult(r => TypedResults.Created((string?)null, r)));
-        admin.MapPost("addons", async (CreateIntegrationAddonCommand command, IMediator mediator, CancellationToken ct) =>
-            (await mediator.Send(command, ct)).ToHttpResult(r => TypedResults.Created((string?)null, r)));
-        admin.MapPost("coupons", async (CreateCouponCommand command, IMediator mediator, CancellationToken ct) =>
-            (await mediator.Send(command, ct)).ToHttpResult(r => TypedResults.Created((string?)null, r)));
 
         // Anonymous: Stripe authenticates with the Stripe-Signature HMAC, checked before anything is read.
         app.MapPost("api/billing/stripe/webhook", ReceiveStripeWebhook)

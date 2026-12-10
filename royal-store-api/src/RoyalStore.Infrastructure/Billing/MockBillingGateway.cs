@@ -49,9 +49,6 @@ public sealed class MockBillingGateway(IConfiguration configuration, TimeProvide
         CancellationToken ct = default) =>
         Task.FromResult(Result.Success());
 
-    public Task<Result<string>> CreateCouponAsync(CouponDefinition coupon, CancellationToken ct = default) =>
-        Ok(Created.GetOrAdd($"coupon-{coupon.CouponId}", _ => $"mock_{coupon.Code}"));
-
     public Task<Result<string>> CreatePortalSessionAsync(string customerId, string returnUrl, CancellationToken ct = default) =>
         Ok($"https://billing.stripe.com/p/session/mock_{customerId}");
 

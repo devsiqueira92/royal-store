@@ -37,7 +37,6 @@ internal sealed class FakeBillingGateway : IBillingGateway
     public Task<Result<ProviderSubscriptionSnapshot>> CreateBaseSubscriptionAsync(BaseSubscriptionRequest request, CancellationToken ct = default) => throw new NotSupportedException();
     public Task<Result<string>> AddIntegrationAddonAsync(Guid tenantId, string subscriptionId, string priceId, Guid requestId, CancellationToken ct = default) => throw new NotSupportedException();
     public Task<Result> RemoveIntegrationAddonAsync(string subscriptionItemId, CancellationToken ct = default) => throw new NotSupportedException();
-    public Task<Result<string>> CreateCouponAsync(CouponDefinition coupon, CancellationToken ct = default) => throw new NotSupportedException();
     public Task<Result<string>> CreatePortalSessionAsync(string customerId, string returnUrl, CancellationToken ct = default) => throw new NotSupportedException();
     public Task<Result<PaymentMethodSession>> CreatePaymentMethodSessionAsync(Guid tenantId, string customerId, string returnUrl, CancellationToken ct = default) => throw new NotSupportedException();
     public List<(string Subscription, bool Cancel)> CancellationsSet { get; } = [];

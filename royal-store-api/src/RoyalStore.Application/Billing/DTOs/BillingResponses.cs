@@ -112,11 +112,6 @@ public sealed record CouponResponse(
         coupon.StripeCouponId, coupon.IsActive);
 }
 
-public sealed record BillingCatalogResponse(
-    IReadOnlyList<PlanResponse> Plans,
-    IReadOnlyList<AddonCatalogItemResponse> Addons,
-    IReadOnlyList<CouponResponse> Coupons);
-
 public sealed record PortalSessionResponse(string Url);
 
 /// <summary>What the browser needs to mount the embedded Checkout. <c>PublishableKey</c> null: mock provider.</summary>
