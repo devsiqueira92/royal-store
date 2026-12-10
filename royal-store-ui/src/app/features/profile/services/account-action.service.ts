@@ -6,7 +6,7 @@ import { finalize, Observable } from 'rxjs';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { AccountAction } from '../interfaces/user-account.interface';
 
-export type AccountConfirmKey = 'disableTwoFactor' | 'endOtherSessions' | 'cancelPlan';
+export type AccountConfirmKey = 'disableTwoFactor' | 'endOtherSessions' | 'removeAddon' | 'cancelSubscription';
 export type AccountToastSeverity = 'success' | 'warn';
 
 /**
@@ -57,11 +57,11 @@ export class AccountActionService {
     source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(onLoad);
   }
 
-  confirm(key: AccountConfirmKey, accept: () => void): void {
+  confirm(key: AccountConfirmKey, accept: () => void, params?: Record<string, unknown>): void {
     this.confirmation.confirm({
       key: 'account',
       header: this.translate.instant(`account.confirm.${key}.header`),
-      message: this.translate.instant(`account.confirm.${key}.message`),
+      message: this.translate.instant(`account.confirm.${key}.message`, params),
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: this.translate.instant(`account.confirm.${key}.accept`),
       rejectLabel: this.translate.instant('account.actions.cancel'),

@@ -1,0 +1,64 @@
+<section class="account-card">
+  <header class="account-card__header">
+    <div>
+      <h2 class="account-card__title">{{ 'account.subscription.coupons.title' | translate }}</h2>
+      <p class="account-card__subtitle">{{ 'account.subscription.coupons.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <form class="coupon__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <label class="sr-only" for="coupon-code">{{ 'account.subscription.coupons.placeholder' | translate }}</label>
+    <input
+      pInputText
+      id="coupon-code"
+      type="text"
+      class="coupon__input"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      enterkeyhint="go"
+      maxlength="40"
+      [formControl]="code"
+      aria-describedby="coupon-hint"
+      [placeholder]="'account.subscription.coupons.placeholder' | translate"
+    />
+    <p-button
+      type="submit"
+      [label]="'account.subscription.coupons.apply' | translate"
+      icon="pi pi-ticket"
+      [loading]="pending()"
+      [disabled]="!changeable() || code.invalid"
+    />
+  </form>
+  <p id="coupon-hint" class="account-muted coupon__hint">
+    <i class="pi pi-info-circle" aria-hidden="true"></i>
+    {{ 'account.subscription.coupons.hint' | translate }}
+  </p>
+
+  @if (discounts().length) {
+    <ul class="discounts">
+      @for (discount of discounts(); track discount.couponCode + discount.grantedAt) {
+        <li class="discount">
+          <span class="account-option__title account-mono">{{ discount.couponCode }}</span>
+          @if (discount.percentOff !== null) {
+            <span class="account-option__title">−{{ discount.percentOff }}%</span>
+          }
+          <span class="account-muted">
+            {{ 'account.subscription.coupons.kind.' + kindKeys[discount.kind] | translate }}
+            · {{ discount.grantedAt | date: 'dd/MM/yyyy' }}
+            @if (discount.endedAt) {
+              → {{ discount.endedAt | date: 'dd/MM/yyyy' }}
+            }
+          </span>
+          <p-tag
+            class="discount__status"
+            [value]="'account.subscription.coupons.status.' + statusKeys[discount.status] | translate"
+            [severity]="severity[statusKeys[discount.status]]"
+          />
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="account-muted coupon__empty">{{ 'account.subscription.coupons.empty' | translate }}</p>
+  }
+</section>

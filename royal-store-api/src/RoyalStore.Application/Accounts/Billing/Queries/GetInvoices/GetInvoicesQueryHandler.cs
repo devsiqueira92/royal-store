@@ -10,6 +10,7 @@ namespace RoyalStore.Application.Accounts.Billing.Queries.GetInvoices;
 public sealed class GetInvoicesQueryHandler(
     IInvoiceProvider invoiceProvider,
     IBillingProfileRepository billingProfileRepository,
+    ITenantSubscriptionRepository subscriptions,
     ITenantContext tenantContext)
     : IRequestHandler<GetInvoicesQuery, Result<IReadOnlyList<InvoiceResponse>>>
 {
@@ -17,13 +18,15 @@ public sealed class GetInvoicesQueryHandler(
         GetInvoicesQuery request,
         CancellationToken cancellationToken)
     {
-        // The provider customer id lives on the billing profile; a store that never filled it in
-        // simply has no customer yet, which the provider answers with an empty list.
-        var billingProfile = await billingProfileRepository.GetCurrentAsync(cancellationToken);
+        // The provider customer is the subscription's; the billing profile's id is the older fallback. A store with
+        // neither has no customer yet, which the provider answers with an empty list.
+        var subscription = await subscriptions.GetCurrentAsync(cancellationToken);
+        var customerId = subscription?.StripeCustomerId
+            ?? (await billingProfileRepository.GetCurrentAsync(cancellationToken))?.ExternalCustomerId;
 
         var invoices = await invoiceProvider.ListInvoicesAsync(
             tenantContext.TenantId,
-            billingProfile?.ExternalCustomerId,
+            customerId,
             request.Limit,
             cancellationToken);
         if (invoices.IsFailure)

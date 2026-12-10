@@ -13,7 +13,7 @@ public sealed class LaunchEndpoints : IEndpointDefinition
 {
     public void RegisterEndpoints(WebApplication app)
     {
-        var routes = app.MapGroup("api/launch").WithTags("Launch");
+        var routes = app.MapGroup("api/launch").WithTags("Launch").AllowWhenReadOnly();
 
         // Anonymous route by route, as in AuthEndpoints: on the group it would open the SuperAdmin ones too.
         routes.MapGet("terms", async (IMediator mediator, CancellationToken ct) =>

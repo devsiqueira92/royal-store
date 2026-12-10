@@ -1,0 +1,90 @@
+<section class="account-card">
+  <header class="account-card__header">
+    <div>
+      <h2 class="account-card__title">{{ 'account.subscription.addons.title' | translate }}</h2>
+      <p class="account-card__subtitle">{{ 'account.subscription.addons.subtitle' | translate }}</p>
+    </div>
+    <p-button
+      icon="pi pi-refresh"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      [ariaLabel]="'account.subscription.addons.refresh' | translate"
+      (onClick)="refresh.emit()"
+    />
+  </header>
+
+  @if (addons().length) {
+    <ul class="addons">
+      @for (view of addons(); track view.item.code) {
+        @let busy = pendingCodes().includes(view.item.code);
+        <li class="addon">
+          <div class="addon__info">
+            <div class="addon__title">
+              <span class="account-option__title">{{ view.item.name }}</span>
+              @if (view.status !== null) {
+                <p-tag
+                  [value]="'account.subscription.addons.status.' + statusKeys[view.status] | translate"
+                  [severity]="severity[view.status]"
+                />
+              }
+            </div>
+            @if (view.item.description) {
+              <p class="account-muted addon__description">{{ view.item.description }}</p>
+            }
+          </div>
+
+          <span class="addon__price account-mono">
+            {{ view.item.amountInCents / 100 | currency: view.item.currency.toUpperCase() : 'symbol' : '1.2-2' }}
+            <span class="account-muted">/ {{ 'account.billing.plan.cycle.monthly' | translate }}</span>
+          </span>
+
+          <div class="addon__action">
+            @switch (view.status) {
+              @case (null) {
+                <p-button
+                  [label]="'account.subscription.addons.add' | translate"
+                  icon="pi pi-plus"
+                  size="small"
+                  [loading]="busy"
+                  [disabled]="!changeable() || !view.item.isActive"
+                  (onClick)="add.emit(view.item.code)"
+                />
+              }
+              @case (AddonStatus.Active) {
+                <p-button
+                  [label]="'account.subscription.addons.remove' | translate"
+                  severity="danger"
+                  [text]="true"
+                  size="small"
+                  [loading]="busy"
+                  [disabled]="!changeable()"
+                  (onClick)="remove.emit(view)"
+                />
+              }
+              @case (AddonStatus.PendingActivation) {
+                <p-button
+                  [label]="'account.subscription.addons.cancelRequest' | translate"
+                  severity="secondary"
+                  [text]="true"
+                  size="small"
+                  [loading]="busy"
+                  [disabled]="!changeable()"
+                  (onClick)="remove.emit(view)"
+                />
+              }
+              @default {
+                <span class="account-muted addon__waiting">{{ 'account.subscription.addons.waiting' | translate }}</span>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="addons__empty">
+      <i class="pi pi-th-large" aria-hidden="true"></i>
+      <p class="account-muted">{{ 'account.subscription.addons.empty' | translate }}</p>
+    </div>
+  }
+</section>

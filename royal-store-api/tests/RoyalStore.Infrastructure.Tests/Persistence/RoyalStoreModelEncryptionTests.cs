@@ -108,7 +108,7 @@ public sealed class RoyalStoreModelEncryptionTests
     {
         var tables = PiiEncryptionBackfillSeeder.BuildPlans(Model).ToDictionary(p => p.Table);
 
-        Assert.Equal(["CustomerAddresses", "Customers", "FiscalIssuers", "LaunchSignups", "Profiles", "Sales", "Suppliers", "Tenants"],
+        Assert.Equal(["CustomerAddresses", "Customers", "FiscalIssuers", "LaunchSignups", "Profiles", "Sales", "Suppliers", "Tenants", "TenantSubscriptions"],
             tables.Keys.Order());
         Assert.Equal(["AddressNumber", "AddressStreet"], tables["Sales"].EncryptedColumns.Order());
         Assert.Equal("Id", tables["Sales"].KeyColumn);

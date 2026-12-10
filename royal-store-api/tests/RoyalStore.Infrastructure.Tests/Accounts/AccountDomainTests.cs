@@ -154,6 +154,17 @@ public sealed class AccountDomainTests
     }
 
     [Fact]
+    public void Stub_starts_with_the_sign_up_document_and_drops_an_invalid_one()
+    {
+        Assert.Equal("33918719000165", Profile.CreateStub(Tenant, "user-1", "33.918.719/0001-65").Value.Document);
+        Assert.Equal("52998224725", Profile.CreateStub(Tenant, "user-1", "529.982.247-25").Value.Document);
+
+        var invalid = Profile.CreateStub(Tenant, "user-1", "12.345.678/0001-00");
+        Assert.True(invalid.IsSuccess);
+        Assert.Null(invalid.Value.Document);
+    }
+
+    [Fact]
     public void Personal_data_rejects_future_birth_dates()
     {
         var profile = Profile.CreateStub(Tenant, "user-1").Value;

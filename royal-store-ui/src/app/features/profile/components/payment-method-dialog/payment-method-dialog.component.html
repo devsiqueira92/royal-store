@@ -1,0 +1,36 @@
+<p-dialog
+  [header]="'account.subscription.paymentDialog.title' | translate"
+  [visible]="session() !== null"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="false"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+  [contentStyle]="{ padding: '0 1rem 1rem' }"
+>
+  @switch (state()) {
+    @case ('loading') {
+      <div class="payment-dialog__status" aria-busy="true">
+        <p-progress-spinner strokeWidth="4" [style]="{ width: '2.5rem', height: '2.5rem' }" />
+      </div>
+    }
+    @case ('failed') {
+      <p-message severity="error" icon="pi pi-exclamation-circle">
+        {{ 'account.subscription.paymentDialog.failed' | translate }}
+      </p-message>
+    }
+    @case ('mock') {
+      <p-message severity="info" icon="pi pi-info-circle">
+        {{ 'account.subscription.paymentDialog.mock' | translate }}
+      </p-message>
+    }
+  }
+
+  <!-- Stripe mounts its iframe here; kept in the DOM so the mount target exists while loading. -->
+  <div #checkout class="payment-dialog__checkout" [class.payment-dialog__checkout--hidden]="state() !== 'ready'"></div>
+
+  <p class="payment-dialog__secure">
+    <i class="pi pi-lock" aria-hidden="true"></i>
+    {{ 'account.subscription.paymentDialog.secure' | translate }}
+  </p>
+</p-dialog>

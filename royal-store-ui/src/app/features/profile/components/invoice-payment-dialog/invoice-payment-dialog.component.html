@@ -1,0 +1,68 @@
+@let invoice = payment();
+
+<p-dialog
+  [header]="'account.subscription.invoicePayment.title' | translate: { number: invoice?.number ?? '' }"
+  [visible]="invoice !== null"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="false"
+  [closable]="state() !== 'paying'"
+  [style]="{ width: '32rem', maxWidth: '95vw' }"
+>
+  <p class="invoice-payment__amount">
+    <span class="account-muted">{{ 'account.subscription.invoicePayment.amount' | translate }}</span>
+    <strong>{{ amount() | currency: currency() : 'symbol' : '1.2-2' }}</strong>
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="invoice-payment__status" aria-busy="true">
+        <p-progress-spinner strokeWidth="4" [style]="{ width: '2.5rem', height: '2.5rem' }" />
+      </div>
+    }
+    @case ('failed') {
+      <p-message severity="error" icon="pi pi-exclamation-circle">
+        {{ 'account.subscription.invoicePayment.failed' | translate }}
+      </p-message>
+    }
+    @case ('mock') {
+      <p-message severity="info" icon="pi pi-info-circle">
+        {{ 'account.subscription.invoicePayment.mock' | translate }}
+      </p-message>
+    }
+  }
+
+  <!-- Stripe mounts the Payment Element here; kept in the DOM so the mount target exists while loading. -->
+  <div
+    #element
+    class="invoice-payment__element"
+    [class.invoice-payment__element--hidden]="state() === 'loading' || state() === 'failed' || state() === 'mock'"
+  ></div>
+
+  @if (declineMessage(); as message) {
+    <p-message class="invoice-payment__decline" severity="error" icon="pi pi-times-circle">{{ message }}</p-message>
+  }
+
+  <p class="invoice-payment__secure">
+    <i class="pi pi-lock" aria-hidden="true"></i>
+    {{ 'account.subscription.paymentDialog.secure' | translate }}
+  </p>
+
+  <ng-template #footer>
+    <p-button
+      [label]="'account.actions.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      [disabled]="state() === 'paying'"
+      (onClick)="onVisibleChange(false)"
+    />
+    <p-button
+      [label]="'account.subscription.invoicePayment.pay' | translate: { amount: (amount() | currency: currency() : 'symbol' : '1.2-2') }"
+      icon="pi pi-check"
+      [loading]="state() === 'paying'"
+      [disabled]="state() !== 'ready' && state() !== 'paying'"
+      (onClick)="onPay()"
+    />
+  </ng-template>
+</p-dialog>

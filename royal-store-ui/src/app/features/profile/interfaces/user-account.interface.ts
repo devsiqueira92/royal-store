@@ -253,6 +253,8 @@ export interface BillingDetailsFormControls {
   legalName: FormControl<string | null>;
   cnpj: FormControl<string | null>;
   stateRegistration: FormControl<string | null>;
+  /** Checked: no state registration — the field is locked and `ISENTO` is sent. */
+  stateRegistrationExempt: FormControl<boolean>;
   financeEmail: FormControl<string | null>;
   zipCode: FormControl<string | null>;
   street: FormControl<string | null>;

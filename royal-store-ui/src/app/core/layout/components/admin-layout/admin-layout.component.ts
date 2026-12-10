@@ -13,6 +13,8 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { OriginOptionFacade } from '@app/core/origin-option/facade/origin-option.facade';
 import { CurrentSellerFacade } from '@app/core/current-seller/facade/current-seller.facade';
 import { SessionRenewalService } from '@app/core/auth/services/session-renewal.service';
+import { BillingAccessService } from '@app/core/billing-access/billing-access.service';
+import { BillingAccessBannerComponent } from '@app/core/billing-access/billing-access-banner/billing-access-banner.component';
 
 @Component({
   selector: 'app-admin-layout',
@@ -24,6 +26,7 @@ import { SessionRenewalService } from '@app/core/auth/services/session-renewal.s
     AsyncPipe,
     TranslatePipe,
     SkeletonModule,
+    BillingAccessBannerComponent,
   ],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
@@ -36,6 +39,7 @@ export class AdminLayoutComponent {
   private readonly supplierFacade = inject(SupplierFacade);
   private readonly originOptionFacade = inject(OriginOptionFacade);
   private readonly currentSellerFacade = inject(CurrentSellerFacade);
+  private readonly billingAccess = inject(BillingAccessService);
 
   protected readonly isSidebarVisible = this.layoutService.sidebarVisible;
   protected readonly shouldPushContent = computed(() => this.canPushContent());
@@ -52,6 +56,7 @@ export class AdminLayoutComponent {
     this.supplierFacade.loadSuppliers();
     this.originOptionFacade.loadOriginOptions();
     this.currentSellerFacade.loadCurrentSeller();
+    this.billingAccess.load();
   }
 
   private canPushContent() {

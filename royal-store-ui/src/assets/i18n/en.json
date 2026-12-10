@@ -134,7 +134,7 @@
     "invalidDocument": "Invalid document. Enter a valid CPF (11 digits) or CNPJ (14 characters).",
     "invalidPhone": "Enter area code + number (10 or 11 digits).",
     "invalidZipCode": "The ZIP code must have 8 digits.",
-    "invalidStateRegistration": "Use 8 to 14 digits, or ISENTO.",
+    "invalidStateRegistration": "Use 8 to 14 digits, or tick Exempt.",
     "passwordRules": "Use at least 8 characters, with a letter and a number.",
     "nameTaken": "Another payment method already has this name.",
     "paymentTypeInUse": "This method already has sales: its type cannot change.",
@@ -2298,6 +2298,29 @@
       "invalid": "Enter a price above zero in the highlighted fields."
     }
   },
+  "billingAccess": {
+    "askAdmin": "Ask the store's administrator to settle the payment.",
+    "warning": {
+      "title": "Payment pending",
+      "description": "We couldn't charge your subscription. Settle it by {{date}} to keep using every feature.",
+      "action": "Pay now"
+    },
+    "readOnly": {
+      "title": "Store in read-only mode",
+      "description": "The subscription payment is overdue. You can view your data, but not change it until you pay.",
+      "action": "Settle payment"
+    },
+    "ended": {
+      "title": "Subscription ended",
+      "description": "Your store is in read-only mode. You can view your data, but not change it.",
+      "action": "View subscription"
+    },
+    "refused": {
+      "title": "Change not allowed",
+      "description": "The store is in read-only mode for lack of payment. Settle it in My account → Subscription.",
+      "generic": "This action requires a subscription in good standing."
+    }
+  },
   "account": {
     "title": "My account",
     "subtitle": "Manage your details, security, subscription and preferences in one place.",
@@ -2459,7 +2482,8 @@
         "subtitle": "Shown on the subscription invoices.",
         "legalName": "Legal name",
         "cnpj": "CNPJ",
-        "stateRegistration": "State registration (or ISENTO)",
+        "stateRegistration": "State registration",
+        "stateRegistrationExempt": "Exempt from state registration",
         "financeEmail": "Finance e-mail",
         "zipCode": "ZIP code",
         "zipCodeNotFound": "We couldn't find that zip code.",
@@ -2499,7 +2523,132 @@
           "boleto": "Boleto / PIX",
           "xml": "NF-e XML"
         },
-        "empty": "No invoices yet."
+        "empty": "No invoices yet.",
+        "pay": "Pay"
+      }
+    },
+    "subscription": {
+      "status": {
+        "pendingProvisioning": "Setting up",
+        "trialing": "Trial",
+        "active": "Active",
+        "pastDue": "Past due",
+        "unpaid": "Unpaid",
+        "canceled": "Canceled",
+        "incomplete": "Payment pending",
+        "paused": "Paused"
+      },
+      "trialEndsOn": "Free trial until",
+      "endsOn": "Ends on",
+      "manage": "Open Stripe portal",
+      "addPaymentMethod": "Add card",
+      "paymentDialog": {
+        "title": "Add card",
+        "failed": "Could not load the payment form. Close it and try again.",
+        "mock": "The card form only shows with Stripe enabled (Billing:Provider = Stripe). In test mode without Stripe, no card is saved.",
+        "secure": "Payment processed by Stripe. Card details never pass through Axius."
+      },
+      "founder": {
+        "badge": "Founder",
+        "note": "{{percent}}% lifetime discount on the plan and its modules."
+      },
+      "notices": {
+        "provisioning": "We are setting up your subscription. This takes a few minutes.",
+        "paymentRequired": "We could not charge your subscription. Add a card to settle the open invoice.",
+        "cancelAtPeriodEnd": "The subscription was canceled and stays active until the end of the current cycle."
+      },
+      "none": "Your store has no subscription yet.",
+      "loadFailed": "Could not load the subscription.",
+      "retry": "Try again",
+      "addons": {
+        "title": "Modules",
+        "subtitle": "Extra features billed with your plan. A module turns on once the payment is confirmed.",
+        "refresh": "Refresh",
+        "add": "Subscribe",
+        "remove": "Remove",
+        "cancelRequest": "Withdraw",
+        "waiting": "Awaiting confirmation",
+        "empty": "No modules available right now.",
+        "status": {
+          "pendingActivation": "Activating",
+          "active": "Active",
+          "pendingRemoval": "Removing",
+          "removed": "Removed"
+        }
+      },
+      "coupons": {
+        "title": "Coupons",
+        "subtitle": "Apply a promo code to your subscription.",
+        "placeholder": "Coupon code",
+        "apply": "Apply",
+        "hint": "The discount applies from the next invoice. Invoices already issued keep their original amount.",
+        "empty": "No discounts applied.",
+        "kind": {
+          "lifetime": "Pioneer (lifetime)",
+          "campaign": "Campaign"
+        },
+        "status": {
+          "pending": "Confirming",
+          "active": "Active",
+          "ended": "Ended"
+        }
+      },
+      "toasts": {
+        "addonRequested": {
+          "summary": "Module subscribed",
+          "detail": "It turns on once the payment is confirmed."
+        },
+        "addonRemovalRequested": {
+          "summary": "Removal requested",
+          "detail": "The module stays available until it is confirmed."
+        },
+        "couponRedeemed": {
+          "summary": "Coupon applied",
+          "detail": "The discount applies from the next charge."
+        },
+        "invoicePaid": {
+          "summary": "Payment sent",
+          "detail": "The invoice shows as paid once Stripe confirms it."
+        },
+        "subscriptionCanceled": {
+          "summary": "Subscription canceled",
+          "detail": "The store stays active until the end of the current period."
+        },
+        "subscriptionResumed": {
+          "summary": "Subscription kept",
+          "detail": "Billing continues as usual."
+        }
+      },
+      "errors": {
+        "unknown": "Something went wrong. Please try again shortly.",
+        "subscription_not_found": "Your store has no subscription yet.",
+        "subscription_not_changeable": "The subscription cannot be changed right now.",
+        "addon_not_found": "Module not found.",
+        "addon_not_available": "This module is not available.",
+        "addon_already_requested": "This module was already subscribed.",
+        "addon_not_confirmed": "The module is not confirmed yet.",
+        "coupon_not_found": "Coupon not found.",
+        "coupon_expired": "This coupon has expired.",
+        "coupon_not_available": "This coupon is not available.",
+        "coupon_not_redeemable": "This coupon cannot be redeemed by code.",
+        "coupon_already_applied": "This coupon was already applied.",
+        "coupon_campaign_already_applied": "A campaign coupon is already active.",
+        "coupon_not_stackable": "This coupon does not stack with your current discount.",
+        "invoice_not_found": "Invoice not found.",
+        "invoice_not_open": "This invoice has nothing to pay.",
+        "invoice_not_payable": "This invoice cannot be paid here.",
+        "subscription_already_canceling": "The subscription already ends at the period end.",
+        "subscription_not_canceling": "The subscription is not set to end."
+      },
+      "changePaymentMethod": "Change card",
+      "cancel": "Cancel subscription",
+      "resume": "Keep subscription",
+      "invoicePayment": {
+        "title": "Pay invoice #{{number}}",
+        "amount": "Amount due",
+        "pay": "Pay {{amount}}",
+        "failed": "The payment form could not be loaded. Close and try again.",
+        "mock": "Payment is only available with Stripe on (Billing:Provider = Stripe). In the test mode without Stripe, nothing is charged."
       }
     },
     "preferences": {
@@ -2602,9 +2751,14 @@
         "message": "Every other device will be signed out and need to sign in again.",
         "accept": "Sign out sessions"
       },
-      "cancelPlan": {
+      "removeAddon": {
+        "header": "Remove module?",
+        "message": "{{name}} stops being billed and stops working once the removal is confirmed.",
+        "accept": "Remove"
+      },
+      "cancelSubscription": {
         "header": "Cancel subscription?",
-        "message": "The plan stays active until the end of the current cycle. After that, issuing invoices is blocked.",
+        "message": "Nothing else will be charged. The store keeps working until {{date}}, then the subscription ends. You can undo it until then.",
         "accept": "Cancel subscription"
       }
     },
@@ -2641,14 +2795,6 @@
         "summary": "Billing details saved",
         "detail": "Upcoming invoices will use these details."
       },
-      "upgradeSimulated": {
-        "summary": "Upgrade",
-        "detail": "In the final version, this opens the plan comparison."
-      },
-      "cancelSimulated": {
-        "summary": "Cancellation simulated",
-        "detail": "No billing was changed in the demo."
-      },
       "cardSimulated": {
         "summary": "Change card",
         "detail": "In the final version, this opens the gateway's secure checkout."
@@ -2674,6 +2820,10 @@
         "invalidCurrentPassword": "The current password is incorrect.",
         "invalidCode": "Invalid code.",
         "exportFailed": "We could not generate the file with your data. Try again."
+      },
+      "paymentMethodSaved": {
+        "summary": "Card submitted",
+        "detail": "We are confirming it with Stripe. It will be used for charges shortly."
       }
     }
   },

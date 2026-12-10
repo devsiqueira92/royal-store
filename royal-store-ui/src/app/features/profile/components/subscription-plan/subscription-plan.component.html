@@ -1,0 +1,112 @@
+@let sub = subscription();
+
+<section class="account-card plan">
+  <div class="plan__identity">
+    <span class="account-label">{{ 'account.billing.plan.current' | translate }}</span>
+    <div class="plan__title">
+      <h2 class="plan__name">{{ sub.planName }}</h2>
+      <p-tag
+        [value]="'account.subscription.status.' + statusKey() | translate"
+        [severity]="severity()"
+        [rounded]="true"
+      />
+      @if (sub.isFounder) {
+        <p-tag
+          class="plan__founder"
+          icon="pi pi-star-fill"
+          [value]="'account.subscription.founder.badge' | translate"
+          [rounded]="true"
+        />
+      }
+    </div>
+    @if (founderPercent(); as percent) {
+      <p class="account-muted plan__founder-note">
+        {{ 'account.subscription.founder.note' | translate: { percent } }}
+      </p>
+    }
+  </div>
+
+  <div class="plan__pricing">
+    <p class="plan__price">
+      @if (fullAmount(); as full) {
+        <s class="account-muted plan__full">{{ full | currency: currency() : 'symbol' : '1.2-2' }}</s>
+      }
+      <span class="plan__amount">{{ amount() | currency: currency() : 'symbol' : '1.2-2' }}</span>
+      <span class="account-muted">/ {{ 'account.billing.plan.cycle.monthly' | translate }}</span>
+    </p>
+    @if (isTrialing() && sub.trialEndsAt) {
+      <p class="account-muted plan__renewal">
+        <i class="pi pi-hourglass" aria-hidden="true"></i>
+        {{ 'account.subscription.trialEndsOn' | translate }}
+        <strong>{{ sub.trialEndsAt | date: 'dd/MM/yyyy' }}</strong>
+      </p>
+    } @else if (sub.currentPeriodEndsAt) {
+      <p class="account-muted plan__renewal">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        {{ (sub.cancelAtPeriodEnd ? 'account.subscription.endsOn' : 'account.billing.plan.renewsOn') | translate }}
+        <strong>{{ sub.currentPeriodEndsAt | date: 'dd/MM/yyyy' }}</strong>
+      </p>
+    }
+  </div>
+
+  <div class="plan__actions">
+    @if (changeable()) {
+      <p-button
+        class="plan__primary"
+        [label]="(canAddPaymentMethod() ? 'account.subscription.addPaymentMethod' : 'account.subscription.changePaymentMethod') | translate"
+        icon="pi pi-credit-card"
+        [severity]="needsPayment() ? 'danger' : 'primary'"
+        [outlined]="!canAddPaymentMethod()"
+        [loading]="paymentMethodPending()"
+        (onClick)="addPaymentMethod.emit()"
+      />
+    }
+    @if (canResume()) {
+      <p-button
+        class="plan__primary"
+        [label]="'account.subscription.resume' | translate"
+        icon="pi pi-replay"
+        severity="success"
+        [loading]="resumePending()"
+        (onClick)="resumeSubscription.emit()"
+      />
+    }
+    <div class="plan__secondary">
+      @if (canCancel()) {
+        <p-button
+          [label]="'account.subscription.cancel' | translate"
+          severity="danger"
+          [text]="true"
+          size="small"
+          [loading]="cancelPending()"
+          (onClick)="cancelSubscription.emit()"
+        />
+      }
+      <p-button
+        [label]="'account.subscription.manage' | translate"
+        icon="pi pi-external-link"
+        iconPos="right"
+        severity="secondary"
+        [text]="true"
+        size="small"
+        [loading]="portalPending()"
+        [disabled]="isProvisioning()"
+        (onClick)="managePortal.emit()"
+      />
+    </div>
+  </div>
+
+  @if (isProvisioning()) {
+    <p-message class="plan__notice" severity="secondary" icon="pi pi-spin pi-spinner">
+      {{ 'account.subscription.notices.provisioning' | translate }}
+    </p-message>
+  } @else if (needsPayment()) {
+    <p-message class="plan__notice" severity="error" icon="pi pi-exclamation-circle">
+      {{ 'account.subscription.notices.paymentRequired' | translate }}
+    </p-message>
+  } @else if (sub.cancelAtPeriodEnd) {
+    <p-message class="plan__notice" severity="warn" icon="pi pi-info-circle">
+      {{ 'account.subscription.notices.cancelAtPeriodEnd' | translate }}
+    </p-message>
+  }
+</section>

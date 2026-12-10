@@ -35,6 +35,13 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 1.25rem;
+
+  // Title block takes the free space, so a header action stays beside it instead of
+  // wrapping under a long subtitle; it wraps only below ~12rem of room.
+  > div:first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
 }
 
 .account-card__title {

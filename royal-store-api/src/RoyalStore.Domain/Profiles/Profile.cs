@@ -39,7 +39,12 @@ public sealed class Profile : Entity, IAuditableEntity
         UserId = userId;
     }
 
-    public static Result<Profile> CreateStub(Guid tenantId, string userId)
+    /// <summary>
+    /// Empty profile for a new user. <paramref name="document"/> is the CPF or CNPJ given at sign-up by the store's
+    /// owner: it prefills the onboarding's personal data, where it can still be changed. A value that is not a
+    /// valid CPF or CNPJ is left out rather than failing the sign-up.
+    /// </summary>
+    public static Result<Profile> CreateStub(Guid tenantId, string userId, string? document = null)
     {
         if (tenantId == Guid.Empty)
             return Error.Validation("profile.tenant_required", "Tenant identifier is required.");
@@ -47,7 +52,16 @@ public sealed class Profile : Entity, IAuditableEntity
         if (string.IsNullOrWhiteSpace(userId))
             return Error.Validation("profile.user_required", "User identifier is required.");
 
-        return new Profile(Guid.NewGuid(), tenantId, string.Empty, userId);
+        var profile = new Profile(Guid.NewGuid(), tenantId, string.Empty, userId);
+
+        if (!string.IsNullOrWhiteSpace(document))
+        {
+            var normalized = DocumentValidator.Normalize(document);
+            if (DocumentValidator.IsValid(normalized))
+                profile.Document = normalized;
+        }
+
+        return profile;
     }
 
     public static Result<Profile> CreateForOnboarding(Guid tenantId, string fullName, string userId)

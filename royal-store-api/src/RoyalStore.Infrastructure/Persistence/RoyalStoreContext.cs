@@ -80,6 +80,17 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<UserPreferences> UserPreferences { get; set; } = null!;
     public DbSet<AccountDeletionRequest> AccountDeletionRequests { get; set; } = null!;
 
+    // Subscription billing. Plans, add-ons, coupons and handled webhook events are platform data (no TenantId,
+    // no query filter); a store's subscription, add-ons and discounts are tenant-filtered.
+    public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
+    public DbSet<IntegrationAddon> IntegrationAddons { get; set; } = null!;
+    public DbSet<Coupon> Coupons { get; set; } = null!;
+    public DbSet<TenantSubscription> TenantSubscriptions { get; set; } = null!;
+    public DbSet<TenantSubscriptionAddon> TenantSubscriptionAddons { get; set; } = null!;
+    public DbSet<TenantDiscount> TenantDiscounts { get; set; } = null!;
+    public DbSet<TenantSubscriptionEvent> TenantSubscriptionEvents { get; set; } = null!;
+    public DbSet<StripeWebhookEvent> StripeWebhookEvents { get; set; } = null!;
+
     // Notifications (070).
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<NotificationDelivery> NotificationDeliveries { get; set; } = null!;
@@ -297,6 +308,18 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<UserSecurityEvent>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<TenantSubscription>()
+            .HasQueryFilter(s => s.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<TenantSubscriptionAddon>()
+            .HasQueryFilter(a => a.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<TenantDiscount>()
+            .HasQueryFilter(d => d.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<TenantSubscriptionEvent>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<BillingProfile>()

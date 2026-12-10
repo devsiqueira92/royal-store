@@ -25,7 +25,7 @@ public sealed class AccountEndpoints : IEndpointDefinition
 {
     public void RegisterEndpoints(WebApplication app)
     {
-        var routes = app.MapGroup("api/account").WithTags("Account").RequireAuthorization();
+        var routes = app.MapGroup("api/account").WithTags("Account").RequireAuthorization().AllowWhenReadOnly();
 
         // Profile
         routes.MapGet("profile", GetProfile);

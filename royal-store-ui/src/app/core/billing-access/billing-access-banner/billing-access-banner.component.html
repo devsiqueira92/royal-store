@@ -1,0 +1,40 @@
+@if (kind(); as kind) {
+  @let info = access()!;
+  <div
+    class="billing-banner"
+    [class.billing-banner--warning]="kind === 'warning'"
+    [class.billing-banner--blocked]="kind !== 'warning'"
+    [attr.role]="kind === 'warning' ? 'status' : 'alert'"
+  >
+    <i
+      class="pi billing-banner__icon"
+      [class.pi-exclamation-triangle]="kind === 'warning'"
+      [class.pi-lock]="kind !== 'warning'"
+      aria-hidden="true"
+    ></i>
+
+    <div class="billing-banner__text">
+      <strong>{{ 'billingAccess.' + kind + '.title' | translate }}</strong>
+      <span>
+        {{
+          'billingAccess.' + kind + '.description'
+            | translate: { date: (info.readOnlyFrom | date: 'dd/MM/yyyy') ?? '' }
+        }}
+        @if (!info.canManageBilling) {
+          {{ 'billingAccess.askAdmin' | translate }}
+        }
+      </span>
+    </div>
+
+    @if (info.canManageBilling) {
+      <p-button
+        class="billing-banner__action"
+        [label]="'billingAccess.' + kind + '.action' | translate"
+        [severity]="kind === 'warning' ? 'warn' : 'danger'"
+        size="small"
+        icon="pi pi-credit-card"
+        routerLink="/profile/billing"
+      />
+    }
+  </div>
+}

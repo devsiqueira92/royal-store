@@ -3,6 +3,7 @@ using RoyalStore.Application.Abstractions.Authentication;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Email;
 using RoyalStore.Application.Abstractions.Security;
+using RoyalStore.Application.Billing;
 using RoyalStore.Application.DTOs;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
@@ -28,6 +29,8 @@ public sealed class RegisterTenantCommandHandler
     private readonly IExpenseCategoryRepository _expenseCategoryRepository;
     private readonly IPriceListRepository _priceListRepository;
     private readonly IUnitMeasureOptionRepository _unitMeasureOptionRepository;
+    private readonly TenantBillingEnrollment _billingEnrollment;
+    private readonly TimeProvider _timeProvider;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
     private readonly ISecurityAuditService _securityAuditService;
@@ -41,6 +44,8 @@ public sealed class RegisterTenantCommandHandler
         IExpenseCategoryRepository expenseCategoryRepository,
         IPriceListRepository priceListRepository,
         IUnitMeasureOptionRepository unitMeasureOptionRepository,
+        TenantBillingEnrollment billingEnrollment,
+        TimeProvider timeProvider,
         IUnitOfWork unitOfWork,
         IEmailService emailService,
         ISecurityAuditService securityAuditService)
@@ -53,6 +58,8 @@ public sealed class RegisterTenantCommandHandler
         _expenseCategoryRepository = expenseCategoryRepository;
         _priceListRepository = priceListRepository;
         _unitMeasureOptionRepository = unitMeasureOptionRepository;
+        _billingEnrollment = billingEnrollment;
+        _timeProvider = timeProvider;
         _unitOfWork = unitOfWork;
         _emailService = emailService;
         _securityAuditService = securityAuditService;
@@ -102,7 +109,8 @@ public sealed class RegisterTenantCommandHandler
 
                 await _tenantRepository.AddAsync(tenant, ct);
 
-                var profileResult = Profile.CreateStub(tenant.Id, createdUser.Id);
+                // The owner's profile starts with the sign-up document, so onboarding shows it prefilled.
+                var profileResult = Profile.CreateStub(tenant.Id, createdUser.Id, tenant.Document);
                 if (!profileResult.IsSuccess)
                     return (Result<RegistrationResponse>)profileResult.Error;
 
@@ -127,6 +135,11 @@ public sealed class RegisterTenantCommandHandler
                 // And its default units of measure — a product needs one (UN by default), and it goes on
                 // the NFC-e as is.
                 await _unitMeasureOptionRepository.AddRangeAsync(UnitMeasureOption.SeedDefaults(tenant.Id), ct);
+
+                // And its subscription to the default plan, with its trial (and the pioneer discount, when it is
+                // one). Local rows only: the Stripe customer and subscription are created by the provisioning
+                // worker, so registration never waits on the provider.
+                await _billingEnrollment.EnrollAsync(tenant.Id, command.Email, _timeProvider.GetUtcNow(), ct);
 
                 await _unitOfWork.SaveChangesAsync(ct);
 

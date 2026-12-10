@@ -34,8 +34,7 @@ public sealed class AccountsInstallService : IInstallService
         services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
         services.AddScoped<IAccountDeletionRequestRepository, AccountDeletionRequestRepository>();
 
-        // Mock until the Stripe integration lands — same contract, see StripeInvoiceProviderMock.
-        services.AddScoped<IInvoiceProvider, StripeInvoiceProviderMock>();
+        // IInvoiceProvider: registered by BillingInstallService (Stripe or mock, per Billing:Provider).
 
         services.AddScoped<IAccountDataPurger, AccountDataPurger>();
         services.AddHostedService<AccountPurgeWorker>();

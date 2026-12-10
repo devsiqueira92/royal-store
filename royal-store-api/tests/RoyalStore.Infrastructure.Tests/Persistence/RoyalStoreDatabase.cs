@@ -46,12 +46,15 @@ public sealed class RoyalStoreDatabase : IDisposable
     public void Dispose() => _connection.Dispose();
 
     /// <summary>A new context, as one request or worker run of <paramref name="tenantId"/> would have.</summary>
-    public RoyalStoreContext Context(Guid tenantId) => new(
+    public RoyalStoreContext Context(Guid tenantId) => Context(new Store(tenantId));
+
+    /// <summary>A new context whose tenant comes from <paramref name="tenant"/>, e.g. the ambient one of a worker.</summary>
+    public RoyalStoreContext Context(ITenantContext tenant) => new(
         new DbContextOptionsBuilder<RoyalStoreContext>()
             .UseSqlite(_connection)
             .AddInterceptors(_audit, new BlindIndexInterceptor(_encryption))
             .Options,
-        new Store(tenantId),
+        tenant,
         _encryption);
 
     public async Task<string> AddUserAsync(Guid tenantId, string role, bool erased = false)

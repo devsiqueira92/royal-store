@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.billing-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem var(--shell-gutter, 1rem);
+  border-bottom: 1px solid;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  &--warning {
+    border-color: light-dark(var(--p-orange-200), var(--p-orange-800));
+    background: light-dark(var(--p-orange-50), color-mix(in srgb, var(--p-orange-500) 14%, transparent));
+    color: light-dark(var(--p-orange-900), var(--p-orange-100));
+  }
+
+  &--blocked {
+    border-color: light-dark(var(--p-red-200), var(--p-red-800));
+    background: light-dark(var(--p-red-50), color-mix(in srgb, var(--p-red-500) 14%, transparent));
+    color: light-dark(var(--p-red-900), var(--p-red-100));
+  }
+}
+
+.billing-banner__icon {
+  flex: 0 0 auto;
+  font-size: 1.125rem;
+}
+
+.billing-banner__text {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.billing-banner__action {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 575.98px) {
+  .billing-banner__action {
+    flex-basis: 100%;
+
+    ::ng-deep .p-button {
+      width: 100%;
+      min-height: 2.75rem;
+    }
+  }
+}

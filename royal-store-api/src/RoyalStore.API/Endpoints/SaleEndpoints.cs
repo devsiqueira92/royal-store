@@ -24,7 +24,7 @@ public sealed class SaleEndpoints : IEndpointDefinition
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
         routes.MapGet("products", GetProducts).RequireAuthorization(PolicyNames.Admin);
         // POST: the cart to price travels in the body.
-        routes.MapPost("price-list-options", GetPriceListOptions).RequireAuthorization(PolicyNames.Admin);
+        routes.MapPost("price-list-options", GetPriceListOptions).RequireAuthorization(PolicyNames.Admin).AllowWhenReadOnly();
         routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
 
         routes.MapPost("{id:guid}/cashback/reversal", ReverseCashback)

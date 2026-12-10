@@ -26,7 +26,7 @@ public sealed class AuthEndpoints : IEndpointDefinition
         // in the group, even ones that later call .RequireAuthorization() —
         // so each anonymous route below opts in individually instead, leaving
         // "session" as the group's only authenticated route.
-        var routes = app.MapGroup("api/auth").WithTags("Auth");
+        var routes = app.MapGroup("api/auth").WithTags("Auth").AllowWhenReadOnly();
 
         routes.MapPost("register", Register).AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.AuthCredentials);

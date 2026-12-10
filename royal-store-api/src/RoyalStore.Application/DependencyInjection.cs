@@ -28,5 +28,8 @@ public sealed class DependencyInjection : IInstallService
 
         // The one way in for every notification (070).
         services.AddScoped<Notifications.NotificationPublisher>();
+
+        // New stores are enrolled in the default plan inside the registration transaction.
+        services.AddScoped<Billing.TenantBillingEnrollment>();
     }
 }

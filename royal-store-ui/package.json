@@ -23,6 +23,7 @@
     "@ngx-translate/core": "^18.0.0",
     "@ngx-translate/http-loader": "^18.0.0",
     "@primeuix/themes": "^2.0.3",
+    "@stripe/stripe-js": "^10.5.0",
     "bootstrap": "^5.3.8",
     "jsbarcode": "^3.12.3",
     "primeicons": "^7.0.0",

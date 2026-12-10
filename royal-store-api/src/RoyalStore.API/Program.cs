@@ -40,11 +40,13 @@ await DatabaseSeeder.SeedRolesAsync(app.Services);
 await ExpenseCategorySeeder.SeedDefaultsForExistingTenantsAsync(app.Services);
 await UnitMeasureOptionSeeder.SeedDefaultsForExistingTenantsAsync(app.Services);
 await PriceListBackfillSeeder.BackfillAsync(app.Services);
+await BillingCatalogSeeder.SeedAsync(app.Services);
 
 app.UseAuthentication();
 app.UseMiddleware<LogEnrichmentMiddleware>();
 app.UseMiddleware<AuthorizationAuditMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<SubscriptionAccessMiddleware>();
 
 app.RegisterEndpointDefinitions();
 

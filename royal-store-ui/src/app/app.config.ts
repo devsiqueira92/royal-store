@@ -70,6 +70,8 @@ import { labelFeature } from './features/product/store/label.reducer';
 import { labelStore } from './features/product/store/label.store';
 import { accountFeature } from './features/profile/store/account.reducer';
 import { accountStore } from './features/profile/store/account.store';
+import { subscriptionFeature } from './features/profile/store/subscription.reducer';
+import { subscriptionStore } from './features/profile/store/subscription.store';
 import { dashboardFeature } from './features/dashboard/store/dashboard.reducer';
 import { dashboardStore } from './features/dashboard/store/dashboard.store';
 import { notificationFeature } from './features/notification/store/notification.reducer';
@@ -126,6 +128,7 @@ export const appConfig: ApplicationConfig = {
       [costCompositionFeature.name]: costCompositionFeature.reducer,
       [labelFeature.name]: labelFeature.reducer,
       [accountFeature.name]: accountFeature.reducer,
+      [subscriptionFeature.name]: subscriptionFeature.reducer,
       [dashboardFeature.name]: dashboardFeature.reducer,
       [notificationFeature.name]: notificationFeature.reducer,
       [ibsCbsFeature.name]: ibsCbsFeature.reducer,
@@ -156,6 +159,7 @@ export const appConfig: ApplicationConfig = {
       costCompositionStore,
       labelStore,
       accountStore,
+      subscriptionStore,
       dashboardStore,
       notificationStore,
       ibsCbsStore,

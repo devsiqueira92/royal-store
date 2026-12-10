@@ -134,7 +134,7 @@
     "invalidDocument": "Documento inválido. Informe um CPF (11 dígitos) ou CNPJ (14 caracteres) válido.",
     "invalidPhone": "Informe DDD + número (10 ou 11 dígitos).",
     "invalidZipCode": "O CEP precisa ter 8 dígitos.",
-    "invalidStateRegistration": "Use de 8 a 14 dígitos, ou ISENTO.",
+    "invalidStateRegistration": "Use de 8 a 14 dígitos, ou marque Isento.",
     "passwordRules": "Use ao menos 8 caracteres, com letra e número.",
     "nameTaken": "Já existe uma forma de pagamento com este nome.",
     "paymentTypeInUse": "Esta forma já tem vendas: o tipo não pode mudar.",
@@ -2298,6 +2298,29 @@
       "invalid": "Informe um preço maior que zero nos campos destacados."
     }
   },
+  "billingAccess": {
+    "askAdmin": "Peça ao administrador da loja para regularizar o pagamento.",
+    "warning": {
+      "title": "Pagamento pendente",
+      "description": "Não conseguimos cobrar a sua assinatura. Regularize até {{date}} para continuar usando todos os recursos.",
+      "action": "Pagar agora"
+    },
+    "readOnly": {
+      "title": "Loja em modo somente leitura",
+      "description": "A assinatura está com pagamento em atraso. Você pode consultar seus dados, mas não fazer alterações até regularizar.",
+      "action": "Regularizar pagamento"
+    },
+    "ended": {
+      "title": "Assinatura encerrada",
+      "description": "Sua loja está em modo somente leitura. Você pode consultar seus dados, mas não fazer alterações.",
+      "action": "Ver assinatura"
+    },
+    "refused": {
+      "title": "Alteração não permitida",
+      "description": "A loja está em modo somente leitura por falta de pagamento. Regularize em Minha conta → Assinatura.",
+      "generic": "Esta ação exige uma assinatura em dia."
+    }
+  },
   "account": {
     "title": "Minha conta",
     "subtitle": "Gerencie seus dados, segurança, assinatura e preferências em um só lugar.",
@@ -2459,7 +2482,8 @@
         "subtitle": "Aparecem nas faturas e notas fiscais da assinatura.",
         "legalName": "Razão social",
         "cnpj": "CNPJ",
-        "stateRegistration": "Inscrição estadual (ou ISENTO)",
+        "stateRegistration": "Inscrição estadual",
+        "stateRegistrationExempt": "Isento de inscrição estadual",
         "financeEmail": "E-mail do financeiro",
         "zipCode": "CEP",
         "zipCodeNotFound": "Não foi possível encontrar o CEP informado.",
@@ -2499,7 +2523,132 @@
           "boleto": "Boleto / PIX",
           "xml": "XML da NF-e"
         },
-        "empty": "Nenhuma fatura até agora."
+        "empty": "Nenhuma fatura até agora.",
+        "pay": "Pagar"
+      }
+    },
+    "subscription": {
+      "status": {
+        "pendingProvisioning": "Em preparação",
+        "trialing": "Em teste",
+        "active": "Ativa",
+        "pastDue": "Em atraso",
+        "unpaid": "Não paga",
+        "canceled": "Cancelada",
+        "incomplete": "Pagamento pendente",
+        "paused": "Pausada"
+      },
+      "trialEndsOn": "Teste grátis até",
+      "endsOn": "Encerra em",
+      "manage": "Abrir portal Stripe",
+      "addPaymentMethod": "Adicionar cartão",
+      "paymentDialog": {
+        "title": "Adicionar cartão",
+        "failed": "Não foi possível carregar o formulário de pagamento. Feche e tente novamente.",
+        "mock": "O formulário de cartão só aparece com o Stripe ativo (Billing:Provider = Stripe). No modo de teste sem Stripe, nenhum cartão é salvo.",
+        "secure": "Pagamento processado pelo Stripe. Os dados do cartão não passam pelo Axius."
+      },
+      "founder": {
+        "badge": "Founder",
+        "note": "{{percent}}% de desconto vitalício no plano e nos módulos."
+      },
+      "notices": {
+        "provisioning": "Estamos preparando sua assinatura. Isso leva poucos minutos.",
+        "paymentRequired": "Não conseguimos cobrar a assinatura. Adicione um cartão para quitar a fatura em aberto.",
+        "cancelAtPeriodEnd": "A assinatura foi cancelada e fica ativa até o fim do ciclo atual."
+      },
+      "none": "Sua loja ainda não tem assinatura.",
+      "loadFailed": "Não foi possível carregar a assinatura.",
+      "retry": "Tentar novamente",
+      "addons": {
+        "title": "Módulos",
+        "subtitle": "Recursos extras cobrados junto com o plano. O módulo é liberado assim que o pagamento é confirmado.",
+        "refresh": "Atualizar",
+        "add": "Contratar",
+        "remove": "Remover",
+        "cancelRequest": "Desistir",
+        "waiting": "Aguardando confirmação",
+        "empty": "Nenhum módulo disponível no momento.",
+        "status": {
+          "pendingActivation": "Ativando",
+          "active": "Ativa",
+          "pendingRemoval": "Removendo",
+          "removed": "Removida"
+        }
+      },
+      "coupons": {
+        "title": "Cupons",
+        "subtitle": "Aplique um código promocional à sua assinatura.",
+        "placeholder": "Código do cupom",
+        "apply": "Aplicar",
+        "hint": "O desconto vale a partir da próxima fatura. Faturas já emitidas mantêm o valor original.",
+        "empty": "Nenhum desconto aplicado.",
+        "kind": {
+          "lifetime": "Pioneiro (vitalício)",
+          "campaign": "Campanha"
+        },
+        "status": {
+          "pending": "Confirmando",
+          "active": "Ativo",
+          "ended": "Encerrado"
+        }
+      },
+      "toasts": {
+        "addonRequested": {
+          "summary": "Módulo contratado",
+          "detail": "Ele será liberado assim que o pagamento for confirmado."
+        },
+        "addonRemovalRequested": {
+          "summary": "Remoção solicitada",
+          "detail": "O módulo continua disponível até a confirmação."
+        },
+        "couponRedeemed": {
+          "summary": "Cupom aplicado",
+          "detail": "O desconto vale a partir da próxima cobrança."
+        },
+        "invoicePaid": {
+          "summary": "Pagamento enviado",
+          "detail": "A fatura aparece como paga assim que o Stripe confirmar."
+        },
+        "subscriptionCanceled": {
+          "summary": "Assinatura cancelada",
+          "detail": "A loja continua ativa até o fim do ciclo atual."
+        },
+        "subscriptionResumed": {
+          "summary": "Assinatura mantida",
+          "detail": "A cobrança continua normalmente."
+        }
+      },
+      "errors": {
+        "unknown": "Algo deu errado. Tente novamente em instantes.",
+        "subscription_not_found": "Sua loja ainda não tem assinatura.",
+        "subscription_not_changeable": "A assinatura não pode ser alterada agora.",
+        "addon_not_found": "Módulo não encontrado.",
+        "addon_not_available": "Este módulo não está disponível.",
+        "addon_already_requested": "Este módulo já foi contratado.",
+        "addon_not_confirmed": "O módulo ainda não foi confirmado.",
+        "coupon_not_found": "Cupom não encontrado.",
+        "coupon_expired": "Este cupom expirou.",
+        "coupon_not_available": "Este cupom não está disponível.",
+        "coupon_not_redeemable": "Este cupom não pode ser usado por código.",
+        "coupon_already_applied": "Este cupom já foi aplicado.",
+        "coupon_campaign_already_applied": "Já existe um cupom de campanha ativo.",
+        "coupon_not_stackable": "Este cupom não acumula com o seu desconto atual.",
+        "invoice_not_found": "Fatura não encontrada.",
+        "invoice_not_open": "Esta fatura não tem valor em aberto.",
+        "invoice_not_payable": "Esta fatura não pode ser paga por aqui.",
+        "subscription_already_canceling": "A assinatura já está cancelada para o fim do ciclo.",
+        "subscription_not_canceling": "A assinatura não está cancelada."
+      },
+      "changePaymentMethod": "Alterar cartão",
+      "cancel": "Cancelar assinatura",
+      "resume": "Manter assinatura",
+      "invoicePayment": {
+        "title": "Pagar fatura #{{number}}",
+        "amount": "Valor em aberto",
+        "pay": "Pagar {{amount}}",
+        "failed": "Não foi possível carregar o pagamento. Feche e tente novamente.",
+        "mock": "O pagamento só aparece com o Stripe ativo (Billing:Provider = Stripe). No modo de teste sem Stripe, nada é cobrado."
       }
     },
     "preferences": {
@@ -2602,9 +2751,14 @@
         "message": "Todos os outros dispositivos serão desconectados e precisarão entrar de novo.",
         "accept": "Encerrar sessões"
       },
-      "cancelPlan": {
+      "removeAddon": {
+        "header": "Remover módulo?",
+        "message": "O módulo {{name}} deixa de ser cobrado e para de funcionar quando a remoção for confirmada.",
+        "accept": "Remover"
+      },
+      "cancelSubscription": {
         "header": "Cancelar assinatura?",
-        "message": "O plano fica ativo até o fim do ciclo atual. Depois disso, a emissão de notas é bloqueada.",
+        "message": "Nada mais será cobrado. A loja continua funcionando até {{date}} e depois a assinatura é encerrada. Você pode desfazer até lá.",
         "accept": "Cancelar assinatura"
       }
     },
@@ -2641,14 +2795,6 @@
         "summary": "Dados fiscais salvos",
         "detail": "As próximas faturas usarão estes dados."
       },
-      "upgradeSimulated": {
-        "summary": "Upgrade",
-        "detail": "Na versão final, aqui abre a comparação de planos."
-      },
-      "cancelSimulated": {
-        "summary": "Cancelamento simulado",
-        "detail": "Nenhuma cobrança foi alterada na demonstração."
-      },
       "cardSimulated": {
         "summary": "Alterar cartão",
         "detail": "Na versão final, aqui abre o checkout seguro do gateway."
@@ -2674,6 +2820,10 @@
         "invalidCurrentPassword": "A senha atual está incorreta.",
         "invalidCode": "Código inválido.",
         "exportFailed": "Não foi possível gerar o arquivo com seus dados. Tente novamente."
+      },
+      "paymentMethodSaved": {
+        "summary": "Cartão enviado",
+        "detail": "Estamos confirmando com o Stripe. Em instantes ele passa a ser usado nas cobranças."
       }
     }
   },

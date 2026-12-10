@@ -1,0 +1,78 @@
+@use '../../styles/account';
+
+.coupon__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.coupon__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  text-transform: uppercase;
+  font-family: var(--app-font-mono);
+  letter-spacing: 0.04em;
+
+  // The typed code is upper case; the hint stays in sentence case.
+  &::placeholder {
+    text-transform: none;
+    font-family: inherit;
+    letter-spacing: normal;
+  }
+}
+
+// Phones: Apply spans the row under the field.
+:host ::ng-deep .coupon__form > p-button {
+  @media (max-width: 575.98px) {
+    flex: 1 1 100%;
+
+    .p-button {
+      width: 100%;
+    }
+  }
+}
+
+// Coupons reach future invoices only: an issued (finalized) invoice keeps its amount.
+.coupon__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  .pi {
+    margin-top: 0.1875rem;
+    font-size: 0.75rem;
+  }
+}
+
+.coupon__empty {
+  margin: 1rem 0 0;
+}
+
+.discounts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.discount {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: light-dark(var(--p-surface-50), var(--p-surface-800));
+}
+
+.discount__status {
+  margin-left: auto;
+}

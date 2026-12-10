@@ -15,7 +15,7 @@ public sealed class NotificationEndpoints : IEndpointDefinition
 {
     public void RegisterEndpoints(WebApplication app)
     {
-        var routes = app.MapGroup("api/notifications").WithTags("Notifications").RequireAuthorization();
+        var routes = app.MapGroup("api/notifications").WithTags("Notifications").RequireAuthorization().AllowWhenReadOnly();
 
         routes.MapGet("", GetAll);
         routes.MapGet("unread-count", GetUnreadCount);
