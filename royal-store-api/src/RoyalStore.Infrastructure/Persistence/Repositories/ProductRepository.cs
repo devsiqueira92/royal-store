@@ -305,45 +305,43 @@ public sealed class ProductRepository : IProductRepository
                     EF.Property<string>(r.Product, "NormalizedName"), r.Product.Id, r.Variant.Size ?? "", r.Variant.Id),
                 ValueTuple.Create(after.NormalizedName, after.ProductId, after.Size, after.VariantId)));
 
-        var keys = await rows
+        // One statement: the page is ordered, cut and projected in the database. Cover and default-list price are
+        // correlated subqueries; no entity is loaded or tracked. The fiscal precedence rule runs client-side, on
+        // the columns read, through the domain's own ProductFiscalProfile.Resolve.
+        return await rows
             .OrderBy(r => EF.Property<string>(r.Product, "NormalizedName"))
             .ThenBy(r => r.Product.Id)
             .ThenBy(r => r.Variant.Size ?? "")
             .ThenBy(r => r.Variant.Id)
             .Take(take)
-            .Select(r => new PosProductsCursor(
-                EF.Property<string>(r.Product, "NormalizedName"), r.Product.Id, r.Variant.Size ?? "", r.Variant.Id))
-            .ToListAsync(ct);
-
-        if (keys.Count == 0)
-            return [];
-
-        var productIds = keys.Select(k => k.ProductId).Distinct().ToList();
-        var variantIds = keys.Select(k => k.VariantId).ToList();
-
-        // Split query: Variants, Photos and Prices are sibling collections; one statement would
-        // multiply their rows per product.
-        var loaded = await _context.Products
+            .Select(r => new PosProductRow(
+                new PosProductsCursor(
+                    EF.Property<string>(r.Product, "NormalizedName"), r.Product.Id, r.Variant.Size ?? "", r.Variant.Id),
+                r.Product.Id,
+                r.Variant.Id,
+                r.Product.Name,
+                r.Product.Category.Name,
+                r.Product.Category.Color,
+                r.Variant.Color,
+                r.Variant.Barcode,
+                r.Variant.Sku ?? r.Product.Sku,
+                r.Product.Prices.Where(pp => pp.PriceList.IsDefault).Select(pp => (decimal?)pp.SalePrice).FirstOrDefault(),
+                r.Product.Photos.Where(ph => ph.IsCover).Select(ph => ph.Url).FirstOrDefault(),
+                r.Variant.Size,
+                r.Product.StockTrack,
+                r.Variant.StockQuantity,
+                r.Product.Origin,
+                r.Product.Type,
+                r.Product.Ncm,
+                ProductFiscalProfile.Resolve(
+                    r.Product.OverrideTaxProfile,
+                    new ProductFiscalProfile(r.Product.DefaultCfop, r.Product.IcmsCst, r.Product.PisCofinsCst,
+                        r.Product.IsSelectiveTax ?? false),
+                    new ProductFiscalProfile(r.Product.TaxProfileTemplate.DefaultCfop,
+                        r.Product.TaxProfileTemplate.IcmsCst, r.Product.TaxProfileTemplate.PisCofinsCst,
+                        r.Product.TaxProfileTemplate.IsSelectiveTax))))
             .AsNoTracking()
-            .Include(p => p.Category)
-            .Include(p => p.Variants.Where(v => variantIds.Contains(v.Id)))
-            // PosProductDto shows only the cover.
-            .Include(p => p.Photos.Where(ph => ph.IsCover))
-            .Include(p => p.TaxProfileTemplate)
-            // POS shows the price on the store's default list.
-            .Include(p => p.Prices.Where(pp => pp.PriceList.IsDefault))
-                .ThenInclude(pp => pp.PriceList)
-            .Where(p => productIds.Contains(p.Id))
-            .AsSplitQuery()
-            .ToDictionaryAsync(p => p.Id, ct);
-
-        // A variant deleted between the two reads is skipped.
-        return keys
-            .Select(key => (Key: key, Product: loaded.GetValueOrDefault(key.ProductId)))
-            .Select(x => (x.Key, x.Product, Variant: x.Product?.Variants.FirstOrDefault(v => v.Id == x.Key.VariantId)))
-            .Where(x => x.Variant is not null)
-            .Select(x => new PosProductRow(x.Key, x.Product!, x.Variant!))
-            .ToList();
+            .ToListAsync(ct);
     }
 
     public async Task<IReadOnlyList<Product>> GetForCheckoutAsync(

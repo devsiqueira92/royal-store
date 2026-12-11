@@ -1,4 +1,4 @@
-using RoyalStore.Domain.Catalog;
+using RoyalStore.Application.Sales.Queries.GetPosProducts;
 using RoyalStore.Domain.Fiscal;
 
 namespace RoyalStore.Application.Sales.DTOs;
@@ -34,44 +34,35 @@ public record PosProductDto(
     string? Source,
     string? Key)
 {
-    public static PosProductDto From(Product product, ProductVariant variant, IbptTax? ibptTax)
-    {
-        // The fiscal classification in force follows the product's OverrideTaxProfile flag: when it
-        // is false the product's own CST/CFOP columns are null and the values live on its tax
-        // profile template. Resolving it here keeps the catalog and a stored sale line in agreement.
-        var fiscal = product.ResolveFiscalProfile();
-
-        return new PosProductDto(
-            product.Id,
-            variant.Id,
-            product.Name,
-            product.Category.Name,
-            product.Category.Color,
-            variant.Color,
-            variant.Barcode,
-            variant.Sku ?? product.Sku,
-            // The default-list price. GetForPosAsync loads only that price and skips products
-            // without one, so the fallback is never hit in practice.
-            product.DefaultSalePrice ?? 0m,
-            product.Photos.FirstOrDefault(p => p.IsCover)?.Url,
-            variant.Size,
-            product.StockTrack,
-            variant.StockQuantity ?? 0m,
-            product.StockTrack && (variant.StockQuantity ?? 0m) == 0m,
-            product.Origin,
-            (int)product.Type,
-            fiscal.IsSuccess && fiscal.Value.IsSelectiveTax,
-            fiscal.IsSuccess ? fiscal.Value.IcmsCst : null,
-            fiscal.IsSuccess ? fiscal.Value.PisCofinsCst : null,
-            fiscal.IsSuccess ? fiscal.Value.Cfop : null,
-            ibptTax?.NationalRate,
-            ibptTax?.FederalRate,
-            ibptTax?.ImportedFederalRate,
-            ibptTax?.StateRate,
-            ibptTax?.MunicipalRate,
-            ibptTax?.EffectiveStart,
-            ibptTax?.EffectiveEnd,
-            ibptTax?.Source,
-            ibptTax?.Key);
-    }
+    public static PosProductDto From(PosProductRow row, IbptTax? ibptTax) => new(
+        row.ProductId,
+        row.VariantId,
+        row.ProductName,
+        row.Category,
+        row.CategoryColor,
+        row.VariantColor,
+        row.Barcode,
+        row.Sku,
+        // The repository skips products without a default-list price, so the fallback is never hit in practice.
+        row.Price ?? 0m,
+        row.CoverImage,
+        row.VariantSize,
+        row.StockTrack,
+        row.StockQuantity ?? 0m,
+        row.StockTrack && (row.StockQuantity ?? 0m) == 0m,
+        row.Origin,
+        (int)row.Type,
+        row.Fiscal.IsSelectiveTax,
+        row.Fiscal.IcmsCst,
+        row.Fiscal.PisCofinsCst,
+        row.Fiscal.Cfop,
+        ibptTax?.NationalRate,
+        ibptTax?.FederalRate,
+        ibptTax?.ImportedFederalRate,
+        ibptTax?.StateRate,
+        ibptTax?.MunicipalRate,
+        ibptTax?.EffectiveStart,
+        ibptTax?.EffectiveEnd,
+        ibptTax?.Source,
+        ibptTax?.Key);
 }

@@ -42,9 +42,13 @@ public sealed class GetPosProductsTests
         return (new GetPosProductsQueryHandler(repository, Fake<IIbptTaxRepository>(), TimeProvider.System), calls);
     }
 
+    /// <summary>The rows the repository's projection reads for <paramref name="product"/>.</summary>
     private static PosProductRow[] Rows(Product product) =>
-        [.. product.Variants.Select(v =>
-            new PosProductRow(new PosProductsCursor("a", product.Id, v.Size!, v.Id), product, v))];
+        [.. product.Variants.Select(v => new PosProductRow(
+            new PosProductsCursor("a", product.Id, v.Size!, v.Id),
+            product.Id, v.Id, product.Name, product.Category.Name, product.Category.Color, v.Color, v.Barcode,
+            v.Sku ?? product.Sku, product.DefaultSalePrice, null, v.Size, product.StockTrack, v.StockQuantity,
+            product.Origin, product.Type, product.Ncm, product.ResolveFiscalProfile().Value))];
 
     [Fact]
     public async Task The_next_page_starts_after_the_last_variant_returned()

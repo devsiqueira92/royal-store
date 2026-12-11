@@ -905,18 +905,19 @@ public sealed class Product : Entity, IAuditableEntity
     /// </summary>
     public Result<ProductFiscalProfile> ResolveFiscalProfile()
     {
+        var own = new ProductFiscalProfile(DefaultCfop, IcmsCst, PisCofinsCst, IsSelectiveTax ?? false);
         if (OverrideTaxProfile)
-            return new ProductFiscalProfile(DefaultCfop, IcmsCst, PisCofinsCst, IsSelectiveTax ?? false);
+            return own;
 
         if (TaxProfileTemplate is null)
             return Error.Unexpected("product.tax_profile_not_loaded",
                 $"The tax profile template for product '{Name}' was not loaded.");
 
-        return new ProductFiscalProfile(
+        return ProductFiscalProfile.Resolve(false, own, new ProductFiscalProfile(
             TaxProfileTemplate.DefaultCfop,
             TaxProfileTemplate.IcmsCst,
             TaxProfileTemplate.PisCofinsCst,
-            TaxProfileTemplate.IsSelectiveTax);
+            TaxProfileTemplate.IsSelectiveTax));
     }
 
     /// <summary>

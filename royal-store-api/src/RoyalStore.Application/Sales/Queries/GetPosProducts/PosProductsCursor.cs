@@ -1,3 +1,4 @@
+using RoyalStore.Domain.Catalog;
 using System.Text.Json.Serialization;
 
 namespace RoyalStore.Application.Sales.Queries.GetPosProducts;
@@ -12,6 +13,27 @@ public sealed record PosProductsCursor(
     [property: JsonRequired] string Size,
     [property: JsonRequired] Guid VariantId);
 
-/// <summary>One sellable variant of a page, with its place in the list.</summary>
+/// <summary>
+/// One sellable variant of a page, with its place in the list: only the values the POS shows, read in a single
+/// statement (no entity is loaded). <see cref="Price"/> is the default-list price; <see cref="Fiscal"/> is the
+/// classification in force (<see cref="ProductFiscalProfile.Resolve"/>).
+/// </summary>
 public sealed record PosProductRow(
-    PosProductsCursor Key, Domain.Catalog.Product Product, Domain.Catalog.ProductVariant Variant);
+    PosProductsCursor Key,
+    Guid ProductId,
+    Guid VariantId,
+    string ProductName,
+    string Category,
+    string? CategoryColor,
+    string? VariantColor,
+    string? Barcode,
+    string Sku,
+    decimal? Price,
+    string? CoverImage,
+    string? VariantSize,
+    bool StockTrack,
+    decimal? StockQuantity,
+    string Origin,
+    ItemType Type,
+    string? Ncm,
+    ProductFiscalProfile Fiscal);

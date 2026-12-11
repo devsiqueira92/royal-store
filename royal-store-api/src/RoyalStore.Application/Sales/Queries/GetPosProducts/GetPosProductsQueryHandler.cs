@@ -27,12 +27,11 @@ public sealed class GetPosProductsQueryHandler(
         var filter = new PosProductsFilter(request.CategoryId, request.InStockOnly,
             term.Length == 0 ? null : new PosProductsSearch(term, request.Search!.Trim().ToLowerInvariant()));
 
-        // One extra row tells whether another page exists (067 FR-008). The rows carry the full product
-        // PosProductDto.From needs: fiscal classification, cover and default-list price.
+        // One extra row tells whether another page exists (067 FR-008).
         var rows = await productRepository.GetPosPageAsync(filter, after.Value, page.Size + 1, cancellationToken);
 
         var codes = rows
-            .Select(r => r.Product.Ncm)
+            .Select(r => r.Ncm)
             .Where(ncm => !string.IsNullOrWhiteSpace(ncm))
             .Select(ncm => ncm!)
             .Distinct()
@@ -43,9 +42,8 @@ public sealed class GetPosProductsQueryHandler(
         var ibptByCode = await ibptTaxRepository.GetCurrentByCodesAsync(codes, asOf, cancellationToken);
 
         var response = CursorPage.Create(rows, page.Size, r => r.Key, r => PosProductDto.From(
-            r.Product,
-            r.Variant,
-            r.Product.Ncm is not null && ibptByCode.TryGetValue(r.Product.Ncm, out var ibptTax) ? ibptTax : null));
+            r,
+            r.Ncm is not null && ibptByCode.TryGetValue(r.Ncm, out var ibptTax) ? ibptTax : null));
         return response;
     }
 }
