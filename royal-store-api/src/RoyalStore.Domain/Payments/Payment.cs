@@ -274,16 +274,6 @@ public sealed class Payment : Entity, IAuditableEntity
         return Result.Success();
     }
 
-    public Result UpdateDiscount(int discount)
-    {
-        var discountCheck = ValidateDiscount(discount);
-        if (discountCheck.IsFailure)
-            return discountCheck;
-
-        Discount = discount;
-        return Result.Success();
-    }
-
     private static Result ValidateDiscount(int discount)
     {
         if (discount < 0 || discount > 100)

@@ -265,21 +265,6 @@ public sealed class ProductRepository : IProductRepository
         return Task.CompletedTask;
     }
 
-    public async Task<IReadOnlyList<Product>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default)
-    {
-        // Variants and the default-list price feed CatalogProductDto.
-        var query = _context.Products
-            .Include(p => p.Variants)
-            .Include(p => p.Prices.Where(pp => pp.PriceList.IsDefault))
-                .ThenInclude(pp => pp.PriceList)
-            .AsSplitQuery()
-            .AsQueryable();
-        query = since.HasValue
-            ? query.Where(p => p.UpdatedAt > since.Value)
-            : query.Where(p => p.IsActive);
-        return await query.ToListAsync(ct);
-    }
-
     public async Task<IReadOnlyList<PosProductRow>> GetPosPageAsync(
         PosProductsFilter filter, PosProductsCursor? after, int take, CancellationToken ct = default)
     {

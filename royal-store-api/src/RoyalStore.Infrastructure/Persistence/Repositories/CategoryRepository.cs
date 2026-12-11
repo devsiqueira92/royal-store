@@ -35,15 +35,6 @@ public sealed class CategoryRepository : ICategoryRepository
         return Task.CompletedTask;
     }
 
-    public async Task<IReadOnlyList<Category>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default)
-    {
-        var query = _context.Categories.AsQueryable();
-        query = since.HasValue
-            ? query.Where(c => c.UpdatedAt > since.Value)
-            : query.Where(c => c.IsActive);
-        return await query.ToListAsync(ct);
-    }
-
     public async Task<bool> HasProductsAsync(Guid categoryId, CancellationToken ct = default) =>
         await _context.Products.AnyAsync(p => p.CategoryId == categoryId, ct);
 

@@ -43,7 +43,6 @@ public interface IProductRepository
 
     Task<ProductsSummary> GetSummaryAsync(Guid? categoryId, Guid? supplierId, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
-    Task<IReadOnlyList<Product>> GetForCatalogAsync(DateTimeOffset? since, CancellationToken ct = default);
 
     /// <summary>
     /// One page of the variants the POS can sell (active product with a price on the default list), by product

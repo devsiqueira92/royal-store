@@ -4,7 +4,6 @@ using RoyalStore.Application.Payments.Commands.ActivatePayment;
 using RoyalStore.Application.Payments.Commands.CreatePayment;
 using RoyalStore.Application.Payments.Commands.DeactivatePayment;
 using RoyalStore.Application.Payments.Commands.UpdatePayment;
-using RoyalStore.Application.Payments.Commands.UpdatePaymentDiscount;
 using RoyalStore.Application.Payments.Queries.GetPayments;
 using RoyalStore.Domain.Const;
 
@@ -24,7 +23,6 @@ public sealed class PaymentEndpoints : IEndpointDefinition
 
         routes.MapPost("", Create).RequireAuthorization(PolicyNames.Admin);
         routes.MapPut("{id:guid}", Update).RequireAuthorization(PolicyNames.Admin);
-        routes.MapPatch("{id:guid}/discount", UpdateDiscount).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("{id:guid}/activate", Activate).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("{id:guid}/deactivate", Deactivate).RequireAuthorization(PolicyNames.Admin);
     }
@@ -45,16 +43,6 @@ public sealed class PaymentEndpoints : IEndpointDefinition
         Guid id,
         IMediator mediator,
         UpdatePaymentCommand command,
-        CancellationToken ct)
-    {
-        var result = await mediator.Send(command with { Id = id }, ct);
-        return result.ToHttpResult(r => TypedResults.Ok(r));
-    }
-
-    private static async Task<IResult> UpdateDiscount(
-        Guid id,
-        IMediator mediator,
-        UpdatePaymentDiscountCommand command,
         CancellationToken ct)
     {
         var result = await mediator.Send(command with { Id = id }, ct);
