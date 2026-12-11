@@ -173,6 +173,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     {
         base.OnModelCreating(modelBuilder);
 
+        // Trigram indexes: contains-searches (LIKE '%term%') on product names, SKUs and barcodes.
+        modelBuilder.HasPostgresExtension("pg_trgm");
+
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AssemblyReference).Assembly);
 
         // After the configurations: they mark encrypted properties, this attaches the converters.

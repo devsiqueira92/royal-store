@@ -46,5 +46,11 @@ public sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Produ
             .HasComputedColumnSql("fn_normalize_search_text(\"Sku\")", stored: true);
 
         builder.HasIndex("NormalizedSku");
+
+        // POS search: LIKE '%term%' on the SKU, ILIKE '%term%' on the barcode.
+        builder.HasIndex(["NormalizedSku"], "IX_ProductVariants_NormalizedSku_Trgm")
+            .HasMethod("gin").HasOperators("gin_trgm_ops");
+        builder.HasIndex(v => v.Barcode, "IX_ProductVariants_Barcode_Trgm")
+            .HasMethod("gin").HasOperators("gin_trgm_ops");
     }
 }

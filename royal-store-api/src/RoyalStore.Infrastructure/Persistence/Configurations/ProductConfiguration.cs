@@ -145,5 +145,11 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasIndex("NormalizedName");
         builder.HasIndex("NormalizedSku");
+
+        // POS search: LIKE '%term%' cannot use the B-tree indexes above (those serve the ordering).
+        builder.HasIndex(["NormalizedName"], "IX_Products_NormalizedName_Trgm")
+            .HasMethod("gin").HasOperators("gin_trgm_ops");
+        builder.HasIndex(["NormalizedSku"], "IX_Products_NormalizedSku_Trgm")
+            .HasMethod("gin").HasOperators("gin_trgm_ops");
     }
 }

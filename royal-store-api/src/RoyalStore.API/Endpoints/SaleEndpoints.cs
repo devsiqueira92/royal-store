@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Fiscal.Commands.ReissueFiscalInvoice;
 using RoyalStore.Application.Common.Pagination;
+using RoyalStore.Application.DTOs;
+using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Application.Loyalty.Commands.ReverseSaleCashback;
 using RoyalStore.Application.Sales.Commands.RegisterSale;
 using RoyalStore.Application.Sales.Queries.GetPosProducts;
@@ -20,11 +22,16 @@ public sealed class SaleEndpoints : IEndpointDefinition
     public void RegisterEndpoints(WebApplication app)
     {
         var routes = app.MapGroup("api/sales").WithTags("Sales");
-        routes.MapPost("", RegisterSale).RequireAuthorization(PolicyNames.Admin);
+        // Selling: whoever holds sales.create (every Admin; Sellers by baseline; others by grant).
+        var sell = PolicyNames.Permission(Permission.SalesCreate);
+
+        routes.MapPost("", RegisterSale).RequireAuthorization(sell);
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
-        routes.MapGet("products", GetProducts).RequireAuthorization(PolicyNames.Admin);
+        routes.MapGet("products", GetProducts).RequireAuthorization(sell)
+            .Produces<CursorPageResponse<PosProductDto>>()
+            .ProducesValidationProblem();
         // POST: the cart to price travels in the body.
-        routes.MapPost("price-list-options", GetPriceListOptions).RequireAuthorization(PolicyNames.Admin).AllowWhenReadOnly();
+        routes.MapPost("price-list-options", GetPriceListOptions).RequireAuthorization(sell).AllowWhenReadOnly();
         routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
 
         routes.MapPost("{id:guid}/cashback/reversal", ReverseCashback)
@@ -88,17 +95,22 @@ public sealed class SaleEndpoints : IEndpointDefinition
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 
+    /// <summary>Query string of <c>GET api/sales/products</c>.</summary>
+    public sealed record PosProductsRequest(
+        [property: FromQuery(Name = "category-id")] Guid? CategoryId,
+        [property: FromQuery(Name = "in-stock")] bool? InStock,
+        [property: FromQuery(Name = "search")] string? Search,
+        [property: FromQuery(Name = "cursor")] string? Cursor,
+        [property: FromQuery(Name = "page-size")] int? PageSize);
+
     private static async Task<IResult> GetProducts(
-        [FromQuery(Name = "category-id")] Guid? categoryId,
-        [FromQuery(Name = "in-stock")] bool? inStock,
-        [FromQuery(Name = "search")] string? search,
-        [FromQuery(Name = "cursor")] string? cursor,
-        [FromQuery(Name = "page-size")] int? pageSize,
+        [AsParameters] PosProductsRequest request,
         IMediator mediator,
         CancellationToken ct)
     {
         var result = await mediator.Send(
-            new GetPosProductsQuery(categoryId, inStock ?? false, search, new PageRequest(cursor, pageSize)), ct);
+            new GetPosProductsQuery(request.CategoryId, request.InStock ?? false, request.Search,
+                new PageRequest(request.Cursor, request.PageSize)), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

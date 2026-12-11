@@ -21,6 +21,7 @@ namespace RoyalStore.Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "10.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1240,6 +1241,16 @@ namespace RoyalStore.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "CreatedAt", "Id");
 
+                    b.HasIndex(new[] { "NormalizedName" }, "IX_Products_NormalizedName_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "NormalizedName" }, "IX_Products_NormalizedName_Trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "NormalizedName" }, "IX_Products_NormalizedName_Trgm"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex(new[] { "NormalizedSku" }, "IX_Products_NormalizedSku_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "NormalizedSku" }, "IX_Products_NormalizedSku_Trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "NormalizedSku" }, "IX_Products_NormalizedSku_Trgm"), new[] { "gin_trgm_ops" });
+
                     b.ToTable("Products", (string)null);
                 });
 
@@ -1448,6 +1459,16 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasIndex("TenantId", "Sku")
                         .IsUnique()
                         .HasFilter("\"Sku\" IS NOT NULL");
+
+                    b.HasIndex(new[] { "Barcode" }, "IX_ProductVariants_Barcode_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "Barcode" }, "IX_ProductVariants_Barcode_Trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "Barcode" }, "IX_ProductVariants_Barcode_Trgm"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex(new[] { "NormalizedSku" }, "IX_ProductVariants_NormalizedSku_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "NormalizedSku" }, "IX_ProductVariants_NormalizedSku_Trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "NormalizedSku" }, "IX_ProductVariants_NormalizedSku_Trgm"), new[] { "gin_trgm_ops" });
 
                     b.ToTable("ProductVariants", (string)null);
                 });

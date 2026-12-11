@@ -39,7 +39,7 @@ public sealed class GetPosProductsTests
             calls.Add(args);
             return Task.FromResult<IReadOnlyList<PosProductRow>>([.. rows.Take((int)args[2]!)]);
         }));
-        return (new GetPosProductsQueryHandler(repository, Fake<IIbptTaxRepository>()), calls);
+        return (new GetPosProductsQueryHandler(repository, Fake<IIbptTaxRepository>(), TimeProvider.System), calls);
     }
 
     private static PosProductRow[] Rows(Product product) =>
@@ -89,5 +89,43 @@ public sealed class GetPosProductsTests
 
         Assert.Equal(PaginationErrors.InvalidCursor, result.Error);
         Assert.Empty(calls);
+    }
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [Fact]
+    public async Task Ibpt_rates_are_looked_up_by_the_stores_calendar_day()
+    {
+        // 23:30 in São Paulo on Dec 31 is already Jan 1 in UTC.
+        var rows = Rows(CreateProduct("A", false, ("U", null)));
+        List<object?[]> ibptCalls = [];
+        var ibpt = Fake<IIbptTaxRepository>((nameof(IIbptTaxRepository.GetCurrentByCodesAsync), args =>
+        {
+            ibptCalls.Add(args);
+            return Task.FromResult<IReadOnlyDictionary<string, RoyalStore.Domain.Fiscal.IbptTax>>(
+                new Dictionary<string, RoyalStore.Domain.Fiscal.IbptTax>());
+        }));
+        var repository = Fake<IProductRepository>((nameof(IProductRepository.GetPosPageAsync), _ =>
+            Task.FromResult<IReadOnlyList<PosProductRow>>(rows)));
+        var handler = new GetPosProductsQueryHandler(repository, ibpt,
+            new FixedTime(new DateTimeOffset(2026, 12, 31, 23, 30, 0, TimeSpan.FromHours(-3))));
+
+        await handler.Handle(new GetPosProductsQuery(null), CancellationToken.None);
+
+        Assert.Equal(new DateOnly(2026, 12, 31), ibptCalls.Single()[1]);
+    }
+
+    [Fact]
+    public void A_search_longer_than_the_limit_is_refused()
+    {
+        var validator = new GetPosProductsValidator();
+
+        Assert.False(validator.Validate(new GetPosProductsQuery(null,
+            Search: new string('a', GetPosProductsValidator.MaxSearchLength + 1))).IsValid);
+        Assert.True(validator.Validate(new GetPosProductsQuery(null,
+            Search: new string('a', GetPosProductsValidator.MaxSearchLength))).IsValid);
     }
 }

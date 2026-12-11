@@ -9,9 +9,11 @@ using RoyalStore.Domain.Common;
 namespace RoyalStore.Application.Sales.Queries.GetPosProducts;
 
 public sealed class GetPosProductsQueryHandler(
-    IProductRepository productRepository, IIbptTaxRepository ibptTaxRepository)
+    IProductRepository productRepository, IIbptTaxRepository ibptTaxRepository, TimeProvider timeProvider)
     : IRequestHandler<GetPosProductsQuery, Result<CursorPageResponse<PosProductDto>>>
 {
+    private static readonly TimeZoneInfo StoreTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+
     public async Task<Result<CursorPageResponse<PosProductDto>>> Handle(
         GetPosProductsQuery request,
         CancellationToken cancellationToken)
@@ -19,7 +21,7 @@ public sealed class GetPosProductsQueryHandler(
         var page = request.Page ?? new PageRequest();
         var after = CursorCodec.Decode<PosProductsCursor>(page.Cursor);
         if (after.IsFailure)
-            return Result<CursorPageResponse<PosProductDto>>.Failure(after.Error);
+            return after.Error;
 
         var term = TextSearchNormalizer.Normalize(request.Search);
         var filter = new PosProductsFilter(request.CategoryId, request.InStockOnly,
@@ -36,13 +38,14 @@ public sealed class GetPosProductsQueryHandler(
             .Distinct()
             .ToList();
 
-        var asOf = DateOnly.FromDateTime(DateTime.UtcNow);
+        // IBPT rates are in force by the store's calendar day, not UTC's.
+        var asOf = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), StoreTimeZone).DateTime);
         var ibptByCode = await ibptTaxRepository.GetCurrentByCodesAsync(codes, asOf, cancellationToken);
 
         var response = CursorPage.Create(rows, page.Size, r => r.Key, r => PosProductDto.From(
             r.Product,
             r.Variant,
             r.Product.Ncm is not null && ibptByCode.TryGetValue(r.Product.Ncm, out var ibptTax) ? ibptTax : null));
-        return Result<CursorPageResponse<PosProductDto>>.Success(response);
+        return response;
     }
 }

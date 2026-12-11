@@ -265,6 +265,11 @@ public sealed class ProductRepository : IProductRepository
         return Task.CompletedTask;
     }
 
+    private const string LikeEscape = "\\";
+
+    private static string ContainsPattern(string term) =>
+        "%" + term.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+
     public async Task<IReadOnlyList<PosProductRow>> GetPosPageAsync(
         PosProductsFilter filter, PosProductsCursor? after, int take, CancellationToken ct = default)
     {
@@ -280,14 +285,17 @@ public sealed class ProductRepository : IProductRepository
         if (filter.InStockOnly)
             rows = rows.Where(r => !r.Product.StockTrack || r.Variant.StockQuantity > 0);
 
+        // Contains-search, served by the trigram (GIN) indexes. What the user typed is matched literally:
+        // '%', '_' and '\' are escaped.
         if (filter.Search is { } search)
         {
-            var pattern = "%" + search.Normalized + "%";
+            var pattern = ContainsPattern(search.Normalized);
+            var barcodePattern = ContainsPattern(search.Barcode);
             rows = rows.Where(r =>
-                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedName"), pattern) ||
-                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedSku"), pattern) ||
-                EF.Functions.Like(EF.Property<string>(r.Variant, "NormalizedSku"), pattern) ||
-                r.Variant.Barcode!.ToLower().Contains(search.Barcode));
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedName"), pattern, LikeEscape) ||
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedSku"), pattern, LikeEscape) ||
+                EF.Functions.Like(EF.Property<string>(r.Variant, "NormalizedSku"), pattern, LikeEscape) ||
+                EF.Functions.ILike(r.Variant.Barcode!, barcodePattern, LikeEscape));
         }
 
         // Keyset: same columns and direction as the ORDER BY below (067 FR-007).
@@ -319,7 +327,8 @@ public sealed class ProductRepository : IProductRepository
             .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Variants.Where(v => variantIds.Contains(v.Id)))
-            .Include(p => p.Photos)
+            // PosProductDto shows only the cover.
+            .Include(p => p.Photos.Where(ph => ph.IsCover))
             .Include(p => p.TaxProfileTemplate)
             // POS shows the price on the store's default list.
             .Include(p => p.Prices.Where(pp => pp.PriceList.IsDefault))
