@@ -285,7 +285,7 @@ export class ProductFormComponent {
       supplierId: new FormControl(null),
 
       stockTrack: new FormControl(true),
-      taxProfileTemplateId: new FormControl(null, [Validators.required]),
+      taxProfileTemplateId: new FormControl(null),
       ncm: new FormControl(null, [Validators.maxLength(10)]),
       origin: new FormControl('0', [Validators.required]),
       nbs: new FormControl({ value: null, disabled: true }),

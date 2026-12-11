@@ -8,14 +8,14 @@ public sealed class BillingOptions
     /// <summary><c>Stripe</c> bills for real (section <c>Billing:Stripe</c>); anything else, the in-memory mock.</summary>
     public string Provider { get; init; } = "Mock";
 
-    /// <summary>Lifetime coupon granted to founders (seeded from <see cref="BillingCatalogOptions.FounderCoupon"/>).</summary>
+    /// <summary>Coupon granted to founders (seeded from <see cref="BillingCatalogOptions.FounderCoupon"/>).</summary>
     public string FounderCouponCode { get; init; } = "FOUNDER";
 
     /// <summary>
-    /// Public launch. Stores registered before it are founders. Null: not launched yet, so every store that
-    /// registers (and every store that already exists) is a founder. Set it on launch day.
+    /// Founder program (beta): the first stores to be enrolled get the founder discount, up to this many. A slot is
+    /// taken for good: a founder who cancels loses the discount and the slot is not given to anyone else.
     /// </summary>
-    public DateTimeOffset? LaunchDate { get; init; }
+    public int FounderSlots { get; init; } = 20;
 
     /// <summary>
     /// Start of billing. Before it no store is provisioned at the provider: subscriptions stay pending, so no trial
@@ -39,9 +39,6 @@ public sealed class BillingOptions
     public int ProvisioningIntervalMinutes { get; init; } = 1;
 
     public BillingCatalogOptions Catalog { get; init; } = new();
-
-    /// <summary>Whether a store registered at <paramref name="registeredAt"/> is a founder.</summary>
-    public bool IsFounderRegistration(DateTimeOffset registeredAt) => LaunchDate is null || registeredAt < LaunchDate;
 
     /// <summary>Whether billing has started at <paramref name="now"/> (see <see cref="ActivationDate"/>).</summary>
     public bool IsBillingActive(DateTimeOffset now) => ActivationDate is null || now >= ActivationDate;
@@ -82,8 +79,10 @@ public sealed class FounderCouponOptions
     public decimal PercentOff { get; init; } = 40m;
 
     /// <summary>
-    /// The Stripe coupon id (40% off, forever), created in the Stripe dashboard. Empty with the mock provider: a fake
-    /// id is used. Empty with Stripe: the coupon is not seeded (logged).
+    /// The Stripe coupon id, created in the Stripe dashboard: 40% off, duration <c>forever</c>, and restricted to the
+    /// basic plan's product (<c>applies_to</c>, "Apply to specific products"), so add-ons are billed at full price.
+    /// <c>forever</c> lasts as long as the subscription: a canceled subscription loses it. Empty with the mock
+    /// provider: a fake id is used. Empty with Stripe: the coupon is not seeded (logged).
     /// </summary>
     public string StripeCouponId { get; init; } = string.Empty;
 }

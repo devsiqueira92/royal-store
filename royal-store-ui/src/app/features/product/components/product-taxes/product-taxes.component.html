@@ -4,10 +4,12 @@
   icon="pi-percentage"
 >
   <div class="taxes">
-    <app-tax-template-select-field
-      [parentForm]="parentForm()"
-      controlName="taxProfileTemplateId"
-    ></app-tax-template-select-field>
+    @if (fiscalEnabled) {
+      <app-tax-template-select-field
+        [parentForm]="parentForm()"
+        controlName="taxProfileTemplateId"
+      ></app-tax-template-select-field>
+    }
 
     @if (helperText(); as helper) {
       <div class="taxes__helper">

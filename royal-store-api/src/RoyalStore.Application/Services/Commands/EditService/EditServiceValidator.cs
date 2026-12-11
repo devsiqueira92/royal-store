@@ -37,8 +37,6 @@ public sealed class EditServiceValidator : AbstractValidator<EditServiceCommand>
             .NotEmpty().WithMessage("ISS code is required.")
             .MaximumLength(20);
 
-        RuleFor(x => x.TaxProfileTemplateId).NotEmpty();
-
         When(x => x.OverrideTaxProfile, () =>
         {
             RuleFor(x => x.PisCofinsCst).NotEmpty().MaximumLength(4)

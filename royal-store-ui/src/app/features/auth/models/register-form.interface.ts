@@ -8,4 +8,6 @@ export interface RegisterForm {
   storeName: FormControl<string | null>;
   password: FormControl<string | null>;
   confirmPassword: FormControl<string | null>;
+  /** Consent to the use of the data and contact by e-mail/WhatsApp (LGPD). Starts unchecked. */
+  consent: FormControl<boolean>;
 }

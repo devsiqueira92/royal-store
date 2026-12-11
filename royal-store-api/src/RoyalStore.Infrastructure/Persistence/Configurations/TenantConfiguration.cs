@@ -33,6 +33,9 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.Status)
             .IsRequired();
 
+        builder.Property(t => t.ContactConsentVersion);
+        builder.Property(t => t.ContactConsentAcceptedAt);
+
         builder.Property(t => t.CreatedAt).IsRequired();
         builder.Property(t => t.CreatedBy).HasMaxLength(450).IsRequired();
         builder.Property(t => t.UpdatedAt).IsRequired();

@@ -18,7 +18,7 @@ namespace RoyalStore.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -1192,7 +1192,7 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TaxProfileTemplateId")
+                    b.Property<Guid?>("TaxProfileTemplateId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("TenantId")
@@ -3314,73 +3314,6 @@ namespace RoyalStore.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RoyalStore.Domain.Launch.LaunchSignup", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("AcceptedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Email")
-                        .HasColumnType("text")
-                        .HasAnnotation("RoyalStore:Encrypted", true);
-
-                    b.Property<string>("EmailHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Email)
-                        .HasAnnotation("RoyalStore:BlindIndexSource", "Email");
-
-                    b.Property<string>("Phone")
-                        .HasColumnType("text")
-                        .HasAnnotation("RoyalStore:Encrypted", true);
-
-                    b.Property<string>("PhoneHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("RoyalStore:BlindIndexKind", BlindIndexKind.Digits)
-                        .HasAnnotation("RoyalStore:BlindIndexSource", "Phone");
-
-                    b.Property<string>("StoreName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
-                    b.Property<int>("TermsVersion")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EmailHash")
-                        .IsUnique()
-                        .HasFilter("\"EmailHash\" IS NOT NULL");
-
-                    b.HasIndex("PhoneHash")
-                        .IsUnique()
-                        .HasFilter("\"PhoneHash\" IS NOT NULL");
-
-                    b.HasIndex("AcceptedAt", "Id");
-
-                    b.ToTable("LaunchSignups", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_LaunchSignups_Contact", "\"Email\" IS NOT NULL OR \"Phone\" IS NOT NULL");
-                        });
-                });
-
-            modelBuilder.Entity("RoyalStore.Domain.Launch.LaunchVisit", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("VisitedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("LaunchVisits", (string)null);
-                });
-
             modelBuilder.Entity("RoyalStore.Domain.Loyalty.CashbackEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4445,11 +4378,72 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.ToTable("Suppliers", (string)null);
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Tenants.StoreSurvey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AcquisitionChannel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("CurrentSystem")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("InventoryControl")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Segment")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<bool>("UsesManagementSystem")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique();
+
+                    b.ToTable("StoreSurveys", (string)null);
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Tenants.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ContactConsentAcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ContactConsentVersion")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -4750,8 +4744,7 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasOne("RoyalStore.Domain.Catalog.TaxProfileTemplate", "TaxProfileTemplate")
                         .WithMany("Products")
                         .HasForeignKey("TaxProfileTemplateId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.OwnsOne("RoyalStore.Domain.Catalog.ProductMeasure", "Measure", b1 =>
                         {

@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.founders {
+  position: relative;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--ls-radius-xl);
+  overflow: hidden;
+
+  /* Emerald glow behind the glass, as on the plan card. */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -45%;
+    right: -25%;
+    z-index: -1;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.35), transparent 70%);
+  }
+}
+
+.founders__slots {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  background: var(--ls-accent-bright);
+  color: #052e1f;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.founders__benefits {
+  display: grid;
+  gap: 0.875rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 40rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.benefit {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+}
+
+.benefit__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--ls-accent-wash);
+  color: var(--ls-accent);
+}
+
+.benefit__label {
+  color: var(--ls-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.founders__note {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  color: var(--ls-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+
+  i {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+  }
+}
+
+.founders__cta {
+  margin-top: 1.5rem;
+}

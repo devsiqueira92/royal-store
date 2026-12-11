@@ -60,9 +60,14 @@ public sealed class EditServiceCommandHandler
         if (category is null || !category.IsActive)
             return Error.Validation("product.category_invalid", "Category not found or inactive.");
 
-        var taxProfileTemplate = await _taxProfileTemplateRepository.GetByIdAsync(command.TaxProfileTemplateId, cancellationToken);
-        if (taxProfileTemplate is null || !taxProfileTemplate.IsActive)
-            return Error.NotFound("product.tax_profile_template_not_found", "Tax profile template not found or inactive.");
+        // Optional: without one, the item has no fiscal classification until it gets one or overrides it.
+        TaxProfileTemplate? taxProfileTemplate = null;
+        if (command.TaxProfileTemplateId is { } taxProfileTemplateId)
+        {
+            taxProfileTemplate = await _taxProfileTemplateRepository.GetByIdAsync(taxProfileTemplateId, cancellationToken);
+            if (taxProfileTemplate is null || !taxProfileTemplate.IsActive)
+                return Error.NotFound("product.tax_profile_template_not_found", "Tax profile template not found or inactive.");
+        }
 
         Supplier? supplier = null;
         if (command.SupplierId.HasValue)

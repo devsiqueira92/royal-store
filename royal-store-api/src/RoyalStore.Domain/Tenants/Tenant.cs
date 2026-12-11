@@ -12,6 +12,10 @@ public class Tenant : Entity, IAuditableEntity
     public DocumentType DocumentType { get; private set; }
     public TenantStatus Status { get; private set; }
 
+    /// <summary>The <see cref="ContactConsentTerms"/> the owner accepted at sign-up. Null: stores from before it.</summary>
+    public int? ContactConsentVersion { get; private set; }
+    public DateTimeOffset? ContactConsentAcceptedAt { get; private set; }
+
     public DateTimeOffset CreatedAt { get; set; }
     public string CreatedBy { get; set; } = string.Empty;
     public DateTimeOffset UpdatedAt { get; set; }
@@ -66,6 +70,22 @@ public class Tenant : Entity, IAuditableEntity
     }
 
     public void Activate() => Status = TenantStatus.Active;
+
+    /// <summary>Records the owner's consent: <paramref name="version"/> is the one that was on the screen.</summary>
+    public Result AcceptContactConsent(int? version, DateTimeOffset now)
+    {
+        if (version is null)
+            return Result.Failure(Error.Validation("registration.consent_required", "The consent is required."));
+
+        // Another version published meanwhile is another text: the owner has to read it.
+        if (version != ContactConsentTerms.Current.Version)
+            return Result.Failure(Error.Conflict("registration.consent_outdated",
+                "The consent text changed. Read the current one."));
+
+        ContactConsentVersion = version;
+        ContactConsentAcceptedAt = now;
+        return Result.Success();
+    }
 
     private static string NormalizeDocument(string document) =>
         new string(document.Where(char.IsDigit).ToArray());

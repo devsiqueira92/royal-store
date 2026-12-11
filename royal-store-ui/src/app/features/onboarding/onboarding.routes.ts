@@ -22,6 +22,11 @@ export const ONBOARDING_ROUTES: Routes = [
           import('./pages/onboarding-profile/onboarding-profile.component').then(m => m.OnboardingProfileComponent),
       },
       {
+        path: 'store',
+        loadComponent: () =>
+          import('./pages/onboarding-store/onboarding-store.component').then(m => m.OnboardingStoreComponent),
+      },
+      {
         path: 'payment-methods',
         loadComponent: () =>
           import('./pages/onboarding-payment-methods/onboarding-payment-methods.component').then(

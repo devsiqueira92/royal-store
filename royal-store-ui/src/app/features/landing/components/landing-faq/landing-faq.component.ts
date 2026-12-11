@@ -19,6 +19,4 @@ import { LandingSectionHeadComponent } from '../landing-section-head/landing-sec
 export class LandingFaqComponent {
   readonly sectionId = input.required<string>();
   readonly faqs = input.required<readonly LandingFaq[]>();
-  /** Formatted base price, interpolated into answers that mention it. */
-  readonly basePrice = input.required<string>();
 }

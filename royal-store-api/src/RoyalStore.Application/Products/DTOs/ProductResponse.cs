@@ -22,7 +22,7 @@ public record ProductResponse(
     string? Nbs,
     string? IssCode,
     ProductMeasureResponse Measure,
-    Guid TaxProfileTemplateId,
+    Guid? TaxProfileTemplateId,
     bool OverrideTaxProfile,
     string? DefaultCfop,
     string? IcmsCst,

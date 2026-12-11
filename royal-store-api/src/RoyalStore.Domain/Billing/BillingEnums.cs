@@ -40,7 +40,10 @@ public enum AddonStatus
 
 public enum CouponKind
 {
-    /// <summary>Launch discount for early adopters: forever, granted automatically, never redeemed by code.</summary>
+    /// <summary>
+    /// Founder discount: as long as the subscription lasts (ends if it is canceled), on the basic plan only, granted
+    /// automatically to the first stores, never redeemed by code.
+    /// </summary>
     Lifetime = 0,
     /// <summary>Marketing campaign (Black Friday…): once or for some months, redeemed by code.</summary>
     Campaign = 1,

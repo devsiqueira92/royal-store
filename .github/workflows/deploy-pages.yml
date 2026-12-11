@@ -53,8 +53,8 @@ jobs:
       - name: Build
         run: npx ng build --configuration production --base-href "/"
 
-      # GitHub Pages has no server-side rewrites. The public pages (/homepage, /lancamento) get
-      # files of their own, served with status 200 and their SEO tags in the HTML; every other
+      # GitHub Pages has no server-side rewrites. The public page (/homepage) gets
+      # a file of its own, served with status 200 and its SEO tags in the HTML; every other
       # deep route (e.g. /products/123) falls back to 404.html, a noindex copy of the app shell
       # that hands the request back to Angular Router.
       - name: Public pages and SPA fallback

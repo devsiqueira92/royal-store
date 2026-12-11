@@ -17,7 +17,7 @@ public record CreateServiceCommand(
     string Nbs,
     string Origin,
     string IssCode,
-    Guid TaxProfileTemplateId,
+    Guid? TaxProfileTemplateId,
     bool OverrideTaxProfile,
     List<CreateServiceVariantRequest>? Variants,
     string? PisCofinsCst = null,

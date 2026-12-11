@@ -63,6 +63,14 @@ public sealed class TenantSubscriptionRepository(RoyalStoreContext context) : IT
     public async Task AddAsync(TenantSubscription subscription, CancellationToken ct = default) =>
         await context.TenantSubscriptions.AddAsync(subscription, ct);
 
+    public Task<int> CountFounderStoresAsync(CancellationToken ct = default) =>
+        context.TenantDiscounts
+            .IgnoreQueryFilters()
+            .Where(d => d.Kind == CouponKind.Lifetime)
+            .Select(d => d.TenantId)
+            .Distinct()
+            .CountAsync(ct);
+
     public async Task<Guid?> FindTenantIdAsync(string? subscriptionId, string? customerId, CancellationToken ct = default)
     {
         if (subscriptionId is null && customerId is null)

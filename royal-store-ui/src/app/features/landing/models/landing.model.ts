@@ -64,6 +64,17 @@ export interface LandingFaq {
   readonly id: string;
   readonly questionKey: string;
   readonly answerKey: string;
+  /** Bullet list shown after the answer. */
+  readonly itemKeys?: readonly string[];
+  /** Small print shown after the list. */
+  readonly noteKey?: string;
+}
+
+/** One benefit of the founder program (beta). */
+export interface LandingFounderBenefit {
+  readonly id: string;
+  readonly icon: string;
+  readonly labelKey: string;
 }
 
 export interface LandingFooterLink {

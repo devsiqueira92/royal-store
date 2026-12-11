@@ -22,7 +22,7 @@ public record EditServiceCommand(
     string UnitOfMeasure,
     string Nbs,
     string IssCode,
-    Guid TaxProfileTemplateId,
+    Guid? TaxProfileTemplateId,
     bool OverrideTaxProfile,
     IReadOnlyList<ServiceVariantInput> VariantsToAdd,
     IReadOnlyList<ServiceVariantUpdateInput> VariantsToUpdate,

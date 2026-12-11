@@ -2,7 +2,7 @@
   controlName="taxProfileTemplateId"
   label="product.form.tax.profileTemplate"
   [parentForm]="parentForm()"
-  controlName="taxProfileTemplateId"
   [options]="(templates$ | async) ?? []"
+  [showClear]="true"
   (onSelect)="applyTemplate($event)"
 ></app-select-field>

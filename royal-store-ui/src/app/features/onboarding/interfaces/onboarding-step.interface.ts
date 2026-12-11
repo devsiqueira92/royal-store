@@ -1,4 +1,4 @@
-export type OnboardingStepId = 'theme' | 'profile' | 'paymentMethods' | 'loyalty';
+export type OnboardingStepId = 'theme' | 'profile' | 'store' | 'paymentMethods' | 'loyalty';
 
 export interface OnboardingStep {
   readonly id: OnboardingStepId;
@@ -7,13 +7,14 @@ export interface OnboardingStep {
   readonly icon: string;
   /** `onboarding.steps.<id>` holds the short label shown in the progress bar. */
   readonly labelKey: string;
-  /** Store-wide settings (payment methods, loyalty tiers) only admins may change. */
+  /** Store-wide settings and answers (survey, payment methods, loyalty tiers) only admins may give. */
   readonly adminOnly: boolean;
 }
 
 export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   { id: 'theme', path: 'theme', icon: 'pi pi-palette', labelKey: 'onboarding.steps.theme', adminOnly: false },
   { id: 'profile', path: 'profile', icon: 'pi pi-id-card', labelKey: 'onboarding.steps.profile', adminOnly: false },
+  { id: 'store', path: 'store', icon: 'pi pi-shop', labelKey: 'onboarding.steps.store', adminOnly: true },
   {
     id: 'paymentMethods',
     path: 'payment-methods',

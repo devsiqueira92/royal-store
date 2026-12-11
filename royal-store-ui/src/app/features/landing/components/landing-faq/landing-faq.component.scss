@@ -23,6 +23,35 @@
   line-height: 1.7;
 }
 
+.faq__items {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    color: var(--ls-ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  i {
+    color: var(--ls-accent-soft);
+    font-size: 0.75rem;
+  }
+}
+
+.faq__note {
+  margin: 0.75rem 0 0;
+  color: var(--ls-ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
 /* PrimeNG accordion, landing skin. */
 :host ::ng-deep {
   .p-accordionpanel {

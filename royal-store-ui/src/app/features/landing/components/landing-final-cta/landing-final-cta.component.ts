@@ -12,6 +12,6 @@ import { RevealOnScrollDirective } from '../../directives/reveal-on-scroll.direc
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingFinalCtaComponent {
-  /** Asks the page to scroll to the pricing section. */
-  readonly viewPricing = output<void>();
+  /** Asks the page to scroll to the founder program. */
+  readonly viewFounders = output<void>();
 }

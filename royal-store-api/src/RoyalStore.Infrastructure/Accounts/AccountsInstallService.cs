@@ -32,6 +32,7 @@ public sealed class AccountsInstallService : IInstallService
         services.AddScoped<IUserSecurityEventRepository, UserSecurityEventRepository>();
         services.AddScoped<IBillingProfileRepository, BillingProfileRepository>();
         services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+        services.AddScoped<IStoreSurveyRepository, StoreSurveyRepository>();
         services.AddScoped<IAccountDeletionRequestRepository, AccountDeletionRequestRepository>();
 
         // IInvoiceProvider: registered by BillingInstallService (Stripe or mock, per Billing:Provider).

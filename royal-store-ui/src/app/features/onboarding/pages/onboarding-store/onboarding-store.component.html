@@ -1,0 +1,68 @@
+<app-onboarding-step-page
+  icon="pi pi-shop"
+  titleKey="onboarding.store.title"
+  subtitleKey="onboarding.store.subtitle"
+>
+  <form class="store-form" [formGroup]="form" (ngSubmit)="onNext()">
+    <app-select-field
+      class="store-form__full"
+      id="onboardingSegment"
+      controlName="segment"
+      [parentForm]="form"
+      label="onboarding.store.segment"
+      [options]="segmentOptions()"
+      [loading]="loading()"
+    />
+
+    <app-select-field
+      class="store-form__full"
+      id="onboardingInventoryControl"
+      controlName="inventoryControl"
+      [parentForm]="form"
+      label="onboarding.store.inventoryControl"
+      [options]="inventoryOptions()"
+      [loading]="loading()"
+    />
+
+    <app-select-field
+      id="onboardingUsesSystem"
+      controlName="usesManagementSystem"
+      [parentForm]="form"
+      label="onboarding.store.usesSystem"
+      [options]="yesNoOptions()"
+      [loading]="loading()"
+    />
+
+    @if (showCurrentSystem()) {
+      <app-input-field
+        id="onboardingCurrentSystem"
+        controlName="currentSystem"
+        [parentForm]="form"
+        label="onboarding.store.currentSystem"
+      />
+    }
+
+    <app-select-field
+      class="store-form__full"
+      id="onboardingAcquisitionChannel"
+      controlName="acquisitionChannel"
+      [parentForm]="form"
+      label="onboarding.store.acquisitionChannel"
+      [options]="channelOptions()"
+      [loading]="loading()"
+    />
+  </form>
+
+  <p class="store-hint">
+    <i class="pi pi-lock" aria-hidden="true"></i>
+    {{ 'onboarding.store.hint' | translate }}
+  </p>
+
+  <app-onboarding-step-actions
+    actions
+    [isLast]="isLast()"
+    [loading]="saving() || finishing()"
+    (back)="onBack()"
+    (next)="onNext()"
+  />
+</app-onboarding-step-page>

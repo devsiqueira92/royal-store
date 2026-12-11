@@ -1,0 +1,35 @@
+<section class="ls-section" [id]="sectionId()" tabindex="-1">
+  <div class="ls-container">
+    <app-landing-section-head
+      eyebrowKey="landing.founders.eyebrow"
+      titleKey="landing.founders.title"
+      subtitleKey="landing.founders.subtitle"
+    />
+
+    <article class="founders ls-glass" appRevealOnScroll>
+      <span class="founders__slots">
+        <i class="pi pi-users" aria-hidden="true"></i>
+        {{ 'landing.founders.slots' | translate }}
+      </span>
+
+      <ul class="founders__benefits">
+        @for (benefit of benefits(); track benefit.id) {
+          <li class="benefit">
+            <span class="benefit__icon" aria-hidden="true"><i [class]="benefit.icon"></i></span>
+            <span class="benefit__label">{{ benefit.labelKey | translate }}</span>
+          </li>
+        }
+      </ul>
+
+      <p class="founders__note">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ 'landing.founders.note' | translate }}
+      </p>
+
+      <a class="ls-btn ls-btn--primary founders__cta" routerLink="/auth/register">
+        {{ 'landing.founders.cta' | translate }}
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+</section>

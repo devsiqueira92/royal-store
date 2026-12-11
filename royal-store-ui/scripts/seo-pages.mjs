@@ -17,7 +17,6 @@ const dist = process.argv[2] ?? 'dist/royal-store-ui/browser';
 /** Public pages: their path and the translation section that holds `meta.title` and `meta.description`. */
 const PAGES = [
   { path: '/homepage', section: 'landing' },
-  { path: '/lancamento', section: 'launch' },
 ];
 
 const texts = JSON.parse(readFileSync('src/assets/i18n/pt.json', 'utf8'));

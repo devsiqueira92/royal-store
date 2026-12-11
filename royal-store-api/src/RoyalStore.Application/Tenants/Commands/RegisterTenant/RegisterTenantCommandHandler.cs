@@ -80,6 +80,10 @@ public sealed class RegisterTenantCommandHandler
 
         var tenant = tenantResult.Value;
 
+        var consent = tenant.AcceptContactConsent(command.ContactConsentVersion, _timeProvider.GetUtcNow());
+        if (consent.IsFailure)
+            return consent.Error;
+
         var documentExists = await _tenantRepository.ExistsAsync(tenant.Document, cancellationToken);
         if (documentExists)
             return Error.Conflict("registration.document_taken",
@@ -136,8 +140,8 @@ public sealed class RegisterTenantCommandHandler
                 // the NFC-e as is.
                 await _unitMeasureOptionRepository.AddRangeAsync(UnitMeasureOption.SeedDefaults(tenant.Id), ct);
 
-                // And its subscription to the default plan, with its trial (and the pioneer discount, when it is
-                // one). Local rows only: the Stripe customer and subscription are created by the provisioning
+                // And its subscription to the default plan, with its trial (and the founder discount, while slots
+                // remain). Local rows only: the Stripe customer and subscription are created by the provisioning
                 // worker, so registration never waits on the provider.
                 await _billingEnrollment.EnrollAsync(tenant.Id, command.Email, _timeProvider.GetUtcNow(), ct);
 

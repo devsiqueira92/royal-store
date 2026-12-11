@@ -66,7 +66,7 @@
     list-style: none;
   }
 
-  @media (min-width: 60rem) {
+  @media (min-width: 68rem) {
     display: block;
   }
 }
@@ -100,7 +100,7 @@
   align-items: center;
   gap: 0.25rem;
 
-  @media (min-width: 60rem) {
+  @media (min-width: 68rem) {
     display: flex;
   }
 }
@@ -119,6 +119,7 @@
 
 .nav__cta {
   min-height: 2.5rem;
+  white-space: nowrap;
 }
 
 .nav__burger {
@@ -135,7 +136,7 @@
   font-size: 1.125rem;
   cursor: pointer;
 
-  @media (min-width: 60rem) {
+  @media (min-width: 68rem) {
     display: none;
   }
 }

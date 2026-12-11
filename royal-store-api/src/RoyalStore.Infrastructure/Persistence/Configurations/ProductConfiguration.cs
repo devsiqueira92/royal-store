@@ -68,8 +68,6 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.Property(p => p.IsSelectiveTax);
 
-        builder.Property(p => p.TaxProfileTemplateId).IsRequired();
-
         builder.Property(p => p.OverrideTaxProfile)
             .IsRequired()
             .HasDefaultValue(false);

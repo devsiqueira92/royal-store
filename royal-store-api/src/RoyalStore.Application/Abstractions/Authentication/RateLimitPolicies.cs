@@ -5,7 +5,4 @@ public static class RateLimitPolicies
 {
     /// <summary>Per-IP limit on anonymous credential endpoints (login, register, password reset).</summary>
     public const string AuthCredentials = "auth-credentials";
-
-    /// <summary>Per-IP limit on the public launch page.</summary>
-    public const string Launch = "launch";
 }

@@ -1,3 +1,42 @@
 :host {
   display: block;
 }
+
+.consent {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  margin: 0.25rem 0 1rem;
+  cursor: pointer;
+}
+
+.consent__text {
+  color: var(--ls-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.consent__error,
+.consent__loading {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.8125rem;
+}
+
+.consent__error {
+  color: var(--p-red-500);
+}
+
+.consent__loading {
+  color: var(--ls-ink-3);
+}
+
+.consent__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

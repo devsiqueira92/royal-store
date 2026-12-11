@@ -68,13 +68,32 @@
       [label]="'auth.confirmPassword'"
     />
 
+    @if (terms(); as terms) {
+      <label class="consent" for="register-consent">
+        <p-checkbox [binary]="true" inputId="register-consent" formControlName="consent" />
+        <span class="consent__text" lang="pt-BR">{{ terms.text }}</span>
+      </label>
+      @if (formGroup.controls.consent.touched && formGroup.controls.consent.invalid) {
+        <p class="consent__error" role="alert">{{ 'auth.consent.required' | translate }}</p>
+      }
+    } @else if (consentTerms.error()) {
+      <p class="consent__error" role="alert">
+        {{ 'auth.consent.failed' | translate }}
+        <button type="button" class="consent__retry" (click)="consentTerms.reload()">
+          {{ 'auth.consent.retry' | translate }}
+        </button>
+      </p>
+    } @else {
+      <p class="consent__loading" role="status">{{ 'auth.consent.loading' | translate }}</p>
+    }
+
     <app-button
       class="auth-form__submit"
       type="submit"
       severity="primary"
       label="auth.button.createAccount"
       [loading]="(isLoading$ | async)!"
-      [disabled]="(isLoading$ | async)!"
+      [disabled]="(isLoading$ | async)! || !consentTerms.hasValue()"
     />
 
     <p class="auth-form__hint">

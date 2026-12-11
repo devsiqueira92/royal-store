@@ -10,4 +10,6 @@ public sealed record RegisterTenantCommand(
     string Document,
     DocumentType DocumentType,
     string StoreName,
-    string Password) : IRequest<Result<RegistrationResponse>>;
+    string Password,
+    // The ContactConsentTerms version accepted on the sign-up screen.
+    int? ContactConsentVersion) : IRequest<Result<RegistrationResponse>>;

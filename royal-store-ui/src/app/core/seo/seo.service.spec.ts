@@ -19,16 +19,16 @@ describe('SeoService', () => {
         provideTranslateService({ lang: 'pt' }),
         provideRouter([
           {
-            path: 'lancamento',
+            path: 'homepage',
             component: BlankComponent,
-            data: { seo: { title: 'launch.meta.title', description: 'launch.meta.description' } },
+            data: { seo: { title: 'landing.meta.title', description: 'landing.meta.description' } },
           },
           { path: 'products', component: BlankComponent },
         ]),
       ],
     });
     TestBed.inject(TranslateService).setTranslation('pt', {
-      launch: { meta: { title: 'Lançamento', description: 'Condições especiais' } },
+      landing: { meta: { title: 'Axius Store', description: 'Fase beta' } },
     });
     router = TestBed.inject(Router);
     document = TestBed.inject(DOCUMENT);
@@ -39,17 +39,17 @@ describe('SeoService', () => {
   const canonical = () => document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 
   it('describes a public page, without the query string in its canonical link', async () => {
-    await router.navigateByUrl('/lancamento?utm_source=instagram');
+    await router.navigateByUrl('/homepage?utm_source=instagram');
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Lançamento');
-    expect(content('meta[name="description"]')).toBe('Condições especiais');
+    expect(TestBed.inject(Title).getTitle()).toBe('Axius Store');
+    expect(content('meta[name="description"]')).toBe('Fase beta');
     expect(content('meta[name="robots"]')).toBe('index, follow');
-    expect(content('meta[property="og:url"]')).toBe('https://axius-store.com.br/lancamento');
-    expect(canonical()?.getAttribute('href')).toBe('https://axius-store.com.br/lancamento');
+    expect(content('meta[property="og:url"]')).toBe('https://axius-store.com.br/homepage');
+    expect(canonical()?.getAttribute('href')).toBe('https://axius-store.com.br/homepage');
   });
 
   it('keeps a private page out of search results', async () => {
-    await router.navigateByUrl('/lancamento');
+    await router.navigateByUrl('/homepage');
     await router.navigateByUrl('/products');
 
     expect(content('meta[name="robots"]')).toBe('noindex, nofollow');

@@ -64,8 +64,14 @@
     "newToRoyalStore": "New to Axius Store?",
     "alreadyHaveAccount": "Already have an account?",
     "register": {
-      "title": "Create your Axius Store account",
-      "subtitle": "Enter your store details to set up access."
+      "title": "Join the beta",
+      "subtitle": "Set up access for your store. The first 20 stores join as founding members."
+    },
+    "consent": {
+      "loading": "Loading the consent text…",
+      "failed": "The consent text could not be loaded.",
+      "retry": "Try again",
+      "required": "To join the beta, authorize the use of your data and contact."
     },
     "verifyEmail": {
       "title": "Almost there — check your inbox",
@@ -108,15 +114,15 @@
     "button": {
       "forgotPassword": "Forgot password?",
       "signIn": "Sign in",
-      "createAccount": "Create account"
+      "createAccount": "Join the beta"
     },
     "shell": {
-      "badge": "Launching soon",
-      "headline": "Sales, stock and cash register for your store in one system.",
+      "badge": "Beta now open",
+      "headline": "Your store organized. Your stock under control. Your sales simplified.",
       "bullet1": "Point of sale with PIX, card and cash",
       "bullet2": "Stock updated with every sale",
       "bullet3": "Dashboard with today's revenue",
-      "note": "You pay for the base plan and pick the add-ons you use.",
+      "note": "Founding members: 40% off the monthly fee. Limited to 20 spots.",
       "backToSite": "Back to the site"
     },
     "tooManyAttempts": "Too many sign-in attempts. Wait a few minutes and try again."
@@ -1166,6 +1172,7 @@
     "steps": {
       "theme": "Appearance",
       "profile": "Your details",
+      "store": "Your store",
       "paymentMethods": "Payments",
       "loyalty": "Loyalty"
     },
@@ -1198,6 +1205,38 @@
       "phone": "Phone / WhatsApp",
       "birthDate": "Date of birth",
       "hint": "Document and phone are stored encrypted."
+    },
+    "store": {
+      "title": "Tell us about your store",
+      "subtitle": "Your answers help us improve Axius Store during the beta.",
+      "segment": "What does your store sell?",
+      "inventoryControl": "How do you track stock today?",
+      "usesSystem": "Do you already use a management system?",
+      "currentSystem": "Which one? (optional)",
+      "acquisitionChannel": "Where did you hear about Axius Store?",
+      "segments": {
+        "clothing": "Clothing",
+        "footwear": "Footwear",
+        "accessories": "Accessories and jewelry",
+        "kidsWear": "Kids wear",
+        "lingerie": "Lingerie and swimwear",
+        "cosmetics": "Cosmetics and fragrances",
+        "gifts": "Gifts and variety",
+        "other": "Other"
+      },
+      "inventoryControls": {
+        "spreadsheet": "Spreadsheet",
+        "paper": "Notebook or paper",
+        "managementSystem": "Management system",
+        "none": "I do not track it"
+      },
+      "channels": {
+        "socialMedia": "Instagram / Facebook",
+        "referral": "Referral",
+        "google": "Google",
+        "other": "Other"
+      },
+      "hint": "Only the Axius Store team uses the answers, to understand the stores in the beta."
     },
     "paymentMethods": {
       "title": "Payment methods",
@@ -1665,20 +1704,21 @@
       "primary": "Main navigation",
       "features": "Features",
       "howItWorks": "How it works",
+      "founders": "Founders",
       "pricing": "Pricing",
       "faq": "FAQ",
       "login": "Log in",
-      "cta": "Create account",
+      "cta": "Join the beta",
       "openMenu": "Open navigation menu",
       "closeMenu": "Close navigation menu",
       "skipToContent": "Skip to main content"
     },
     "hero": {
-      "badge": "Launching soon",
-      "titleLead": "Sell, control stock and track the cash register",
-      "titleHighlight": "in one system",
+      "badge": "Beta now open",
+      "titleLead": "Your store organized. Your stock under control.",
+      "titleHighlight": "Your sales simplified.",
       "subtitle": "Axius Store is a management system for physical stores that runs in the browser. Each sale made at the point of sale lowers the stock and shows up on the dashboard right away.",
-      "ctaPrimary": "Create my account",
+      "ctaPrimary": "Join the beta",
       "ctaSecondary": "See how it works",
       "point1": "Runs in the browser, nothing to install",
       "point2": "You pay only for the modules you use",
@@ -1784,6 +1824,21 @@
       "lowStock": "Low stock",
       "lowStockItem": "Sports socks: 3 units"
     },
+    "founders": {
+      "eyebrow": "Founding members",
+      "title": "Become one of the 20 founding members",
+      "subtitle": "The first stores in the beta help build Axius Store and get terms that will not be offered again.",
+      "slots": "Limited to 20 spots",
+      "benefits": {
+        "discount": "40% off the monthly fee",
+        "earlyAccess": "Early access to features",
+        "priorityChannel": "Priority channel for suggestions and feedback",
+        "roadmap": "A say in how the platform evolves",
+        "exclusive": "Exclusive commercial terms for the first customers"
+      },
+      "note": "The discount lasts while the subscription is active (it is not for life) and applies to the base module only. Add-on modules created in the future will be charged at full price.",
+      "cta": "Join the beta"
+    },
     "pricing": {
       "eyebrow": "Pricing",
       "title": "One price for the system, add-ons on top",
@@ -1807,7 +1862,7 @@
         "customers": "Customer records",
         "team": "Users and role permissions"
       },
-      "cta": "Create my account",
+      "cta": "Join the beta",
       "addonsTitle": "Add-ons",
       "addonsSubtitle": "Add only the ones that make sense for your store.",
       "addonPerMonth": "{{price}} per month",
@@ -1822,17 +1877,18 @@
       "eyebrow": "FAQ",
       "title": "Frequently asked questions",
       "subtitle": "Can't find your question? Write to contato@axiusstore.com.",
-      "launch": {
-        "question": "When does Axius Store launch?",
-        "answer": "The launch date is not set yet. In the meantime, you can already create your account and set up your store."
+      "beta": {
+        "question": "How does the beta work?",
+        "answer": "Axius Store is in beta: you can already use it to run your store every day, but it is still evolving. Improvements and new features ship often, and instabilities may occur. When something does not work as expected, tell us: your feedback sets the priorities."
+      },
+      "founders": {
+        "question": "What are the FOUNDERS benefits?",
+        "answer": "The first 20 stores in the beta become founding members (founders) and get:",
+        "note": "The discount lasts while the subscription is active and applies to the base module only. Add-on modules created in the future will be charged at full price."
       },
       "modular": {
-        "question": "How does module pricing work?",
-        "answer": "The {{price}} per month subscription includes point of sale, cash register control, inventory, dashboard, customers and team. Loyalty, pricing and labels are add-ons. Each add-on has its own monthly price and you can add it later."
-      },
-      "annual": {
-        "question": "What is different about the annual plan?",
-        "answer": "On the annual plan you pay for 10 months and use 12. You are billed once a year."
+        "question": "How do the modules work?",
+        "answer": "The subscription includes point of sale, cash register control, inventory, dashboard, customers and team. Loyalty, pricing and labels are add-on modules, taken separately when the store needs them."
       },
       "install": {
         "question": "Do I need to install anything?",
@@ -1844,13 +1900,13 @@
       }
     },
     "finalCta": {
-      "title": "Start setting up your store",
-      "subtitle": "Create the account, add your products and make a test sale at the point of sale.",
-      "cta": "Create my account",
-      "secondary": "See pricing"
+      "title": "Join the beta",
+      "subtitle": "Create the account, add your products and make a test sale at the point of sale. The first 20 stores join as founding members.",
+      "cta": "Join the beta",
+      "secondary": "See the founders benefits"
     },
     "footer": {
-      "tagline": "Management system for physical stores, with point of sale, inventory and a sales dashboard.",
+      "tagline": "Your store organized. Your stock under control. Your sales simplified.",
       "navLabel": "Footer navigation",
       "rights": "© {{year}} Axius Store. All rights reserved.",
       "terms": "Terms of use",
@@ -2550,7 +2606,7 @@
       },
       "founder": {
         "badge": "Founder",
-        "note": "{{percent}}% lifetime discount on the plan and its modules."
+        "note": "{{percent}}% off the base plan while the subscription is active. Add-on modules are charged at full price."
       },
       "notices": {
         "provisioning": "We are setting up your subscription. This takes a few minutes.",
@@ -2584,7 +2640,7 @@
         "hint": "The discount applies from the next invoice. Invoices already issued keep their original amount.",
         "empty": "No discounts applied.",
         "kind": {
-          "lifetime": "Pioneer (lifetime)",
+          "lifetime": "Founder",
           "campaign": "Campaign"
         },
         "status": {
@@ -2921,90 +2977,6 @@
     "unknown": {
       "title": "New notification",
       "text": "Reload the page to see the details."
-    }
-  },
-  "launch": {
-    "meta": {
-      "title": "Axius Store | Launch with special conditions",
-      "description": "Sign up for the launch of Axius Store, the system for clothing and accessories stores, and secure special conditions. In-person support near your store."
-    },
-    "badge": "Last places with special conditions",
-    "title": "The system that understands your fashion store.",
-    "lead": "Sales, stock, customers and finances in one place, the way clothing and accessories stores work.",
-    "highlights": {
-      "fashion": {
-        "title": "Made for fashion",
-        "text": "Every item with its size and colour variants, each with its own stock and label. Nothing bolted onto a generic product list."
-      },
-      "support": {
-        "title": "In-person support",
-        "text": "Help close to your store, to get everything running and answer your questions."
-      },
-      "loyalty": {
-        "title": "Customers who come back",
-        "text": "Cashback and a loyalty programme built into the checkout."
-      },
-      "anywhere": {
-        "title": "Nothing to install",
-        "text": "Runs in the browser on a computer, tablet or phone."
-      }
-    },
-    "offer": "Sign up now and secure special launch conditions.",
-    "cta": "Sign up",
-    "form": {
-      "title": "Secure your special conditions",
-      "storeName": "Store name",
-      "contactHint": "Enter an email, a phone or both.",
-      "email": "Email",
-      "phone": "Phone",
-      "contactRequired": "Enter an email or a phone.",
-      "consentRequired": "We need your permission to keep your contact.",
-      "termsLoading": "Loading the consent text…",
-      "termsFailed": "The consent text could not be loaded.",
-      "retry": "Try again",
-      "submit": "Sign up",
-      "error": {
-        "termsChanged": "The consent text changed. Read the new one and accept it again.",
-        "tooMany": "Too many attempts. Wait a minute and try again.",
-        "invalid": "Check the details and try again.",
-        "failed": "The sign-up could not be completed. Try again in a moment."
-      }
-    },
-    "success": {
-      "title": "Sign-up received",
-      "text": "We will tell you about the launch and the special conditions through the contact you gave."
-    },
-    "privacy": {
-      "open": "How we use your data",
-      "title": "How we use your data",
-      "who": {
-        "title": "Who is responsible",
-        "text": "Axius Store. Write about your data to contato@axius-store.com.br."
-      },
-      "what": {
-        "title": "What we keep",
-        "text": "Store name, email and/or phone, the date of the sign-up and the version of the text you accepted."
-      },
-      "why": {
-        "title": "What for",
-        "text": "To tell you about the launch, send product news and present the special conditions. We only do it with your permission. Without it, you cannot sign up."
-      },
-      "visits": {
-        "title": "Visit count",
-        "text": "We record the date and time the page was opened, with nothing that identifies you. A mark in your browser avoids counting the same visit twice."
-      },
-      "sharing": {
-        "title": "Who we share it with",
-        "text": "We do not sell your data. It is kept in hosting services we hire, which may have servers outside Brazil."
-      },
-      "howLong": {
-        "title": "For how long",
-        "text": "Until you cancel or until the launch campaign ends, whichever comes first."
-      },
-      "rights": {
-        "title": "Your rights",
-        "text": "You can confirm, access, correct or delete your data and withdraw your permission at any time, free of charge, at the email above. You can also complain to the ANPD."
-      }
     }
   }
 }

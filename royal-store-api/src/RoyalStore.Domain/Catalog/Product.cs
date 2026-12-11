@@ -31,8 +31,9 @@ public sealed class Product : Entity, IAuditableEntity
     public string? IcmsCst { get; private set; }
     public string? PisCofinsCst { get; private set; }
     public bool? IsSelectiveTax { get; private set; }
-    public Guid TaxProfileTemplateId { get; private set; }
-    public TaxProfileTemplate TaxProfileTemplate { get; private set; } = null!;
+    public Guid? TaxProfileTemplateId { get; private set; }
+    /// <summary>Optional. Without one and without an override, the product has no fiscal classification.</summary>
+    public TaxProfileTemplate? TaxProfileTemplate { get; private set; }
     public bool OverrideTaxProfile { get; private set; }
     public ProductMeasure Measure { get; private set; } = ProductMeasure.Empty;
     public int Version { get; private set; }
@@ -67,7 +68,7 @@ public sealed class Product : Entity, IAuditableEntity
     private Product(Guid id, Guid tenantId, Guid categoryId, string name, string sku, ItemType type,
         bool stockTrack, decimal baseCostPrice, string? description, string unitOfMeasure,
         string? ncm, string? cest, string origin, string? nbs, string? issCode,
-        Guid taxProfileTemplateId, bool overrideTaxProfile,
+        Guid? taxProfileTemplateId, bool overrideTaxProfile,
         string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         ProductMeasure measure)
         : base(id)
@@ -143,14 +144,11 @@ public sealed class Product : Entity, IAuditableEntity
     }
 
     private static Result ValidateTaxOverride(
-        TaxProfileTemplate taxProfileTemplate, ItemType expectedTargetType, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, ItemType expectedTargetType, bool overrideTaxProfile,
         string? pisCofinsCst, bool? isSelectiveTax,
         string? defaultCfop = null, string? icmsCst = null, bool requireGoodsFields = false)
     {
-        if (taxProfileTemplate is null)
-            return Result.Failure(Error.Validation("product.tax_profile_template_required", "A tax profile template is required."));
-
-        if (taxProfileTemplate.TargetItemType != expectedTargetType)
+        if (taxProfileTemplate is not null && taxProfileTemplate.TargetItemType != expectedTargetType)
             return Result.Failure(Error.Conflict("product.tax_profile_template_kind_mismatch",
                 $"The tax profile template must target {expectedTargetType}."));
 
@@ -184,7 +182,7 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null,
         CostCompositionList? costComposition = null)
@@ -214,7 +212,7 @@ public sealed class Product : Entity, IAuditableEntity
 
         var product = new Product(Guid.NewGuid(), tid, cid, trimmedName, trimmedSku, ItemType.Product,
             stockTrack, bcp, description, unit.Value, Normalize(ncm), Normalize(cest), origin,
-            null, null, taxProfileTemplate.Id, overrideTaxProfile,
+            null, null, taxProfileTemplate?.Id, overrideTaxProfile,
             overrideTaxProfile ? Normalize(defaultCfop) : null,
             overrideTaxProfile ? Normalize(icmsCst) : null,
             overrideTaxProfile ? Normalize(pisCofinsCst) : null,
@@ -245,7 +243,7 @@ public sealed class Product : Entity, IAuditableEntity
         IReadOnlyList<ProductPriceInput> prices, IReadOnlyList<PriceList> tenantLists,
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? pisCofinsCst, bool? isSelectiveTax, string origin,
         Supplier? supplier = null)
     {
@@ -272,7 +270,7 @@ public sealed class Product : Entity, IAuditableEntity
 
         var service = new Product(Guid.NewGuid(), tid, cid, trimmedName, trimmedSku, ItemType.Service,
             stockTrack: false, bcp, description, unit.Value, ncm: null, cest: null, origin: origin,
-            Normalize(nbs), Normalize(issCode), taxProfileTemplate.Id, overrideTaxProfile,
+            Normalize(nbs), Normalize(issCode), taxProfileTemplate?.Id, overrideTaxProfile,
             defaultCfop: null, icmsCst: null,
             overrideTaxProfile ? Normalize(pisCofinsCst) : null,
             overrideTaxProfile ? isSelectiveTax : null,
@@ -296,7 +294,7 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null)
     {
@@ -345,7 +343,7 @@ public sealed class Product : Entity, IAuditableEntity
         Cest = Normalize(cest);
         Origin = origin;
         Measure = measureResult.Value;
-        TaxProfileTemplateId = taxProfileTemplate.Id;
+        TaxProfileTemplateId = taxProfileTemplate?.Id;
         TaxProfileTemplate = taxProfileTemplate;
         OverrideTaxProfile = overrideTaxProfile;
         DefaultCfop = overrideTaxProfile ? Normalize(defaultCfop) : null;
@@ -364,7 +362,7 @@ public sealed class Product : Entity, IAuditableEntity
         IReadOnlyList<ProductPriceInput> prices, IReadOnlyList<PriceList> tenantLists,
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? pisCofinsCst, bool? isSelectiveTax,
         Supplier? supplier = null)
     {
@@ -408,7 +406,7 @@ public sealed class Product : Entity, IAuditableEntity
         UnitOfMeasure = unit.Value;
         Nbs = Normalize(nbs);
         IssCode = Normalize(issCode);
-        TaxProfileTemplateId = taxProfileTemplate.Id;
+        TaxProfileTemplateId = taxProfileTemplate?.Id;
         TaxProfileTemplate = taxProfileTemplate;
         OverrideTaxProfile = overrideTaxProfile;
         PisCofinsCst = overrideTaxProfile ? Normalize(pisCofinsCst) : null;
@@ -426,7 +424,7 @@ public sealed class Product : Entity, IAuditableEntity
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string? ncm, string? cest, string origin,
         decimal? netWeight, decimal? grossWeight, decimal? width, decimal? height, decimal? length,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? defaultCfop, string? icmsCst, string? pisCofinsCst, bool? isSelectiveTax,
         IReadOnlyList<NewVariantRequest> variantsToAdd,
         IReadOnlyList<VariantUpdateRequest> variantsToUpdate,
@@ -463,7 +461,7 @@ public sealed class Product : Entity, IAuditableEntity
         IReadOnlyList<ProductPriceInput> prices, IReadOnlyList<PriceList> tenantLists,
         decimal baseCostPrice, string? description, string unitOfMeasure,
         string nbs, string issCode,
-        TaxProfileTemplate taxProfileTemplate, bool overrideTaxProfile,
+        TaxProfileTemplate? taxProfileTemplate, bool overrideTaxProfile,
         string? pisCofinsCst, bool? isSelectiveTax,
         IReadOnlyList<NewVariantRequest> variantsToAdd,
         IReadOnlyList<VariantUpdateRequest> variantsToUpdate,
@@ -906,7 +904,8 @@ public sealed class Product : Entity, IAuditableEntity
     public Result<ProductFiscalProfile> ResolveFiscalProfile()
     {
         var own = new ProductFiscalProfile(DefaultCfop, IcmsCst, PisCofinsCst, IsSelectiveTax ?? false);
-        if (OverrideTaxProfile)
+        // No template: only the product's own columns, empty unless it overrides.
+        if (OverrideTaxProfile || TaxProfileTemplateId is null)
             return own;
 
         if (TaxProfileTemplate is null)

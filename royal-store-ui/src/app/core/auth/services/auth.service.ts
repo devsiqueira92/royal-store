@@ -11,6 +11,7 @@ import { ResetPasswordRequest } from '../interfaces/reset-password-request.inter
 import { MessageResponse } from '../interfaces/message-response.interface';
 import { User } from '../interfaces/user.interface';
 import { BYPASS_GLOBAL_ERROR } from '../interceptor/bypass-error.context';
+import { ContactConsentTerms } from '../interfaces/contact-consent-terms.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +32,13 @@ export class AuthService {
 
   logout(): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(`${this.apiUrl}/logout`, {}, {
+      context: new HttpContext().set(BYPASS_GLOBAL_ERROR, true),
+    });
+  }
+
+  /** The sign-up screen shows its own message when this fails. */
+  getConsentTerms(): Observable<ContactConsentTerms> {
+    return this.http.get<ContactConsentTerms>(`${this.apiUrl}/consent-terms`, {
       context: new HttpContext().set(BYPASS_GLOBAL_ERROR, true),
     });
   }

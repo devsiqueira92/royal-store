@@ -19,7 +19,7 @@ export interface UpdateServiceRequest {
   variantsToUpdate: UpdateServiceVariantRequest[];
 
   // Fiscal
-  taxProfileTemplateId: string;
+  taxProfileTemplateId: string | null;
   overrideTaxProfile: boolean;
   pisCofinsCst?: string;
   isSelectiveTax?: boolean;

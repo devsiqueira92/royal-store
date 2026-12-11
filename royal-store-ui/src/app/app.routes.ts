@@ -13,12 +13,6 @@ export const routes: Routes = [
     data: { seo: { title: 'landing.meta.title', description: 'landing.meta.description' } },
     loadChildren: () => import('./features/landing/landing.routes').then((m) => m.LANDING_ROUTES),
   },
-  // Public sign-up of stores interested in the launch. The deploy also serves this path (deploy-pages.yml).
-  {
-    path: 'lancamento',
-    data: { seo: { title: 'launch.meta.title', description: 'launch.meta.description' } },
-    loadChildren: () => import('./features/launch/launch.routes').then((m) => m.LAUNCH_ROUTES),
-  },
   {
     path: 'auth',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
@@ -120,6 +114,7 @@ export const routes: Routes = [
       },
       {
         path: 'tax-profile-templates',
+        canMatch: [featureFlagGuard('fiscal')],
         loadChildren: () =>
           import('./features/tax-profile-template/tax-profile-template.routes').then(
             (m) => m.TAX_PROFILE_TEMPLATE_ROUTES,

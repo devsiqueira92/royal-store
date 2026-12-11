@@ -6,8 +6,9 @@ namespace RoyalStore.Domain.Billing;
 /// <summary>
 /// A discount the platform offers, mirrored as a Stripe coupon. Platform data: no TenantId.
 /// <list type="bullet">
-/// <item><see cref="CouponKind.Lifetime"/>: the launch discount, <c>forever</c>, over the whole subscription (base
-/// and add-ons). Granted automatically to pioneers; never redeemed by code.</item>
+/// <item><see cref="CouponKind.Lifetime"/>: the founder discount, <c>forever</c> (as long as the subscription lasts), on
+/// the basic plan only: the Stripe coupon applies to the plan's product, so add-ons are billed at full price. Granted
+/// automatically to the first stores (founder slots); never redeemed by code.</item>
 /// <item><see cref="CouponKind.Campaign"/>: <c>once</c> or <c>repeating</c> for some months, redeemed by code within
 /// its window. <see cref="IsStackable"/> says whether it may sit alongside a lifetime discount.</item>
 /// </list>

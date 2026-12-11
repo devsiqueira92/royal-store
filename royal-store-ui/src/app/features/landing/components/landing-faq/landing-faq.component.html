@@ -14,7 +14,20 @@
               <span class="faq__question">{{ faq.questionKey | translate }}</span>
             </p-accordion-header>
             <p-accordion-content>
-              <p class="faq__answer">{{ faq.answerKey | translate: { price: basePrice() } }}</p>
+              <p class="faq__answer">{{ faq.answerKey | translate }}</p>
+              @if (faq.itemKeys; as items) {
+                <ul class="faq__items">
+                  @for (item of items; track item) {
+                    <li>
+                      <i class="pi pi-check" aria-hidden="true"></i>
+                      {{ item | translate }}
+                    </li>
+                  }
+                </ul>
+              }
+              @if (faq.noteKey; as note) {
+                <p class="faq__note">{{ note | translate }}</p>
+              }
             </p-accordion-content>
           </p-accordion-panel>
         }

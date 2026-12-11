@@ -131,6 +131,7 @@ export class SidebarMenuComponent {
           labelKey: 'layout.nav.taxProfiles',
           icon: 'pi pi-receipt',
           route: '/tax-profile-templates',
+          flag: 'fiscal',
         },
         {
           labelKey: 'layout.nav.ibsCbsRules',

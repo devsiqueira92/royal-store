@@ -1,6 +1,7 @@
 import {
   LandingFaq,
   LandingFeature,
+  LandingFounderBenefit,
   LandingFooterColumn,
   LandingNavLink,
   LandingPricing,
@@ -11,15 +12,40 @@ import {
 export const LANDING_SECTION_IDS = {
   features: 'funcionalidades',
   usage: 'como-funciona',
+  founders: 'fundadores',
   pricing: 'preco',
   faq: 'duvidas',
 } as const;
 
+/**
+ * Beta: prices are not public yet. The pricing section, its nav and footer links stay hidden
+ * until this is `true` again.
+ */
+export const LANDING_PRICING_VISIBLE = false;
+
 export const LANDING_NAV_LINKS: readonly LandingNavLink[] = [
   { id: LANDING_SECTION_IDS.features, labelKey: 'landing.nav.features' },
   { id: LANDING_SECTION_IDS.usage, labelKey: 'landing.nav.howItWorks' },
-  { id: LANDING_SECTION_IDS.pricing, labelKey: 'landing.nav.pricing' },
+  { id: LANDING_SECTION_IDS.founders, labelKey: 'landing.nav.founders' },
+  ...(LANDING_PRICING_VISIBLE
+    ? [{ id: LANDING_SECTION_IDS.pricing, labelKey: 'landing.nav.pricing' }]
+    : []),
   { id: LANDING_SECTION_IDS.faq, labelKey: 'landing.nav.faq' },
+];
+
+const founderBenefit = (id: string, icon: string): LandingFounderBenefit => ({
+  id,
+  icon,
+  labelKey: `landing.founders.benefits.${id}`,
+});
+
+/** Founder program: limited to the first 20 stores of the beta. */
+export const LANDING_FOUNDER_BENEFITS: readonly LandingFounderBenefit[] = [
+  founderBenefit('discount', 'pi pi-percentage'),
+  founderBenefit('earlyAccess', 'pi pi-bolt'),
+  founderBenefit('priorityChannel', 'pi pi-comments'),
+  founderBenefit('roadmap', 'pi pi-compass'),
+  founderBenefit('exclusive', 'pi pi-star'),
 ];
 
 const feature = (id: string, icon: string, addon = false): LandingFeature => ({
@@ -103,16 +129,21 @@ export const LANDING_PRICING: LandingPricing = {
   ],
 };
 
-const faq = (id: string): LandingFaq => ({
+const faq = (id: string, extra: Pick<LandingFaq, 'itemKeys' | 'noteKey'> = {}): LandingFaq => ({
   id,
   questionKey: `landing.faq.${id}.question`,
   answerKey: `landing.faq.${id}.answer`,
+  ...extra,
 });
 
+/** No prices while `LANDING_PRICING_VISIBLE` is off. */
 export const LANDING_FAQS: readonly LandingFaq[] = [
-  faq('launch'),
+  faq('beta'),
+  faq('founders', {
+    itemKeys: LANDING_FOUNDER_BENEFITS.map(benefit => benefit.labelKey),
+    noteKey: 'landing.faq.founders.note',
+  }),
   faq('modular'),
-  faq('annual'),
   faq('install'),
   faq('data'),
 ];
@@ -128,7 +159,10 @@ export const LANDING_FOOTER_COLUMNS: readonly LandingFooterColumn[] = [
         anchor: LANDING_SECTION_IDS.features,
       },
       { id: 'usage', labelKey: 'landing.nav.howItWorks', anchor: LANDING_SECTION_IDS.usage },
-      { id: 'pricing', labelKey: 'landing.nav.pricing', anchor: LANDING_SECTION_IDS.pricing },
+      { id: 'founders', labelKey: 'landing.nav.founders', anchor: LANDING_SECTION_IDS.founders },
+      ...(LANDING_PRICING_VISIBLE
+        ? [{ id: 'pricing', labelKey: 'landing.nav.pricing', anchor: LANDING_SECTION_IDS.pricing }]
+        : []),
     ],
   },
   {

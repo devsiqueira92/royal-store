@@ -15,6 +15,8 @@ using RoyalStore.Application.Accounts.Profile.Queries.GetMyAccountProfile;
 using RoyalStore.Application.Accounts.Security.Commands.EndOtherSessions;
 using RoyalStore.Application.Accounts.Security.Queries.GetMySecurityActivity;
 using RoyalStore.Application.Accounts.Security.Queries.GetMySessions;
+using RoyalStore.Application.Accounts.StoreSurveys.Commands.SaveStoreSurvey;
+using RoyalStore.Application.Accounts.StoreSurveys.Queries.GetStoreSurvey;
 using RoyalStore.Application.Options;
 using RoyalStore.Domain.Const;
 
@@ -43,6 +45,10 @@ public sealed class AccountEndpoints : IEndpointDefinition
         routes.MapGet("billing-profile", GetBillingProfile).RequireAuthorization(PolicyNames.Admin);
         routes.MapPut("billing-profile", SaveBillingProfile).RequireAuthorization(PolicyNames.Admin);
         routes.MapGet("invoices", GetInvoices).RequireAuthorization(PolicyNames.Admin);
+
+        // Onboarding survey (beta) — about the store, answered by its admin.
+        routes.MapGet("store-survey", GetStoreSurvey).RequireAuthorization(PolicyNames.Admin);
+        routes.MapPut("store-survey", SaveStoreSurvey).RequireAuthorization(PolicyNames.Admin);
 
         // Preferences
         routes.MapGet("preferences", GetPreferences);
@@ -104,6 +110,19 @@ public sealed class AccountEndpoints : IEndpointDefinition
     {
         var result = await mediator.Send(new GetBillingProfileQuery(), ct);
         return result.ToHttpResult(r => r is null ? TypedResults.NoContent() : TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetStoreSurvey(IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetStoreSurveyQuery(), ct);
+        return result.ToHttpResult(r => r is null ? TypedResults.NoContent() : TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> SaveStoreSurvey(
+        IMediator mediator, SaveStoreSurveyCommand command, CancellationToken ct)
+    {
+        var result = await mediator.Send(command, ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 
     private static async Task<IResult> SaveBillingProfile(

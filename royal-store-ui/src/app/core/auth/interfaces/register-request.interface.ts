@@ -6,5 +6,6 @@ export interface RegisterRequest {
   documentType: DocumentType;
   storeName: string;
   password: string;
-  confirmPassword: string;
+  /** Version of the consent text the user accepted (LGPD). */
+  contactConsentVersion: number;
 }

@@ -13,7 +13,6 @@ using RoyalStore.Domain.Expenses;
 using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Identity;
 using RoyalStore.Domain.Labels;
-using RoyalStore.Domain.Launch;
 using RoyalStore.Domain.Loyalty;
 using RoyalStore.Domain.Notifications;
 using RoyalStore.Domain.Payments;
@@ -80,6 +79,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<UserPreferences> UserPreferences { get; set; } = null!;
     public DbSet<AccountDeletionRequest> AccountDeletionRequests { get; set; } = null!;
 
+    // Onboarding survey of the beta (commercial validation). One per store.
+    public DbSet<StoreSurvey> StoreSurveys { get; set; } = null!;
+
     // Subscription billing. Plans, add-ons, coupons and handled webhook events are platform data (no TenantId,
     // no query filter); a store's subscription, add-ons and discounts are tenant-filtered.
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
@@ -94,10 +96,6 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     // Notifications (070).
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<NotificationDelivery> NotificationDeliveries { get; set; } = null!;
-
-    // Public launch page (073). Platform data: no TenantId, no query filter.
-    public DbSet<LaunchVisit> LaunchVisits { get; set; } = null!;
-    public DbSet<LaunchSignup> LaunchSignups { get; set; } = null!;
 
     // Global reference data — shared across all tenants, no TenantId, no query filter.
     public DbSet<IbptTax> IbptTaxes { get; set; } = null!;
@@ -329,6 +327,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<UserPreferences>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<StoreSurvey>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<Notification>()

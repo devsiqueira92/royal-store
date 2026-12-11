@@ -337,9 +337,11 @@ public sealed class ProductRepository : IProductRepository
                     r.Product.OverrideTaxProfile,
                     new ProductFiscalProfile(r.Product.DefaultCfop, r.Product.IcmsCst, r.Product.PisCofinsCst,
                         r.Product.IsSelectiveTax ?? false),
-                    new ProductFiscalProfile(r.Product.TaxProfileTemplate.DefaultCfop,
-                        r.Product.TaxProfileTemplate.IcmsCst, r.Product.TaxProfileTemplate.PisCofinsCst,
-                        r.Product.TaxProfileTemplate.IsSelectiveTax))))
+                    r.Product.TaxProfileTemplate == null
+                        ? new ProductFiscalProfile(null, null, null, false)
+                        : new ProductFiscalProfile(r.Product.TaxProfileTemplate.DefaultCfop,
+                            r.Product.TaxProfileTemplate.IcmsCst, r.Product.TaxProfileTemplate.PisCofinsCst,
+                            r.Product.TaxProfileTemplate.IsSelectiveTax))))
             .AsNoTracking()
             .ToListAsync(ct);
     }

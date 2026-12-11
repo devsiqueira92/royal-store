@@ -16,7 +16,7 @@ using RoyalStore.Infrastructure.Tests.Persistence;
 
 namespace RoyalStore.Infrastructure.Tests.Billing;
 
-/// <summary>Founder rule and the backfill of stores that predate billing (SQLite, real repositories).</summary>
+/// <summary>Founder slots and the backfill of stores that predate billing (SQLite, real repositories).</summary>
 public sealed class FounderBillingTests : IDisposable
 {
     private readonly RoyalStoreDatabase _db = new();
@@ -59,13 +59,13 @@ public sealed class FounderBillingTests : IDisposable
         return (tenant.Id, plan);
     }
 
-    private async Task EnsureAsync(Guid tenant, DateTimeOffset? launchDate)
+    private async Task EnsureAsync(Guid tenant, int founderSlots = 20)
     {
         await using var context = _db.Context(tenant);
-        var options = Options.Create(new BillingOptions { LaunchDate = launchDate });
+        var options = Options.Create(new BillingOptions { FounderSlots = founderSlots });
         var subscriptions = new TenantSubscriptionRepository(context);
         var enrollment = new TenantBillingEnrollment(new BillingCatalogRepository(context), subscriptions,
-            new LaunchRepository(context), options, NullLogger<TenantBillingEnrollment>.Instance);
+            options, NullLogger<TenantBillingEnrollment>.Instance);
 
         var handler = new EnsureTenantBillingCommandHandler(subscriptions, new TenantRepository(context), new Contact(),
             enrollment, _gateway, new NoAudit(), context, new Store(tenant), TimeProvider.System);
@@ -80,15 +80,23 @@ public sealed class FounderBillingTests : IDisposable
         return await new TenantSubscriptionRepository(context).GetCurrentAsync();
     }
 
-    [Theory]
-    [InlineData(null, true)]   // not launched yet: everyone
-    [InlineData(1, true)]      // launch tomorrow
-    [InlineData(-1, false)]    // launched yesterday
-    public void Founder_is_whoever_registers_before_launch(int? launchInDays, bool founder)
+    /// <summary>Another store, enrolled with the founder discount: it takes a slot.</summary>
+    private async Task SeedFounderStoreAsync(SubscriptionPlan plan)
     {
-        var now = DateTimeOffset.UtcNow;
-        var options = new BillingOptions { LaunchDate = launchInDays is null ? null : now.AddDays(launchInDays.Value) };
-        Assert.Equal(founder, options.IsFounderRegistration(now));
+        var other = Tenant.Create("Outra Loja", "11444777000161", DocumentType.CNPJ).Value;
+        await using (var platform = _db.Context(Guid.Empty))
+        {
+            platform.Tenants.Add(other);
+            await platform.SaveChangesAsync();
+        }
+
+        await using var context = _db.Context(other.Id);
+        var founder = await context.Coupons.SingleAsync();
+        var subscription = TenantSubscription.Enroll(other.Id, plan, "other@store.test").Value;
+        subscription.GrantDiscount(founder, DateTimeOffset.UtcNow);
+        context.TenantSubscriptions.Add(subscription);
+        context.Entry(plan).State = EntityState.Unchanged;
+        await context.SaveChangesAsync();
     }
 
     [Theory]
@@ -122,11 +130,12 @@ public sealed class FounderBillingTests : IDisposable
     }
 
     [Fact]
-    public async Task Existing_store_before_launch_is_enrolled_as_founder()
+    public async Task Existing_store_is_enrolled_as_founder_while_slots_remain()
     {
-        var (tenant, _) = await SeedAsync();
+        var (tenant, plan) = await SeedAsync();
+        await SeedFounderStoreAsync(plan);
 
-        await EnsureAsync(tenant, launchDate: null);
+        await EnsureAsync(tenant, founderSlots: 2);
 
         var subscription = await SubscriptionOfAsync(tenant);
         Assert.NotNull(subscription);
@@ -139,11 +148,12 @@ public sealed class FounderBillingTests : IDisposable
     }
 
     [Fact]
-    public async Task Store_registered_after_launch_pays_the_basic_plan()
+    public async Task Store_enrolled_once_the_slots_are_taken_pays_the_basic_plan()
     {
-        var (tenant, _) = await SeedAsync();
+        var (tenant, plan) = await SeedAsync();
+        await SeedFounderStoreAsync(plan);
 
-        await EnsureAsync(tenant, launchDate: DateTimeOffset.UtcNow.AddDays(-1));
+        await EnsureAsync(tenant, founderSlots: 1);
 
         var subscription = await SubscriptionOfAsync(tenant);
         Assert.NotNull(subscription);
@@ -155,8 +165,8 @@ public sealed class FounderBillingTests : IDisposable
     {
         var (tenant, _) = await SeedAsync();
 
-        await EnsureAsync(tenant, launchDate: null);
-        await EnsureAsync(tenant, launchDate: null);
+        await EnsureAsync(tenant);
+        await EnsureAsync(tenant);
 
         await using var context = _db.Context(tenant);
         Assert.Equal(1, await context.TenantSubscriptions.CountAsync());
@@ -179,13 +189,40 @@ public sealed class FounderBillingTests : IDisposable
             await context.SaveChangesAsync();
         }
 
-        await EnsureAsync(tenant, launchDate: null);
+        await EnsureAsync(tenant);
 
         var (applied, coupons) = Assert.Single(_gateway.Applied);
         Assert.Equal("sub_1", applied);
         Assert.Equal(["co_founder"], coupons);
         var saved = await SubscriptionOfAsync(tenant);
         Assert.Equal("FOUNDER", Assert.Single(saved!.Discounts).CouponCode);
+    }
+
+    [Fact]
+    public async Task Founder_who_canceled_never_gets_the_discount_again()
+    {
+        var (tenant, plan) = await SeedAsync();
+        await using (var context = _db.Context(tenant))
+        {
+            var founder = await context.Coupons.SingleAsync();
+            var subscription = TenantSubscription.Enroll(tenant, plan, "owner@store.test").Value;
+            subscription.GrantDiscount(founder, DateTimeOffset.UtcNow);
+            subscription.LinkCustomer("cus_1");
+            var now = DateTimeOffset.UtcNow;
+            subscription.CompleteProvisioning(new ProviderSubscriptionSnapshot("sub_1", "cus_1",
+                SubscriptionStatus.Active, null, now.AddDays(30), false, ["si_base"], ["co_founder"], tenant, now));
+            subscription.Apply(new ProviderSubscriptionSnapshot("sub_1", "cus_1",
+                SubscriptionStatus.Canceled, null, now.AddDays(30), false, [], [], tenant, now.AddMinutes(1)));
+            context.TenantSubscriptions.Add(subscription);
+            context.Entry(plan).State = EntityState.Unchanged;
+            await context.SaveChangesAsync();
+        }
+
+        await EnsureAsync(tenant);
+
+        Assert.Empty(_gateway.Applied);
+        var discount = Assert.Single((await SubscriptionOfAsync(tenant))!.Discounts);
+        Assert.Equal(DiscountStatus.Ended, discount.Status);
     }
 
     [Fact]
@@ -202,5 +239,29 @@ public sealed class FounderBillingTests : IDisposable
         Assert.Equal(12_990, response.MonthlyAmountInCents);
         Assert.Equal(7_794, response.DiscountedMonthlyAmountInCents);
         Assert.Equal(40m, Assert.Single(response.Discounts).PercentOff);
+    }
+
+    [Fact]
+    public void Founder_discount_leaves_add_ons_at_full_price()
+    {
+        var plan = SubscriptionPlan.Create("BASIC", "Básico", "price_basic", 12_990, 14, isDefault: true).Value;
+        var addon = IntegrationAddon.Create("LOYALTY", "Fidelidade", "Pontos", "price_loyalty", 3_000).Value;
+        var founder = Founder();
+        var subscription = TenantSubscription.Enroll(Guid.NewGuid(), plan, "owner@store.test").Value;
+        subscription.GrantDiscount(founder, DateTimeOffset.UtcNow);
+        subscription.LinkCustomer("cus_1");
+        var now = DateTimeOffset.UtcNow;
+        subscription.CompleteProvisioning(new ProviderSubscriptionSnapshot("sub_1", "cus_1",
+            SubscriptionStatus.Active, null, now.AddDays(30), false, ["si_base"], ["co_founder"], null, now));
+        var item = subscription.RequestAddon(addon, now).Value;
+        subscription.AttachAddonItem(item.Id, "si_loyalty");
+        subscription.Apply(new ProviderSubscriptionSnapshot("sub_1", "cus_1",
+            SubscriptionStatus.Active, null, now.AddDays(30), false, ["si_base", "si_loyalty"], ["co_founder"], null,
+            now.AddMinutes(1)));
+
+        var response = SubscriptionResponse.From(subscription, plan, new Dictionary<Guid, Coupon> { [founder.Id] = founder });
+
+        Assert.Equal(15_990, response.MonthlyAmountInCents);
+        Assert.Equal(7_794 + 3_000, response.DiscountedMonthlyAmountInCents);
     }
 }

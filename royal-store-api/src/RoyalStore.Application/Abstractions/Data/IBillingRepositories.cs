@@ -32,6 +32,12 @@ public interface ITenantSubscriptionRepository
     Task AddAsync(TenantSubscription subscription, CancellationToken ct = default);
 
     /// <summary>
+    /// How many stores were ever granted the founder (lifetime) discount, in force or ended: an ended one still holds
+    /// its slot. Crosses tenants by design: the slots are shared by every store, and only a count leaves the query.
+    /// </summary>
+    Task<int> CountFounderStoresAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// The store a provider subscription or customer belongs to. Crosses tenants by design: a webhook carries no
     /// tenant, and this only answers which one to open; the subscription itself is then read through the filter.
     /// </summary>

@@ -68,7 +68,7 @@ public sealed class IbsCbsRule : Entity, IAuditableEntity
     /// the same NCM, the one made for the tax profile does. A store has no two rules with the same conditions, so there
     /// is always one answer.</summary>
     public static IbsCbsRule? MostSpecific(
-        IEnumerable<IbsCbsRule> rules, FiscalOperation operation, Guid taxProfileTemplateId, string? ncm) =>
+        IEnumerable<IbsCbsRule> rules, FiscalOperation operation, Guid? taxProfileTemplateId, string? ncm) =>
         rules
             .Where(r => r.Operation == operation
                 && (r.TaxProfileTemplateId is null || r.TaxProfileTemplateId == taxProfileTemplateId)

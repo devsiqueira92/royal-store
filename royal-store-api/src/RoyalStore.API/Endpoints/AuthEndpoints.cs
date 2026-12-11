@@ -14,6 +14,7 @@ using RoyalStore.Application.Tenants.Commands.RegisterTenant;
 using RoyalStore.Application.Tenants.Commands.ResendConfirmationEmail;
 using RoyalStore.Application.Tenants.Commands.ResetPassword;
 using RoyalStore.Application.Tenants.Commands.VerifyEmail;
+using RoyalStore.Application.Tenants.Queries.GetContactConsentTerms;
 
 namespace RoyalStore.API.Endpoints;
 
@@ -28,6 +29,7 @@ public sealed class AuthEndpoints : IEndpointDefinition
         // "session" as the group's only authenticated route.
         var routes = app.MapGroup("api/auth").WithTags("Auth").AllowWhenReadOnly();
 
+        routes.MapGet("consent-terms", GetConsentTerms).AllowAnonymous();
         routes.MapPost("register", Register).AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.AuthCredentials);
         routes.MapGet("verify-email", VerifyEmail).AllowAnonymous();
@@ -47,6 +49,9 @@ public sealed class AuthEndpoints : IEndpointDefinition
         routes.MapPost("refresh", Refresh).RequireAuthorization();
         routes.MapGet("session", Session).RequireAuthorization();
     }
+
+    private static async Task<IResult> GetConsentTerms(IMediator mediator, CancellationToken ct) =>
+        (await mediator.Send(new GetContactConsentTermsQuery(), ct)).ToHttpResult(r => TypedResults.Ok(r));
 
     private static async Task<IResult> Register(IMediator mediator, RegisterTenantCommand command, CancellationToken ct)
     {

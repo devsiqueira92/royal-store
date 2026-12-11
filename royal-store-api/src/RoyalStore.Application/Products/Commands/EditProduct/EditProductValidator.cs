@@ -47,8 +47,6 @@ public sealed class EditProductValidator : AbstractValidator<EditProductCommand>
 
         RuleFor(x => x.Origin).NotEmpty().MaximumLength(2);
 
-        RuleFor(x => x.TaxProfileTemplateId).NotEmpty();
-
         When(x => x.OverrideTaxProfile, () =>
         {
             RuleFor(x => x.DefaultCfop).NotEmpty().MaximumLength(4)

@@ -32,7 +32,8 @@ public sealed record SubscriptionDiscountResponse(
 /// <summary>
 /// The store's subscription. No provider ids: the store never needs them. <c>IsFounder</c>: a lifetime discount is
 /// in force. <c>MonthlyAmountInCents</c>: plan plus add-ons in use; <c>DiscountedMonthlyAmountInCents</c>: that after
-/// the discounts in force, each applied in turn (an estimate: Stripe's invoice is the reference).
+/// the discounts in force: the lifetime (founder) one on the plan only, then campaigns on the total (an estimate:
+/// Stripe's invoice is the reference).
 /// </summary>
 public sealed record SubscriptionResponse(
     string PlanCode,
@@ -55,11 +56,12 @@ public sealed record SubscriptionResponse(
         IReadOnlyDictionary<Guid, Coupon> coupons)
     {
         var planAmount = plan?.AmountInCents ?? 0;
-        var monthly = planAmount + subscription.Addons.Where(a => a.IsUsable).Sum(a => a.AmountInCents);
+        var addonsAmount = subscription.Addons.Where(a => a.IsUsable).Sum(a => a.AmountInCents);
+        var monthly = planAmount + addonsAmount;
 
         var inForce = subscription.Discounts.Where(d => d.IsInForce).ToList();
-        var discounted = inForce.Aggregate((decimal)monthly, (amount, discount) =>
-            coupons.TryGetValue(discount.CouponId, out var coupon) ? Apply(amount, coupon) : amount);
+        var discountedPlan = ApplyAll(planAmount, inForce.Where(d => d.Kind == CouponKind.Lifetime), coupons);
+        var discounted = ApplyAll(discountedPlan + addonsAmount, inForce.Where(d => d.Kind != CouponKind.Lifetime), coupons);
 
         return new SubscriptionResponse(
             subscription.PlanCode,
@@ -78,6 +80,11 @@ public sealed record SubscriptionResponse(
                 .Select(d => SubscriptionDiscountResponse.From(d, coupons.GetValueOrDefault(d.CouponId)))
                 .ToList());
     }
+
+    private static decimal ApplyAll(decimal amount, IEnumerable<TenantDiscount> discounts,
+        IReadOnlyDictionary<Guid, Coupon> coupons) =>
+        discounts.Aggregate(amount, (total, discount) =>
+            coupons.TryGetValue(discount.CouponId, out var coupon) ? Apply(total, coupon) : total);
 
     private static decimal Apply(decimal amount, Coupon coupon) =>
         coupon.PercentOff is { } percent

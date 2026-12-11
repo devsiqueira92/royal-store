@@ -16,7 +16,7 @@ export interface CreateServiceRequest {
   variants: CreateServiceVariantRequest[];
 
   // Fiscal
-  taxProfileTemplateId: string;
+  taxProfileTemplateId: string | null;
   overrideTaxProfile: boolean;
   pisCofinsCst?: string;
   isSelectiveTax?: boolean;

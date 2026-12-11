@@ -26,7 +26,7 @@ export interface CreateProductRequest {
   variants: CreateProductVariantRequest[];
 
   // Fiscal
-  taxProfileTemplateId: string;
+  taxProfileTemplateId: string | null;
   overrideTaxProfile: boolean;
   defaultCfop?: string;
   icmsCst?: string;

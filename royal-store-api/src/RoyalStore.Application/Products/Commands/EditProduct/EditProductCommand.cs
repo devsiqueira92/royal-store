@@ -44,7 +44,7 @@ public record EditProductCommand(
     string? Ncm,
     string? Cest,
     string Origin,
-    Guid TaxProfileTemplateId,
+    Guid? TaxProfileTemplateId,
     bool OverrideTaxProfile,
     IReadOnlyList<VariantInput> VariantsToAdd,
     IReadOnlyList<VariantUpdateInput> VariantsToUpdate,

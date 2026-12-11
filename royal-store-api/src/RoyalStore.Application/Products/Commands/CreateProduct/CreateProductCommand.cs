@@ -16,7 +16,7 @@ public record CreateProductCommand(
     string? Ncm,
     string? Cest,
     string Origin,
-    Guid TaxProfileTemplateId,
+    Guid? TaxProfileTemplateId,
     bool OverrideTaxProfile,
     List<CreateVariantRequest>? Variants,
     decimal? NetWeight = null,

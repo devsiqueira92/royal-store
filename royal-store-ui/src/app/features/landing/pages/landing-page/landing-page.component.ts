@@ -16,8 +16,10 @@ import {
   LANDING_FAQS,
   LANDING_FEATURES,
   LANDING_FOOTER_COLUMNS,
+  LANDING_FOUNDER_BENEFITS,
   LANDING_NAV_LINKS,
   LANDING_PRICING,
+  LANDING_PRICING_VISIBLE,
   LANDING_SECTION_IDS,
   LANDING_USAGES,
 } from '../../data/landing.content';
@@ -26,6 +28,7 @@ import { LandingNavbarComponent } from '../../components/landing-navbar/landing-
 import { LandingHeroComponent } from '../../components/landing-hero/landing-hero.component';
 import { LandingFeaturesComponent } from '../../components/landing-features/landing-features.component';
 import { LandingUsageComponent } from '../../components/landing-usage/landing-usage.component';
+import { LandingFoundersComponent } from '../../components/landing-founders/landing-founders.component';
 import { LandingPricingComponent } from '../../components/landing-pricing/landing-pricing.component';
 import { LandingFaqComponent } from '../../components/landing-faq/landing-faq.component';
 import { LandingFinalCtaComponent } from '../../components/landing-final-cta/landing-final-cta.component';
@@ -46,6 +49,7 @@ import { LandingFooterComponent } from '../../components/landing-footer/landing-
     LandingHeroComponent,
     LandingFeaturesComponent,
     LandingUsageComponent,
+    LandingFoundersComponent,
     LandingPricingComponent,
     LandingFaqComponent,
     LandingFinalCtaComponent,
@@ -60,6 +64,8 @@ export class LandingPageComponent {
   protected readonly navLinks = LANDING_NAV_LINKS;
   protected readonly features = LANDING_FEATURES;
   protected readonly usages = LANDING_USAGES;
+  protected readonly founderBenefits = LANDING_FOUNDER_BENEFITS;
+  protected readonly showPricing = LANDING_PRICING_VISIBLE;
   protected readonly pricing = LANDING_PRICING;
   protected readonly faqs = LANDING_FAQS;
   protected readonly footerColumns = LANDING_FOOTER_COLUMNS;
@@ -78,11 +84,6 @@ export class LandingPageComponent {
       startWith(this.translate.getCurrentLang() ?? 'pt'),
     ),
     { initialValue: 'pt' },
-  );
-
-  /** Base subscription per month, formatted for the active language. */
-  protected readonly basePrice = computed(() =>
-    formatBrl(this.pricing.monthlyPrice, this.lang()),
   );
 
   protected readonly priceView = computed<LandingPriceView>(() => {

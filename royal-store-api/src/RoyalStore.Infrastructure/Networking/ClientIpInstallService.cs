@@ -8,7 +8,7 @@ namespace RoyalStore.Infrastructure.Networking;
 
 /// <summary>
 /// Behind Cloudflare, Connection.RemoteIpAddress is an edge/Azure front-end address, so every
-/// per-IP rate limit (login, signup, launch) would be shared by all users. Cloudflare sends the
+/// per-IP rate limit (login, signup) would be shared by all users. Cloudflare sends the
 /// visitor's address in CF-Connecting-IP; UseForwardedHeaders copies it into RemoteIpAddress, so
 /// rate limiting, session devices and logs all see the real client without further changes.
 /// The header is only trustworthy when the origin accepts traffic from Cloudflare alone

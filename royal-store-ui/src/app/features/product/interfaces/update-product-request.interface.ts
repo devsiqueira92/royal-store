@@ -23,7 +23,7 @@ export interface UpdateProductRequest {
   variantsToUpdate: UpdateProductVariantRequest[];
 
   // Fiscal
-  taxProfileTemplateId: string;
+  taxProfileTemplateId: string | null;
   overrideTaxProfile: boolean;
   defaultCfop?: string;
   icmsCst?: string;

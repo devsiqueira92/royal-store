@@ -22,18 +22,22 @@
     <div class="landing__placeholder" [id]="sectionIds.usage" tabindex="-1"></div>
   }
 
-  <app-landing-pricing
-    [sectionId]="sectionIds.pricing"
-    [pricing]="pricing"
-    [billingCycle]="billingCycle()"
-    [price]="priceView()"
-    [lang]="lang()"
-    (billingCycleChange)="billingCycle.set($event)"
-  />
+  <app-landing-founders [sectionId]="sectionIds.founders" [benefits]="founderBenefits" />
 
-  <app-landing-faq [sectionId]="sectionIds.faq" [faqs]="faqs" [basePrice]="basePrice()" />
+  @if (showPricing) {
+    <app-landing-pricing
+      [sectionId]="sectionIds.pricing"
+      [pricing]="pricing"
+      [billingCycle]="billingCycle()"
+      [price]="priceView()"
+      [lang]="lang()"
+      (billingCycleChange)="billingCycle.set($event)"
+    />
+  }
 
-  <app-landing-final-cta (viewPricing)="scrollToSection(sectionIds.pricing)" />
+  <app-landing-faq [sectionId]="sectionIds.faq" [faqs]="faqs" />
+
+  <app-landing-final-cta (viewFounders)="scrollToSection(sectionIds.founders)" />
 </main>
 
 <app-landing-footer
