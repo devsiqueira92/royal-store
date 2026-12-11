@@ -33,6 +33,11 @@ public sealed class CashShiftRepository : ICashShiftRepository
             .Include(s => s.Movements)
             .FirstOrDefaultAsync(s => s.Id == id, ct);
 
+    public async Task<CashShift?> GetByIdForUpdateAsync(Guid id, CancellationToken ct = default) =>
+        await _context.CashShifts
+            .Include(s => s.Movements)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
     // One statement: operator name and movement totals are correlated subqueries, so a user with
     // several Seller rows can't duplicate a shift. The UserId != null guard stops EF's C# null
     // semantics from matching an operator-less shift to a Seller without a user. Supplements/withdrawals

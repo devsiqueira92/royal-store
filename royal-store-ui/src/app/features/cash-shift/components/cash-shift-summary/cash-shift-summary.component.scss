@@ -4,7 +4,7 @@
 
 .cash-shift-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: 0.75rem;
 }
 
@@ -17,6 +17,21 @@
   border-radius: 0.75rem;
   background: light-dark(var(--p-surface-0), var(--p-surface-900));
   border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+}
+
+.cash-shift-summary__card--accent {
+  background: light-dark(var(--p-primary-50), color-mix(in srgb, var(--p-primary-500) 12%, var(--p-surface-900)));
+  border-color: light-dark(var(--p-primary-200), var(--p-primary-800));
+
+  .cash-shift-summary__value {
+    color: light-dark(var(--p-primary-700), var(--p-primary-300));
+  }
+}
+
+.cash-shift-summary__caption {
+  font-size: 0.75rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+  overflow-wrap: anywhere;
 }
 
 .cash-shift-summary__label {
@@ -38,18 +53,10 @@
   color: light-dark(var(--p-surface-900), var(--p-surface-0));
 }
 
-.cash-shift-summary__value--mono {
-  font-family: var(--app-font-mono);
-  font-weight: 500;
-}
-
 .cash-shift-summary__value--amount {
   font-family: var(--app-font-mono);
   font-size: 1.25rem;
-}
-
-.cash-shift-summary__value--muted {
-  color: light-dark(var(--p-surface-300), var(--p-surface-600));
+  font-variant-numeric: tabular-nums;
 }
 
 .cash-shift-summary__dot {

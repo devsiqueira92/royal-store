@@ -1,7 +1,9 @@
 using MediatR;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Permissions;
 
 namespace RoyalStore.Application.Sales.Queries.GetCashShiftById;
 
@@ -10,13 +12,16 @@ public sealed class GetCashShiftByIdQueryHandler
 {
     private readonly ICashShiftRepository _cashShiftRepository;
     private readonly ISaleRepository _saleRepository;
+    private readonly ICurrentUserService _currentUserService;
 
     public GetCashShiftByIdQueryHandler(
         ICashShiftRepository cashShiftRepository,
-        ISaleRepository saleRepository)
+        ISaleRepository saleRepository,
+        ICurrentUserService currentUserService)
     {
         _cashShiftRepository = cashShiftRepository;
         _saleRepository = saleRepository;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<CashShiftDetailsResponse>> Handle(
@@ -31,6 +36,11 @@ public sealed class GetCashShiftByIdQueryHandler
 
         var totals = await _saleRepository.GetShiftSalesTotalsAsync(result.Shift.Id, cancellationToken);
 
-        return CashShiftDetailsResponse.From(result.Shift, result.OperatorName, totals);
+        var shift = result.Shift;
+        var canClose = shift.ClosedAt is null
+            && (shift.IsOperatedBy(_currentUserService.CurrentUserId)
+                || _currentUserService.HasPermission(Permission.CashRegisterClose));
+
+        return CashShiftDetailsResponse.From(shift, result.OperatorName, totals, canClose);
     }
 }

@@ -36,6 +36,9 @@ public static class EndpointExtensions
             new { error.Code, error.Message },
             statusCode: StatusCodes.Status401Unauthorized),
         ErrorType.NotFound => Results.NotFound(new { error.Code, error.Message }),
+        ErrorType.Forbidden => Results.Json(
+            new { error.Code, error.Message },
+            statusCode: StatusCodes.Status403Forbidden),
         ErrorType.RateLimit => Results.StatusCode(429),
         _ => Results.Problem(error.Message)
     };

@@ -4,4 +4,5 @@ public record CloseCashShiftResponse(
     Guid Id,
     DateTime ClosedAt,
     decimal ExpectedEndingCash,
-    decimal ActualEndingCash);
+    decimal ActualEndingCash,
+    string? ClosingNote);

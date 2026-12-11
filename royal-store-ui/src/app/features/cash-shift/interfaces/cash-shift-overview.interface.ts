@@ -14,4 +14,6 @@ export interface CashShiftOverview {
   cardSales: number;
   salesCount: number;
   actualEndingCash: number | null;
+  /** Note left when the shift was closed; only shifts loaded by id carry it. */
+  closingNote?: string | null;
 }

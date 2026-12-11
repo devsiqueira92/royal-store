@@ -11,36 +11,46 @@
 
   <ul class="cash-movement-list__items">
     @for (movement of movements(); track movement.id) {
-      <li class="movement movement--{{ movement.type }}">
+      <li
+        class="movement movement--{{ movement.type }}"
+        [class.movement--off-drawer]="!touchesDrawer(movement)"
+      >
         <span class="movement__icon" aria-hidden="true">
-          <i
-            class="pi"
-            [class.pi-plus]="!isOutgoing(movement.type)"
-            [class.pi-minus]="isOutgoing(movement.type)"
-          ></i>
+          <i class="pi {{ iconFor(movement.type) }}"></i>
         </span>
         <div class="movement__body">
           <span class="movement__title">{{
-            'cashShift.movements.type.' + movement.type | translate
+            titleKey(movement) | translate
           }}</span>
           <span class="movement__description"
-            >{{ movement.description }}
-            @for (method of movement.paymentMethods ?? []; track method; let first = $first) {
-              {{ first ? ' - ' : ', ' }}{{ method | paymentMethodType | translate }}
+            >{{ descriptionOf(movement) }}
+            <!-- One method is already in the title; a mixed sale lists them all. -->
+            @if ((movement.paymentMethods ?? []).length > 1) {
+              @for (method of movement.paymentMethods; track method; let first = $first) {
+                {{ first ? ' - ' : ', ' }}{{ method | paymentMethodType | translate }}
+              }
             }</span
           >
         </div>
-        <span class="movement__time">{{
+        <time class="movement__time" [attr.datetime]="movement.movedAt">{{
           movement.movedAt | date: 'HH:mm'
-        }}</span>
-        <span class="movement__amount"
-          >{{ isOutgoing(movement.type) ? '−' : '+'
-          }}{{ movement.amount | number: '1.2-2' }}</span
-        >
+        }}</time>
+        <span class="movement__amount-group">
+          <span class="movement__amount"
+            >{{ isOutgoing(movement.type) ? '−' : '+'
+            }}{{ movement.amount | currency: 'BRL' }}</span
+          >
+          @if (!touchesDrawer(movement)) {
+            <span class="movement__drawer-note">{{
+              'cashShift.movements.offDrawer' | translate
+            }}</span>
+          }
+        </span>
       </li>
     } @empty {
       <li class="cash-movement-list__empty">
-        {{ 'cashShift.movements.empty' | translate }}
+        <i class="pi pi-inbox" aria-hidden="true"></i>
+        <span>{{ 'cashShift.movements.empty' | translate }}</span>
       </li>
     }
   </ul>

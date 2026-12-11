@@ -1,7 +1,9 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, map, of, switchMap } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { catchError, concatMap, map, of, switchMap, tap } from 'rxjs';
+import { NotificationService } from '@app/shared/services/notification.service';
 import { CashShiftService } from '../services/cash-shift.service';
 import { CashShiftActions } from './cash-shift.actions';
 
@@ -102,9 +104,9 @@ export const closeCashShift = createEffect(
   (actions$ = inject(Actions), cashShiftService = inject(CashShiftService)) => {
     return actions$.pipe(
       ofType(CashShiftActions.closeCashShift),
-      switchMap(({ request }) =>
-        cashShiftService.close(request).pipe(
-          map(cashShift => CashShiftActions.closeCashShiftSuccess({ cashShift })),
+      switchMap(({ request, shiftId }) =>
+        cashShiftService.close(request, shiftId).pipe(
+          map(result => CashShiftActions.closeCashShiftSuccess({ result })),
           catchError((error: HttpErrorResponse) =>
             of(
               CashShiftActions.closeCashShiftFailure({
@@ -141,6 +143,52 @@ export const loadCashShiftMovements = createEffect(
   },
   {
     functional: true,
+  },
+);
+
+// The optimistic totals in the reducer cover the instant feedback; the server copy settles anything
+// the client cannot know (a sale registered meanwhile, rounding).
+export const refreshCurrentAfterMovement = createEffect(
+  (actions$ = inject(Actions)) => {
+    return actions$.pipe(
+      ofType(CashShiftActions.recordCashMovementSuccess),
+      map(() => CashShiftActions.refreshCurrent()),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+export const notifyCashMovementRecorded = createEffect(
+  (
+    actions$ = inject(Actions),
+    notificationService = inject(NotificationService),
+    translateService = inject(TranslateService),
+  ) => {
+    return actions$.pipe(
+      ofType(CashShiftActions.recordCashMovementSuccess),
+      tap(({ movement }) => {
+        const isSupplement = movement.type === 'supplement';
+        notificationService.success({
+          summary: translateService.instant(
+            isSupplement
+              ? 'cashShift.movement.addedSummary'
+              : 'cashShift.movement.removedSummary',
+          ),
+          detail: translateService.instant(
+            isSupplement
+              ? 'cashShift.movement.addedSuccess'
+              : 'cashShift.movement.removedSuccess',
+            { amount: movement.amount.toFixed(2) },
+          ),
+        });
+      }),
+    );
+  },
+  {
+    functional: true,
+    dispatch: false,
   },
 );
 

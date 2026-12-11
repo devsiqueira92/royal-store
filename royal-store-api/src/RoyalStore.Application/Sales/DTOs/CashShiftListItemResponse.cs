@@ -17,9 +17,11 @@ public record CashShiftListItemResponse(
     decimal CreditCardSales,
     decimal CardSales,
     int SalesCount,
-    int NumberOfMovements)
+    int NumberOfMovements,
+    /// <summary>Whether the caller may close this shift: it is open and they operate it or hold cashRegister.close.</summary>
+    bool CanClose)
 {
-    public static CashShiftListItemResponse From(CashShiftWithMovementTotals shift, ShiftSalesTotals totals) =>
+    public static CashShiftListItemResponse From(CashShiftWithMovementTotals shift, ShiftSalesTotals totals, bool canClose) =>
         new(shift.Id, shift.UserId, shift.UserName, shift.StartingCash, shift.OpenedAt, shift.ClosedAt,
             totals.TotalSales,
             shift.TotalSupplements,
@@ -28,5 +30,6 @@ public record CashShiftListItemResponse(
             totals.CreditCardSales,
             totals.CardSales,
             totals.SalesCount,
-            shift.MovementCount);
+            shift.MovementCount,
+            canClose);
 }

@@ -118,9 +118,26 @@ export const cashShiftFeature = createFeature({
       isClosing: true,
       error: null,
     })),
-    on(CashShiftActions.closeCashShiftSuccess, (state): CashShiftState => ({
+    on(CashShiftActions.closeCashShiftSuccess, (state, { result }): CashShiftState => ({
       ...state,
-      current: null,
+      // Closing someone else's shift by id leaves the caller's own shift open.
+      current: state.current?.id === result.id ? null : state.current,
+      shiftDetails:
+        state.shiftDetails?.id === result.id
+          ? {
+              ...state.shiftDetails,
+              closedAt: result.closedAt,
+              expectedEndingCash: result.expectedEndingCash,
+              actualEndingCash: result.actualEndingCash,
+              closingNote: result.closingNote,
+              canClose: false,
+            }
+          : state.shiftDetails,
+      shifts: state.shifts.map(shift =>
+        shift.id === result.id
+          ? { ...shift, closedAt: result.closedAt, canClose: false }
+          : shift,
+      ),
       isClosing: false,
     })),
     on(CashShiftActions.closeCashShiftFailure, (state, { error }): CashShiftState => ({
@@ -157,11 +174,14 @@ export const cashShiftFeature = createFeature({
     ),
     on(CashShiftActions.recordCashMovementSuccess, (state, { movement }): CashShiftState => ({
       ...state,
-      current: state.current ? applyMovement(state.current, movement) : null,
-      // API returns movements oldest first; append only when the loaded list is this shift's.
+      current:
+        state.current?.id === movement.cashShiftId
+          ? applyMovement(state.current, movement)
+          : state.current,
+      // API returns movements newest first; prepend only when the loaded list is this shift's.
       movements:
         state.movementsShiftId === movement.cashShiftId
-          ? [...state.movements, movement]
+          ? [movement, ...state.movements]
           : state.movements,
       isRecordingMovement: false,
       lastRecordedMovement: movement,
@@ -180,6 +200,10 @@ export const cashShiftFeature = createFeature({
 
 // Mirrors the API's expected cash formula: startingCash + cashSales + supplements - withdrawals.
 function applyMovement(cashShift: CashShift, movement: CashMovementResponse): CashShift {
+  if (movement.type === 'sale') {
+    return cashShift;
+  }
+
   if (movement.type === 'supplement') {
     return {
       ...cashShift,

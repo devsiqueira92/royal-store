@@ -29,6 +29,9 @@ public sealed class CashShiftConfiguration : IEntityTypeConfiguration<CashShift>
         builder.Property(e => e.ActualEndingCash)
             .HasColumnType("decimal(18,2)");
 
+        builder.Property(e => e.ClosingNote)
+            .HasMaxLength(CashShift.ClosingNoteMaxLength);
+
         builder.Property(e => e.Version)
             .IsRequired()
             .IsConcurrencyToken();

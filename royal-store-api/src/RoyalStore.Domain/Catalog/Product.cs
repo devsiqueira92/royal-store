@@ -520,6 +520,7 @@ public sealed class Product : Entity, IAuditableEntity
             ErrorType.Conflict => Error.Conflict(error.Code, message),
             ErrorType.Unauthorized => Error.Unauthorized(error.Code, message),
             ErrorType.RateLimit => Error.RateLimit(error.Code, message),
+            ErrorType.Forbidden => Error.Forbidden(error.Code, message),
             _ => Error.Unexpected(error.Code, message)
         };
     }

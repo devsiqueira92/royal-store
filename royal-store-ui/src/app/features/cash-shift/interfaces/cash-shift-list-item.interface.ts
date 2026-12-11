@@ -13,4 +13,6 @@ export interface CashShiftListItem {
   cardSales: number;
   salesCount: number;
   numberOfMovements: number;
+  /** The shift is open and the caller operates it or holds cashRegister.close. */
+  canClose: boolean;
 }

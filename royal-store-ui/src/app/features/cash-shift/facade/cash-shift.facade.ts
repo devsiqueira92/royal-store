@@ -66,8 +66,9 @@ export class CashShiftFacade {
     this.store.dispatch(CashShiftActions.openCashShift({ request }));
   }
 
-  closeCashShift(request: CloseCashShiftRequest): void {
-    this.store.dispatch(CashShiftActions.closeCashShift({ request }));
+  /** Closes the caller's own open shift, or the shift `shiftId` when given. */
+  closeCashShift(request: CloseCashShiftRequest, shiftId?: string): void {
+    this.store.dispatch(CashShiftActions.closeCashShift({ request, shiftId }));
   }
 
   loadMovements(shiftId: string): void {

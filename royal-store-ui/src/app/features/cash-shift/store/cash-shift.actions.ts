@@ -2,6 +2,7 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { CashShift } from '../interfaces/cash-shift.interface';
 import { OpenCashShiftRequest } from '../interfaces/open-cash-shift-request.interface';
 import { CloseCashShiftRequest } from '../interfaces/close-cash-shift-request.interface';
+import { CloseCashShiftResponse } from '../interfaces/close-cash-shift-response.interface';
 import { RecordCashMovementRequest } from '../interfaces/record-cash-movement-request.interface';
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
@@ -24,8 +25,8 @@ export const CashShiftActions = createActionGroup({
     'Open Cash Shift': props<{ request: OpenCashShiftRequest }>(),
     'Open Cash Shift Success': props<{ cashShift: CashShift }>(),
     'Open Cash Shift Failure': props<{ error: string }>(),
-    'Close Cash Shift': props<{ request: CloseCashShiftRequest }>(),
-    'Close Cash Shift Success': props<{ cashShift: CashShift }>(),
+    'Close Cash Shift': props<{ request: CloseCashShiftRequest; shiftId?: string }>(),
+    'Close Cash Shift Success': props<{ result: CloseCashShiftResponse }>(),
     'Close Cash Shift Failure': props<{ error: string }>(),
     'Load Movements': props<{ shiftId: string }>(),
     'Load Movements Success': props<{ shiftId: string; movements: CashMovementResponse[] }>(),

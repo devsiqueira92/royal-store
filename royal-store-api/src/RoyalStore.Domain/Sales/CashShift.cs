@@ -7,6 +7,8 @@ namespace RoyalStore.Domain.Sales;
 
 public sealed class CashShift : Entity, IAuditableEntity
 {
+    public const int ClosingNoteMaxLength = 250;
+
     private readonly List<CashMovement> _movements = [];
 
     public Guid TenantId { get; private set; }
@@ -16,6 +18,9 @@ public sealed class CashShift : Entity, IAuditableEntity
     public decimal StartingCash { get; private set; }
     public decimal? ExpectedEndingCash { get; private set; }
     public decimal? ActualEndingCash { get; private set; }
+
+    /// <summary>Why the counted cash differs from the expected cash, or any other note left on closing.</summary>
+    public string? ClosingNote { get; private set; }
 
     /// <summary>Optimistic concurrency token, bumped by every state transition so concurrent
     /// movements or a movement racing a close cannot both commit against a stale drawer.</summary>
@@ -107,15 +112,28 @@ public sealed class CashShift : Entity, IAuditableEntity
         return movementResult.Value;
     }
 
+    /// <summary>Whether <paramref name="userId"/> operates this shift.</summary>
+    public bool IsOperatedBy(string? userId) =>
+        !string.IsNullOrEmpty(userId) && UserId == userId;
+
     /// <summary>Closes the shift, recording the same expected cash the current-shift summary shows
     /// (<see cref="CalculateExpectedCash"/>), so the two figures never diverge.</summary>
-    public Result Close(decimal actualEndingCash, decimal cashSales)
+    public Result Close(decimal actualEndingCash, decimal cashSales, string? closingNote = null)
     {
         if (ClosedAt is not null)
             return Result.Failure(Error.Conflict("cashshift.already_closed", "Cash shift is already closed."));
 
+        if (actualEndingCash < 0)
+            return Result.Failure(Error.Validation("cashshift.ending_cash_negative", "Actual ending cash cannot be negative."));
+
+        var note = string.IsNullOrWhiteSpace(closingNote) ? null : closingNote.Trim();
+        if (note?.Length > ClosingNoteMaxLength)
+            return Result.Failure(Error.Validation("cashshift.closing_note_too_long",
+                $"Closing note must not exceed {ClosingNoteMaxLength} characters."));
+
         ClosedAt = DateTime.UtcNow;
         ActualEndingCash = actualEndingCash;
+        ClosingNote = note;
         ExpectedEndingCash = CalculateExpectedCash(cashSales);
         Version++;
         return Result.Success();

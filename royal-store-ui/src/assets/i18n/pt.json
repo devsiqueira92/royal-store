@@ -1284,6 +1284,7 @@
     "eyebrow": "Turno de caixa",
     "closeShift": "Fechar turno",
     "page": {
+      "reference": "Turno #{{id}}",
       "back": "Voltar a lista de turnos",
       "title": "Turno de caixa",
       "subtitle": "Abra a gaveta, registre suplementos e sangrias e, depois, confira e feche.",
@@ -1299,6 +1300,7 @@
       "subtitle": "Todos os turnos abertos na loja, com suas vendas e movimentações de caixa.",
       "empty": "Nenhum turno de caixa encontrado.",
       "viewDetails": "Ver detalhes do turno",
+      "closeShift": "Fechar caixa",
       "salesCount": "{{count}} vendas",
       "columns": {
         "operator": "Operador",
@@ -1329,6 +1331,11 @@
       "submit": "Abrir turno"
     },
     "close": {
+      "confirmMessage": "Fechar o turno declarando {{amount}} na gaveta? Esta ação não pode ser desfeita.",
+      "confirmAccept": "Fechar turno",
+      "confirmReject": "Voltar",
+      "matchesAria": "Preencher com o valor esperado na gaveta",
+      "actualRequired": "Informe quanto dinheiro há na gaveta.",
       "title": "Fechar turno",
       "subtitle": "Conte a gaveta e declare o que está fisicamente nela.",
       "openingBalance": "Saldo inicial",
@@ -1345,9 +1352,18 @@
       "hint": "A diferença é registrada no relatório do turno e mantida na trilha de auditoria.",
       "closingNote": "Observação de fechamento",
       "closingNotePlaceholder": "Opcional — explique uma diferença",
+      "closedSubtitle": "O que foi contado e declarado no fechamento.",
+      "closingBalance": "Saldo de fechamento",
+      "closingReason": "Motivo",
+      "noClosingReason": "Nenhum motivo informado.",
       "submit": "Fechar turno com"
     },
     "manage": {
+      "since": "Desde",
+      "sales": "Vendas no turno",
+      "salesCaption": "{{count}} vendas · {{cash}} em dinheiro",
+      "expectedCash": "Esperado na gaveta",
+      "expectedCashCaption": "Saldo inicial + dinheiro + suprimentos − sangrias",
       "title": "Turno de caixa",
       "subtitle": "Revise o turno e registre movimentações de caixa fora de uma venda.",
       "close": "Fechar",
@@ -1357,6 +1373,15 @@
       "openingBalance": "Saldo inicial"
     },
     "movement": {
+      "addedSummary": "Suprimento registrado",
+      "removedSummary": "Sangria registrada",
+      "available": "Disponível na gaveta: {{amount}}",
+      "quickReasonsLabel": "Motivos rápidos",
+      "errors": {
+        "amount": "Informe um valor maior que zero.",
+        "reason": "Informe o motivo da movimentação.",
+        "exceedsDrawer": "Valor maior que o disponível na gaveta ({{amount}})."
+      },
       "addMoney": "Adicionar dinheiro",
       "removeMoney": "Retirar dinheiro",
       "caption": {
@@ -1382,13 +1407,29 @@
       }
     },
     "movements": {
+      "offDrawer": "Fora da gaveta",
       "title": "Movimentações",
       "count": "{{count}} lançamentos",
       "empty": "Nenhuma movimentação registrada ainda.",
       "type": {
-        "sale": "Venda em dinheiro",
+        "sale": "Venda",
         "supplement": "Suplemento — adicionado",
         "withdrawal": "Sangria — retirado"
+      },
+      "saleType": {
+        "Cash": "Venda em dinheiro",
+        "CreditCard": "Venda no cartão de crédito",
+        "DebitCard": "Venda no cartão de débito",
+        "StoreCard": "Venda no cartão da loja",
+        "GiftCard": "Venda com vale-presente",
+        "PixDynamic": "Venda no Pix",
+        "PixStatic": "Venda no Pix",
+        "CashbackOrLoyalty": "Venda com cashback",
+        "StoreCredit": "Venda com crédito na loja",
+        "BankSlip": "Venda no boleto",
+        "Other": "Venda — outra forma de pagamento",
+        "Mixed": "Venda com mais de uma forma de pagamento",
+        "Unknown": "Venda"
       }
     }
   },
@@ -1876,7 +1917,7 @@
     "faq": {
       "eyebrow": "Dúvidas",
       "title": "Perguntas frequentes",
-      "subtitle": "Não achou a sua dúvida? Escreva para contato@axiusstore.com.",
+      "subtitle": "Não achou a sua dúvida? Escreva para contato@axiustech.onmicrosoft.com.",
       "beta": {
         "question": "Como funciona o beta?",
         "answer": "O Axius Store está em fase beta: você já pode usar o sistema no dia a dia da loja, mas ele ainda está em evolução. Melhorias e novas funcionalidades chegam com frequência, e instabilidades podem ocorrer. Quando algo não funcionar como esperado, conte para a gente: o seu feedback define as prioridades."

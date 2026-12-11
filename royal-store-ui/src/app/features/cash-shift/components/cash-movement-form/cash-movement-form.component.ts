@@ -1,36 +1,40 @@
+import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
-  output,
   signal,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
+  AbstractControl,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
-import {
-  CashMovementDirection,
-  CashMovementRequest,
-} from '../../interfaces/cash-movement-request.interface';
+import { filter, startWith } from 'rxjs';
+import { CashMovementDirection } from '../../interfaces/cash-movement-request.interface';
 import { CashShiftFacade } from '../../facade/cash-shift.facade';
 import { RecordCashMovementRequest } from '../../interfaces/record-cash-movement-request.interface';
 
 interface MovementOption {
   label: string;
   value: CashMovementDirection;
+  icon: string;
 }
 
 const MOVEMENT_OPTIONS: MovementOption[] = [
-  { label: 'cashShift.movement.addMoney', value: 'in' },
-  { label: 'cashShift.movement.removeMoney', value: 'out' },
+  { label: 'cashShift.movement.addMoney', value: 'in', icon: 'pi-plus' },
+  { label: 'cashShift.movement.removeMoney', value: 'out', icon: 'pi-minus' },
 ];
 
 const QUICK_REASON_KEYS: Record<CashMovementDirection, string[]> = {
@@ -52,6 +56,7 @@ const QUICK_REASON_KEYS: Record<CashMovementDirection, string[]> = {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    CurrencyPipe,
     ButtonModule,
     InputNumberModule,
     InputTextModule,
@@ -69,10 +74,24 @@ export class CashMovementFormComponent {
     () => QUICK_REASON_KEYS[this.movementType()],
   );
 
+  protected readonly isRecording = toSignal(
+    this.cashShiftFacade.isRecordingMovement$,
+    { initialValue: false },
+  );
+  private readonly current = toSignal(this.cashShiftFacade.current$, {
+    initialValue: null,
+  });
+
+  /** Cash a withdrawal may take: the API rejects anything above the expected drawer. */
+  protected readonly availableCash = computed(() =>
+    Math.max(this.current()?.expectedCash ?? 0, 0),
+  );
+
   protected readonly formGroup = new FormGroup({
     amount: new FormControl<number | null>(null, [
       Validators.required,
       Validators.min(0.01),
+      (control: AbstractControl<number | null>) => this.withinDrawer(control),
     ]),
     reason: new FormControl<string | null>(null, [
       Validators.required,
@@ -80,19 +99,59 @@ export class CashMovementFormComponent {
     ]),
   });
 
+  private readonly reason = toSignal(
+    this.formGroup.controls.reason.valueChanges.pipe(
+      startWith(this.formGroup.controls.reason.value),
+    ),
+    { initialValue: null },
+  );
+  protected readonly reasonText = computed(() => this.reason()?.trim() ?? '');
+
+  constructor() {
+    // Clear the form only once the API accepted the movement, so a failed request keeps what was typed.
+    // The success toast comes from the store effect, once, however many forms are on screen.
+    this.cashShiftFacade.lastRecordedMovement$
+      .pipe(
+        filter(movement => movement !== null),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.formGroup.reset());
+
+    // The drawer limit moves with every sale and movement.
+    effect(() => {
+      this.availableCash();
+      untracked(() => this.formGroup.controls.amount.updateValueAndValidity());
+    });
+  }
+
+  protected selectType(type: CashMovementDirection): void {
+    this.movementType.set(type);
+    // The drawer limit applies to withdrawals only.
+    this.formGroup.controls.amount.updateValueAndValidity();
+  }
+
   protected isInvalid(controlName: 'amount' | 'reason'): boolean {
     const control = this.formGroup.controls[controlName];
     return control.touched && control.invalid;
   }
 
+  protected hasError(controlName: 'amount' | 'reason', error: string): boolean {
+    const control = this.formGroup.controls[controlName];
+    return control.touched && control.hasError(error);
+  }
+
   protected applyQuickReason(reasonKey: string): void {
-    this.formGroup.controls.reason.setValue(
-      this.translateService.instant(reasonKey),
-    );
+    const control = this.formGroup.controls.reason;
+    control.setValue(this.translateService.instant(reasonKey));
+    control.markAsTouched();
+  }
+
+  protected isQuickReasonActive(reasonKey: string): boolean {
+    return this.reasonText() === this.translateService.instant(reasonKey);
   }
 
   protected submit(): void {
-    if (this.formGroup.invalid) {
+    if (this.formGroup.invalid || this.isRecording()) {
       this.formGroup.markAllAsTouched();
       return;
     }
@@ -106,7 +165,12 @@ export class CashMovementFormComponent {
     } else {
       this.cashShiftFacade.recordWithdrawal(movement);
     }
+  }
 
-    this.formGroup.reset();
+  private withinDrawer(control: AbstractControl<number | null>): ValidationErrors | null {
+    if (this.movementType() !== 'out' || control.value === null) {
+      return null;
+    }
+    return control.value > this.availableCash() ? { exceedsDrawer: true } : null;
   }
 }

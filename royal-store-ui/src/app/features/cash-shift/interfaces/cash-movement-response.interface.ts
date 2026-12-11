@@ -1,6 +1,6 @@
 import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 
-export type RecordedCashMovementType = 'supplement' | 'withdrawal';
+export type RecordedCashMovementType = 'sale' | 'supplement' | 'withdrawal';
 
 export interface CashMovementResponse {
   id: string;

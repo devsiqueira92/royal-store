@@ -1284,6 +1284,7 @@
     "eyebrow": "Cash Shift",
     "closeShift": "Close shift",
     "page": {
+      "reference": "Shift #{{id}}",
       "back": "Back to shift list",
       "title": "Cash shift",
       "subtitle": "Open the drawer, log supplements and sangrias, then count down and close.",
@@ -1299,6 +1300,7 @@
       "subtitle": "Every shift opened in the store, with its sales and cash movements.",
       "empty": "No cash shifts found.",
       "viewDetails": "View shift details",
+      "closeShift": "Close register",
       "salesCount": "{{count}} sales",
       "columns": {
         "operator": "Operator",
@@ -1329,6 +1331,11 @@
       "submit": "Open Shift"
     },
     "close": {
+      "confirmMessage": "Close the shift declaring {{amount}} in the drawer? This cannot be undone.",
+      "confirmAccept": "Close shift",
+      "confirmReject": "Go back",
+      "matchesAria": "Fill in the expected drawer amount",
+      "actualRequired": "Enter how much cash is in the drawer.",
       "title": "Close shift",
       "subtitle": "Count the drawer and declare what is physically there.",
       "openingBalance": "Opening balance",
@@ -1345,9 +1352,18 @@
       "hint": "The difference is recorded on the shift report and kept in the audit trail.",
       "closingNote": "Closing note",
       "closingNotePlaceholder": "Optional — explain a difference",
+      "closedSubtitle": "What was counted and declared at closing.",
+      "closingBalance": "Closing balance",
+      "closingReason": "Reason",
+      "noClosingReason": "No reason given.",
       "submit": "Close shift with"
     },
     "manage": {
+      "since": "Since",
+      "sales": "Shift sales",
+      "salesCaption": "{{count}} sales · {{cash}} in cash",
+      "expectedCash": "Expected in drawer",
+      "expectedCashCaption": "Opening balance + cash + supplements − sangrias",
       "title": "Cash Shift",
       "subtitle": "Review the shift and log cash movements outside of a sale.",
       "close": "Close",
@@ -1357,6 +1373,15 @@
       "openingBalance": "Opening Balance"
     },
     "movement": {
+      "addedSummary": "Supplement recorded",
+      "removedSummary": "Sangria recorded",
+      "available": "Available in drawer: {{amount}}",
+      "quickReasonsLabel": "Quick reasons",
+      "errors": {
+        "amount": "Enter an amount greater than zero.",
+        "reason": "Enter the reason for this movement.",
+        "exceedsDrawer": "Amount is more than the drawer holds ({{amount}})."
+      },
       "addMoney": "Add money",
       "removeMoney": "Remove money",
       "caption": {
@@ -1382,13 +1407,29 @@
       }
     },
     "movements": {
+      "offDrawer": "Outside the drawer",
       "title": "Movements",
       "count": "{{count}} entries",
       "empty": "No movements recorded yet.",
       "type": {
-        "sale": "Cash sale",
+        "sale": "Sale",
         "supplement": "Suplemento — added",
         "withdrawal": "Sangria — removed"
+      },
+      "saleType": {
+        "Cash": "Cash sale",
+        "CreditCard": "Credit card sale",
+        "DebitCard": "Debit card sale",
+        "StoreCard": "Store card sale",
+        "GiftCard": "Gift card sale",
+        "PixDynamic": "Pix sale",
+        "PixStatic": "Pix sale",
+        "CashbackOrLoyalty": "Cashback sale",
+        "StoreCredit": "Store credit sale",
+        "BankSlip": "Bank slip sale",
+        "Other": "Sale — other payment method",
+        "Mixed": "Sale with several payment methods",
+        "Unknown": "Sale"
       }
     }
   },
@@ -1876,7 +1917,7 @@
     "faq": {
       "eyebrow": "FAQ",
       "title": "Frequently asked questions",
-      "subtitle": "Can't find your question? Write to contato@axiusstore.com.",
+      "subtitle": "Can't find your question? Write to contato@axiustech.onmicrosoft.com.",
       "beta": {
         "question": "How does the beta work?",
         "answer": "Axius Store is in beta: you can already use it to run your store every day, but it is still evolving. Improvements and new features ship often, and instabilities may occur. When something does not work as expected, tell us: your feedback sets the priorities."

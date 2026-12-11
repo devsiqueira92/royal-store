@@ -37,26 +37,13 @@
   gap: 0.625rem;
 }
 
-.cash-shift-details__badge {
+.cash-shift-details__reference {
   padding: 0.3125rem 0.625rem;
   border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: light-dark(var(--p-green-50), var(--p-green-950));
-  color: light-dark(var(--p-green-700), var(--p-green-300));
-}
-
-.cash-shift-details__badge--closed {
-  background: light-dark(var(--p-surface-100), var(--p-surface-800));
-  color: light-dark(var(--p-surface-500), var(--p-surface-400));
-}
-
-.cash-shift-details__reference {
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
   font-family: var(--app-font-mono);
-  font-size: 0.6875rem;
-  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+  font-size: 0.75rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
 }
 
 .cash-shift-details__grid {
@@ -66,8 +53,10 @@
   gap: 1rem;
 }
 
-.cash-shift-details__grid--readonly {
-  grid-template-columns: minmax(0, 1fr);
+// The closing panel stays in view while the movement list scrolls.
+.cash-shift-details__aside {
+  position: sticky;
+  top: 1rem;
 }
 
 .cash-shift-details__column {
@@ -79,5 +68,9 @@
 @media (max-width: 64rem) {
   .cash-shift-details__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cash-shift-details__aside {
+    position: static;
   }
 }

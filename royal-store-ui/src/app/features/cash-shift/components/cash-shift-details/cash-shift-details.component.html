@@ -5,16 +5,11 @@
     subtitle="cashShift.page.subtitle"
     backText="cashShift.page.back"
   >
+    <!-- Status lives in the summary below; the header only identifies the shift. -->
     <div actions-panel class="cash-shift-details__meta">
-      <span
-        class="cash-shift-details__badge"
-        [class.cash-shift-details__badge--closed]="!isOpen()"
-        >{{
-          (isOpen() ? 'cashShift.page.shiftOpen' : 'cashShift.page.shiftClosed')
-            | translate
-        }}</span
-      >
-      <span class="cash-shift-details__reference">{{ shiftMeta() }}</span>
+      <span class="cash-shift-details__reference">{{
+        'cashShift.page.reference' | translate: { id: shiftMeta() }
+      }}</span>
     </div>
     <app-cash-shift-summary [cashShift]="shift"></app-cash-shift-summary>
 
@@ -30,10 +25,11 @@
       </div>
 
       <app-close-shift-form
+        class="cash-shift-details__aside"
         [isOpenShift]="isOpen()"
         [cashShift]="shiftData()"
         [isClosing]="isClosing()"
-        [canPerformAction]="editableShift() !== null"
+        [canPerformAction]="canClose()"
         (confirmed)="closeShift($event)"
       ></app-close-shift-form>
     </div>

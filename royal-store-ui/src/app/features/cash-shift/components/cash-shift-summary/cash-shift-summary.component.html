@@ -7,37 +7,22 @@
       <span
         class="cash-shift-summary__dot"
         [class.cash-shift-summary__dot--closed]="!isOpen()"
+        aria-hidden="true"
       ></span>
       {{
         (isOpen() ? 'cashShift.status.open' : 'cashShift.status.closed')
           | translate
       }}
     </span>
-  </div>
-
-  <div class="cash-shift-summary__card">
-    <span class="cash-shift-summary__label">{{
-      'cashShift.manage.openedAt' | translate
-    }}</span>
-    <span class="cash-shift-summary__value cash-shift-summary__value--mono">{{
-      cashShift().openedAt | date: dateFormat
-    }}</span>
-  </div>
-
-  <div class="cash-shift-summary__card">
-    <span class="cash-shift-summary__label">{{
-      'cashShift.manage.closedAt' | translate
-    }}</span>
-    @if (cashShift().closedAt; as closedAt) {
-      <span class="cash-shift-summary__value cash-shift-summary__value--mono">{{
-        closedAt | date: dateFormat
-      }}</span>
-    } @else {
-      <span
-        class="cash-shift-summary__value cash-shift-summary__value--mono cash-shift-summary__value--muted"
-        >—</span
-      >
-    }
+    <span class="cash-shift-summary__caption">
+      @if (cashShift().closedAt; as closedAt) {
+        {{ 'cashShift.manage.closedAt' | translate }}
+        {{ closedAt | date: dateFormat }}
+      } @else {
+        {{ 'cashShift.manage.since' | translate }}
+        {{ cashShift().openedAt | date: dateFormat }}
+      }
+    </span>
   </div>
 
   <div class="cash-shift-summary__card">
@@ -46,6 +31,37 @@
     }}</span>
     <span class="cash-shift-summary__value cash-shift-summary__value--amount">{{
       cashShift().startingCash | currency: 'BRL'
+    }}</span>
+  </div>
+
+  <div class="cash-shift-summary__card">
+    <span class="cash-shift-summary__label">{{
+      'cashShift.manage.sales' | translate
+    }}</span>
+    <span class="cash-shift-summary__value cash-shift-summary__value--amount">{{
+      cashShift().totalSales | currency: 'BRL'
+    }}</span>
+    <span class="cash-shift-summary__caption">
+      {{
+        'cashShift.manage.salesCaption'
+          | translate
+            : {
+                count: cashShift().salesCount,
+                cash: (cashShift().cashSales | currency: 'BRL'),
+              }
+      }}
+    </span>
+  </div>
+
+  <div class="cash-shift-summary__card cash-shift-summary__card--accent">
+    <span class="cash-shift-summary__label">{{
+      'cashShift.manage.expectedCash' | translate
+    }}</span>
+    <span class="cash-shift-summary__value cash-shift-summary__value--amount">{{
+      cashShift().expectedCash | currency: 'BRL'
+    }}</span>
+    <span class="cash-shift-summary__caption">{{
+      'cashShift.manage.expectedCashCaption' | translate
     }}</span>
   </div>
 </div>

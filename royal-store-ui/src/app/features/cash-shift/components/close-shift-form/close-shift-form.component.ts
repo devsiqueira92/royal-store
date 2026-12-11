@@ -3,7 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
+  LOCALE_ID,
   output,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +15,8 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
@@ -46,6 +49,10 @@ export class CloseShiftFormComponent {
 
   readonly confirmed = output<CloseCashShiftRequest>();
 
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly translateService = inject(TranslateService);
+  private readonly currencyPipe = new CurrencyPipe(inject(LOCALE_ID));
+
   protected readonly formGroup = new FormGroup({
     actualEndingCash: new FormControl<number | null>(null, [
       Validators.required,
@@ -63,8 +70,19 @@ export class CloseShiftFormComponent {
     { initialValue: null },
   );
 
+  // Open: what the operator is typing. Closed: what was declared at closing.
+  protected readonly countedCash = computed(() =>
+    this.isOpenShift()
+      ? this.actualEndingCash()
+      : (this.cashShift().actualEndingCash ?? null),
+  );
+
+  protected readonly closingNote = computed(
+    () => this.cashShift().closingNote?.trim() || null,
+  );
+
   protected readonly difference = computed(() => {
-    const actual = this.actualEndingCash();
+    const actual = this.countedCash();
     if (actual === null) {
       return null;
     }
@@ -103,15 +121,29 @@ export class CloseShiftFormComponent {
     );
   }
 
-  protected confirm(): void {
+  // Closing cannot be undone, so the declared amount is confirmed first.
+  protected confirm(event: Event): void {
     if (this.formGroup.invalid || this.isClosing()) {
       this.formGroup.markAllAsTouched();
       return;
     }
 
-    this.confirmed.emit({
-      actualEndingCash: this.formGroup.controls.actualEndingCash.value!,
-      closingNote: this.formGroup.controls.closingNote.value?.trim() || null,
+    const actualEndingCash = this.formGroup.controls.actualEndingCash.value!;
+    this.confirmationService.confirm({
+      target: event.currentTarget as EventTarget,
+      message: this.translateService.instant('cashShift.close.confirmMessage', {
+        amount: this.currencyPipe.transform(actualEndingCash, 'BRL'),
+      }),
+      icon: 'pi pi-lock',
+      acceptButtonProps: { severity: 'contrast' },
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      acceptLabel: this.translateService.instant('cashShift.close.confirmAccept'),
+      rejectLabel: this.translateService.instant('cashShift.close.confirmReject'),
+      accept: () =>
+        this.confirmed.emit({
+          actualEndingCash,
+          closingNote: this.formGroup.controls.closingNote.value?.trim() || null,
+        }),
     });
   }
 }

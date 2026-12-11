@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { CashShift } from '../interfaces/cash-shift.interface';
 import { OpenCashShiftRequest } from '../interfaces/open-cash-shift-request.interface';
 import { CloseCashShiftRequest } from '../interfaces/close-cash-shift-request.interface';
+import { CloseCashShiftResponse } from '../interfaces/close-cash-shift-response.interface';
 import { RecordCashMovementRequest } from '../interfaces/record-cash-movement-request.interface';
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
@@ -33,8 +34,15 @@ export class CashShiftService {
     return this.http.post<CashShift>(this.apiUrl, request);
   }
 
-  close(request: CloseCashShiftRequest): Observable<CashShift> {
-    return this.http.patch<CashShift>(`${this.apiUrl}/close`, request);
+  /** Closes the caller's own open shift, or the shift `shiftId` when given. */
+  close(
+    request: CloseCashShiftRequest,
+    shiftId?: string,
+  ): Observable<CloseCashShiftResponse> {
+    const url = shiftId
+      ? `${this.apiUrl}/${shiftId}/close`
+      : `${this.apiUrl}/close`;
+    return this.http.patch<CloseCashShiftResponse>(url, request);
   }
 
   getMovements(shiftId: string): Observable<CashMovementResponse[]> {

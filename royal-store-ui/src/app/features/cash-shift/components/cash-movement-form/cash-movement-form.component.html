@@ -1,6 +1,6 @@
-<section class="cash-movement">
+<section class="cash-movement" aria-labelledby="cashMovementTitle">
   <header>
-    <h3 class="cash-movement__title">
+    <h3 id="cashMovementTitle" class="cash-movement__title">
       {{ 'cashShift.movement.title' | translate }}
     </h3>
     <p class="cash-movement__subtitle">
@@ -20,14 +20,19 @@
         class="movement-option movement-option--{{ option.value }}"
         [class.movement-option--active]="movementType() === option.value"
         [attr.aria-checked]="movementType() === option.value"
-        (click)="movementType.set(option.value)"
+        (click)="selectType(option.value)"
       >
-        <span class="movement-option__label">{{
-          option.label | translate
-        }}</span>
-        <span class="movement-option__caption">{{
-          'cashShift.movement.caption.' + option.value | translate
-        }}</span>
+        <span class="movement-option__icon" aria-hidden="true">
+          <i class="pi {{ option.icon }}"></i>
+        </span>
+        <span class="movement-option__text">
+          <span class="movement-option__label">{{
+            option.label | translate
+          }}</span>
+          <span class="movement-option__caption">{{
+            'cashShift.movement.caption.' + option.value | translate
+          }}</span>
+        </span>
       </button>
     }
   </div>
@@ -35,70 +40,111 @@
   <form
     [formGroup]="formGroup"
     class="cash-movement__form"
+    novalidate
     (ngSubmit)="submit()"
   >
-    <div class="cash-movement__field">
-      <label class="cash-movement__label" for="movementAmount">{{
-        'cashShift.movement.amount' | translate
-      }}</label>
-      <div
-        class="money-input"
-        [class.money-input--invalid]="isInvalid('amount')"
-      >
-        <span class="money-input__prefix">R$</span>
-        <p-inputnumber
-          inputId="movementAmount"
-          formControlName="amount"
-          mode="decimal"
-          locale="en-US"
-          placeholder="0.00"
-          [minFractionDigits]="2"
-          [maxFractionDigits]="2"
-          [min]="0"
-          [fluid]="true"
-        ></p-inputnumber>
+    <div class="cash-movement__fields">
+      <div class="cash-movement__field">
+        <label class="cash-movement__label" for="movementAmount">{{
+          'cashShift.movement.amount' | translate
+        }}</label>
+        <div
+          class="money-input"
+          [class.money-input--invalid]="isInvalid('amount')"
+        >
+          <span class="money-input__prefix" aria-hidden="true">R$</span>
+          <p-inputnumber
+            inputId="movementAmount"
+            formControlName="amount"
+            mode="decimal"
+            locale="en-US"
+            placeholder="0.00"
+            [minFractionDigits]="2"
+            [maxFractionDigits]="2"
+            [min]="0"
+            [fluid]="true"
+            [ariaDescribedBy]="'movementAmountHint'"
+          ></p-inputnumber>
+        </div>
+        <span
+          id="movementAmountHint"
+          class="cash-movement__hint"
+          [class.cash-movement__hint--error]="isInvalid('amount')"
+          [attr.role]="isInvalid('amount') ? 'alert' : null"
+        >
+          @if (hasError('amount', 'exceedsDrawer')) {
+            {{
+              'cashShift.movement.errors.exceedsDrawer'
+                | translate: { amount: (availableCash() | currency: 'BRL') }
+            }}
+          } @else if (isInvalid('amount')) {
+            {{ 'cashShift.movement.errors.amount' | translate }}
+          } @else if (movementType() === 'out') {
+            {{
+              'cashShift.movement.available'
+                | translate: { amount: (availableCash() | currency: 'BRL') }
+            }}
+          }
+        </span>
+      </div>
+
+      <div class="cash-movement__field">
+        <label class="cash-movement__label" for="movementReason">{{
+          'cashShift.movement.reason' | translate
+        }}</label>
+        <input
+          pInputText
+          id="movementReason"
+          class="cash-movement__input"
+          formControlName="reason"
+          autocomplete="off"
+          maxlength="200"
+          aria-describedby="movementReasonHint"
+          [placeholder]="'cashShift.movement.reasonPlaceholder' | translate"
+          [invalid]="isInvalid('reason')"
+        />
+        @if (isInvalid('reason')) {
+          <span
+            id="movementReasonHint"
+            class="cash-movement__hint cash-movement__hint--error"
+            role="alert"
+            >{{ 'cashShift.movement.errors.reason' | translate }}</span
+          >
+        }
       </div>
     </div>
 
-    <div class="cash-movement__field">
-      <label class="cash-movement__label" for="movementReason">{{
-        'cashShift.movement.reason' | translate
-      }}</label>
-      <input
-        pInputText
-        id="movementReason"
-        class="cash-movement__input"
-        formControlName="reason"
-        autocomplete="off"
-        [placeholder]="'cashShift.movement.reasonPlaceholder' | translate"
-        [invalid]="isInvalid('reason')"
-      />
+    <div
+      class="cash-movement__quick-reasons"
+      role="group"
+      [attr.aria-label]="'cashShift.movement.quickReasonsLabel' | translate"
+    >
+      @for (reasonKey of quickReasons(); track reasonKey) {
+        <button
+          type="button"
+          class="quick-reason-chip"
+          [class.quick-reason-chip--active]="isQuickReasonActive(reasonKey)"
+          [attr.aria-pressed]="isQuickReasonActive(reasonKey)"
+          (click)="applyQuickReason(reasonKey)"
+        >
+          {{ reasonKey | translate }}
+        </button>
+      }
+    </div>
+
+    <div class="cash-movement__actions">
+      <p-button
+        type="submit"
+        [icon]="movementType() === 'in' ? 'pi pi-plus' : 'pi pi-minus'"
+        [label]="
+          (movementType() === 'in'
+            ? 'cashShift.movement.submitAdd'
+            : 'cashShift.movement.submitRemove'
+          ) | translate
+        "
+        [severity]="movementType() === 'out' ? 'danger' : 'success'"
+        [loading]="isRecording()"
+      ></p-button>
     </div>
   </form>
-
-  <div class="cash-movement__quick-reasons">
-    @for (reasonKey of quickReasons(); track reasonKey) {
-      <button
-        type="button"
-        class="quick-reason-chip"
-        (click)="applyQuickReason(reasonKey)"
-      >
-        {{ reasonKey | translate }}
-      </button>
-    }
-  </div>
-
-  <div>
-    <p-button
-      [label]="
-        (movementType() === 'in'
-          ? 'cashShift.movement.submitAdd'
-          : 'cashShift.movement.submitRemove'
-        ) | translate
-      "
-      [severity]="movementType() === 'out' ? 'danger' : null"
-      [disabled]="formGroup.invalid"
-      (onClick)="submit()"
-    ></p-button>
-  </div>
 </section>

@@ -22,6 +22,7 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
         routes.MapPost("", Open).RequireAuthorization(PolicyNames.Admin);
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("close", Close).RequireAuthorization(PolicyNames.Admin);
+        routes.MapPatch("{shiftId:guid}/close", CloseById).RequireAuthorization(PolicyNames.Admin);
         routes.MapGet("current", GetCurrent).RequireAuthorization(PolicyNames.Admin);
         routes.MapPost("current/withdrawals", RecordWithdrawal)
             .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterCashDrop));
@@ -53,7 +54,17 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
         IMediator mediator,
         CancellationToken ct)
     {
-        var result = await mediator.Send(command, ct);
+        var result = await mediator.Send(command with { ShiftId = null }, ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> CloseById(
+        Guid shiftId,
+        CloseCashShiftCommand command,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(command with { ShiftId = shiftId }, ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

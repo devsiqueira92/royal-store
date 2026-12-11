@@ -4,7 +4,12 @@
       {{ 'cashShift.close.title' | translate }}
     </h3>
     <p class="close-shift__subtitle">
-      {{ 'cashShift.close.subtitle' | translate }}
+      {{
+        (isOpenShift()
+          ? 'cashShift.close.subtitle'
+          : 'cashShift.close.closedSubtitle'
+        ) | translate
+      }}
     </p>
   </header>
 
@@ -41,6 +46,42 @@
     </div>
   </div>
 
+  @if (!isOpenShift()) {
+    <div class="close-shift__closed">
+      <div class="close-shift__row close-shift__row--closing">
+        <span>{{ 'cashShift.close.closingBalance' | translate }}</span>
+        <span class="close-shift__amount">{{
+          (countedCash() ?? 0) | currency: 'BRL'
+        }}</span>
+      </div>
+
+      @if (difference() !== null) {
+        <div
+          class="close-shift__difference close-shift__difference--{{
+            differenceState()
+          }}"
+        >
+          <span>{{ 'cashShift.close.' + differenceState() | translate }}</span>
+          <span class="close-shift__difference-amount"
+            >{{ differenceSign() }}{{ absDifference() | currency: 'BRL' }}</span
+          >
+        </div>
+      }
+
+      <div class="close-shift__field">
+        <span class="close-shift__label">{{
+          'cashShift.close.closingReason' | translate
+        }}</span>
+        <p
+          class="close-shift__note"
+          [class.close-shift__note--empty]="!closingNote()"
+        >
+          {{ closingNote() ?? ('cashShift.close.noClosingReason' | translate) }}
+        </p>
+      </div>
+    </div>
+  }
+
   @if (canPerformAction()) {
     <form [formGroup]="formGroup" class="close-shift__form">
       <div class="close-shift__field">
@@ -67,9 +108,15 @@
             severity="secondary"
             size="small"
             [label]="'cashShift.close.matches' | translate"
+            [ariaLabel]="'cashShift.close.matchesAria' | translate"
             (onClick)="fillExpected()"
           ></p-button>
         </div>
+        @if (isActualInvalid()) {
+          <span class="close-shift__error" role="alert">{{
+            'cashShift.close.actualRequired' | translate
+          }}</span>
+        }
       </div>
 
       @if (difference() !== null) {
@@ -118,8 +165,7 @@
       styleClass="close-shift__submit"
       [fluid]="true"
       [loading]="isClosing()"
-      [disabled]="formGroup.invalid"
-      (onClick)="confirm()"
+      (onClick)="confirm($event)"
     >
       {{ 'cashShift.close.submit' | translate }}
       {{ actualEndingCash() ?? 0 | currency: 'BRL' }}

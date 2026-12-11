@@ -19,7 +19,6 @@ export class CashShiftSummaryComponent {
   readonly cashShift = input.required<CashShiftOverview>();
 
   protected readonly dateFormat = 'HH:mm · MMM d, y';
-  protected readonly isOpen = computed(
-    () => this.cashShift().closedAt === null,
-  );
+  // The current-shift endpoint omits closedAt, so "missing" counts as open too.
+  protected readonly isOpen = computed(() => !this.cashShift().closedAt);
 }

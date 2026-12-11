@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using RoyalStore.Application.Abstractions.Services;
+using RoyalStore.Domain.Permissions;
 using RoyalStore.Infrastructure.Authentication;
 using System.Security.Claims;
 
@@ -19,4 +20,7 @@ internal sealed class HttpContextCurrentUserService : ICurrentUserService
 
     public Guid? SessionId =>
         SessionClaims.Read(_httpContextAccessor.HttpContext?.User);
+
+    public bool HasPermission(Permission permission) =>
+        _httpContextAccessor.HttpContext?.User?.HasClaim("permission", PermissionCatalog.NameOf(permission)) ?? false;
 }

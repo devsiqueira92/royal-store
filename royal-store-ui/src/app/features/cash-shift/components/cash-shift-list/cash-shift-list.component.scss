@@ -40,6 +40,11 @@
   width: 3rem;
 }
 
+.cash-shift-list__actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
 .cash-shift-list__operator {
   font-weight: 600;
   font-size: 0.875rem;

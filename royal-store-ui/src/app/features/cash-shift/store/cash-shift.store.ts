@@ -7,6 +7,8 @@ import {
   loadCashShiftMovements,
   recordSupplement,
   recordWithdrawal,
+  refreshCurrentAfterMovement,
+  notifyCashMovementRecorded,
 } from './cash-shift.effects';
 
 export const cashShiftStore = {
@@ -18,4 +20,6 @@ export const cashShiftStore = {
   loadCashShiftMovements,
   recordSupplement,
   recordWithdrawal,
+  refreshCurrentAfterMovement,
+  notifyCashMovementRecorded,
 };

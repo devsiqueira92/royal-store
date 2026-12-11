@@ -98,15 +98,31 @@
           <td class="cash-shift-list__amount-col">
             {{ shift.numberOfMovements }}
           </td>
-          <td>
-            <p-button
-              icon="pi pi-eye"
-              [rounded]="true"
-              [text]="true"
-              severity="secondary"
-              [attr.aria-label]="'cashShift.list.viewDetails' | translate"
-              (onClick)="viewDetails(shift)"
-            />
+          <td class="cash-shift-list__actions">
+            <!-- One action per row: close an open shift the user may close, otherwise view it. -->
+            @if (shift.canClose && !shift.closedAt) {
+              <p-button
+                icon="pi pi-lock"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                [attr.aria-label]="'cashShift.list.closeShift' | translate"
+                [pTooltip]="'cashShift.list.closeShift' | translate"
+                tooltipPosition="top"
+                (onClick)="goToClose(shift)"
+              />
+            } @else {
+              <p-button
+                icon="pi pi-eye"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                [attr.aria-label]="'cashShift.list.viewDetails' | translate"
+                [pTooltip]="'cashShift.list.viewDetails' | translate"
+                tooltipPosition="top"
+                (onClick)="viewDetails(shift)"
+              />
+            }
           </td>
         </tr>
       </ng-template>

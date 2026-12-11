@@ -1,7 +1,9 @@
 using MediatR;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Permissions;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Sales.Queries.GetCashShifts;
@@ -11,13 +13,16 @@ public sealed class GetCashShiftsQueryHandler
 {
     private readonly ICashShiftRepository _cashShiftRepository;
     private readonly ISaleRepository _saleRepository;
+    private readonly ICurrentUserService _currentUserService;
 
     public GetCashShiftsQueryHandler(
         ICashShiftRepository cashShiftRepository,
-        ISaleRepository saleRepository)
+        ISaleRepository saleRepository,
+        ICurrentUserService currentUserService)
     {
         _cashShiftRepository = cashShiftRepository;
         _saleRepository = saleRepository;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<IReadOnlyList<CashShiftListItemResponse>>> Handle(
@@ -28,8 +33,14 @@ public sealed class GetCashShiftsQueryHandler
         var shifts = await _cashShiftRepository.GetAllWithMovementTotalsAsync(cancellationToken);
         var totalsByShift = await _saleRepository.GetSalesTotalsByShiftAsync(cancellationToken);
 
+        var userId = _currentUserService.CurrentUserId;
+        var canCloseAny = _currentUserService.HasPermission(Permission.CashRegisterClose);
+
         IReadOnlyList<CashShiftListItemResponse> response = shifts
-            .Select(s => CashShiftListItemResponse.From(s, totalsByShift.GetValueOrDefault(s.Id, ShiftSalesTotals.Empty)))
+            .Select(s => CashShiftListItemResponse.From(
+                s,
+                totalsByShift.GetValueOrDefault(s.Id, ShiftSalesTotals.Empty),
+                s.ClosedAt is null && (canCloseAny || (!string.IsNullOrEmpty(userId) && s.UserId == userId))))
             .ToList();
 
         return Result<IReadOnlyList<CashShiftListItemResponse>>.Success(response);
