@@ -103,9 +103,13 @@ export class SalesComponent implements OnInit {
       this.loadMoreFailed(),
   );
 
-  protected readonly categories = toSignal(this.categoryFacade.categories$, {
+  private readonly allCategories = toSignal(this.categoryFacade.categories$, {
     initialValue: [] as Category[],
   });
+  /** Disabled categories stay in the catalog screen, not in the POS filter. */
+  protected readonly categories = computed(() =>
+    this.allCategories().filter(category => category.isActive),
+  );
 
   protected readonly selectedCategoryId = signal<string | null>(null);
   protected readonly inStockOnly = signal(true);

@@ -6,7 +6,9 @@ using RoyalStore.Application.Categories.Commands.DisableCategory;
 using RoyalStore.Application.Categories.Queries.GetCategories;
 using RoyalStore.Application.Categories.Queries.GetCategoryById;
 using RoyalStore.Application.Categories.Commands.UpdateCategory;
+using RoyalStore.Application.Categories.DTOs;
 using RoyalStore.Domain.Const;
+using RoyalStore.Domain.Permissions;
 
 namespace RoyalStore.API.Endpoints;
 
@@ -14,16 +16,21 @@ public sealed class CategoryEndpoints : IEndpointDefinition
 {
     public void RegisterEndpoints(WebApplication app)
     {
-        var routes = app.MapGroup("api/categories")
-            .WithTags("Categories")
-            .RequireAuthorization(PolicyNames.Admin);
+        var routes = app.MapGroup("api/categories").WithTags("Categories");
 
-        routes.MapPost("", Create);
-        routes.MapPut("{id:guid}", Update);
-        routes.MapPatch("{id:guid}/disable", Disable);
-        routes.MapDelete("{id:guid}", Delete);
-        routes.MapGet("", GetAll);
-        routes.MapGet("{id:guid}", GetById);
+        routes.MapPost("", Create).RequireAuthorization(PolicyNames.Admin)
+            .Produces<CategoryResponse>(StatusCodes.Status201Created).ProducesValidationProblem();
+        routes.MapPut("{id:guid}", Update).RequireAuthorization(PolicyNames.Admin)
+            .Produces<CategoryResponse>().ProducesValidationProblem();
+        routes.MapPatch("{id:guid}/disable", Disable).RequireAuthorization(PolicyNames.Admin)
+            .Produces(StatusCodes.Status204NoContent);
+        routes.MapDelete("{id:guid}", Delete).RequireAuthorization(PolicyNames.Admin)
+            .Produces(StatusCodes.Status204NoContent);
+        // Also read by the POS category filter: whoever can sell.
+        routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Permission(Permission.SalesCreate))
+            .Produces<IReadOnlyList<CategoryResponse>>();
+        routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.Admin)
+            .Produces<CategoryResponse>();
     }
 
     private static async Task<IResult> Create(

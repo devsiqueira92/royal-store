@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Categories.DTOs;
 using RoyalStore.Domain.Catalog;
 
 namespace RoyalStore.Infrastructure.Persistence.Repositories;
@@ -19,9 +20,12 @@ public sealed class CategoryRepository : ICategoryRepository
     public async Task<Category?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await _context.Categories.FirstOrDefaultAsync(c => c.Id == id, ct);
 
-    public async Task<IReadOnlyList<CategoryWithProductCount>> GetAllAsync(CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<CategoryResponse>> GetAllAsync(CancellationToken ct = default) =>
         await _context.Categories
-            .Select(c => new CategoryWithProductCount(c, c.Products.Count))
+            .AsNoTracking()
+            .OrderBy(c => c.Name)
+            .ThenBy(c => c.Id)
+            .Select(c => new CategoryResponse(c.Id, c.Name, c.Description, c.Color, c.IsActive, c.Products.Count))
             .ToListAsync(ct);
 
     public async Task<bool> ExistsByNameAsync(string name, Guid? excludeId, CancellationToken ct = default) =>
