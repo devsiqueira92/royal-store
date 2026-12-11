@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -72,7 +78,6 @@ export class ProductFiltersComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.categoryFacade.loadCategories();
     this.supplierFacade.loadSuppliers();
   }
 

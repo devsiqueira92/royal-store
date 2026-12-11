@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { SidebarMenuComponent } from '../sidebar-menu/sidebar-menu.component';
 import { HeaderComponent } from '../header/header.component';
 import { RouterOutlet } from '@angular/router';
@@ -15,6 +20,7 @@ import { CurrentSellerFacade } from '@app/core/current-seller/facade/current-sel
 import { SessionRenewalService } from '@app/core/auth/services/session-renewal.service';
 import { BillingAccessService } from '@app/core/billing-access/billing-access.service';
 import { BillingAccessBannerComponent } from '@app/core/billing-access/billing-access-banner/billing-access-banner.component';
+import { CategoryFacade } from '@app/features/category/facade/category.facade';
 
 @Component({
   selector: 'app-admin-layout',
@@ -40,6 +46,7 @@ export class AdminLayoutComponent {
   private readonly originOptionFacade = inject(OriginOptionFacade);
   private readonly currentSellerFacade = inject(CurrentSellerFacade);
   private readonly billingAccess = inject(BillingAccessService);
+  private readonly categoryFacade = inject(CategoryFacade);
 
   protected readonly isSidebarVisible = this.layoutService.sidebarVisible;
   protected readonly shouldPushContent = computed(() => this.canPushContent());
@@ -57,9 +64,12 @@ export class AdminLayoutComponent {
     this.originOptionFacade.loadOriginOptions();
     this.currentSellerFacade.loadCurrentSeller();
     this.billingAccess.load();
+    this.categoryFacade.loadCategories();
   }
 
   private canPushContent() {
-    return this.layoutService.sidebarVisible() && !this.deviceService.isMobile();
+    return (
+      this.layoutService.sidebarVisible() && !this.deviceService.isMobile()
+    );
   }
 }

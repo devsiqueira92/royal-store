@@ -12,7 +12,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import {
+  takeUntilDestroyed,
+  toObservable,
+  toSignal,
+} from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -87,7 +91,9 @@ export class SalesComponent implements OnInit {
   protected readonly isLoading = computed(() => this.list().isLoading);
   protected readonly isLoadingMore = computed(() => this.list().isLoadingMore);
   protected readonly hasMore = computed(() => this.list().hasMore);
-  protected readonly loadMoreFailed = computed(() => this.list().loadMoreFailed);
+  protected readonly loadMoreFailed = computed(
+    () => this.list().loadMoreFailed,
+  );
 
   /**
    * On phones and tablets the cart sits below the products: loading by itself at the end of the list
@@ -136,7 +142,8 @@ export class SalesComponent implements OnInit {
   protected readonly enterTarget = computed(() => {
     const { items, params, isLoading, hasMore } = this.list();
     const term = this.searchTerm().trim();
-    const isComplete = !isLoading && !hasMore && (params?.search ?? '') === term;
+    const isComplete =
+      !isLoading && !hasMore && (params?.search ?? '') === term;
     return singlePosMatch(items, term, isComplete);
   });
 
@@ -175,7 +182,6 @@ export class SalesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.categoryFacade.loadCategories();
     this.loadCashShift();
   }
 
