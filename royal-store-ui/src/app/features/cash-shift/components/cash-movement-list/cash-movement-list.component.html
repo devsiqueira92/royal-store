@@ -4,7 +4,7 @@
       {{ 'cashShift.movements.title' | translate }}
     </h3>
     <span class="cash-movement-list__count">{{
-      'cashShift.movements.count'
+      (hasMore() ? 'cashShift.movements.countMore' : 'cashShift.movements.count')
         | translate: { count: movements().length }
     }}</span>
   </header>
@@ -54,4 +54,17 @@
       </li>
     }
   </ul>
+
+  @if (hasMore()) {
+    <div class="cash-movement-list__more">
+      <p-button
+        [label]="'cashShift.movements.loadMore' | translate"
+        icon="pi pi-angle-down"
+        severity="secondary"
+        [text]="true"
+        [loading]="isLoadingMore()"
+        (onClick)="loadMore.emit()"
+      />
+    </div>
+  }
 </section>

@@ -4,6 +4,7 @@ using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Common;
 using RoyalStore.Domain.Permissions;
+using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Sales.Queries.GetCashShiftById;
 
@@ -30,17 +31,16 @@ public sealed class GetCashShiftByIdQueryHandler
     {
         // Any shift of the caller's store, open or closed, regardless of owner. The tenant query
         // filter makes another store's shift indistinguishable from a missing one.
-        var result = await _cashShiftRepository.GetByIdWithOperatorNameAsync(request.CashShiftId, cancellationToken);
-        if (result is null)
-            return Error.NotFound("cashshift.not_found", "Cash shift not found.");
+        var shift = await _cashShiftRepository.GetDetailsByIdAsync(request.CashShiftId, cancellationToken);
+        if (shift is null)
+            return CashShiftErrors.NotFound;
 
-        var totals = await _saleRepository.GetShiftSalesTotalsAsync(result.Shift.Id, cancellationToken);
+        var totals = await _saleRepository.GetShiftSalesTotalsAsync(shift.Id, cancellationToken);
 
-        var shift = result.Shift;
         var canClose = shift.ClosedAt is null
-            && (shift.IsOperatedBy(_currentUserService.CurrentUserId)
+            && (CashShift.IsOperator(shift.UserId, _currentUserService.CurrentUserId)
                 || _currentUserService.HasPermission(Permission.CashRegisterClose));
 
-        return CashShiftDetailsResponse.From(shift, result.OperatorName, totals, canClose);
+        return CashShiftDetailsResponse.From(shift, totals, canClose);
     }
 }

@@ -66,6 +66,13 @@ export class CashShiftDetailsComponent {
     this.cashShiftFacade.movementsShiftId$,
     { initialValue: null },
   );
+  protected readonly hasMoreMovements = toSignal(this.cashShiftFacade.hasMoreMovements$, {
+    initialValue: false,
+  });
+  protected readonly isLoadingMoreMovements = toSignal(
+    this.cashShiftFacade.isLoadingMoreMovements$,
+    { initialValue: false },
+  );
   protected readonly isClosing = toSignal(this.cashShiftFacade.isClosing$, {
     initialValue: false,
   });
@@ -141,6 +148,10 @@ export class CashShiftDetailsComponent {
         this.cashShiftFacade.loadMovements(shiftId);
       }
     });
+  }
+
+  protected loadMoreMovements(): void {
+    this.cashShiftFacade.loadMoreMovements();
   }
 
   protected closeShift(request: CloseCashShiftRequest): void {

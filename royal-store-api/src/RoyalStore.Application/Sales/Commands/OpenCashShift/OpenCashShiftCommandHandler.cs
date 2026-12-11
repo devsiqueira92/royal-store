@@ -38,7 +38,7 @@ public sealed class OpenCashShiftCommandHandler
         {
             var existing = await _cashShiftRepository.GetOpenByUserIdAsync(userId, cancellationToken);
             if (existing is not null)
-                return Error.Conflict("cashshift.already_open", "A cash shift is already open for this user.");
+                return CashShiftErrors.AlreadyOpen;
         }
 
         var shiftResult = CashShift.Create(Guid.NewGuid(), tenantId, userId, DateTime.UtcNow, command.openingBalance);

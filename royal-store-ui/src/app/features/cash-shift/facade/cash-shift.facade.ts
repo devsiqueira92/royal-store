@@ -16,6 +16,8 @@ import {
   selectMovements,
   selectMovementsShiftId,
   selectIsLoadingMovements,
+  selectIsLoadingMoreMovements,
+  selectHasMoreMovements,
   selectIsRecordingMovement,
   selectLastRecordedMovement,
   selectError,
@@ -38,6 +40,8 @@ export class CashShiftFacade {
   movements$ = this.store.select(selectMovements);
   movementsShiftId$ = this.store.select(selectMovementsShiftId);
   isLoadingMovements$ = this.store.select(selectIsLoadingMovements);
+  isLoadingMoreMovements$ = this.store.select(selectIsLoadingMoreMovements);
+  hasMoreMovements$ = this.store.select(selectHasMoreMovements);
   isRecordingMovement$ = this.store.select(selectIsRecordingMovement);
   lastRecordedMovement$ = this.store.select(selectLastRecordedMovement);
   error$ = this.store.select(selectError);
@@ -73,6 +77,10 @@ export class CashShiftFacade {
 
   loadMovements(shiftId: string): void {
     this.store.dispatch(CashShiftActions.loadMovements({ shiftId }));
+  }
+
+  loadMoreMovements(): void {
+    this.store.dispatch(CashShiftActions.loadMoreMovements());
   }
 
   recordSupplement(request: RecordCashMovementRequest): void {

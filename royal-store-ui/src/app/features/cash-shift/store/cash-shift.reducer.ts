@@ -17,6 +17,10 @@ export interface CashShiftState {
   movements: CashMovementResponse[];
   movementsShiftId: string | null;
   isLoadingMovements: boolean;
+  isLoadingMoreMovements: boolean;
+  /** Echoed back as `cursor` for the next page; `null` once the last page is in. */
+  movementsNextCursor: string | null;
+  hasMoreMovements: boolean;
   isRecordingMovement: boolean;
   lastRecordedMovement: CashMovementResponse | null;
   error: string | null;
@@ -34,6 +38,9 @@ export const initialCashShiftState: CashShiftState = {
   movements: [],
   movementsShiftId: null,
   isLoadingMovements: false,
+  isLoadingMoreMovements: false,
+  movementsNextCursor: null,
+  hasMoreMovements: false,
   isRecordingMovement: false,
   lastRecordedMovement: null,
   error: null,
@@ -149,17 +156,37 @@ export const cashShiftFeature = createFeature({
       ...state,
       movements: state.movementsShiftId === shiftId ? state.movements : [],
       isLoadingMovements: true,
+      isLoadingMoreMovements: false,
       error: null,
     })),
-    on(CashShiftActions.loadMovementsSuccess, (state, { shiftId, movements }): CashShiftState => ({
-      ...state,
-      movements,
-      movementsShiftId: shiftId,
-      isLoadingMovements: false,
-    })),
+    on(CashShiftActions.loadMoreMovements, (state): CashShiftState =>
+      state.hasMoreMovements && !state.isLoadingMovements
+        ? { ...state, isLoadingMoreMovements: true, error: null }
+        : state,
+    ),
+    on(
+      CashShiftActions.loadMovementsSuccess,
+      (state, { shiftId, page, append }): CashShiftState => ({
+        ...state,
+        // A movement recorded while browsing is newer than the cursor, so it never comes back in a
+        // later page; the id filter only guards against a duplicate.
+        movements: append
+          ? [
+              ...state.movements,
+              ...page.items.filter(item => !state.movements.some(m => m.id === item.id)),
+            ]
+          : page.items,
+        movementsShiftId: shiftId,
+        movementsNextCursor: page.nextCursor,
+        hasMoreMovements: page.hasMore,
+        isLoadingMovements: false,
+        isLoadingMoreMovements: false,
+      }),
+    ),
     on(CashShiftActions.loadMovementsFailure, (state, { error }): CashShiftState => ({
       ...state,
       isLoadingMovements: false,
+      isLoadingMoreMovements: false,
       error,
     })),
     on(

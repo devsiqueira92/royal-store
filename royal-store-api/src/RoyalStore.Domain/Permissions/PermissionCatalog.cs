@@ -17,6 +17,7 @@ public static class PermissionCatalog
         new(Permission.CashRegisterOpen, "cashRegister.open", PermissionResource.CashRegister, "Open register"),
         new(Permission.CashRegisterClose, "cashRegister.close", PermissionResource.CashRegister, "Close register"),
         new(Permission.CashRegisterCashDrop, "cashRegister.cashDrop", PermissionResource.CashRegister, "Cash drop"),
+        new(Permission.CashRegisterView, "cashRegister.view", PermissionResource.CashRegister, "View registers and their movements"),
 
         new(Permission.InventoryView, "inventory.view", PermissionResource.Inventory, "View inventory"),
         new(Permission.InventoryAdjust, "inventory.adjust", PermissionResource.Inventory, "Adjust inventory"),

@@ -5,6 +5,7 @@ import { CloseCashShiftRequest } from '../interfaces/close-cash-shift-request.in
 import { CloseCashShiftResponse } from '../interfaces/close-cash-shift-response.interface';
 import { RecordCashMovementRequest } from '../interfaces/record-cash-movement-request.interface';
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
+import { CursorPage } from '@app/shared/interfaces/cursor-page.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
 import { CashShiftDetails } from '../interfaces/cash-shift-details.interface';
 
@@ -29,7 +30,12 @@ export const CashShiftActions = createActionGroup({
     'Close Cash Shift Success': props<{ result: CloseCashShiftResponse }>(),
     'Close Cash Shift Failure': props<{ error: string }>(),
     'Load Movements': props<{ shiftId: string }>(),
-    'Load Movements Success': props<{ shiftId: string; movements: CashMovementResponse[] }>(),
+    'Load More Movements': emptyProps(),
+    'Load Movements Success': props<{
+      shiftId: string;
+      page: CursorPage<CashMovementResponse>;
+      append: boolean;
+    }>(),
     'Load Movements Failure': props<{ error: string }>(),
     'Record Supplement': props<{ request: RecordCashMovementRequest }>(),
     'Record Withdrawal': props<{ request: RecordCashMovementRequest }>(),

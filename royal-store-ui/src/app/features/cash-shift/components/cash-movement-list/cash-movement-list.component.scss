@@ -172,3 +172,9 @@
     color: light-dark(var(--p-surface-500), var(--p-surface-400));
   }
 }
+
+.cash-movement-list__more {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.5rem;
+}

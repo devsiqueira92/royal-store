@@ -1,36 +1,33 @@
 using MediatR;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Common.Pagination;
+using RoyalStore.Application.DTOs;
 using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Domain.Common;
 
 namespace RoyalStore.Application.Sales.Queries.GetCashShiftMovements;
 
-public sealed class GetCashShiftMovementsQueryHandler
-    : IRequestHandler<GetCashShiftMovementsQuery, Result<IReadOnlyList<CashMovementResponse>>>
+public sealed class GetCashShiftMovementsQueryHandler(ICashShiftRepository cashShiftRepository)
+    : IRequestHandler<GetCashShiftMovementsQuery, Result<CursorPageResponse<CashMovementResponse>>>
 {
-    private readonly ICashShiftRepository _cashShiftRepository;
-
-    public GetCashShiftMovementsQueryHandler(ICashShiftRepository cashShiftRepository)
-    {
-        _cashShiftRepository = cashShiftRepository;
-    }
-
-    public async Task<Result<IReadOnlyList<CashMovementResponse>>> Handle(
+    public async Task<Result<CursorPageResponse<CashMovementResponse>>> Handle(
         GetCashShiftMovementsQuery request,
         CancellationToken cancellationToken)
     {
-        // Any shift of the caller's store, open or closed, regardless of owner. The tenant query
-        // filter makes another store's shift indistinguishable from a missing one.
-        var shift = await _cashShiftRepository.GetByIdWithMovementsAsync(request.CashShiftId, cancellationToken);
-        if (shift is null)
-            return Error.NotFound("cashshift.not_found", "Cash shift not found.");
+        var page = request.Page ?? new PageRequest();
+        var after = CursorCodec.Decode<CashMovementsCursor>(page.Cursor);
+        if (after.IsFailure)
+            return after.Error;
 
-        var movements = shift.Movements
-            .OrderByDescending(m => m.MovedAt)
-            .ThenBy(m => m.Id)
-            .Select(CashMovementResponse.From)
-            .ToList();
+        // Any shift of the caller's store, open or closed, regardless of owner. The tenant query filter
+        // makes another store's shift indistinguishable from a missing one. One extra row tells whether
+        // another page exists.
+        var rows = await cashShiftRepository.GetMovementsPageAsync(
+            request.CashShiftId, after.Value, page.Size + 1, cancellationToken);
+        if (rows is null)
+            return CashShiftErrors.NotFound;
 
-        return Result<IReadOnlyList<CashMovementResponse>>.Success(movements);
+        return CursorPage.Create(
+            rows, page.Size, m => new CashMovementsCursor(m.MovedAt, m.Id), CashMovementResponse.From);
     }
 }

@@ -1410,6 +1410,8 @@
       "offDrawer": "Fora da gaveta",
       "title": "Movimentações",
       "count": "{{count}} lançamentos",
+      "countMore": "{{count}}+ lançamentos",
+      "loadMore": "Carregar mais",
       "empty": "Nenhuma movimentação registrada ainda.",
       "type": {
         "sale": "Venda",

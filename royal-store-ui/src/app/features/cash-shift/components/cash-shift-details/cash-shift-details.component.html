@@ -21,6 +21,9 @@
 
         <app-cash-movement-list
           [movements]="shiftMovements()"
+          [hasMore]="hasMoreMovements()"
+          [isLoadingMore]="isLoadingMoreMovements()"
+          (loadMore)="loadMoreMovements()"
         ></app-cash-movement-list>
       </div>
 

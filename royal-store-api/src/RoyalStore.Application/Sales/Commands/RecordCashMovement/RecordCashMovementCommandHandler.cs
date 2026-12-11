@@ -37,7 +37,7 @@ public sealed class RecordCashMovementCommandHandler
 
         var shift = await _cashShiftRepository.GetOpenByUserIdAsync(userId, cancellationToken);
         if (shift is null)
-            return Error.NotFound("cashshift.no_open_shift", "No active cash shift found for this user.");
+            return CashShiftErrors.NoOpenShift;
 
         var movementId = Guid.NewGuid();
         var now = DateTime.UtcNow;
@@ -73,8 +73,7 @@ public sealed class RecordCashMovementCommandHandler
         {
             // Another movement or a close committed against this shift after it was loaded; the
             // expected-cash check above may be stale, so nothing is recorded and the caller retries.
-            return Error.Conflict("cashshift.concurrent_update",
-                "The cash shift was changed by another operation. Refresh and try again.");
+            return CashShiftErrors.ConcurrentUpdate;
         }
 
         return CashMovementResponse.From(movementResult.Value);

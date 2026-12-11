@@ -263,8 +263,7 @@ public sealed class RegisterSaleCommandHandler
         {
             // The shift changed after it was loaded — closed, or another movement/sale committed — so
             // nothing (sale, movement, cashback) is saved; the operator refreshes and retries (FR-009).
-            return Error.Conflict("cashshift.concurrent_update",
-                "The cash shift was changed by another operation. Refresh and try again.");
+            return CashShiftErrors.ConcurrentUpdate;
         }
         catch (DbUpdateConcurrencyException ex) when (ex.Entries.Any(e => e.Entity is Product))
         {

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Sales.Queries.GetCashShiftMovements;
 using RoyalStore.Domain.Sales;
 using RoyalStore.Infrastructure.Persistence;
 
@@ -27,11 +28,38 @@ public sealed class CashShiftRepository : ICashShiftRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id, ct);
 
-    public async Task<CashShift?> GetByIdWithMovementsAsync(Guid id, CancellationToken ct = default) =>
-        await _context.CashShifts
+    // Straight on CashMovements by CashShiftId (indexed) rather than through the shift's collection: EF
+    // pages a collection projection with a ROW_NUMBER over every movement of the store. A non-empty page
+    // proves the shift exists (same tenant filter, FK to the shift), so the existence check only runs to
+    // tell a missing shift from an empty one or the end of the list.
+    // Keyset as in the sales list: a row-value comparison ("MovedAt", "Id") < (@movedAt, @id) matching the
+    // ORDER BY. MovedAt is "timestamp with time zone", and Npgsql only writes a Kind=Utc DateTime.
+    public async Task<IReadOnlyList<CashMovement>?> GetMovementsPageAsync(
+        Guid shiftId, CashMovementsCursor? after, int take, CancellationToken ct = default)
+    {
+        var query = _context.CashMovements
             .AsNoTracking()
-            .Include(s => s.Movements)
-            .FirstOrDefaultAsync(s => s.Id == id, ct);
+            .Where(m => m.CashShiftId == shiftId);
+
+        if (after is not null)
+        {
+            var afterMovedAt = DateTime.SpecifyKind(after.MovedAt, DateTimeKind.Utc);
+            var afterId = after.Id;
+            query = query.Where(m => EF.Functions.LessThan(
+                ValueTuple.Create(m.MovedAt, m.Id), ValueTuple.Create(afterMovedAt, afterId)));
+        }
+
+        var page = await query
+            .OrderByDescending(m => m.MovedAt)
+            .ThenByDescending(m => m.Id)
+            .Take(take)
+            .ToListAsync(ct);
+
+        if (page.Count == 0 && !await _context.CashShifts.AnyAsync(s => s.Id == shiftId, ct))
+            return null;
+
+        return page;
+    }
 
     public async Task<CashShift?> GetByIdForUpdateAsync(Guid id, CancellationToken ct = default) =>
         await _context.CashShifts
@@ -61,30 +89,30 @@ public sealed class CashShiftRepository : ICashShiftRepository
                 s.Movements.Count))
             .ToListAsync(ct);
 
-    public async Task<CashShiftWithOperatorName?> GetByIdWithOperatorNameAsync(Guid id, CancellationToken ct = default)
-    {
-        var shift = await _context.CashShifts
+    // One statement, same rules as GetAllWithMovementTotalsAsync: operator name (profile full name, else
+    // login name) as correlated subqueries, and supplement/withdrawal totals summed by the database with
+    // the In/Out predicates of CashShift.SumSupplements/SumWithdrawals, so the movements are never loaded.
+    // UserId is checked first, so an operator-less shift never matches a user-less profile.
+    public async Task<CashShiftDetailsRow?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default) =>
+        await _context.CashShifts
             .AsNoTracking()
-            .Include(s => s.Movements)
-            .FirstOrDefaultAsync(s => s.Id == id, ct);
-        if (shift is null)
-            return null;
-
-        // Same rule as GetAllWithMovementTotalsAsync: profile full name, else login name. UserId is
-        // checked first, so the lookups never compare against null.
-        var operatorName = shift.UserId is null
-            ? null
-            : await _context.Profiles
-                  .Where(p => p.UserId == shift.UserId)
-                  .Select(p => p.FullName)
-                  .FirstOrDefaultAsync(ct)
-              ?? await _context.Users
-                  .Where(u => u.Id == shift.UserId)
-                  .Select(u => u.UserName)
-                  .FirstOrDefaultAsync(ct);
-
-        return new CashShiftWithOperatorName(shift, operatorName);
-    }
+            .Where(s => s.Id == id)
+            .Select(s => new CashShiftDetailsRow(
+                s.Id,
+                s.UserId,
+                s.UserId == null
+                    ? null
+                    : _context.Profiles.Where(p => p.UserId == s.UserId).Select(p => p.FullName).FirstOrDefault()
+                      ?? _context.Users.Where(u => u.Id == s.UserId).Select(u => u.UserName).FirstOrDefault(),
+                s.StartingCash,
+                s.OpenedAt,
+                s.ClosedAt,
+                s.ExpectedEndingCash,
+                s.ActualEndingCash,
+                s.ClosingNote,
+                s.Movements.Where(m => m.Type == MovementType.In).Sum(m => m.Amount),
+                s.Movements.Where(m => m.Type == MovementType.Out).Sum(m => m.Amount)))
+            .FirstOrDefaultAsync(ct);
 
     public Task UpdateAsync(CashShift cashShift, CancellationToken ct = default)
     {

@@ -1,8 +1,12 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
+using RoyalStore.Application.Common.Pagination;
+using RoyalStore.Application.DTOs;
 using RoyalStore.Application.Sales.Commands.CloseCashShift;
 using RoyalStore.Application.Sales.Commands.OpenCashShift;
 using RoyalStore.Application.Sales.Commands.RecordCashMovement;
+using RoyalStore.Application.Sales.DTOs;
 using RoyalStore.Application.Sales.Queries.GetCashShiftById;
 using RoyalStore.Application.Sales.Queries.GetCashShiftMovements;
 using RoyalStore.Application.Sales.Queries.GetCashShifts;
@@ -23,13 +27,23 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("close", Close).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("{shiftId:guid}/close", CloseById).RequireAuthorization(PolicyNames.Admin);
-        routes.MapGet("current", GetCurrent).RequireAuthorization(PolicyNames.Admin);
+        routes.MapGet("current", GetCurrent)
+            .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterView))
+            .Produces<CashShiftResponse>()
+            .Produces(StatusCodes.Status204NoContent);
         routes.MapPost("current/withdrawals", RecordWithdrawal)
             .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterCashDrop));
         routes.MapPost("current/supplements", RecordSupplement)
             .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterCashDrop));
-        routes.MapGet("{shiftId:guid}", GetById).RequireAuthorization(PolicyNames.Admin);
-        routes.MapGet("{shiftId:guid}/movements", GetMovements).RequireAuthorization(PolicyNames.Admin);
+        routes.MapGet("{shiftId:guid}", GetById)
+            .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterView))
+            .Produces<CashShiftDetailsResponse>()
+            .Produces(StatusCodes.Status404NotFound);
+        routes.MapGet("{shiftId:guid}/movements", GetMovements)
+            .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterView))
+            .Produces<CursorPageResponse<CashMovementResponse>>()
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> Open(
@@ -105,10 +119,13 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
 
     private static async Task<IResult> GetMovements(
         Guid shiftId,
+        [FromQuery(Name = "cursor")] string? cursor,
+        [FromQuery(Name = "page-size")] int? pageSize,
         IMediator mediator,
         CancellationToken ct)
     {
-        var result = await mediator.Send(new GetCashShiftMovementsQuery(shiftId), ct);
+        var result = await mediator.Send(
+            new GetCashShiftMovementsQuery(shiftId, new PageRequest(cursor, pageSize)), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 }

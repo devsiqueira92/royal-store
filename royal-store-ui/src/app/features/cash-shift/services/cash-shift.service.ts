@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -10,6 +10,8 @@ import { RecordCashMovementRequest } from '../interfaces/record-cash-movement-re
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
 import { CashShiftDetails } from '../interfaces/cash-shift-details.interface';
+import { CursorPage, CursorPageParams } from '@app/shared/interfaces/cursor-page.interface';
+import { withCursorPageParams } from '@app/shared/utils/cursor-page-params.util';
 
 @Injectable({
   providedIn: 'root',
@@ -45,9 +47,13 @@ export class CashShiftService {
     return this.http.patch<CloseCashShiftResponse>(url, request);
   }
 
-  getMovements(shiftId: string): Observable<CashMovementResponse[]> {
-    return this.http.get<CashMovementResponse[]>(
+  getMovements(
+    shiftId: string,
+    page?: CursorPageParams,
+  ): Observable<CursorPage<CashMovementResponse>> {
+    return this.http.get<CursorPage<CashMovementResponse>>(
       `${this.apiUrl}/${shiftId}/movements`,
+      { params: withCursorPageParams(new HttpParams(), page) },
     );
   }
 

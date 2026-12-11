@@ -11,6 +11,7 @@ public enum Permission
     CashRegisterOpen,
     CashRegisterClose,
     CashRegisterCashDrop,
+    CashRegisterView,
 
     InventoryView,
     InventoryAdjust,

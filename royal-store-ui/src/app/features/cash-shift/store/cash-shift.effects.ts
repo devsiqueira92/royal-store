@@ -2,10 +2,16 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, concatMap, map, of, switchMap, tap } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { catchError, concatMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { CashShiftService } from '../services/cash-shift.service';
 import { CashShiftActions } from './cash-shift.actions';
+import {
+  selectIsLoadingMoreMovements,
+  selectMovementsNextCursor,
+  selectMovementsShiftId,
+} from './cash-shift.selectors';
 
 export const loadCashShifts = createEffect(
   (actions$ = inject(Actions), cashShiftService = inject(CashShiftService)) => {
@@ -123,22 +129,41 @@ export const closeCashShift = createEffect(
   },
 );
 
+/** First page and next pages in one stream, as in the notifications inbox: loading the shift again drops a
+ * next page still in flight. A next page goes only when the reducer accepted it (isLoadingMoreMovements). */
 export const loadCashShiftMovements = createEffect(
-  (actions$ = inject(Actions), cashShiftService = inject(CashShiftService)) => {
+  (
+    actions$ = inject(Actions),
+    store = inject(Store),
+    cashShiftService = inject(CashShiftService),
+  ) => {
     return actions$.pipe(
-      ofType(CashShiftActions.loadMovements),
-      switchMap(({ shiftId }) =>
-        cashShiftService.getMovements(shiftId).pipe(
-          map(movements => CashShiftActions.loadMovementsSuccess({ shiftId, movements })),
-          catchError((error: HttpErrorResponse) =>
-            of(
-              CashShiftActions.loadMovementsFailure({
-                error: error.error?.message ?? 'error.unknowError',
-              }),
-            ),
-          ),
-        ),
+      ofType(CashShiftActions.loadMovements, CashShiftActions.loadMoreMovements),
+      withLatestFrom(
+        store.select(selectMovementsShiftId),
+        store.select(selectMovementsNextCursor),
+        store.select(selectIsLoadingMoreMovements),
       ),
+      filter(
+        ([action, shiftId, , isLoadingMore]) =>
+          action.type === CashShiftActions.loadMovements.type || (isLoadingMore && shiftId !== null),
+      ),
+      switchMap(([action, loadedShiftId, nextCursor]) => {
+        const append = action.type === CashShiftActions.loadMoreMovements.type;
+        const shiftId = 'shiftId' in action ? action.shiftId : loadedShiftId!;
+        return cashShiftService
+          .getMovements(shiftId, append ? { cursor: nextCursor ?? undefined } : undefined)
+          .pipe(
+            map(page => CashShiftActions.loadMovementsSuccess({ shiftId, page, append })),
+            catchError((error: HttpErrorResponse) =>
+              of(
+                CashShiftActions.loadMovementsFailure({
+                  error: error.error?.message ?? 'error.unknowError',
+                }),
+              ),
+            ),
+          );
+      }),
     );
   },
   {
@@ -180,7 +205,12 @@ export const notifyCashMovementRecorded = createEffect(
             isSupplement
               ? 'cashShift.movement.addedSuccess'
               : 'cashShift.movement.removedSuccess',
-            { amount: movement.amount.toFixed(2) },
+            {
+              amount: movement.amount.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+            },
           ),
         });
       }),

@@ -40,7 +40,7 @@ public sealed class GetCashShiftsQueryHandler
             .Select(s => CashShiftListItemResponse.From(
                 s,
                 totalsByShift.GetValueOrDefault(s.Id, ShiftSalesTotals.Empty),
-                s.ClosedAt is null && (canCloseAny || (!string.IsNullOrEmpty(userId) && s.UserId == userId))))
+                s.ClosedAt is null && (canCloseAny || CashShift.IsOperator(s.UserId, userId))))
             .ToList();
 
         return Result<IReadOnlyList<CashShiftListItemResponse>>.Success(response);

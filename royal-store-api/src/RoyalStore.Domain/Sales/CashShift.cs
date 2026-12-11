@@ -68,7 +68,12 @@ public sealed class CashShift : Entity, IAuditableEntity
     /// supplements minus withdrawals. Card and other non-cash sales never enter the drawer. Requires
     /// <see cref="Movements"/> to be loaded. May be negative when withdrawals exceed the drawer.</summary>
     public decimal CalculateExpectedCash(decimal cashSales) =>
-        StartingCash + cashSales + SumSupplements() - SumWithdrawals();
+        ExpectedCash(StartingCash, cashSales, SumSupplements(), SumWithdrawals());
+
+    /// <summary>The <see cref="CalculateExpectedCash"/> formula on totals already summed, e.g. by the
+    /// database, so a read model shows the same figure without loading <see cref="Movements"/>.</summary>
+    public static decimal ExpectedCash(decimal startingCash, decimal cashSales, decimal supplements, decimal withdrawals) =>
+        startingCash + cashSales + supplements - withdrawals;
 
     /// <summary>Records a withdrawal (sangria). Rejected when it exceeds the expected cash in the drawer
     /// (<see cref="CalculateExpectedCash"/>); a withdrawal of exactly the expected cash is allowed.</summary>
@@ -113,8 +118,11 @@ public sealed class CashShift : Entity, IAuditableEntity
     }
 
     /// <summary>Whether <paramref name="userId"/> operates this shift.</summary>
-    public bool IsOperatedBy(string? userId) =>
-        !string.IsNullOrEmpty(userId) && UserId == userId;
+    public bool IsOperatedBy(string? userId) => IsOperator(UserId, userId);
+
+    /// <summary>The <see cref="IsOperatedBy"/> rule for a read model that holds only the operator's id.</summary>
+    public static bool IsOperator(string? operatorId, string? userId) =>
+        !string.IsNullOrEmpty(userId) && operatorId == userId;
 
     /// <summary>Closes the shift, recording the same expected cash the current-shift summary shows
     /// (<see cref="CalculateExpectedCash"/>), so the two figures never diverge.</summary>

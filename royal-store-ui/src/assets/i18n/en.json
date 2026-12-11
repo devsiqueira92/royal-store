@@ -1410,6 +1410,8 @@
       "offDrawer": "Outside the drawer",
       "title": "Movements",
       "count": "{{count}} entries",
+      "countMore": "{{count}}+ entries",
+      "loadMore": "Load more",
       "empty": "No movements recorded yet.",
       "type": {
         "sale": "Sale",

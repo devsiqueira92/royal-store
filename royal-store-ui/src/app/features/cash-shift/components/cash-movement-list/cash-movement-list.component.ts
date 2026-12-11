@@ -3,7 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   input,
+  output,
 } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PaymentMethodTypePipe } from '@app/shared/pipes/payment-method-type.pipe';
 import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
@@ -23,12 +25,16 @@ const MOVEMENT_ICONS: Record<RecordedCashMovementType, string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cash-movement-list',
-  imports: [CurrencyPipe, DatePipe, TranslatePipe, PaymentMethodTypePipe],
+  imports: [ButtonModule, CurrencyPipe, DatePipe, TranslatePipe, PaymentMethodTypePipe],
   templateUrl: './cash-movement-list.component.html',
   styleUrl: './cash-movement-list.component.scss',
 })
 export class CashMovementListComponent {
   readonly movements = input.required<CashMovementResponse[]>();
+  /** Older movements remain on the server (the list is paged, newest first). */
+  readonly hasMore = input(false);
+  readonly isLoadingMore = input(false);
+  readonly loadMore = output<void>();
 
   protected isOutgoing(type: RecordedCashMovementType): boolean {
     return OUTGOING_TYPES.includes(type);

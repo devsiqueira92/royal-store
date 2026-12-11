@@ -41,17 +41,16 @@ public sealed class CloseCashShiftCommandHandler
             // Any open shift of the caller's store: its operator, or anyone allowed to close registers.
             shift = await _cashShiftRepository.GetByIdForUpdateAsync(shiftId, cancellationToken);
             if (shift is null)
-                return Error.NotFound("cashshift.not_found", "Cash shift not found.");
+                return CashShiftErrors.NotFound;
 
             if (!shift.IsOperatedBy(userId) && !_currentUserService.HasPermission(Permission.CashRegisterClose))
-                return Error.Forbidden("cashshift.close_forbidden",
-                    "Only the shift's operator or a user allowed to close registers can close this shift.");
+                return CashShiftErrors.CloseForbidden;
         }
         else
         {
             shift = await _cashShiftRepository.GetOpenByUserIdAsync(userId, cancellationToken);
             if (shift is null)
-                return Error.NotFound("cashshift.no_open_shift", "No active cash shift found for this user.");
+                return CashShiftErrors.NoOpenShift;
         }
 
         var totals = await _saleRepository.GetShiftSalesTotalsAsync(shift.Id, cancellationToken);
@@ -70,8 +69,7 @@ public sealed class CloseCashShiftCommandHandler
         {
             // A movement was recorded on this shift after it was loaded — the expected ending cash
             // computed above is stale, so nothing is committed and the caller retries.
-            return Error.Conflict("cashshift.concurrent_update",
-                "The cash shift was changed by another operation. Refresh and try again.");
+            return CashShiftErrors.ConcurrentUpdate;
         }
 
         return new CloseCashShiftResponse(

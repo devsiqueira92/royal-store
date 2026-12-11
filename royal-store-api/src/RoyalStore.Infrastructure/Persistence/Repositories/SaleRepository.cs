@@ -55,10 +55,9 @@ public sealed class SaleRepository : ISaleRepository
             .Take(take)
             .ToListAsync(ct);
 
-    // Mirrors CashShiftRepository.GetByIdWithOperatorNameAsync exactly: Include the aggregate's
-    // collection rather than Select-project it, then resolve the display name with a second scalar
-    // query (058 research Decision 1/2) — the Select-projection shape broke three times at runtime
-    // in feature 057's list endpoint.
+    // Include the aggregate's collection rather than Select-project it, then resolve the display name
+    // with a second scalar query (058 research Decision 1/2) — the Select-projection shape broke three
+    // times at runtime in feature 057's list endpoint.
     public async Task<SaleWithSellerName?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default)
     {
         var sale = await _context.Sales
