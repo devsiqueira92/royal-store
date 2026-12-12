@@ -1,28 +1,39 @@
-<article class="category-card">
-  <div class="category-card__bar" [style.background]="category().color"></div>
+<article class="category-card" [style.--category-color]="category().color">
+  <div class="category-card__bar" aria-hidden="true"></div>
   <div class="category-card__body">
     <div class="category-card__info">
-      <h3 class="category-card__name">{{ category().name }}</h3>
+      <h3 class="category-card__name">
+        <span class="category-card__dot" aria-hidden="true"></span>
+        {{ category().name }}
+      </h3>
+      @if (category().description) {
+        <p class="category-card__description" [title]="category().description">
+          {{ category().description }}
+        </p>
+      }
       <p class="category-card__count">
+        <i class="pi pi-box" aria-hidden="true"></i>
         {{ countLabelKey() | translate: { count: category().productCount } }}
       </p>
     </div>
     <div class="category-card__actions">
       <button
         type="button"
-        class="category-card__edit"
-        [attr.aria-label]="'category.card.edit' | translate"
+        class="category-card__action"
+        [attr.aria-label]="'category.card.editNamed' | translate: { name: category().name }"
+        [title]="'category.card.edit' | translate"
         (click)="loadDetails(category().id)"
       >
-        <i class="pi pi-pencil"></i>
+        <i class="pi pi-pencil" aria-hidden="true"></i>
       </button>
       <button
         type="button"
-        class="category-card__delete"
-        [attr.aria-label]="'category.card.delete' | translate"
+        class="category-card__action category-card__action--danger"
+        [attr.aria-label]="'category.card.deleteNamed' | translate: { name: category().name }"
+        [title]="'category.card.delete' | translate"
         (click)="deleteCategory($event)"
       >
-        <i class="pi pi-trash"></i>
+        <i class="pi pi-trash" aria-hidden="true"></i>
       </button>
     </div>
   </div>

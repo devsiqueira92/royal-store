@@ -1,9 +1,12 @@
 @if ((selectedCateogry$ | async) && !(loading$ | async)) {
   <app-category-form
-    (submit)="onUpdate($event)"
+    (saved)="onUpdate($event)"
     [mode]="mode.edit"
     [parentForm]="formGroup"
   ></app-category-form>
 } @else {
-  <h3>loading...</h3>
+  <p class="edit-category__loading" role="status">
+    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    {{ 'category.loadingOne' | translate }}
+  </p>
 }

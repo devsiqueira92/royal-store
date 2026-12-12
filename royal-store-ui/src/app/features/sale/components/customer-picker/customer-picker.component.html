@@ -6,12 +6,14 @@
     <span class="customer-picker__info">
       <span class="customer-picker__name">
         {{ customer.name }}
-        <span
-          class="customer-picker__tier"
-          [attr.data-tier]="customer.loyaltyTierName.toLowerCase()"
-        >
-          {{ customer.loyaltyTierName }}
-        </span>
+        @if (loyaltyEnabled()) {
+          <span
+            class="customer-picker__tier"
+            [attr.data-tier]="customer.loyaltyTierName.toLowerCase()"
+          >
+            {{ customer.loyaltyTierName }}
+          </span>
+        }
       </span>
     </span>
     <p-button
@@ -23,7 +25,7 @@
     />
   </div>
 
-  @if (cashbackRate() > 0) {
+  @if (loyaltyEnabled() && cashbackRate() > 0) {
     <div class="customer-picker__earn">
       <i class="pi pi-star-fill" aria-hidden="true"></i>
       <span class="customer-picker__earn-text">
@@ -39,13 +41,13 @@
         +{{ cashbackEarned() | currency }}
       </strong>
     </div>
-  } @else {
+  } @else if (loyaltyEnabled()) {
     <p class="customer-picker__note">
       {{ 'sale.checkout.customer.noCashbackTier' | translate }}
     </p>
   }
 
-  @if ((cashbackBalance() ?? 0) > 0) {
+  @if (loyaltyEnabled() && (cashbackBalance() ?? 0) > 0) {
     <div class="customer-picker__balance">
       <i class="pi pi-wallet" aria-hidden="true"></i>
       <span class="customer-picker__balance-text">
@@ -161,15 +163,17 @@
           <span class="customer-picker__info">
             <span class="customer-picker__name">
               {{ customer.name }}
-              <span
-                class="customer-picker__tier"
-                [attr.data-tier]="customer.loyaltyTierName.toLowerCase()"
-              >
-                {{ customer.loyaltyTierName }}
-              </span>
+              @if (loyaltyEnabled()) {
+                <span
+                  class="customer-picker__tier"
+                  [attr.data-tier]="customer.loyaltyTierName.toLowerCase()"
+                >
+                  {{ customer.loyaltyTierName }}
+                </span>
+              }
             </span>
           </span>
-          @if (customer.loyaltyTierCashbackPercentage > 0) {
+          @if (loyaltyEnabled() && customer.loyaltyTierCashbackPercentage > 0) {
             <span class="customer-picker__rate">
               {{
                 'sale.checkout.customer.rateBadge'

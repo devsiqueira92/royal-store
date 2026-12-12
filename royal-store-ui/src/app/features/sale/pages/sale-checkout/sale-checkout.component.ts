@@ -40,6 +40,7 @@ import {
   CASHBACK_FISCAL_TYPE,
   resolveFiscalType,
 } from '../../interfaces/payment-method-option.const';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { CustomerFacade } from '@app/features/customer/facade/customer.facade';
 import { CreateCustomerRequest } from '@app/features/customer/interfaces/create-customer-request.interface';
 import { PaymentMethodFacade } from '@app/features/payment-method/facade/payment-method.facade';
@@ -120,6 +121,7 @@ export class SaleCheckoutComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly customerFacade = inject(CustomerFacade);
+  private readonly accountFacade = inject(AccountFacade);
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
   private readonly saleFacade = inject(SaleFacade);
   private readonly notificationService = inject(NotificationService);
@@ -277,8 +279,11 @@ export class SaleCheckoutComponent implements OnInit {
     () => this.totals().saleDiscount + this.totals().paymentDiscount,
   );
 
+  /** Loyalty module on (account preferences): off, the sale shows and earns no cashback. */
+  protected readonly useLoyalty = this.accountFacade.useLoyalty;
+
   protected readonly cashbackEarned = computed(() =>
-    estimateCashbackEarned(this.totals()),
+    this.useLoyalty() ? estimateCashbackEarned(this.totals()) : 0,
   );
 
   protected readonly unitCount = computed(() =>
@@ -415,10 +420,13 @@ export class SaleCheckoutComponent implements OnInit {
     this.selectedCustomer.set(customer);
     this.useCashbackControl.setValue(false);
 
-    if (customer) {
+    if (customer && this.useLoyalty()) {
       this.customerFacade.loadCashbackBalance(customer.id);
     } else {
       this.customerFacade.clearCashbackBalance();
+    }
+
+    if (!customer) {
       this.search.setValue('');
     }
   }

@@ -65,6 +65,8 @@ export class CustomerPickerComponent {
   loading = input<boolean>(false);
   search = input.required<FormControl<string>>();
   selected = input<Customer | null>(null);
+  /** Loyalty module on: off hides tier, cashback rate, earnings and balance. */
+  loyaltyEnabled = input<boolean>(true);
   /** Tier cashback as a 0..1 rate. */
   cashbackRate = input<number>(0);
   /** Cashback this sale will credit to the selected customer. */

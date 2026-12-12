@@ -37,6 +37,7 @@ public sealed class RegisterSaleCommandHandler
     private readonly ICashShiftRepository _cashShiftRepository;
     private readonly IPriceListRepository _priceListRepository;
     private readonly IIbsCbsRepository _ibsCbsRepository;
+    private readonly IUserPreferencesRepository _userPreferencesRepository;
 
     public RegisterSaleCommandHandler(
         ISaleRepository saleRepository,
@@ -51,7 +52,8 @@ public sealed class RegisterSaleCommandHandler
         IFiscalReceiptQueue fiscalQueue,
         ICashShiftRepository cashShiftRepository,
         IPriceListRepository priceListRepository,
-        IIbsCbsRepository ibsCbsRepository)
+        IIbsCbsRepository ibsCbsRepository,
+        IUserPreferencesRepository userPreferencesRepository)
     {
         _saleRepository = saleRepository;
         _productRepository = productRepository;
@@ -66,6 +68,7 @@ public sealed class RegisterSaleCommandHandler
         _cashShiftRepository = cashShiftRepository;
         _priceListRepository = priceListRepository;
         _ibsCbsRepository = ibsCbsRepository;
+        _userPreferencesRepository = userPreferencesRepository;
     }
 
     public async Task<Result<RegisterSaleResponse>> Handle(
@@ -227,8 +230,9 @@ public sealed class RegisterSaleCommandHandler
 
         // Earned after items/payments validate cleanly, so a sale that turns out to be invalid never
         // reaches the ledger. The earning base excludes cashback just redeemed on this same sale.
+        // With the loyalty module turned off the sale earns nothing.
         var cashbackEarned = 0m;
-        if (customer is not null)
+        if (customer is not null && await UsesLoyaltyAsync(userId, cancellationToken))
         {
             var earningBase = Math.Max(0m, sale.Subtotal - sale.DiscountAmount - sale.CashbackApplied);
             var accrueResult = await _cashbackLedger.AccrueAsync(
@@ -286,6 +290,11 @@ public sealed class RegisterSaleCommandHandler
         return new RegisterSaleResponse(sale.Id, SyncStatus.Created, cashbackApplied, cashbackEarned,
             paymentDiscount, loyaltyDiscount, taxAmount, totalAmount);
     }
+
+    /// <summary>The operator's loyalty switch; preferences never saved count as on.</summary>
+    private async Task<bool> UsesLoyaltyAsync(string? userId, CancellationToken cancellationToken) =>
+        string.IsNullOrEmpty(userId)
+        || (await _userPreferencesRepository.GetByUserIdAsync(userId, cancellationToken))?.UseLoyalty != false;
 
     private async Task<Result<(List<SaleItem> Items, decimal Subtotal, decimal TaxAmount)>> BuildItemsAsync(
         IReadOnlyList<RegisterSaleItem> requestItems, PriceList priceList, Guid tenantId, Guid saleId,

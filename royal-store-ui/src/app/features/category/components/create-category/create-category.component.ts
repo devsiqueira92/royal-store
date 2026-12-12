@@ -23,7 +23,7 @@ export class CreateCategoryComponent {
       Validators.maxLength(100),
     ]),
     description: new FormControl(null, [Validators.maxLength(500)]),
-    color: new FormControl(null, [Validators.maxLength(10)]),
+    color: new FormControl(null, [Validators.maxLength(35)]),
   });
 
   protected onCreate(request: CategoryRequest): void {

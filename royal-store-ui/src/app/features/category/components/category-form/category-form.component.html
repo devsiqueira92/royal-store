@@ -1,4 +1,4 @@
-<form class="category-form" [formGroup]="parentForm()">
+<form class="category-form" [formGroup]="parentForm()" (ngSubmit)="onSubmit($event)">
   <app-input-field
     controlName="name"
     [parentForm]="parentForm()"
@@ -11,26 +11,39 @@
     label="category.form.description"
   ></app-textarea-field>
 
-  <span class="category-form__label">{{
-    'category.form.colorTag' | translate
-  }}</span>
-  <div class="category-form__colors">
+  <span id="category-color-label" class="category-form__label">
+    {{ 'category.form.colorTag' | translate }}
+  </span>
+  <div
+    class="category-form__colors"
+    role="radiogroup"
+    aria-labelledby="category-color-label"
+    (keydown)="onColorKeydown($event)"
+  >
     @for (color of colorPalette; track color) {
       <button
         type="button"
+        role="radio"
         class="category-form__swatch"
         [class.category-form__swatch--selected]="selectedColor() === color"
-        [style.background]="color"
         [style.--swatch-color]="color"
-        [attr.aria-label]="color"
+        [attr.aria-checked]="selectedColor() === color"
+        [attr.aria-label]="colorNames[color] | translate"
+        [title]="colorNames[color] | translate"
+        [tabIndex]="selectedColor() === color ? 0 : -1"
         (click)="selectColor(color)"
-      ></button>
+      >
+        @if (selectedColor() === color) {
+          <i class="pi pi-check" aria-hidden="true"></i>
+        }
+      </button>
     }
   </div>
 
   <app-button
-    label="category.form.submit"
+    type="submit"
+    icon="pi pi-check"
+    [label]="mode() === 'edit' ? 'category.form.save' : 'category.form.submit'"
     [disabled]="parentForm().invalid"
-    (click)="onSubmit($event)"
   ></app-button>
 </form>

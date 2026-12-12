@@ -1,16 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { filter, take, tap } from 'rxjs';
-import { CATEGORY_COLOR_PALETTE } from '../../constants/category-colors.constant';
 import { CategoryFacade } from '../../facade/category.facade';
 import { CategoryFormComponent } from '../category-form/category-form.component';
 import { AsyncPipe } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CategoryFormControls } from '../../interfaces/category.interface';
 import { DataMode } from '@app/shared/enum/data-mode.enum';
 import { CategoryRequest } from '../../interfaces/category-request.interface';
@@ -18,7 +13,7 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CategoryFormComponent, AsyncPipe],
+  imports: [CategoryFormComponent, AsyncPipe, TranslatePipe],
   templateUrl: './edit-category.component.html',
   styleUrl: './edit-category.component.scss',
 })
@@ -34,7 +29,6 @@ export class EditCategoryComponent {
     );
 
   protected readonly loading$ = this.categoryFacade.isLoading$;
-  protected readonly selectedColor = signal(CATEGORY_COLOR_PALETTE[0]);
 
   protected readonly mode = DataMode;
 

@@ -14,6 +14,7 @@ import { EditCategoryComponent } from '../edit-category/edit-category.component'
 export interface CategoryCardItem {
   id: string;
   name: string;
+  description?: string;
   productCount: number;
   color: string;
 }

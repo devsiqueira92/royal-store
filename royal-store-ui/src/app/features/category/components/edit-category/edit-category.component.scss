@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.edit-category__loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}

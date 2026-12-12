@@ -4,8 +4,10 @@ using RoyalStore.Application.Abstractions.Loyalty;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Application.Sales.Commands.RegisterSale;
 using RoyalStore.Application.Sales.DTOs;
+using RoyalStore.Domain.Accounts;
 using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Customers;
 using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Sales;
@@ -23,6 +25,9 @@ public sealed class RegisterSalePaymentTests
     private IReadOnlyList<IbsCbsRule> _ibsCbsRules = [];
     private IReadOnlyDictionary<string, IbsCbsClassification> _ibsCbsInForce = new Dictionary<string, IbsCbsClassification>();
     private Sale? _saved;
+    private Customer? _customer;
+    private UserPreferences? _preferences;
+    private decimal? _accruedOn;
 
     public RegisterSalePaymentTests()
     {
@@ -52,8 +57,12 @@ public sealed class RegisterSalePaymentTests
             Fake<ISaleRepository>(("AddAsync", a => { _saved = (Sale)a[0]!; return Task.CompletedTask; })),
             Fake<IProductRepository>(("GetForCheckoutAsync", _ => Task.FromResult<IReadOnlyList<Product>>([_product]))),
             Fake<IIbptTaxRepository>(),
-            Fake<ICustomerRepository>(),
-            Fake<ICashbackLedger>(),
+            Fake<ICustomerRepository>(("GetByIdAsync", _ => Task.FromResult(_customer))),
+            Fake<ICashbackLedger>(("AccrueAsync", a =>
+            {
+                _accruedOn = (decimal)a[3]!;
+                return Task.FromResult(Result<decimal>.Success(5m));
+            })),
             Fake<IPaymentRepository>(("GetByIdAsync", _ => Task.FromResult<Payment?>(method))),
             Fake<IUnitOfWork>(),
             Fake<ITenantContext>(("get_TenantId", _ => Tenant)),
@@ -63,11 +72,12 @@ public sealed class RegisterSalePaymentTests
             Fake<IPriceListRepository>(("GetDefaultAsync", _ => Task.FromResult<PriceList?>(_priceList))),
             Fake<IIbsCbsRepository>(
                 ("GetRulesAsync", _ => Task.FromResult(_ibsCbsRules)),
-                ("GetClassificationsByCodeAsync", _ => Task.FromResult(_ibsCbsInForce))));
+                ("GetClassificationsByCodeAsync", _ => Task.FromResult(_ibsCbsInForce))),
+            Fake<IUserPreferencesRepository>(("GetByUserIdAsync", _ => Task.FromResult(_preferences))));
 
         return handler.Handle(new RegisterSaleCommand(
             [new RegisterSaleItem(_product.Variants.Single().Id, _product.Id, 1)],
-            new RegisterSaleCheckout(null, false, new RegisterSaleFulfillment("pickup", "main"),
+            new RegisterSaleCheckout(_customer is null ? null : new RegisterSaleCustomerRef(_customer.Id), false, new RegisterSaleFulfillment("pickup", "main"),
                 [new RegisterSalePayment(method.Id, 3, amount, 0, new RegisterSalePaymentCard(flag, "credit", installments))],
                 new RegisterSaleTotals(100, saleDiscount, 0, 0, 0, 0, 0, 0, 0, 0, 0))), CancellationToken.None);
     }
@@ -121,6 +131,25 @@ public sealed class RegisterSalePaymentTests
 
         Assert.True(result.IsSuccess, result.Error.Message);
         Assert.Equal((9m, 4.79m, 85.79m), (_saved!.PaymentDiscountApplied, _saved.PaymentSurcharge, _saved.TotalAmount));
+    }
+
+    [Theory]
+    [InlineData(null, 5)] // preferences never saved: loyalty stays on
+    [InlineData(true, 5)]
+    [InlineData(false, 0)]
+    public async Task The_customer_earns_cashback_only_while_loyalty_is_on(bool? useLoyalty, decimal earned)
+    {
+        _customer = Customer.Create(Tenant, "Ana", null, null, Guid.NewGuid()).Value;
+        _preferences = useLoyalty is { } on
+            ? UserPreferences.Create(Tenant, "user", NotificationChannels.Default, ProductNotifications.Default,
+                ThemePreference.System, LanguagePreference.Pt, "America/Sao_Paulo", on).Value
+            : null;
+
+        var result = await Register(Card(passFees: false), 100m);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        Assert.Equal((earned, earned), (result.Value.CashbackEarned, _saved!.CashbackEarned));
+        Assert.Equal(useLoyalty is false ? null : 100m, _accruedOn);
     }
 
     [Theory]

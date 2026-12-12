@@ -528,8 +528,8 @@
   },
   "category": {
     "title": "Categorias",
-    "subtitle": "Organize seu catálogo em coleções.",
-    "empty": "Nenhuma categoria encontrada.",
+    "subtitle": "Organize seu catálogo em coleções e encontre produtos mais rápido no PDV.",
+    "empty": "Nenhuma categoria ainda",
     "loading": "Carregando categorias...",
     "deleteConfirm": "Excluir a categoria \"{{name}}\"?",
     "form": {
@@ -541,13 +541,30 @@
       "colorTag": "Cor de identificação",
       "submit": "Criar categoria",
       "delete": "Excluir",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "save": "Salvar alterações"
     },
     "card": {
       "product": "{{count}} produto",
       "products": "{{count}} produtos",
       "edit": "Editar categoria",
-      "delete": "Excluir categoria"
+      "delete": "Excluir categoria",
+      "editNamed": "Editar categoria {{name}}",
+      "deleteNamed": "Excluir categoria {{name}}"
+    },
+    "emptyHint": "Crie a primeira no formulário ao lado: dê um nome e escolha uma cor para reconhecê-la de relance.",
+    "loadingOne": "Carregando categoria...",
+    "search": "Buscar categoria",
+    "results": "{{count}} de {{total}} categorias",
+    "noMatch": "Nenhuma categoria com \"{{query}}\".",
+    "clearSearch": "Limpar busca",
+    "colors": {
+      "violet": "Violeta",
+      "teal": "Verde-azulado",
+      "orange": "Laranja",
+      "rose": "Rosa",
+      "slate": "Grafite",
+      "blue": "Azul"
     }
   },
   "costComposition": {

@@ -44,7 +44,8 @@ public sealed class UserPreferences : Entity, IAuditableEntity
     public string TimeZone { get; private set; } = string.Empty;
 
     /// <summary>Whether this user works with the loyalty program: off hides the "Fidelidade" entry
-    /// from the side menu. Chosen in the initial setup; preferences saved before it existed keep it on.</summary>
+    /// from the side menu and the sales they register earn no cashback. Chosen in the initial setup;
+    /// preferences saved before it existed keep it on.</summary>
     public bool UseLoyalty { get; private set; } = true;
 
     public DateTimeOffset CreatedAt { get; set; }

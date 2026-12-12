@@ -1,31 +1,96 @@
-<section class="categories-page">
-  <div class="categories-page__header">
-    <h1 class="categories-page__title">{{ 'category.title' | translate }}</h1>
-    <p class="categories-page__subtitle">
-      {{ 'category.subtitle' | translate }}
-    </p>
-  </div>
-
-  <h2 class="category-form__title">{{ 'category.form.title' | translate }}</h2>
-  <div class="categories-page__layout">
+<section class="categories-page" aria-labelledby="categories-title">
+  <header class="categories-page__header">
     <div>
-      <router-outlet></router-outlet>
-    </div>
-
-    @if (isLoading$ | async) {
-      <p class="categories-page__status">
-        {{ 'category.loading' | translate }}
+      <h1 id="categories-title" class="categories-page__title">
+        {{ 'category.title' | translate }}
+        @if (total() > 0) {
+          <span class="categories-page__count">{{ total() }}</span>
+        }
+      </h1>
+      <p class="categories-page__subtitle">
+        {{ 'category.subtitle' | translate }}
       </p>
-    } @else {
-      <div class="categories-page__grid">
-        @for (category of (categoryCards$ | async) ?? []; track category.id) {
-          <app-category-card [category]="category" />
-        } @empty {
-          <p class="categories-page__empty">
+    </div>
+  </header>
+
+  <div class="categories-page__layout">
+    <aside class="categories-page__panel" aria-labelledby="category-create-title">
+      <h2 id="category-create-title" class="categories-page__panel-title">
+        <i class="pi pi-plus-circle" aria-hidden="true"></i>
+        {{ 'category.form.title' | translate }}
+      </h2>
+      <router-outlet />
+    </aside>
+
+    <div class="categories-page__content" [attr.aria-busy]="showSkeleton()">
+      @if (total() > 0) {
+        <div class="categories-page__toolbar">
+          <p-iconfield class="categories-page__search">
+            <p-inputicon class="pi pi-search" />
+            <input
+              pInputText
+              type="search"
+              autocomplete="off"
+              [value]="query()"
+              [placeholder]="'category.search' | translate"
+              [attr.aria-label]="'category.search' | translate"
+              (input)="onSearch($event)"
+            />
+          </p-iconfield>
+          @if (query()) {
+            <p class="categories-page__results" aria-live="polite">
+              {{
+                'category.results'
+                  | translate: { count: visibleCards().length, total: total() }
+              }}
+            </p>
+          }
+        </div>
+      }
+
+      @if (showSkeleton()) {
+        <div class="categories-page__grid">
+          @for (card of skeletonCards; track card) {
+            <div class="categories-page__skeleton">
+              <p-skeleton height="0.25rem" borderRadius="0" />
+              <div class="categories-page__skeleton-body">
+                <p-skeleton width="55%" height="0.95rem" />
+                <p-skeleton width="35%" height="0.75rem" />
+              </div>
+            </div>
+          }
+        </div>
+        <span class="sr-only">{{ 'category.loading' | translate }}</span>
+      } @else if (total() === 0) {
+        <div class="categories-page__empty">
+          <span class="categories-page__empty-icon" aria-hidden="true">
+            <i class="pi pi-tags"></i>
+          </span>
+          <p class="categories-page__empty-title">
             {{ 'category.empty' | translate }}
           </p>
-        }
-      </div>
-    }
+          <p class="categories-page__empty-hint">
+            {{ 'category.emptyHint' | translate }}
+          </p>
+        </div>
+      } @else {
+        <ul class="categories-page__grid" role="list">
+          @for (category of visibleCards(); track category.id) {
+            <li><app-category-card [category]="category" /></li>
+          } @empty {
+            <li class="categories-page__no-match">
+              <p>{{ 'category.noMatch' | translate: { query: query() } }}</p>
+              <button
+                type="button"
+                class="categories-page__clear"
+                (click)="clearSearch()"
+              >
+                {{ 'category.clearSearch' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
   </div>
 </section>

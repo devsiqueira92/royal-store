@@ -528,8 +528,8 @@
   },
   "category": {
     "title": "Categories",
-    "subtitle": "Organize your catalog into collections.",
-    "empty": "No categories found.",
+    "subtitle": "Organize your catalog into collections and find products faster at the POS.",
+    "empty": "No categories yet",
     "loading": "Loading categories...",
     "deleteConfirm": "Delete the category \"{{name}}\"?",
     "form": {
@@ -541,13 +541,30 @@
       "colorTag": "Color tag",
       "submit": "Create category",
       "delete": "Delete",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "save": "Save changes"
     },
     "card": {
       "product": "{{count}} product",
       "products": "{{count}} products",
       "edit": "Edit category",
-      "delete": "Delete category"
+      "delete": "Delete category",
+      "editNamed": "Edit category {{name}}",
+      "deleteNamed": "Delete category {{name}}"
+    },
+    "emptyHint": "Create the first one in the form alongside: give it a name and pick a color to spot it at a glance.",
+    "loadingOne": "Loading category...",
+    "search": "Search categories",
+    "results": "{{count}} of {{total}} categories",
+    "noMatch": "No category matches \"{{query}}\".",
+    "clearSearch": "Clear search",
+    "colors": {
+      "violet": "Violet",
+      "teal": "Teal",
+      "orange": "Orange",
+      "rose": "Rose",
+      "slate": "Slate",
+      "blue": "Blue"
     }
   },
   "costComposition": {
