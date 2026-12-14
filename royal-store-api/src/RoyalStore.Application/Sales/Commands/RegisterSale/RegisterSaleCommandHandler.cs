@@ -323,6 +323,12 @@ public sealed class RegisterSaleCommandHandler
         var ibsCbsByCode = await _ibsCbsRepository.GetClassificationsByCodeAsync(
             ibsCbsRules.Select(r => r.ClassificationCode).Distinct().ToList(), FiscalDay.Of(soldAt), cancellationToken);
 
+        // A rule may be calculated from another list with a rule: following that chain for a product
+        // not priced along it needs the store's lists. Bases of a rule are always active.
+        var storeLists = priceList.HasRule
+            ? await _priceListRepository.GetAllAsync(true, cancellationToken)
+            : null;
+
         var items = new List<SaleItem>();
         var subtotal = 0m;
         var taxAmount = 0m;
@@ -341,7 +347,7 @@ public sealed class RegisterSaleCommandHandler
 
             var ibptTax = ResolveTax(product, ibptByCode);
 
-            if (product.SalePriceOn(priceList) is not { } unitPrice)
+            if (product.SalePriceOn(priceList, storeLists) is not { } unitPrice)
                 return Error.Validation("sale.price_not_found",
                     $"Product '{product.Name}' has no price on the default list.");
 

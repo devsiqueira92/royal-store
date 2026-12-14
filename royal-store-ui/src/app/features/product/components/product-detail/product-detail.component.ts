@@ -19,6 +19,7 @@ import { CategorySelectFieldComponent } from '@app/shared/components/form-fields
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, startWith, switchMap } from 'rxjs';
 import { UnitMeasureOptionFacade } from '@app/core/unit-measure-option/facade/unit-measure-option.facade';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { generateSku } from '../../utils/sku.util';
 
 @Component({
@@ -40,6 +41,7 @@ import { generateSku } from '../../utils/sku.util';
 export class ProductDetailComponent {
   private readonly unitMeasureOptionFacade = inject(UnitMeasureOptionFacade);
   private readonly supplierFacade = inject(SupplierFacade);
+  protected readonly fileUploadsEnabled = inject(FEATURE_FLAGS).fileUploads;
 
   formGroup = input.required<FormGroup<ProductFormControls>>();
   variants = input.required<FormArray<FormGroup<ProductVariantFormControls>>>();

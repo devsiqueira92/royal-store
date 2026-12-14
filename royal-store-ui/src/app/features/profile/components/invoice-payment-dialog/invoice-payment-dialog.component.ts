@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { CurrencyPipe, DOCUMENT } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Stripe, StripeElements, StripePaymentElement } from '@stripe/stripe-js';
+import type { Stripe, StripeElements, StripePaymentElement } from '@stripe/stripe-js';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';

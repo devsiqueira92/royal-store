@@ -6,6 +6,8 @@ export interface PriceListState {
   priceLists: PriceList[];
   selectedPriceList: PriceList | null;
   isLoading: boolean;
+  /** A create or an update is on its way to the API (drives the form's submit spinner). */
+  isSaving: boolean;
   error: string | null;
 }
 
@@ -13,6 +15,7 @@ const initialState: PriceListState = {
   priceLists: [],
   selectedPriceList: null,
   isLoading: false,
+  isSaving: false,
   error: null,
 };
 
@@ -46,6 +49,7 @@ export const priceListFeature = createFeature({
     on(PriceListActions.createPriceList, (state): PriceListState => ({
       ...state,
       isLoading: true,
+      isSaving: true,
       error: null,
     })),
     on(
@@ -54,6 +58,7 @@ export const priceListFeature = createFeature({
         ...state,
         priceLists: [...state.priceLists, priceList],
         isLoading: false,
+        isSaving: false,
       }),
     ),
     on(
@@ -61,6 +66,7 @@ export const priceListFeature = createFeature({
       (state, { error }): PriceListState => ({
         ...state,
         isLoading: false,
+        isSaving: false,
         error,
       }),
     ),
@@ -176,6 +182,7 @@ export const priceListFeature = createFeature({
     on(PriceListActions.updatePriceList, (state): PriceListState => ({
       ...state,
       isLoading: true,
+      isSaving: true,
       error: null,
     })),
     on(
@@ -190,6 +197,7 @@ export const priceListFeature = createFeature({
             ? priceList
             : state.selectedPriceList,
         isLoading: false,
+        isSaving: false,
       }),
     ),
     on(
@@ -197,6 +205,7 @@ export const priceListFeature = createFeature({
       (state, { error }): PriceListState => ({
         ...state,
         isLoading: false,
+        isSaving: false,
         error,
       }),
     ),

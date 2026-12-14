@@ -22,10 +22,13 @@ export const {
   selectLastGeneration,
   selectCategoryReport,
   selectCashFlow,
+  selectCategoryReportQuery,
+  selectCashFlowWeeks,
   selectIsLoading,
   selectIsSaving,
   selectIsGenerating,
-  selectIsLoadingReports,
+  selectIsLoadingCategoryReport,
+  selectIsLoadingCashFlow,
   selectError,
 } = expenseFeature;
 

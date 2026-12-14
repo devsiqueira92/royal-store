@@ -5,5 +5,6 @@ export const {
   selectSelectedLoyaltyTier,
   selectLoyaltyTierOptions,
   selectIsLoading,
+  selectIsSaving,
   selectError,
 } = loyaltyTierFeature;

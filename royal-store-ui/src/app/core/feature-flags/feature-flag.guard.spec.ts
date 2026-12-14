@@ -14,6 +14,7 @@ describe('featureFlagGuard', () => {
       sellers,
       accountSecurity: false,
       accountBilling: false,
+      fileUploads: false,
     };
     TestBed.configureTestingModule({
       providers: [

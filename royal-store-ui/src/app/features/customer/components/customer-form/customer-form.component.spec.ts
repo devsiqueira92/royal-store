@@ -27,6 +27,7 @@ describe('CustomerFormComponent', () => {
     selectedCustomer$,
     cashbackHistory$: of([]),
     isLoadingHistory$: of(false),
+    isSaving$: of(false),
     contactTerms$: of([{ version: 1, text: 'Texto' }]),
     saved$: EMPTY,
     loadContactTerms: vi.fn(),

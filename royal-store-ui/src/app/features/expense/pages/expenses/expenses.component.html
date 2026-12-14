@@ -73,9 +73,9 @@
 
       <p-tabpanel value="reports">
         <div class="expenses-page__reports">
-          <app-expense-category-report [report]="categoryReport()" [loading]="isLoadingReports()" />
+          <app-expense-category-report [report]="categoryReport()" [loading]="isLoadingCategoryReport()" />
 
-          <app-expense-cash-flow [projection]="cashFlow()" [loading]="isLoadingReports()" />
+          <app-expense-cash-flow [projection]="cashFlow()" [loading]="isLoadingCashFlow()" />
         </div>
       </p-tabpanel>
     </p-tabpanels>

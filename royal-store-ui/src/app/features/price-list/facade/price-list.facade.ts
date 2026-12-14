@@ -10,6 +10,7 @@ import { PriceListActions } from '../store/price-list.actions';
 import {
   selectError,
   selectIsLoading,
+  selectIsSaving,
   selectPriceLists,
   selectSelectedPriceList,
 } from '../store/price-list.selectors';
@@ -22,6 +23,7 @@ export class PriceListFacade {
   priceLists$ = this.store.select(selectPriceLists);
   selectedPriceList$ = this.store.select(selectSelectedPriceList);
   isLoading$ = this.store.select(selectIsLoading);
+  isSaving$ = this.store.select(selectIsSaving);
   error$ = this.store.select(selectError);
 
   /** Emits the list once a create or an update has succeeded on the API. */

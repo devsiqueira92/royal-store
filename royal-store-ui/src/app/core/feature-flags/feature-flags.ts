@@ -14,6 +14,8 @@ const flags = {
   sellers: false,
   accountSecurity: false,
   accountBilling: false,
+  /** File uploads: product photos and the profile picture. (The A1 certificate sits behind `fiscal`.) */
+  fileUploads: false,
 };
 
 export type FeatureFlag = keyof typeof flags;

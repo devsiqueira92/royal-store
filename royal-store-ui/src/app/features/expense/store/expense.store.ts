@@ -19,6 +19,7 @@ import {
   reloadCategoriesAfterWrite,
   reloadMonthAfterWrite,
   reloadRecurrencesAfterWrite,
+  reloadReportsAfterWrite,
   setAccountActive,
   setCategoryActive,
   setRecurrenceActive,
@@ -54,4 +55,5 @@ export const expenseStore = {
   loadCashFlow,
   reloadMonthAfterWrite,
   reloadRecurrencesAfterWrite,
+  reloadReportsAfterWrite,
 };

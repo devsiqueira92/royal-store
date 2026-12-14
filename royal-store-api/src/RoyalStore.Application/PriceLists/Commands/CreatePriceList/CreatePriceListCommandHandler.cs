@@ -56,8 +56,8 @@ public sealed class CreatePriceListCommandHandler
             if (baseList is null)
                 return Error.Validation("pricelist.base_not_found", "The base price list was not found.");
 
-            // A list that does not exist yet cannot be anyone's base.
-            var ruled = priceList.SetRule(baseList, command.DiscountPercentage.Value, listsBasedOnThis: 0);
+            // A list that does not exist yet cannot be anyone's base: no circle to look for.
+            var ruled = priceList.SetRule(baseList, command.DiscountPercentage.Value, storeLists: []);
             if (ruled.IsFailure)
                 return ruled.Error;
         }

@@ -54,6 +54,18 @@ describe('pricesByList', () => {
     expect(pricesByList(100, lists, input).untouched).toEqual(['manual', 'manual-pix']);
   });
 
+  it('follows a list calculated from a calculated list', () => {
+    const chained = [...lists, list('wholesale-pix', { basePriceListId: 'pix', discountPercentage: -10 })];
+
+    // Same amounts as the API's ProductRepricingTests: 200 − 5% = 190, then − 10% = 171.
+    expect(pricesByList(200, chained, input).updated.map(row => [row.list.id, row.price])).toEqual([
+      ['default', 200],
+      ['pix', 190],
+      ['credit', 216],
+      ['wholesale-pix', 171],
+    ]);
+  });
+
   it('is empty while the lists are unknown', () => {
     expect(pricesByList(100, [], input)).toEqual({ updated: [], untouched: [] });
   });

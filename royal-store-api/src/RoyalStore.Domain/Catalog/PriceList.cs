@@ -41,8 +41,8 @@ public sealed class PriceList : Entity, IAuditableEntity
     /// </summary>
     public decimal? DiscountPercentage { get; private set; }
 
-    /// <summary>The list this one is calculated from. Rules are one level deep: a base list has no
-    /// rule of its own.</summary>
+    /// <summary>The list this one is calculated from. It may have a rule of its own: rules chain
+    /// ("Atacado à vista" from "À vista" from "Padrão"), never in a circle.</summary>
     public Guid? BasePriceListId { get; private set; }
 
     public bool HasRule => BasePriceListId.HasValue;
@@ -196,8 +196,9 @@ public sealed class PriceList : Entity, IAuditableEntity
     /// </summary>
     /// <param name="baseList">The list the price is calculated from.</param>
     /// <param name="percentage">Negative = discount, positive = surcharge; two decimals at most.</param>
-    /// <param name="listsBasedOnThis">How many lists use this one as the base of their rule.</param>
-    public Result SetRule(PriceList baseList, decimal percentage, int listsBasedOnThis)
+    /// <param name="storeLists">The store's lists, to follow the base's own rules: a base calculated,
+    /// directly or through others, from this list would close a circle.</param>
+    public Result SetRule(PriceList baseList, decimal percentage, IReadOnlyCollection<PriceList> storeLists)
     {
         if (percentage < MinDiscountPercentage || percentage > MaxDiscountPercentage)
             return Result.Failure(Error.Validation("pricelist.percentage_out_of_range",
@@ -220,15 +221,9 @@ public sealed class PriceList : Entity, IAuditableEntity
             return Result.Failure(Error.Conflict("pricelist.base_inactive",
                 $"Price list '{baseList.Name}' is inactive and cannot be used as a base."));
 
-        // One level only: a suggestion always comes straight from a hand-priced list, so it never
-        // depends on the order in which other suggestions were made.
-        if (baseList.HasRule)
-            return Result.Failure(Error.Conflict("pricelist.base_has_rule",
-                $"Price list '{baseList.Name}' has a rule of its own and cannot be used as a base."));
-
-        var free = EnsureNotBaseOfOthers(listsBasedOnThis);
-        if (free.IsFailure)
-            return free;
+        if (IsCalculatedFrom(baseList, storeLists))
+            return Result.Failure(Error.Conflict("pricelist.rule_cycle",
+                $"Price list '{baseList.Name}' is calculated from this list and cannot be its base."));
 
         DiscountPercentage = percentage;
         BasePriceListId = baseList.Id;
@@ -257,6 +252,25 @@ public sealed class PriceList : Entity, IAuditableEntity
             return null;
 
         return Math.Round(basePrice * (1 + percentage / 100m), 2, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>Whether <paramref name="list"/>'s chain of bases leads back to this list.</summary>
+    private bool IsCalculatedFrom(PriceList list, IReadOnlyCollection<PriceList> storeLists)
+    {
+        var byId = storeLists.DistinctBy(l => l.Id).ToDictionary(l => l.Id);
+        var current = list;
+
+        // Bounded by the number of lists: a chain longer than that is already a circle elsewhere.
+        for (var steps = 0; current.BasePriceListId is { } baseId && steps <= byId.Count; steps++)
+        {
+            if (baseId == Id)
+                return true;
+
+            if (!byId.TryGetValue(baseId, out current))
+                return false;
+        }
+
+        return false;
     }
 
     private static Result EnsureNotBaseOfOthers(int listsBasedOnThis) =>

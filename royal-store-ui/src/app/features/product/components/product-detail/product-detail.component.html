@@ -81,7 +81,9 @@
         </span>
       } -->
   </div>
-  <app-image-upload-field
-    (filesChange)="onPhotoFilesChange($event)"
-  ></app-image-upload-field>
+  @if (fileUploadsEnabled) {
+    <app-image-upload-field
+      (filesChange)="onPhotoFilesChange($event)"
+    ></app-image-upload-field>
+  }
 </app-form-layout>

@@ -638,6 +638,7 @@
       "removeRule": "Remove rule",
       "baseList": "Base list",
       "baseListPlaceholder": "Select the base list",
+      "baseListHint": "The base list may have a rule of its own: the percentage applies to its price.",
       "percentage": "Percentage (%)",
       "isDefault": "Default list",
       "isDefaultHint": "Used when no other list is chosen. Only one list can be the default.",

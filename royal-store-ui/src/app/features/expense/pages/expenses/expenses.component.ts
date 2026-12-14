@@ -105,7 +105,11 @@ export class ExpensesComponent implements OnInit {
   protected readonly isGenerating = toSignal(this.expenseFacade.isGenerating$, {
     initialValue: false,
   });
-  protected readonly isLoadingReports = toSignal(this.expenseFacade.isLoadingReports$, {
+  protected readonly isLoadingCategoryReport = toSignal(
+    this.expenseFacade.isLoadingCategoryReport$,
+    { initialValue: false },
+  );
+  protected readonly isLoadingCashFlow = toSignal(this.expenseFacade.isLoadingCashFlow$, {
     initialValue: false,
   });
 

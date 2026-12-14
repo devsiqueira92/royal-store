@@ -605,23 +605,38 @@ public sealed class Product : Entity, IAuditableEntity
 
     /// <summary>
     /// The price this product sells for on <paramref name="list"/>: the price saved on that list; else,
-    /// for a list with a percentage rule, what the rule suggests from the base-list price; else the
-    /// default-list price. Null only when the product has no price to fall back on at all.
+    /// for a list with a percentage rule, what the rules yield from the nearest list along its chain of
+    /// bases the product is priced on; else the default-list price. Null only when the product has no
+    /// price to fall back on at all.
     /// Requires <see cref="Prices"/> loaded with their <see cref="ProductPrice.PriceList"/>.
     /// </summary>
-    public decimal? SalePriceOn(PriceList list)
+    /// <param name="storeLists">The store's lists, to follow a base the product has no price on.
+    /// Without them the chain stops at such a base.</param>
+    public decimal? SalePriceOn(PriceList list, IReadOnlyCollection<PriceList>? storeLists = null) =>
+        RulePriceOn(list, storeLists, steps: 0) ?? DefaultSalePrice;
+
+    /// <summary>The saved price, else the rule applied to the base's own price; null when the chain
+    /// ends on a list the product has no price on.</summary>
+    private decimal? RulePriceOn(PriceList list, IReadOnlyCollection<PriceList>? storeLists, int steps)
     {
         var stored = Prices.FirstOrDefault(p => p.PriceListId == list.Id);
         if (stored is not null)
             return stored.SalePrice;
 
-        if (list.HasRule
-            && Prices.FirstOrDefault(p => p.PriceListId == list.BasePriceListId) is { } basePrice
-            && list.SuggestPrice(basePrice.SalePrice) is { } suggested)
-            return suggested;
+        // Rules never form a circle (PriceList.SetRule); the bound only guards against bad data.
+        if (list.BasePriceListId is not { } baseId || steps > MaxRuleChain)
+            return null;
 
-        return DefaultSalePrice;
+        var baseList = storeLists?.FirstOrDefault(l => l.Id == baseId)
+            ?? Prices.FirstOrDefault(p => p.PriceListId == baseId)?.PriceList;
+
+        return baseList is not null && RulePriceOn(baseList, storeLists, steps + 1) is { } basePrice
+            ? list.SuggestPrice(basePrice)
+            : null;
     }
+
+    /// <summary>How many rules <see cref="SalePriceOn"/> follows at most.</summary>
+    private const int MaxRuleChain = 32;
 
     /// <summary>
     /// Tells what the rule of a price's list suggests for this product today, and whether the stored

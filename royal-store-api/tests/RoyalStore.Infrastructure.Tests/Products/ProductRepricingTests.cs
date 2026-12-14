@@ -23,8 +23,8 @@ public sealed class ProductRepricingTests
 
     public ProductRepricingTests()
     {
-        Assert.True(_pix.SetRule(_default, -5m, 0).IsSuccess);
-        Assert.True(_credit.SetRule(_default, 8m, 0).IsSuccess);
+        Assert.True(_pix.SetRule(_default, -5m, []).IsSuccess);
+        Assert.True(_credit.SetRule(_default, 8m, []).IsSuccess);
     }
 
     private Product CreateProduct(params ProductPriceInput[] prices)
@@ -66,7 +66,7 @@ public sealed class ProductRepricingTests
     public void Lists_without_a_percentage_on_the_default_keep_their_price()
     {
         var wholesalePix = PriceList.Create(Tenant, "Atacado Pix").Value;
-        Assert.True(wholesalePix.SetRule(_manual, -10m, 0).IsSuccess);
+        Assert.True(wholesalePix.SetRule(_manual, -10m, []).IsSuccess);
         PriceList[] lists = [.. Lists, wholesalePix];
         var product = CreateProduct(new(_default.Id, 100m, null), new(_manual.Id, 80m, 70m));
         Assert.True(product.SetPrices(
@@ -77,6 +77,48 @@ public sealed class ProductRepricingTests
 
         Assert.Equal((200m, 80m, 72m), (On(product, _default), On(product, _manual), On(product, wholesalePix)));
         Assert.Equal(70m, product.Prices.Single(p => p.PriceListId == _manual.Id).MinPrice);
+    }
+
+    [Fact]
+    public void A_list_calculated_from_a_calculated_list_follows_the_whole_chain()
+    {
+        var wholesalePix = PriceList.Create(Tenant, "Atacado Pix").Value;
+        Assert.True(wholesalePix.SetRule(_pix, -10m, Lists).IsSuccess);
+        PriceList[] lists = [.. Lists, wholesalePix];
+        var product = CreateProduct(new ProductPriceInput(_default.Id, 100m, null));
+        Assert.True(product.SetPrices(
+            [new(_default.Id, 100m, null), new(_pix.Id, 95m, null), new(wholesalePix.Id, 85.50m, null)], lists).IsSuccess);
+
+        Assert.True(product.SetPrices(
+            ProductPriceInputs.ForDefaultListAndRules(200m, product, lists).Value, lists).IsSuccess);
+
+        // 200 − 5% = 190, then − 10% = 171.
+        Assert.Equal((200m, 190m, 171m), (On(product, _default), On(product, _pix), On(product, wholesalePix)));
+    }
+
+    [Fact]
+    public void A_sale_follows_the_chain_through_a_list_the_product_has_no_price_on()
+    {
+        var wholesalePix = PriceList.Create(Tenant, "Atacado Pix").Value;
+        Assert.True(wholesalePix.SetRule(_pix, -10m, Lists).IsSuccess);
+        PriceList[] lists = [.. Lists, wholesalePix];
+        var product = CreateProduct(new ProductPriceInput(_default.Id, 100m, null));
+
+        Assert.Equal(85.50m, product.SalePriceOn(wholesalePix, lists));
+        Assert.Equal(95m, product.SalePriceOn(_pix, lists));
+    }
+
+    [Fact]
+    public void Rules_never_go_in_a_circle()
+    {
+        var wholesalePix = PriceList.Create(Tenant, "Atacado Pix").Value;
+        Assert.True(wholesalePix.SetRule(_pix, -10m, Lists).IsSuccess);
+        PriceList[] lists = [.. Lists, wholesalePix];
+
+        Assert.Equal("pricelist.rule_cycle", _pix.SetRule(wholesalePix, 5m, lists).Error.Code);
+        Assert.Equal("pricelist.base_is_self", _pix.SetRule(_pix, 5m, lists).Error.Code);
+        // A list other lists are calculated from may get a rule of its own.
+        Assert.True(_pix.SetRule(_credit, -5m, lists).IsSuccess);
     }
 
     [Fact]

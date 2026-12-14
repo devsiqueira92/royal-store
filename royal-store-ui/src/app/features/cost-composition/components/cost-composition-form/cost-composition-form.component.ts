@@ -83,6 +83,8 @@ export class CostCompositionFormComponent {
   /** While an edited composition loads, its form would be sent as a new one — so it waits. */
   protected readonly isLoadingSelected$ = this.facade.isLoadingSelected$;
 
+  protected readonly isSaving = toSignal(this.facade.isSaving$, { initialValue: false });
+
   protected readonly total = toSignal(
     this.items.valueChanges.pipe(
       startWith(null),

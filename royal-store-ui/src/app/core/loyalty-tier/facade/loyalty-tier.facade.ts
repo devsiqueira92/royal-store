@@ -12,6 +12,7 @@ import {
   selectSelectedLoyaltyTier,
   selectLoyaltyTierOptions,
   selectIsLoading,
+  selectIsSaving,
   selectError,
 } from '../store/loyalty-tier.selectors';
 
@@ -27,6 +28,7 @@ export class LoyaltyTierFacade {
   /** Active tiers for dropdowns; call `loadLoyaltyTierOptions` first. */
   loyaltyTierOptions$ = this.store.select(selectLoyaltyTierOptions);
   isLoading$ = this.store.select(selectIsLoading);
+  isSaving$ = this.store.select(selectIsSaving);
   error$ = this.store.select(selectError);
 
   /** Emits the tier once a create or an update has succeeded on the API. */

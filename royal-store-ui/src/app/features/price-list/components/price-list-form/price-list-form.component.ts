@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import {
   FormControl,
@@ -26,6 +26,7 @@ import { Options } from '@app/shared/interceptors/options.interface';
 import { InputNumberFieldComponent } from '@app/shared/components/form-fields/input-number-field/input-number-field.component';
 import { ToggleFieldComponent } from '@app/shared/components/form-fields/toggle-field/toggle-field.component';
 import { map, tap } from 'rxjs';
+import { PriceList } from '../../interfaces/price-list.interface';
 
 /** −100% makes the item free; anything lower would be negative (API: PriceList.MinDiscountPercentage). */
 const MIN_RULE_PERCENTAGE = -100;
@@ -82,14 +83,38 @@ export class PriceListFormComponent {
     }),
   );
 
-  protected readonly allPriceLists = toSignal(
-    this.facade.priceLists$.pipe(
-      map(prices => prices.map(p => ({ description: p.name, code: p.id }))),
-    ),
-    {
-      initialValue: [] as Options[],
-    },
+  private readonly priceLists = toSignal(this.facade.priceLists$, { initialValue: [] });
+  private readonly editedId = toSignal(
+    this.facade.selectedPriceList$.pipe(map(priceList => priceList?.id ?? null)),
+    { initialValue: null },
   );
+
+  /**
+   * Lists a rule can start from, calculated ones included (rules chain). The API refuses an inactive
+   * base, the edited list itself and any list calculated from it, which would close a circle.
+   */
+  protected readonly baseOptions = computed<Options[]>(() => {
+    const lists = this.priceLists();
+    const editedId = this.editedId();
+    const byId = new Map(lists.map(list => [list.id, list]));
+
+    const leadsToEdited = (list: PriceList): boolean => {
+      let baseId = list.basePriceListId;
+      for (let steps = 0; baseId && steps <= lists.length; steps++) {
+        if (baseId === editedId) {
+          return true;
+        }
+        baseId = byId.get(baseId)?.basePriceListId ?? null;
+      }
+      return false;
+    };
+
+    return lists
+      .filter(list => list.isActive && list.id !== editedId && !(editedId && leadsToEdited(list)))
+      .map(list => ({ description: list.name, code: list.id }));
+  });
+
+  protected readonly isSaving = toSignal(this.facade.isSaving$, { initialValue: false });
 
   protected readonly activePaymentMethods = toSignal(
     this.paymentFacade.activePaymentMethods$,
@@ -100,6 +125,7 @@ export class PriceListFormComponent {
 
   constructor() {
     this.paymentFacade.loadPaymentMethods();
+    this.pairRuleFields();
 
     // Closed only once the API accepted the change; on failure the drawer stays open with the input.
     this.facade.saved$
@@ -134,6 +160,29 @@ export class PriceListFormComponent {
         discountPercentage: discountPercentage,
       });
     }
+  }
+
+  /** The API takes the base list and the percentage together or neither: one asks for the other. */
+  private pairRuleFields(): void {
+    const { basePriceListId, discountPercentage } = this.formGroup.controls;
+    const sync = (): void => {
+      const pair: [FormControl, boolean][] = [
+        [basePriceListId!, discountPercentage!.value != null],
+        [discountPercentage!, basePriceListId!.value != null],
+      ];
+      for (const [control, required] of pair) {
+        if (required !== control.hasValidator(Validators.required)) {
+          if (required) {
+            control.addValidators(Validators.required);
+          } else {
+            control.removeValidators(Validators.required);
+          }
+          control.updateValueAndValidity({ emitEvent: false });
+        }
+      }
+    };
+
+    this.formGroup.valueChanges.pipe(takeUntilDestroyed()).subscribe(sync);
   }
 
   private buildFormGroup(): FormGroup<PriceListFormControls> {

@@ -67,6 +67,7 @@
           : 'costComposition.form.createSubmit'
       "
       [disabled]="formGroup.invalid || !!loadingSelected"
+      [loading]="isSaving()"
       (onClick)="onSubmit()"
     />
   </div>

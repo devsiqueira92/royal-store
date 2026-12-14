@@ -9,6 +9,8 @@ export interface LoyaltyTierState {
   /** Active tiers for dropdowns; separate from `loyaltyTiers`, which lists every tier. */
   loyaltyTierOptions: Options[];
   isLoading: boolean;
+  /** A create or an update is on its way to the API (drives the form's submit spinner). */
+  isSaving: boolean;
   error: string | null;
 }
 
@@ -17,6 +19,7 @@ export const initialLoyaltyTierState: LoyaltyTierState = {
   selectedLoyaltyTier: null,
   loyaltyTierOptions: [],
   isLoading: false,
+  isSaving: false,
   error: null,
 };
 
@@ -35,6 +38,7 @@ const upsert = (
         ? loyaltyTier
         : state.selectedLoyaltyTier,
     isLoading: false,
+    isSaving: false,
   };
 };
 
@@ -77,8 +81,6 @@ export const loyaltyTierFeature = createFeature({
     on(
       LoyaltyTierActions.loadLoyaltyTiers,
       LoyaltyTierActions.loadLoyaltyTier,
-      LoyaltyTierActions.createLoyaltyTier,
-      LoyaltyTierActions.updateLoyaltyTier,
       LoyaltyTierActions.deleteLoyaltyTier,
       LoyaltyTierActions.activateLoyaltyTier,
       LoyaltyTierActions.deactivateLoyaltyTier,
@@ -91,14 +93,32 @@ export const loyaltyTierFeature = createFeature({
     on(
       LoyaltyTierActions.loadLoyaltyTiersFailure,
       LoyaltyTierActions.loadLoyaltyTierFailure,
-      LoyaltyTierActions.createLoyaltyTierFailure,
-      LoyaltyTierActions.updateLoyaltyTierFailure,
       LoyaltyTierActions.deleteLoyaltyTierFailure,
       LoyaltyTierActions.activateLoyaltyTierFailure,
       LoyaltyTierActions.deactivateLoyaltyTierFailure,
       (state, { error }): LoyaltyTierState => ({
         ...state,
         isLoading: false,
+        error,
+      }),
+    ),
+    on(
+      LoyaltyTierActions.createLoyaltyTier,
+      LoyaltyTierActions.updateLoyaltyTier,
+      (state): LoyaltyTierState => ({
+        ...state,
+        isLoading: true,
+        isSaving: true,
+        error: null,
+      }),
+    ),
+    on(
+      LoyaltyTierActions.createLoyaltyTierFailure,
+      LoyaltyTierActions.updateLoyaltyTierFailure,
+      (state, { error }): LoyaltyTierState => ({
+        ...state,
+        isLoading: false,
+        isSaving: false,
         error,
       }),
     ),

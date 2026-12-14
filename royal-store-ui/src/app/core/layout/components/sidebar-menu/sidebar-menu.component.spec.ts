@@ -15,7 +15,7 @@ import { SidebarMenuComponent } from './sidebar-menu.component';
 describe('SidebarMenuComponent', () => {
   let component: SidebarMenuComponent;
   let fixture: ComponentFixture<SidebarMenuComponent>;
-  const flags = { fiscal: false, sellers: true, accountSecurity: false, accountBilling: false };
+  const flags = { fiscal: false, sellers: true, accountSecurity: false, accountBilling: false, fileUploads: false };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

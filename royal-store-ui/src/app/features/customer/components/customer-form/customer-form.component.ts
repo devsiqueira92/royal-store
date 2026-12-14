@@ -135,6 +135,10 @@ export class CustomerFormComponent {
     { initialValue: [] as Options[] },
   );
 
+  protected readonly isSaving = toSignal(this.customerFacade.isSaving$, {
+    initialValue: false,
+  });
+
   protected readonly formGroup = this.buildFormGroup();
 
   constructor() {

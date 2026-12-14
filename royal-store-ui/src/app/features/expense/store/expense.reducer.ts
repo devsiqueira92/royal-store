@@ -42,6 +42,12 @@ export interface ExpenseState {
   lastGeneration: RecurrenceGenerationResult | null;
   categoryReport: ExpensesByCategoryReport | null;
   cashFlow: CashFlowProjection | null;
+  /**
+   * What the reports in state were fetched with; null until the reports tab is first opened.
+   * Kept so a write reloads the same reports instead of leaving them stale.
+   */
+  categoryReportQuery: { competenceMonth: string; months: number } | null;
+  cashFlowWeeks: number | null;
   isLoading: boolean;
   /**
    * Apart from `isLoading`: the categories are fetched alongside the month on
@@ -54,7 +60,12 @@ export interface ExpenseState {
   /** Tracked apart from `isLoading` so the month list is not blanked while a form submits. */
   isSaving: boolean;
   isGenerating: boolean;
-  isLoadingReports: boolean;
+  /**
+   * One flag per report: both are fetched together, and a shared flag was cleared by whichever
+   * answered first, leaving the other card without its spinner while still loading.
+   */
+  isLoadingCategoryReport: boolean;
+  isLoadingCashFlow: boolean;
   error: string | null;
 }
 
@@ -72,12 +83,15 @@ export const initialExpenseState: ExpenseState = {
   lastGeneration: null,
   categoryReport: null,
   cashFlow: null,
+  categoryReportQuery: null,
+  cashFlowWeeks: null,
   isLoading: false,
   isLoadingCategories: false,
   isLoadingAccounts: false,
   isSaving: false,
   isGenerating: false,
-  isLoadingReports: false,
+  isLoadingCategoryReport: false,
+  isLoadingCashFlow: false,
   error: null,
 };
 
@@ -282,21 +296,39 @@ export const expenseFeature = createFeature({
       lastGeneration: result,
     })),
 
-    on(ExpenseActions.loadCategoryReport, ExpenseActions.loadCashFlow, (state): ExpenseState => ({
+    on(
+      ExpenseActions.loadCategoryReport,
+      (state, { competenceMonth, months }): ExpenseState => ({
+        ...state,
+        categoryReportQuery: { competenceMonth, months },
+        isLoadingCategoryReport: true,
+        error: null,
+      }),
+    ),
+    on(ExpenseActions.loadCashFlow, (state, { weeks }): ExpenseState => ({
       ...state,
-      isLoadingReports: true,
+      cashFlowWeeks: weeks,
+      isLoadingCashFlow: true,
       error: null,
     })),
     on(ExpenseActions.loadCategoryReportSuccess, (state, { report }): ExpenseState => ({
       ...state,
       categoryReport: report,
-      isLoadingReports: false,
+      isLoadingCategoryReport: false,
     })),
+    on(
+      ExpenseActions.loadCategoryReportFailure,
+      (state, { error }): ExpenseState => ({ ...state, isLoadingCategoryReport: false, error }),
+    ),
     on(ExpenseActions.loadCashFlowSuccess, (state, { projection }): ExpenseState => ({
       ...state,
       cashFlow: projection,
-      isLoadingReports: false,
+      isLoadingCashFlow: false,
     })),
+    on(
+      ExpenseActions.loadCashFlowFailure,
+      (state, { error }): ExpenseState => ({ ...state, isLoadingCashFlow: false, error }),
+    ),
 
     on(ExpenseActions.clearSelectedExpense, (state): ExpenseState => ({
       ...state,
@@ -327,8 +359,6 @@ export const expenseFeature = createFeature({
       ExpenseActions.createRecurrenceFailure,
       ExpenseActions.setRecurrenceActiveFailure,
       ExpenseActions.generateRecurrencesFailure,
-      ExpenseActions.loadCategoryReportFailure,
-      ExpenseActions.loadCashFlowFailure,
       (state, { error }): ExpenseState => ({
         ...state,
         isLoading: false,
@@ -336,7 +366,6 @@ export const expenseFeature = createFeature({
         isLoadingAccounts: false,
         isSaving: false,
         isGenerating: false,
-        isLoadingReports: false,
         error,
       }),
     ),

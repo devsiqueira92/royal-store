@@ -12,6 +12,7 @@ import {
   selectError,
   selectIsLoading,
   selectIsLoadingSelected,
+  selectIsSaving,
   selectSelectedCostComposition,
 } from '../store/cost-composition.selectors';
 
@@ -24,6 +25,7 @@ export class CostCompositionFacade {
   selectedCostComposition$ = this.store.select(selectSelectedCostComposition);
   isLoading$ = this.store.select(selectIsLoading);
   isLoadingSelected$ = this.store.select(selectIsLoadingSelected);
+  isSaving$ = this.store.select(selectIsSaving);
   error$ = this.store.select(selectError);
 
   /** Emits the composition once a create or an update has succeeded on the API. */

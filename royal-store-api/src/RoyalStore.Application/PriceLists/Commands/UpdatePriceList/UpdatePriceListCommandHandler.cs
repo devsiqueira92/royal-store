@@ -79,8 +79,8 @@ public sealed class UpdatePriceListCommandHandler(
         if (baseList is null)
             return Result.Failure(Error.Validation("pricelist.base_not_found", "The base price list was not found."));
 
-        var listsBasedOnThis = await priceListRepository.CountListsBasedOnAsync(priceList.Id, ct);
-        return priceList.SetRule(baseList, percentage, listsBasedOnThis);
+        var storeLists = await priceListRepository.GetAllAsync(null, ct);
+        return priceList.SetRule(baseList, percentage, storeLists);
     }
 
     private Error Refused(UpdatePriceListCommand command, Error error)

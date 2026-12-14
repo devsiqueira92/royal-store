@@ -17,8 +17,12 @@
         controlName="basePriceListId"
         [parentForm]="formGroup"
         label="priceList.form.baseList"
-        [options]="allPriceLists()"
+        [options]="baseOptions()"
+        [showClear]="true"
       ></app-select-field>
+      <small class="price-list-form__hint">
+        {{ 'priceList.form.baseListHint' | translate }}
+      </small>
 
       <!-- The default list only has its name edited: a rule needs a base list. -->
       <app-input-number-field
@@ -84,6 +88,7 @@
           : 'priceList.form.createSubmit'
       "
       [disabled]="formGroup.invalid"
+      [loading]="isSaving()"
       (onClick)="onSubmit()"
     />
   </div>

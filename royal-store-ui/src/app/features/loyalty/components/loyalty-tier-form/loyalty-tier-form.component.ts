@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -41,6 +41,10 @@ export class LoyaltyTierFormComponent {
   private readonly detailsSidebarService = inject(DetailsSidebarService);
 
   protected readonly formGroup = this.buildFormGroup();
+
+  protected readonly isSaving = toSignal(this.loyaltyTierFacade.isSaving$, {
+    initialValue: false,
+  });
 
   /**
    * The tier being edited; null while creating (the list clears it before opening the drawer).

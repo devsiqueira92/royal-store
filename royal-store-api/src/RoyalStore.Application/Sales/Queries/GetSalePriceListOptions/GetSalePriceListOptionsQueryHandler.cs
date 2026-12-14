@@ -37,7 +37,7 @@ public sealed class GetSalePriceListOptionsQueryHandler(
             foreach (var item in query.Items)
             {
                 var product = productByVariant[item.VariantId];
-                if (product.SalePriceOn(list) is not { } unitPrice)
+                if (product.SalePriceOn(list, lists) is not { } unitPrice)
                     return Error.Validation("sale.price_not_found",
                         $"Product '{product.Name}' has no price on the default list.");
 

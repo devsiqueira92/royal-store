@@ -11,6 +11,8 @@ export interface CostCompositionState {
   selectedCostComposition: CostComposition | null;
   isLoading: boolean;
   isLoadingSelected: boolean;
+  /** A create or an update is on its way to the API (drives the form's submit spinner). */
+  isSaving: boolean;
   error: string | null;
 }
 
@@ -19,6 +21,7 @@ const initialState: CostCompositionState = {
   selectedCostComposition: null,
   isLoading: false,
   isLoadingSelected: false,
+  isSaving: false,
   error: null,
 };
 
@@ -32,6 +35,16 @@ const failed = (
   state: CostCompositionState,
   { error }: { error: string },
 ): CostCompositionState => ({ ...state, isLoading: false, error });
+
+const savePending = (state: CostCompositionState): CostCompositionState => ({
+  ...pending(state),
+  isSaving: true,
+});
+
+const saveFailed = (
+  state: CostCompositionState,
+  action: { error: string },
+): CostCompositionState => ({ ...failed(state, action), isSaving: false });
 
 export const costCompositionFeature = createFeature({
   name: 'costComposition',
@@ -49,7 +62,7 @@ export const costCompositionFeature = createFeature({
     ),
     on(A.loadCostCompositionsFailure, failed),
 
-    on(A.createCostComposition, pending),
+    on(A.createCostComposition, savePending),
     on(
       A.createCostCompositionSuccess,
       (state, { costComposition }): CostCompositionState => ({
@@ -59,11 +72,12 @@ export const costCompositionFeature = createFeature({
           toCostCompositionSummary(costComposition),
         ],
         isLoading: false,
+        isSaving: false,
       }),
     ),
-    on(A.createCostCompositionFailure, failed),
+    on(A.createCostCompositionFailure, saveFailed),
 
-    on(A.updateCostComposition, pending),
+    on(A.updateCostComposition, savePending),
     on(
       A.updateCostCompositionSuccess,
       (state, { costComposition }): CostCompositionState => ({
@@ -78,9 +92,10 @@ export const costCompositionFeature = createFeature({
             ? costComposition
             : state.selectedCostComposition,
         isLoading: false,
+        isSaving: false,
       }),
     ),
-    on(A.updateCostCompositionFailure, failed),
+    on(A.updateCostCompositionFailure, saveFailed),
 
     on(A.deleteCostComposition, pending),
     on(

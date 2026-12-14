@@ -48,25 +48,27 @@
         </div>
       </div>
 
-      <div class="identity__actions">
-        <p-button
-          [label]="'account.profile.avatar.change' | translate"
-          icon="pi pi-camera"
-          [outlined]="true"
-          size="small"
-          (onClick)="openAvatarDialog()"
-        />
-        <p-button
-          [label]="'account.profile.avatar.remove' | translate"
-          icon="pi pi-trash"
-          severity="secondary"
-          [text]="true"
-          size="small"
-          [disabled]="!data.avatarUrl"
-          [loading]="removingAvatar()"
-          (onClick)="onRemoveAvatar()"
-        />
-      </div>
+      @if (fileUploadsEnabled) {
+        <div class="identity__actions">
+          <p-button
+            [label]="'account.profile.avatar.change' | translate"
+            icon="pi pi-camera"
+            [outlined]="true"
+            size="small"
+            (onClick)="openAvatarDialog()"
+          />
+          <p-button
+            [label]="'account.profile.avatar.remove' | translate"
+            icon="pi pi-trash"
+            severity="secondary"
+            [text]="true"
+            size="small"
+            [disabled]="!data.avatarUrl"
+            [loading]="removingAvatar()"
+            (onClick)="onRemoveAvatar()"
+          />
+        </div>
+      }
     </div>
   </section>
 

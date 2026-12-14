@@ -10,9 +10,9 @@ export interface ListPrice {
 }
 
 export interface ListPrices {
-  /** The default list, then the ones whose percentage is based on it. */
+  /** The default list, then the ones calculated from it, directly or through other lists. */
   updated: ListPrice[];
-  /** Names of the active lists with no percentage on the default one. */
+  /** Names of the active lists whose rules do not lead to the default one. */
   untouched: string[];
 }
 
@@ -31,11 +31,26 @@ export function pricesByList(price: number, lists: readonly PriceList[], input: 
     price: listPrice,
     margin: marginAtPrice(listPrice, input),
   });
-  const result: ListPrices = { updated: [toListPrice(defaultList, price)], untouched: [] };
+  const others = lists.filter(({ isActive, isDefault }) => isActive && !isDefault);
 
-  for (const list of lists.filter(({ isActive, isDefault }) => isActive && !isDefault)) {
-    if (list.basePriceListId === defaultList.id && list.discountPercentage !== null) {
-      result.updated.push(toListPrice(list, applyPercentageRule(price, list.discountPercentage)));
+  // Rules chain ("Atacado à vista" from "À vista" from the default): resolved outward from the default.
+  const repriced = new Map<string, number>([[defaultList.id, price]]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const list of others) {
+      const basePrice = list.basePriceListId ? repriced.get(list.basePriceListId) : undefined;
+      if (!repriced.has(list.id) && basePrice !== undefined && list.discountPercentage !== null) {
+        repriced.set(list.id, applyPercentageRule(basePrice, list.discountPercentage));
+        grew = true;
+      }
+    }
+  }
+
+  const result: ListPrices = { updated: [toListPrice(defaultList, price)], untouched: [] };
+  for (const list of others) {
+    const listPrice = repriced.get(list.id);
+    if (listPrice !== undefined) {
+      result.updated.push(toListPrice(list, listPrice));
     } else {
       result.untouched.push(list.name);
     }

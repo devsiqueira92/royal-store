@@ -75,6 +75,7 @@
           : 'loyalty.form.createSubmit'
       "
       [disabled]="formGroup.invalid"
+      [loading]="isSaving()"
       (onClick)="onSubmit()"
     ></app-button>
   </div>

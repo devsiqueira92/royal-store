@@ -5,5 +5,6 @@ export const {
   selectSelectedCostComposition,
   selectIsLoading,
   selectIsLoadingSelected,
+  selectIsSaving,
   selectError,
 } = costCompositionFeature;

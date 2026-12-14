@@ -74,10 +74,11 @@ public static class ProductPriceInputs
     }
 
     /// <summary>
-    /// <see cref="ForDefaultList"/>, with the prices on the lists based on the default one recalculated by
-    /// their percentage. Resubmitted as they are: prices on lists without a rule, or with a rule on another
-    /// list, and on inactive lists, which are frozen. A list the product has no price on stays without one:
-    /// it already sells at what the rule gives (<see cref="Product.SalePriceOn"/>).
+    /// <see cref="ForDefaultList"/>, with the prices on the lists calculated from the default one recalculated
+    /// by their percentage, along the whole chain ("Atacado à vista" from "À vista" from "Padrão"). Resubmitted
+    /// as they are: prices on lists without a rule, or with a rule leading to another hand-priced list, and on
+    /// inactive lists, which are frozen and stop the chain. A list the product has no price on stays without one:
+    /// it already sells at what the rules give (<see cref="Product.SalePriceOn"/>).
     /// </summary>
     public static Result<IReadOnlyList<ProductPriceInput>> ForDefaultListAndRules(
         decimal salePrice, Product existing, IReadOnlyList<PriceList> tenantLists)
@@ -87,18 +88,41 @@ public static class ProductPriceInputs
             return prices;
 
         var defaultId = tenantLists.First(l => l.IsDefault).Id;
-        var basedOnDefault = tenantLists
-            .Where(l => l.IsActive && l.BasePriceListId == defaultId)
-            .ToDictionary(l => l.Id);
+        var repriced = RepricedByRules(defaultId, salePrice, tenantLists);
 
         return Result<IReadOnlyList<ProductPriceInput>>.Success(
         [
             .. prices.Value.Select(input =>
-                basedOnDefault.GetValueOrDefault(input.PriceListId)?.SuggestPrice(salePrice) is { } price
+                input.PriceListId != defaultId && repriced.TryGetValue(input.PriceListId, out var price)
                     ? new ProductPriceInput(input.PriceListId, price,
                         FloorUnder(price, existing.Prices.First(p => p.PriceListId == input.PriceListId)))
                     : input),
         ]);
+    }
+
+    /// <summary>What each active list calculated, directly or through others, from the default one
+    /// charges once the default price is <paramref name="salePrice"/>. Rules never form a circle.</summary>
+    private static Dictionary<Guid, decimal> RepricedByRules(
+        Guid defaultId, decimal salePrice, IReadOnlyList<PriceList> tenantLists)
+    {
+        var ruled = tenantLists.Where(l => l.IsActive && l.HasRule && l.Id != defaultId).ToList();
+        var repriced = new Dictionary<Guid, decimal> { [defaultId] = salePrice };
+
+        for (var grew = true; grew;)
+        {
+            grew = false;
+            foreach (var list in ruled.Where(l => !repriced.ContainsKey(l.Id)))
+            {
+                if (repriced.TryGetValue(list.BasePriceListId!.Value, out var basePrice)
+                    && list.SuggestPrice(basePrice) is { } price)
+                {
+                    repriced[list.Id] = price;
+                    grew = true;
+                }
+            }
+        }
+
+        return repriced;
     }
 
     /// <summary>The stored discount floor, kept while it still fits under the new price.</summary>

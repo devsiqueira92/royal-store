@@ -69,6 +69,7 @@
         isCreateMode() ? 'customer.form.createSubmit' : 'customer.form.submit'
       "
       [disabled]="formGroup.invalid"
+      [loading]="isSaving()"
       (onClick)="onSubmit()"
     ></app-button>
   </div>

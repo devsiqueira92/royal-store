@@ -638,6 +638,7 @@
       "removeRule": "Remover regra",
       "baseList": "Lista base",
       "baseListPlaceholder": "Selecione a lista base",
+      "baseListHint": "A lista base pode ter regra própria: o percentual é aplicado sobre o preço dela.",
       "percentage": "Percentual (%)",
       "isDefault": "Lista padrão",
       "isDefaultHint": "Usada quando nenhuma outra lista é escolhida. Só uma lista pode ser a padrão.",

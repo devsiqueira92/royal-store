@@ -14,6 +14,7 @@ import {
   selectIsLoading,
   selectIsLoadingHistory,
   selectIsLoadingBalance,
+  selectIsSaving,
   selectSearchResults,
   selectIsSearching,
   selectError,
@@ -35,6 +36,7 @@ export class CustomerFacade {
   isLoading$ = this.store.select(selectIsLoading);
   isLoadingHistory$ = this.store.select(selectIsLoadingHistory);
   isLoadingBalance$ = this.store.select(selectIsLoadingBalance);
+  isSaving$ = this.store.select(selectIsSaving);
   error$ = this.store.select(selectError);
   searchResults$ = this.store.select(selectSearchResults);
   isSearching$ = this.store.select(selectIsSearching);

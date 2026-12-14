@@ -9,7 +9,9 @@ import { ExpenseRecurrenceService } from '../services/expense-recurrence.service
 import { ExpenseActions } from './expense.actions';
 import {
   selectAccountsQuery,
+  selectCashFlowWeeks,
   selectCategoriesIncludeInactive,
+  selectCategoryReportQuery,
   selectCompetenceMonth,
 } from './expense.selectors';
 
@@ -399,6 +401,9 @@ export const reloadMonthAfterWrite = createEffect(
     actions$.pipe(
       ofType(
         ExpenseActions.createExpenseSuccess,
+        // An edit can change the amount, the due date or the competence month itself, which moves
+        // the bill out of the month; the local patch alone would leave the summary cards behind.
+        ExpenseActions.updateExpenseSuccess,
         ExpenseActions.cancelExpenseSuccess,
         ExpenseActions.registerPaymentSuccess,
         ExpenseActions.generateRecurrencesSuccess,
@@ -406,6 +411,32 @@ export const reloadMonthAfterWrite = createEffect(
       withLatestFrom(store.select(selectCompetenceMonth)),
       filter(([, competenceMonth]) => !!competenceMonth),
       map(([, competenceMonth]) => ExpenseActions.loadMonth({ competenceMonth: competenceMonth! })),
+    ),
+  { functional: true },
+);
+
+/**
+ * The P&L and the cash-flow projection are read from the same bills and templates, so any write
+ * to them reloads whichever report was already fetched. Reports never opened stay unloaded: the
+ * reports tab fetches them fresh on first view.
+ */
+export const reloadReportsAfterWrite = createEffect(
+  (actions$ = inject(Actions), store = inject(Store)) =>
+    actions$.pipe(
+      ofType(
+        ExpenseActions.createExpenseSuccess,
+        ExpenseActions.updateExpenseSuccess,
+        ExpenseActions.cancelExpenseSuccess,
+        ExpenseActions.registerPaymentSuccess,
+        ExpenseActions.createRecurrenceSuccess,
+        ExpenseActions.setRecurrenceActiveSuccess,
+        ExpenseActions.generateRecurrencesSuccess,
+      ),
+      withLatestFrom(store.select(selectCategoryReportQuery), store.select(selectCashFlowWeeks)),
+      concatMap(([, reportQuery, weeks]) => [
+        ...(reportQuery ? [ExpenseActions.loadCategoryReport(reportQuery)] : []),
+        ...(weeks !== null ? [ExpenseActions.loadCashFlow({ weeks })] : []),
+      ]),
     ),
   { functional: true },
 );

@@ -13,6 +13,8 @@ export interface CustomerState {
   isLoading: boolean;
   isLoadingHistory: boolean;
   isLoadingBalance: boolean;
+  /** A create or an update is on its way to the API (drives the form's submit spinner). */
+  isSaving: boolean;
   /** The published texts a customer accepts to be phoned, the current one last. */
   contactTerms: ContactTerms[];
   /** Results of the checkout customer search (at most 5). */
@@ -29,6 +31,7 @@ export const initialCustomerState: CustomerState = {
   isLoading: false,
   isLoadingHistory: false,
   isLoadingBalance: false,
+  isSaving: false,
   contactTerms: [],
   searchResults: [],
   isSearching: false,
@@ -56,22 +59,38 @@ export const customerFeature = createFeature({
     on(
       CustomerActions.loadCustomers,
       CustomerActions.loadCustomer,
-      CustomerActions.createCustomer,
-      CustomerActions.updateCustomer,
       CustomerActions.deactivateCustomer,
       CustomerActions.reactivateCustomer,
       (state): CustomerState => ({ ...state, isLoading: true, error: null }),
     ),
     on(
+      CustomerActions.createCustomer,
+      CustomerActions.updateCustomer,
+      (state): CustomerState => ({
+        ...state,
+        isLoading: true,
+        isSaving: true,
+        error: null,
+      }),
+    ),
+    on(
       CustomerActions.loadCustomersFailure,
       CustomerActions.loadCustomerFailure,
-      CustomerActions.createCustomerFailure,
-      CustomerActions.updateCustomerFailure,
       CustomerActions.deactivateCustomerFailure,
       CustomerActions.reactivateCustomerFailure,
       (state, { error }): CustomerState => ({
         ...state,
         isLoading: false,
+        error,
+      }),
+    ),
+    on(
+      CustomerActions.createCustomerFailure,
+      CustomerActions.updateCustomerFailure,
+      (state, { error }): CustomerState => ({
+        ...state,
+        isLoading: false,
+        isSaving: false,
         error,
       }),
     ),
@@ -97,6 +116,7 @@ export const customerFeature = createFeature({
         ...state,
         customers: [...state.customers, customer],
         isLoading: false,
+        isSaving: false,
       }),
     ),
     on(
@@ -111,6 +131,7 @@ export const customerFeature = createFeature({
             ? customer
             : state.selectedCustomer,
         isLoading: false,
+        isSaving: false,
       }),
     ),
     on(CustomerActions.deactivateCustomerSuccess, (state, { id }) =>

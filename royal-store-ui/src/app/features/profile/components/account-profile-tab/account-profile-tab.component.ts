@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -70,6 +71,7 @@ export class AccountProfileTabComponent implements OnInit {
   private readonly accountService = inject(UserAccountMockService);
   private readonly facade = inject(AccountFacade);
   private readonly actions = inject(AccountActionService);
+  protected readonly fileUploadsEnabled = inject(FEATURE_FLAGS).fileUploads;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Mock-only until avatar storage exists; undefined = nothing loaded from the mock yet. */

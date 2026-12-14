@@ -16,7 +16,8 @@ import {
   selectIsLoading,
   selectIsLoadingAccounts,
   selectIsLoadingCategories,
-  selectIsLoadingReports,
+  selectIsLoadingCategoryReport,
+  selectIsLoadingCashFlow,
   selectIsSaving,
   selectLastGeneration,
   selectMonthItems,
@@ -73,7 +74,8 @@ export class ExpenseFacade {
   readonly isLoading$ = this.store.select(selectIsLoading);
   readonly isSaving$ = this.store.select(selectIsSaving);
   readonly isGenerating$ = this.store.select(selectIsGenerating);
-  readonly isLoadingReports$ = this.store.select(selectIsLoadingReports);
+  readonly isLoadingCategoryReport$ = this.store.select(selectIsLoadingCategoryReport);
+  readonly isLoadingCashFlow$ = this.store.select(selectIsLoadingCashFlow);
   readonly error$ = this.store.select(selectError);
 
   /** @param competenceMonth `yyyy-MM`. */
