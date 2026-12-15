@@ -34,13 +34,15 @@
       [(request)]="contactConsentRequest"
     ></app-contact-consent-field>
 
-    <app-select-field
-      controlName="loyaltyTierId"
-      [parentForm]="formGroup"
-      label="customer.form.tier"
-      placeholder="customer.form.tierPlaceholder"
-      [options]="tierOptions()"
-    ></app-select-field>
+    @if (useLoyalty()) {
+      <app-select-field
+        controlName="loyaltyTierId"
+        [parentForm]="formGroup"
+        label="customer.form.tier"
+        placeholder="customer.form.tierPlaceholder"
+        [options]="tierOptions()"
+      ></app-select-field>
+    }
   </app-form-layout>
 
   <app-form-layout title="customer.form.section.addresses" [index]="2">

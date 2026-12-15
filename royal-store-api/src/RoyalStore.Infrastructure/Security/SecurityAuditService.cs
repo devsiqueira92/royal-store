@@ -17,4 +17,7 @@ public sealed class SecurityAuditService(RoyalStoreContext context) : ISecurityA
         await context.SecurityAuditEvents.AddAsync(auditEvent, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public void Stage(string eventType, Guid tenantId, string detail, string actor) =>
+        context.SecurityAuditEvents.Add(SecurityAuditEvent.Create(eventType, tenantId, detail, actor));
 }

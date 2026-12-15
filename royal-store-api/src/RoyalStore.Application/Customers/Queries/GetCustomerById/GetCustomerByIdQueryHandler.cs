@@ -11,18 +11,15 @@ public sealed class GetCustomerByIdQueryHandler
     : IRequestHandler<GetCustomerByIdQuery, Result<CustomerResponse>>
 {
     private readonly ICustomerRepository _customerRepository;
-    private readonly ILoyaltyTierRepository _loyaltyTierRepository;
     private readonly ICashbackLedger _cashbackLedger;
     private readonly ITenantContext _tenantContext;
 
     public GetCustomerByIdQueryHandler(
         ICustomerRepository customerRepository,
-        ILoyaltyTierRepository loyaltyTierRepository,
         ICashbackLedger cashbackLedger,
         ITenantContext tenantContext)
     {
         _customerRepository = customerRepository;
-        _loyaltyTierRepository = loyaltyTierRepository;
         _cashbackLedger = cashbackLedger;
         _tenantContext = tenantContext;
     }
@@ -32,14 +29,14 @@ public sealed class GetCustomerByIdQueryHandler
         CancellationToken cancellationToken)
     {
         // Returned regardless of IsActive — deactivation removes a customer from listings and
-        // checkout selection, not from direct lookup (contracts/customers-api.md).
-        var customer = await _customerRepository.GetByIdWithAddressesAsync(request.Id, cancellationToken);
+        // checkout selection, not from direct lookup (contracts/customers-api.md). Customer, tier and
+        // addresses come untracked in one round trip; the balance adds the ledger's own two.
+        var customer = await _customerRepository.GetDetailsAsync(request.Id, cancellationToken);
         if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+            return CustomerErrors.NotFound;
 
-        var tier = await _loyaltyTierRepository.GetByIdAsync(customer.LoyaltyTierId, cancellationToken);
-        if (tier is null)
-            return Error.NotFound("customer.tier_not_found", "Customer's loyalty tier not found.");
+        if (customer.LoyaltyTier is not { } tier)
+            return CustomerErrors.AssignedTierNotFound;
 
         var balance = await _cashbackLedger.GetUsableBalanceAsync(_tenantContext.TenantId, customer.Id, cancellationToken);
 

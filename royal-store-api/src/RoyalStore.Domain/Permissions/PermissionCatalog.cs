@@ -26,6 +26,8 @@ public static class PermissionCatalog
 
         new(Permission.CustomersManageCredit, "customers.manageCredit", PermissionResource.Customers, "Manage customer credit"),
         new(Permission.CustomersCreate, "customers.create", PermissionResource.Customers, "Create customer"),
+        new(Permission.CustomersView, "customers.view", PermissionResource.Customers, "View customers, their cashback and purchases"),
+        new(Permission.CustomersEdit, "customers.edit", PermissionResource.Customers, "Edit, deactivate and reactivate customers and their addresses"),
 
         new(Permission.ReportsViewFinancials, "reports.viewFinancials", PermissionResource.Reports, "View financial reports"),
 

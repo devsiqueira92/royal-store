@@ -50,7 +50,7 @@ public sealed class UpdateCustomerCommandHandler
         // (046 FR-021).
         var customer = await _customerRepository.GetByIdWithAddressesAsync(command.Id, cancellationToken);
         if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+            return CustomerErrors.NotFound;
 
         var addressChanges = CustomerAddressChanges.From(command.Addresses);
         if (addressChanges.IsFailure)
@@ -60,16 +60,21 @@ public sealed class UpdateCustomerCommandHandler
         if (updateResult.IsFailure)
             return updateResult.Error;
 
-        if (command.LoyaltyTierId is Guid tierId)
+        // The current tier came with the customer (Include); it is looked up only when it changes.
+        var tier = customer.LoyaltyTier;
+        if (command.LoyaltyTierId is Guid tierId && tierId != customer.LoyaltyTierId)
         {
-            var tier = await _loyaltyTierRepository.GetByIdAsync(tierId, cancellationToken);
+            tier = await _loyaltyTierRepository.GetByIdAsync(tierId, cancellationToken);
             if (tier is null)
-                return Error.Validation("customer.tier_not_found", "Loyalty tier not found.");
+                return CustomerErrors.TierNotFound;
 
             var assignResult = customer.AssignTier(tier.Id);
             if (assignResult.IsFailure)
                 return assignResult.Error;
         }
+
+        if (tier is null)
+            return CustomerErrors.AssignedTierNotFound;
 
         if (command.ContactConsent is { Accepted: true, TermsVersion: { } termsVersion })
         {
@@ -98,6 +103,20 @@ public sealed class UpdateCustomerCommandHandler
         foreach (var address in changeSet.Added)
             await _customerRepository.AddAddressAsync(address, cancellationToken);
 
+        // Staged, not recorded: the audit commits with the change in the one SaveChanges below, or not at all.
+        var tenantId = _tenantContext.TenantId;
+        var userId = _currentUserService.CurrentUserId ?? "unknown";
+        _auditService.Stage("customer.updated", tenantId, $"Customer '{customer.Id}' updated.", userId);
+
+        // Ids only — an address is personal data and the security log doesn't need its content.
+        foreach (var address in changeSet.Added)
+            _auditService.Stage("customer.address_added", tenantId,
+                $"Address {address.Id} added to customer {customer.Id}.", userId);
+
+        foreach (var address in changeSet.Updated)
+            _auditService.Stage("customer.address_updated", tenantId,
+                $"Address {address.Id} of customer {customer.Id} updated.", userId);
+
         // No UpdateAsync(customer): it's tracked, and Update() would mark the new addresses Modified.
         try
         {
@@ -106,40 +125,11 @@ public sealed class UpdateCustomerCommandHandler
         catch (DbUpdateConcurrencyException)
         {
             // Another address change on this customer committed first (Customer.Version); nothing is
-            // saved, the customer's own fields included, so the caller can simply retry.
-            return Error.Conflict("customer.concurrent_update",
-                "The customer was changed by another operation. Refresh and try again.");
+            // saved, the customer's own fields and the audit included, so the caller can simply retry.
+            return CustomerErrors.ConcurrentUpdate;
         }
 
-        var currentTier = await _loyaltyTierRepository.GetByIdAsync(customer.LoyaltyTierId, cancellationToken);
-
-        var tenantId = _tenantContext.TenantId;
-        var userId = _currentUserService.CurrentUserId ?? "unknown";
-        await _auditService.RecordAsync(
-            "customer.updated",
-            tenantId,
-            $"Customer '{customer.Id}' updated.",
-            userId,
-            cancellationToken);
-
-        // Ids only — an address is personal data and the security log doesn't need its content.
-        foreach (var address in changeSet.Added)
-            await _auditService.RecordAsync(
-                "customer.address_added",
-                tenantId,
-                $"Address {address.Id} added to customer {customer.Id}.",
-                userId,
-                cancellationToken);
-
-        foreach (var address in changeSet.Updated)
-            await _auditService.RecordAsync(
-                "customer.address_updated",
-                tenantId,
-                $"Address {address.Id} of customer {customer.Id} updated.",
-                userId,
-                cancellationToken);
-
-        return CustomerResponse.From(customer, currentTier!,
+        return CustomerResponse.From(customer, tier,
             addresses: CustomerAddressResponse.ListFrom(customer.Addresses));
     }
 }

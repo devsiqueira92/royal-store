@@ -32,23 +32,22 @@ public sealed class DeactivateCustomerCommandHandler : IRequestHandler<Deactivat
     {
         var customer = await _customerRepository.GetByIdAsync(command.Id, cancellationToken);
         if (customer is null)
-            return Result.Failure(Error.NotFound("customer.not_found", "Customer not found."));
+            return Result.Failure(CustomerErrors.NotFound);
 
         var deactivateResult = customer.Deactivate();
         if (deactivateResult.IsFailure)
             return deactivateResult;
 
         await _customerRepository.UpdateAsync(customer, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var userId = _currentUserService.CurrentUserId ?? "unknown";
-        await _auditService.RecordAsync(
+        // Staged: commits with the deactivation, in the same SaveChanges.
+        _auditService.Stage(
             "customer.deactivated",
             _tenantContext.TenantId,
             $"Customer '{customer.Id}' deactivated.",
-            userId,
-            cancellationToken);
+            _currentUserService.CurrentUserId ?? "unknown");
 
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
 }

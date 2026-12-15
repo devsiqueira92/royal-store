@@ -12,6 +12,7 @@ export const ROLE_IMPLIED_PERMISSIONS: Record<SellerRole, readonly string[]> = {
     'inventory.view',
     'cashRegister.open',
     'cashRegister.close',
+    'customers.view',
   ],
   manager: [
     'sales.cancel',
@@ -21,6 +22,8 @@ export const ROLE_IMPLIED_PERMISSIONS: Record<SellerRole, readonly string[]> = {
     'inventory.view',
     'customers.manageCredit',
     'customers.create',
+    'customers.view',
+    'customers.edit',
   ],
   stock: [],
 };

@@ -24,6 +24,8 @@ describe('CustomerFormComponent', () => {
     addresses: [],
   };
   const selectedCustomer$ = new BehaviorSubject<Customer | null>(null);
+  const useLoyalty = signal(true);
+  const loadLoyaltyTierOptions = vi.fn();
   const facade = {
     selectedCustomer$,
     cashbackHistory$: of([]),
@@ -46,6 +48,7 @@ describe('CustomerFormComponent', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement;
     return {
+      host,
       name: host.querySelector<HTMLInputElement>('input')!,
       box: host.querySelector<HTMLInputElement>('app-contact-consent-field input')!,
       save: async () => {
@@ -57,6 +60,7 @@ describe('CustomerFormComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useLoyalty.set(true);
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -66,10 +70,10 @@ describe('CustomerFormComponent', () => {
         { provide: CustomerFacade, useValue: facade },
         {
           provide: LoyaltyTierFacade,
-          useValue: { loyaltyTierOptions$: of([]), loadLoyaltyTierOptions: vi.fn() },
+          useValue: { loyaltyTierOptions$: of([]), loadLoyaltyTierOptions },
         },
         { provide: DetailsSidebarService, useValue: { contentToRender: signal(null) } },
-        { provide: AccountFacade, useValue: { useLoyalty: signal(true) } },
+        { provide: AccountFacade, useValue: { useLoyalty } },
       ],
     });
   });
@@ -95,5 +99,23 @@ describe('CustomerFormComponent', () => {
     form.box.click();
     await form.save();
     expect(facade.updateCustomer.mock.lastCall![1].contactConsent).toEqual({ accepted: false });
+  });
+
+  it('shows the tier field while the loyalty module is on', async () => {
+    const form = await render(ana);
+
+    expect(form.host.querySelector('app-select-field')).not.toBeNull();
+    expect(loadLoyaltyTierOptions).toHaveBeenCalled();
+  });
+
+  it('hides the tier field and sends no tier while the loyalty module is off', async () => {
+    useLoyalty.set(false);
+    const form = await render(ana);
+
+    expect(form.host.querySelector('app-select-field')).toBeNull();
+    expect(loadLoyaltyTierOptions).not.toHaveBeenCalled();
+
+    await form.save();
+    expect(facade.updateCustomer.mock.lastCall![1].loyaltyTierId).toBeNull();
   });
 });

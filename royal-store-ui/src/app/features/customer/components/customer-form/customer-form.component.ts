@@ -81,7 +81,7 @@ export class CustomerFormComponent {
   private readonly loyaltyTierFacade = inject(LoyaltyTierFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly accountFacade = inject(AccountFacade);
-  /** Loyalty module off: no cashback history section. */
+  /** Loyalty module off: no tier field and no cashback history section. */
   protected readonly useLoyalty = this.accountFacade.useLoyalty;
 
   protected readonly selectedCustomer$ =
@@ -172,7 +172,10 @@ export class CustomerFormComponent {
   protected readonly formGroup = this.buildFormGroup();
 
   constructor() {
-    this.loyaltyTierFacade.loadLoyaltyTierOptions();
+    // Loyalty module off: the tier field is hidden, so its options are not fetched.
+    if (this.useLoyalty()) {
+      this.loyaltyTierFacade.loadLoyaltyTierOptions();
+    }
 
     this.customerFacade.saved$
       .pipe(takeUntilDestroyed())
@@ -190,8 +193,13 @@ export class CustomerFormComponent {
       return;
     }
 
-    const { id, name, document, phone, birthDate, loyaltyTierId } =
+    const { id, name, document, phone, birthDate } =
       this.formGroup.getRawValue();
+    // Loyalty module off: no tier is sent — a new customer gets the store's standard tier, an edited one
+    // keeps theirs.
+    const loyaltyTierId = this.useLoyalty()
+      ? this.formGroup.controls.loyaltyTierId.value
+      : null;
 
     const addresses = this.formGroup.controls.addresses;
     const contactConsent = this.contactConsentRequest() ?? undefined;

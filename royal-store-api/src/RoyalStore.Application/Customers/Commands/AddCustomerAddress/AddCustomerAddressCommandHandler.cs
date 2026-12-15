@@ -37,7 +37,7 @@ public sealed class AddCustomerAddressCommandHandler
     {
         var customer = await _customerRepository.GetByIdWithAddressesAsync(command.CustomerId, cancellationToken);
         if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+            return CustomerErrors.NotFound;
 
         var addressChanges = CustomerAddressChanges.From(command.Addresses);
         if (addressChanges.IsFailure)
@@ -51,8 +51,18 @@ public sealed class AddCustomerAddressCommandHandler
         var added = applied.Value.Added;
 
         // No UpdateAsync(customer): it's tracked, and Update() would mark the new addresses Modified.
+        var userId = _currentUserService.CurrentUserId ?? "unknown";
         foreach (var address in added)
+        {
             await _customerRepository.AddAddressAsync(address, cancellationToken);
+
+            // Staged: commits with the address, in the same SaveChanges.
+            _auditService.Stage(
+                "customer.address_added",
+                _tenantContext.TenantId,
+                $"Address {address.Id} added to customer {customer.Id}.",
+                userId);
+        }
 
         try
         {
@@ -62,18 +72,8 @@ public sealed class AddCustomerAddressCommandHandler
         {
             // Another address change on this customer committed first (Customer.Version); nothing is
             // saved, so the one-default rule still holds and the caller can simply retry.
-            return Error.Conflict("customer.concurrent_update",
-                "The customer was changed by another operation. Refresh and try again.");
+            return CustomerErrors.ConcurrentUpdate;
         }
-
-        var userId = _currentUserService.CurrentUserId ?? "unknown";
-        foreach (var address in added)
-            await _auditService.RecordAsync(
-                "customer.address_added",
-                _tenantContext.TenantId,
-                $"Address {address.Id} added to customer {customer.Id}.",
-                userId,
-                cancellationToken);
 
         return Result<IReadOnlyList<CustomerAddressResponse>>.Success(
             added.Select(CustomerAddressResponse.From).ToList());

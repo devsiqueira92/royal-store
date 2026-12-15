@@ -37,7 +37,7 @@ public sealed class DeactivateCustomerAddressCommandHandler
     {
         var customer = await _customerRepository.GetByIdWithAddressesAsync(command.CustomerId, cancellationToken);
         if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+            return CustomerErrors.NotFound;
 
         var deactivateResult = customer.DeactivateAddress(command.AddressId);
         if (deactivateResult.IsFailure)
@@ -45,22 +45,21 @@ public sealed class DeactivateCustomerAddressCommandHandler
 
         var address = deactivateResult.Value;
 
+        // Staged: commits with the deactivation, in the same SaveChanges.
+        _auditService.Stage(
+            "customer.address_deactivated",
+            _tenantContext.TenantId,
+            $"Address {address.Id} of customer {customer.Id} deactivated.",
+            _currentUserService.CurrentUserId ?? "unknown");
+
         try
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Error.Conflict("customer.concurrent_update",
-                "The customer was changed by another operation. Refresh and try again.");
+            return CustomerErrors.ConcurrentUpdate;
         }
-
-        await _auditService.RecordAsync(
-            "customer.address_deactivated",
-            _tenantContext.TenantId,
-            $"Address {address.Id} of customer {customer.Id} deactivated.",
-            _currentUserService.CurrentUserId ?? "unknown",
-            cancellationToken);
 
         return CustomerAddressResponse.From(address);
     }

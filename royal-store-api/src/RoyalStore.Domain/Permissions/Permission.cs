@@ -40,4 +40,8 @@ public enum Permission
     ExpensesManageCategories,
     ExpensesManageRecurrences,
     ExpensesViewReports,
+
+    // Appended, not grouped with the other Customers values, so no existing member changes its number.
+    CustomersView,
+    CustomersEdit,
 }

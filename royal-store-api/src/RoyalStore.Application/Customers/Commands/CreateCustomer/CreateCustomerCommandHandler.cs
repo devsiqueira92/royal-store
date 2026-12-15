@@ -50,8 +50,7 @@ public sealed class CreateCustomerCommandHandler
             var normalizedDocument = DocumentValidator.Normalize(command.Document);
             var documentExists = await _customerRepository.ExistsByDocumentAsync(normalizedDocument, null, cancellationToken);
             if (documentExists)
-                return Error.Conflict("customer.document_conflict",
-                    "A customer with this document is already registered.");
+                return CustomerErrors.DocumentConflict;
         }
 
         // Optional address list, saved with the customer or not at all (046 FR-002). Validated before
@@ -65,7 +64,7 @@ public sealed class CreateCustomerCommandHandler
             : await _loyaltyTierRepository.GetStandardTierAsync(tenantId, cancellationToken);
 
         if (tier is null)
-            return Error.Validation("customer.tier_not_found", "Loyalty tier not found.");
+            return CustomerErrors.TierNotFound;
 
         var customerResult = Customer.Create(
             tenantId, command.Name, command.Document, command.Phone, tier.Id, command.BirthDate);
@@ -88,24 +87,24 @@ public sealed class CreateCustomerCommandHandler
             return applied.Error;
 
         await _customerRepository.AddAsync(customer, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        // Staged, not recorded: the audit commits with the customer in the one SaveChanges below, or not at all.
         var userId = _currentUserService.CurrentUserId ?? "unknown";
-        await _auditService.RecordAsync(
+        _auditService.Stage(
             "customer.created",
             tenantId,
             $"Customer '{customer.Name}' created. Id: {customer.Id}",
-            userId,
-            cancellationToken);
+            userId);
 
         // Ids only — an address is personal data and the security log doesn't need its content.
         foreach (var address in customer.Addresses)
-            await _auditService.RecordAsync(
+            _auditService.Stage(
                 "customer.address_added",
                 tenantId,
                 $"Address {address.Id} added to customer {customer.Id}.",
-                userId,
-                cancellationToken);
+                userId);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return CustomerResponse.From(customer, tier, cashbackBalance: 0m,
             addresses: CustomerAddressResponse.ListFrom(customer.Addresses));

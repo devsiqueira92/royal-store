@@ -11,8 +11,18 @@ import { customerLink } from '../../utils/customer-link.util';
 import { CustomersComponent } from './customers.component';
 
 describe('CustomersComponent', () => {
+  const useLoyalty = signal(true);
+  const ana = {
+    id: '42',
+    name: 'Ana Souza',
+    loyaltyTierId: 'tier',
+    loyaltyTierName: 'Ouro',
+    loyaltyTierCashbackPercentage: 5,
+    isActive: true,
+    cashbackBalance: 10,
+  };
   const facade = {
-    customers$: of([]),
+    customers$: of([ana]),
     isLoading$: of(false),
     loadCustomers: vi.fn(),
     loadCustomer: vi.fn(),
@@ -24,6 +34,7 @@ describe('CustomersComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useLoyalty.set(true);
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -31,7 +42,7 @@ describe('CustomersComponent', () => {
         provideTranslateService(),
         { provide: CustomerFacade, useValue: facade },
         { provide: DetailsSidebarService, useValue: drawer },
-        { provide: AccountFacade, useValue: { useLoyalty: signal(true) } },
+        { provide: AccountFacade, useValue: { useLoyalty } },
       ],
     });
   });
@@ -60,5 +71,21 @@ describe('CustomersComponent', () => {
 
     expect(facade.loadCustomers).toHaveBeenCalled();
     expect(drawer.openDrawer).not.toHaveBeenCalled();
+  });
+
+  it('lists tier and cashback while the loyalty module is on', async () => {
+    const host = (await RouterTestingHarness.create('/customers')).routeNativeElement!;
+
+    expect(host.querySelectorAll('th').length).toBe(7);
+    expect(host.textContent).toContain('Ouro');
+  });
+
+  it('hides tier and cashback while the loyalty module is off', async () => {
+    useLoyalty.set(false);
+    const host = (await RouterTestingHarness.create('/customers')).routeNativeElement!;
+
+    expect(host.querySelectorAll('th').length).toBe(5);
+    expect(host.querySelectorAll('tbody tr:first-child td').length).toBe(5);
+    expect(host.textContent).not.toContain('Ouro');
   });
 });

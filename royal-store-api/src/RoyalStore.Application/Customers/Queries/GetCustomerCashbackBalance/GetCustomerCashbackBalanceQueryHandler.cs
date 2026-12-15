@@ -27,12 +27,12 @@ public sealed class GetCustomerCashbackBalanceQueryHandler
         GetCustomerCashbackBalanceQuery request,
         CancellationToken cancellationToken)
     {
-        var customer = await _customerRepository.GetByIdAsync(request.CustomerId, cancellationToken);
-        if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+        // Existence only: the customer itself (and its encrypted fields) is never loaded.
+        if (!await _customerRepository.ExistsAsync(request.CustomerId, cancellationToken))
+            return CustomerErrors.NotFound;
 
         var usable = await _cashbackLedger.GetUsableBalanceAsync(
-            _tenantContext.TenantId, customer.Id, cancellationToken);
+            _tenantContext.TenantId, request.CustomerId, cancellationToken);
 
         // Only what can actually be spent: an outstanding clawback can drive the raw balance
         // negative, but nothing is available for consumption in that state.

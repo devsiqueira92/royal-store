@@ -28,12 +28,13 @@ public sealed class GetCustomerCashbackHistoryQueryHandler
         GetCustomerCashbackHistoryQuery request,
         CancellationToken cancellationToken)
     {
-        var customer = await _customerRepository.GetByIdAsync(request.CustomerId, cancellationToken);
-        if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+        // Existence only: the customer itself (and its encrypted fields) is never loaded.
+        if (!await _customerRepository.ExistsAsync(request.CustomerId, cancellationToken))
+            return CustomerErrors.NotFound;
 
         var now = DateTime.UtcNow;
-        var entries = await _cashbackLedger.GetHistoryAsync(_tenantContext.TenantId, customer.Id, cancellationToken);
+        var entries = await _cashbackLedger.GetHistoryAsync(
+            _tenantContext.TenantId, request.CustomerId, cancellationToken);
         var responses = entries.Select(e => CashbackEntryResponse.From(e, now)).ToList();
 
         return Result<IReadOnlyList<CashbackEntryResponse>>.Success(responses);

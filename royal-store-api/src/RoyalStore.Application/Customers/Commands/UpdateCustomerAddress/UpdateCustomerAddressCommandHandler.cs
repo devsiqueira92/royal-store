@@ -38,7 +38,7 @@ public sealed class UpdateCustomerAddressCommandHandler
     {
         var customer = await _customerRepository.GetByIdWithAddressesAsync(command.CustomerId, cancellationToken);
         if (customer is null)
-            return Error.NotFound("customer.not_found", "Customer not found.");
+            return CustomerErrors.NotFound;
 
         var postal = PostalAddress.Create(command.ZipCode, command.Street, command.Number, command.Neighborhood,
             command.City, command.State, command.Complement, command.AdditionalInfo);
@@ -51,6 +51,13 @@ public sealed class UpdateCustomerAddressCommandHandler
 
         var address = updateResult.Value;
 
+        // Staged: commits with the edit, in the same SaveChanges.
+        _auditService.Stage(
+            "customer.address_updated",
+            _tenantContext.TenantId,
+            $"Address {address.Id} of customer {customer.Id} updated.",
+            _currentUserService.CurrentUserId ?? "unknown");
+
         try
         {
             // Tracked customer — change detection picks up the edits; no UpdateAsync(customer).
@@ -58,16 +65,8 @@ public sealed class UpdateCustomerAddressCommandHandler
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Error.Conflict("customer.concurrent_update",
-                "The customer was changed by another operation. Refresh and try again.");
+            return CustomerErrors.ConcurrentUpdate;
         }
-
-        await _auditService.RecordAsync(
-            "customer.address_updated",
-            _tenantContext.TenantId,
-            $"Address {address.Id} of customer {customer.Id} updated.",
-            _currentUserService.CurrentUserId ?? "unknown",
-            cancellationToken);
 
         return CustomerAddressResponse.From(address);
     }

@@ -12,8 +12,15 @@ public interface ICustomerRepository
     /// the whole graph — never touch (and re-stamp) the addresses.</summary>
     Task<Customer?> GetByIdWithAddressesAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>Untracked, with <c>LoyaltyTier</c> and <c>Addresses</c> loaded, in one round trip. For reads only.</summary>
+    Task<Customer?> GetDetailsAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>Whether the customer is in the current store, without loading (or decrypting) it.</summary>
+    Task<bool> ExistsAsync(Guid id, CancellationToken ct = default);
+
     Task AddAddressAsync(CustomerAddress address, CancellationToken ct = default);
     Task<Customer?> GetByDocumentAsync(Guid tenantId, string normalizedDocument, CancellationToken ct = default);
+    /// <summary>Untracked, with <c>LoyaltyTier</c> loaded. For reads only.</summary>
     Task<IReadOnlyList<Customer>> GetAllAsync(bool includeInactive = false, CancellationToken ct = default);
 
     /// <summary>

@@ -30,6 +30,16 @@ public sealed class CustomerRepository : ICustomerRepository
             .Include(c => c.Addresses)
             .FirstOrDefaultAsync(c => c.Id == id, ct);
 
+    public async Task<Customer?> GetDetailsAsync(Guid id, CancellationToken ct = default) =>
+        await _context.Customers
+            .AsNoTracking()
+            .Include(c => c.LoyaltyTier)
+            .Include(c => c.Addresses)
+            .FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
+        _context.Customers.AnyAsync(c => c.Id == id, ct);
+
     // Explicit Add, not just Customer.AddAddress: a client-assigned Guid key found through a
     // navigation is tracked as Modified, not Added (040 research Decision 3).
     public async Task AddAddressAsync(CustomerAddress address, CancellationToken ct = default) =>
@@ -47,6 +57,7 @@ public sealed class CustomerRepository : ICustomerRepository
     {
         // Join the tier in the same round-trip so the listing handler never queries per customer.
         var query = _context.Customers
+            .AsNoTracking()
             .Include(c => c.LoyaltyTier)
             .AsQueryable();
         if (!includeInactive)

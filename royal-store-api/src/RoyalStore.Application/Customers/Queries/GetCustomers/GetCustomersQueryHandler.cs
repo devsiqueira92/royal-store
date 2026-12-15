@@ -30,22 +30,21 @@ public sealed class GetCustomersQueryHandler
     {
         var tenantId = _tenantContext.TenantId;
 
-        // Active customers only (FR-006) — unpaginated, matching every other list query in this
-        // codebase (research.md Decision 10; single-store customer bases don't warrant it).
-        // The tier is joined in via Include, and every cashback balance is resolved in one batch —
-        // three queries total, regardless of how many customers there are.
+        // Active customers only (FR-006) — unpaginated (research.md Decision 10; single-store customer
+        // bases don't warrant it). Customers come untracked with their tier joined in, and every cashback
+        // balance is resolved in one batch — three queries total, regardless of how many customers there are.
         var customers = await _customerRepository.GetAllAsync(includeInactive: false, cancellationToken);
-        var customerIds = customers.Select(c => c.Id).ToArray();
+        var balances = await _cashbackLedger.GetUsableBalancesAsync(
+            tenantId, customers.Select(c => c.Id).ToArray(), cancellationToken);
 
         var responses = new List<CustomerResponse>(customers.Count);
         foreach (var customer in customers)
         {
-            if (customer.LoyaltyTier is null)
+            if (customer.LoyaltyTier is not { } tier)
                 continue;
 
-            responses.Add(CustomerResponse.From(
-                customer,
-                customer.LoyaltyTier));
+            // No key: the customer has no cashback history.
+            responses.Add(CustomerResponse.From(customer, tier, balances.GetValueOrDefault(customer.Id)));
         }
 
         return Result<IReadOnlyList<CustomerResponse>>.Success(responses);

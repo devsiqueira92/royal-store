@@ -18,6 +18,7 @@ using RoyalStore.Application.Customers.Queries.GetCustomers;
 using RoyalStore.Application.Customers.DTOs;
 using RoyalStore.Application.Customers.Queries.SearchCustomers;
 using RoyalStore.Domain.Const;
+using RoyalStore.Domain.Permissions;
 
 namespace RoyalStore.API.Endpoints;
 
@@ -28,25 +29,31 @@ public sealed class CustomerEndpoints : IEndpointDefinition
         var routes = app.MapGroup("api/customers")
             .WithTags("Customers");
 
-        routes.MapPost("", Create).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPut("{id:guid}", Update).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPatch("{id:guid}/deactivate", Deactivate).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPatch("{id:guid}/reactivate", Reactivate).RequireAuthorization(PolicyNames.AdminOrManager);
+        // Role baselines (RolePermissions) keep the access the old role policies gave: managers hold
+        // create/edit/view, sellers view. Anyone else gets them through an individual grant.
+        var create = PolicyNames.Permission(Permission.CustomersCreate);
+        var edit = PolicyNames.Permission(Permission.CustomersEdit);
+        var view = PolicyNames.Permission(Permission.CustomersView);
 
-        routes.MapPost("{id:guid}/addresses", AddAddress).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPut("{id:guid}/addresses/{addressId:guid}", UpdateAddress).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPatch("{id:guid}/addresses/{addressId:guid}/deactivate", DeactivateAddress).RequireAuthorization(PolicyNames.AdminOrManager);
-        routes.MapPatch("{id:guid}/addresses/{addressId:guid}/reactivate", ReactivateAddress).RequireAuthorization(PolicyNames.AdminOrManager);
+        routes.MapPost("", Create).RequireAuthorization(create);
+        routes.MapPut("{id:guid}", Update).RequireAuthorization(edit);
+        routes.MapPatch("{id:guid}/deactivate", Deactivate).RequireAuthorization(edit);
+        routes.MapPatch("{id:guid}/reactivate", Reactivate).RequireAuthorization(edit);
 
-        routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.StaffRead);
-        routes.MapGet("search", Search).RequireAuthorization(PolicyNames.StaffRead);
-        routes.MapGet("contact-terms", GetContactTerms).RequireAuthorization(PolicyNames.StaffRead);
-        routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.StaffRead);
-        routes.MapGet("{id:guid}/cashback-balance", GetCashbackBalance).RequireAuthorization(PolicyNames.StaffRead);
-        routes.MapGet("{id:guid}/cashback-history", GetCashbackHistory).RequireAuthorization(PolicyNames.StaffRead);
+        routes.MapPost("{id:guid}/addresses", AddAddress).RequireAuthorization(edit);
+        routes.MapPut("{id:guid}/addresses/{addressId:guid}", UpdateAddress).RequireAuthorization(edit);
+        routes.MapPatch("{id:guid}/addresses/{addressId:guid}/deactivate", DeactivateAddress).RequireAuthorization(edit);
+        routes.MapPatch("{id:guid}/addresses/{addressId:guid}/reactivate", ReactivateAddress).RequireAuthorization(edit);
+
+        routes.MapGet("", GetAll).RequireAuthorization(view);
+        routes.MapGet("search", Search).RequireAuthorization(view);
+        routes.MapGet("contact-terms", GetContactTerms).RequireAuthorization(view);
+        routes.MapGet("{id:guid}", GetById).RequireAuthorization(view);
+        routes.MapGet("{id:guid}/cashback-balance", GetCashbackBalance).RequireAuthorization(view);
+        routes.MapGet("{id:guid}/cashback-history", GetCashbackHistory).RequireAuthorization(view);
         routes.MapGet("{id:guid}/purchases", GetPurchases)
             .Produces<CustomerPurchaseHistoryResponse>()
-            .RequireAuthorization(PolicyNames.StaffRead);
+            .RequireAuthorization(view);
     }
 
     private static async Task<IResult> Create(

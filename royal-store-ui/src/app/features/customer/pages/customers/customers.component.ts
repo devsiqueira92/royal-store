@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
 } from '@angular/core';
@@ -45,6 +46,11 @@ export class CustomersComponent implements OnInit {
   protected readonly isLoading = toSignal(this.customerFacade.isLoading$, {
     initialValue: false,
   });
+
+  /** Loyalty module off: no tier and no cashback columns. */
+  protected readonly useLoyalty = this.accountFacade.useLoyalty;
+
+  protected readonly columnCount = computed(() => (this.useLoyalty() ? 7 : 5));
 
   constructor() {
     // A link from another screen, a notification for one. The parameter leaves the URL once followed,

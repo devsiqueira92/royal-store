@@ -18,6 +18,17 @@ public static class RolePermissions
         Permission.SalesRefund,
         Permission.SalesApplyDiscount,
         Permission.SalesOverridePrice,
+        // Picking and reading the customer at checkout.
+        Permission.CustomersView,
+    };
+
+    /// <summary>Customer management, which managers had through the AdminOrManager policy before the customer
+    /// routes moved to permissions.</summary>
+    private static readonly IReadOnlySet<Permission> ManagerBaseline = new HashSet<Permission>
+    {
+        Permission.CustomersView,
+        Permission.CustomersCreate,
+        Permission.CustomersEdit,
     };
 
     private static readonly IReadOnlySet<Permission> Empty = new HashSet<Permission>();
@@ -26,6 +37,7 @@ public static class RolePermissions
     {
         Role.Admin => AllPermissions,
         Role.Seller => SellerBaseline,
+        Role.Manager => ManagerBaseline,
         _ => Empty,
     };
 }
