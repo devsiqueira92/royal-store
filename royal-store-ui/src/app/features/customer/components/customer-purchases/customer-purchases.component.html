@@ -1,56 +1,77 @@
-<p-table [value]="purchases()" [loading]="isLoading()" dataKey="saleId">
-  <ng-template #caption>
-    <span class="purchases__caption">
+<section class="purchases" aria-labelledby="customer-purchases-title">
+  <header class="purchases__header">
+    <h3 id="customer-purchases-title" class="purchases__title">
       {{ 'customer.purchases.recentTitle' | translate }}
-    </span>
-  </ng-template>
-  <ng-template #header>
-    <tr>
-      <th>{{ 'customer.purchases.soldAt' | translate }}</th>
-      <th>{{ 'customer.purchases.products' | translate }}</th>
-      <th>{{ 'customer.purchases.payment' | translate }}</th>
-      <th class="purchases__amount">
-        {{ 'customer.purchases.amount' | translate }}
-      </th>
-    </tr>
-  </ng-template>
-  <ng-template #body let-purchase>
-    <tr>
-      <td class="purchases__date">{{ purchase.soldAt | date: 'dd/MM/yyyy HH:mm' }}</td>
-      <td>
-        {{ purchase.productsSummary }}
-        @if (purchase.moreProducts > 0) {
-          <span class="purchases__more">
-            {{
-              'customer.purchases.moreProducts'
-                | translate: { count: purchase.moreProducts }
-            }}
-          </span>
-        }
-      </td>
-      <td>
-        <ul class="purchases__payments">
-          @for (payment of purchase.payments; track $index) {
-            <li>
-              {{
-                payment.name ??
-                  (payment.paymentMethod | paymentMethodType | translate)
-              }}
-              @if (purchase.payments.length > 1) {
-                <small>{{ payment.amount | currency }}</small>
+    </h3>
+    @if (!isLoading() && purchases().length) {
+      <span class="purchases__count">{{ purchases().length }}</span>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <ul class="purchases__list" aria-busy="true">
+      @for (row of skeletonRows; track row) {
+        <li class="purchases__skeleton">
+          <p-skeleton width="40%" height="0.875rem" />
+          <p-skeleton width="75%" height="0.875rem" />
+          <p-skeleton width="30%" height="1.25rem" />
+        </li>
+      }
+    </ul>
+  } @else if (purchases().length) {
+    <ol class="purchases__list">
+      @for (purchase of purchases(); track purchase.saleId) {
+        <li>
+          <a
+            class="purchase"
+            [routerLink]="['/sales/history', purchase.saleId]"
+            [attr.aria-label]="
+              'customer.purchases.openSale'
+                | translate
+                  : {
+                      date: (purchase.soldAt | date: 'dd/MM/yyyy'),
+                      amount: (purchase.totalAmount | currency),
+                    }
+            "
+          >
+            <div class="purchase__top">
+              <time class="purchase__date" [attr.datetime]="purchase.soldAt">
+                {{ purchase.soldAt | date: 'dd/MM/yyyy' }}
+                <span class="purchase__time">{{ purchase.soldAt | date: 'HH:mm' }}</span>
+              </time>
+              <strong class="purchase__amount">{{ purchase.totalAmount | currency }}</strong>
+            </div>
+
+            <p class="purchase__products">
+              {{ purchase.productsSummary }}
+              @if (purchase.moreProducts > 0) {
+                <span class="purchase__more">
+                  {{ 'customer.purchases.moreProducts' | translate: { count: purchase.moreProducts } }}
+                </span>
               }
-            </li>
-          }
-        </ul>
-      </td>
-      <td class="purchases__amount">
-        <strong>{{ purchase.totalAmount | currency }}</strong>
-      </td>
-    </tr>
-  </ng-template>
-  <ng-template #emptymessage>
-    <tr>
-      <td colspan="4">{{ 'customer.purchases.empty' | translate }}</td>
-    </tr>
-  </ng-template>
-</p-table>
+            </p>
+
+            <div class="purchase__bottom">
+              <ul class="purchase__payments" [attr.aria-label]="'customer.purchases.payment' | translate">
+                @for (payment of purchase.payments; track $index) {
+                  <li class="purchase__payment">
+                    {{ payment.name ?? (payment.paymentMethod | paymentMethodType | translate) }}
+                    @if (purchase.payments.length > 1) {
+                      <span class="purchase__payment-amount">{{ payment.amount | currency }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+              <i class="pi pi-chevron-right purchase__chevron" aria-hidden="true"></i>
+            </div>
+          </a>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="purchases__empty">
+      <i class="pi pi-shopping-bag purchases__empty-icon" aria-hidden="true"></i>
+      <p>{{ 'customer.purchases.empty' | translate }}</p>
+    </div>
+  }
+</section>

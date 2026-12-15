@@ -1081,6 +1081,7 @@
     },
     "purchases": {
       "recentTitle": "Latest purchases",
+      "openSale": "Open the sale from {{date}}, {{amount}}",
       "soldAt": "Date",
       "products": "Products",
       "payment": "Payment",

@@ -22,37 +22,48 @@
     </div>
 
     @if (rfm.purchaseCount > 0) {
-      <div class="rfm__kpis">
+      <dl class="rfm__kpis">
         <div class="rfm__kpi">
-          <span>{{ 'customer.purchases.lastPurchase' | translate }}</span>
-          <strong>{{ rfm.lastPurchaseAt | date: 'shortDate' }}</strong>
+          <dt class="rfm__kpi-label">
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+            {{ 'customer.purchases.lastPurchase' | translate }}
+          </dt>
+          <dd class="rfm__kpi-value">
+            {{ rfm.lastPurchaseAt | date: 'dd/MM/yyyy' }}
+          </dd>
           @if (daysAgoKey(); as key) {
-            <small>
+            <dd class="rfm__kpi-caption">
               {{ key | translate: { days: rfm.daysSinceLastPurchase } }}
-            </small>
+            </dd>
           }
         </div>
         <div class="rfm__kpi">
-          <span>{{ 'customer.purchases.purchaseCount' | translate }}</span>
-          <strong>{{ rfm.purchaseCount }}</strong>
-          <small>
+          <dt class="rfm__kpi-label">
+            <i class="pi pi-shopping-cart" aria-hidden="true"></i>
+            {{ 'customer.purchases.purchaseCount' | translate }}
+          </dt>
+          <dd class="rfm__kpi-value">{{ rfm.purchaseCount }}</dd>
+          <dd class="rfm__kpi-caption">
             {{
               'customer.purchases.last12Months'
                 | translate: { count: rfm.purchasesLast12Months }
             }}
-          </small>
+          </dd>
         </div>
         <div class="rfm__kpi">
-          <span>{{ 'customer.purchases.totalSpent' | translate }}</span>
-          <strong>{{ rfm.totalSpent | currency }}</strong>
-          <small>
+          <dt class="rfm__kpi-label">
+            <i class="pi pi-wallet" aria-hidden="true"></i>
+            {{ 'customer.purchases.totalSpent' | translate }}
+          </dt>
+          <dd class="rfm__kpi-value">{{ rfm.totalSpent | currency }}</dd>
+          <dd class="rfm__kpi-caption">
             {{
               'customer.purchases.averageTicket'
                 | translate: { value: (rfm.averageTicket | currency) }
             }}
-          </small>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       <ul class="rfm__scores">
         @for (score of scores(); track score.key) {
