@@ -30,7 +30,8 @@ public sealed class BillingEndpoints : IEndpointDefinition
         SubscriptionStatus? Status,
         DateTimeOffset? PastDueSince,
         DateTimeOffset? ReadOnlyFrom,
-        bool CanManageBilling);
+        bool CanManageBilling,
+        IReadOnlyList<string> Addons);
 
     public void RegisterEndpoints(WebApplication app)
     {
@@ -60,11 +61,13 @@ public sealed class BillingEndpoints : IEndpointDefinition
             (await mediator.Send(new SetSubscriptionCancellationCommand(false), ct)).ToHttpResult(TypedResults.NoContent));
 
         // Any of the store's users: every screen shows whether the store is behind on payment.
+        // Addons: the integrations the store may use (e.g. FISCAL-NFE), so the app shows only their screens.
         app.MapGet("api/billing/access", async (ClaimsPrincipal user, IMediator mediator, CancellationToken ct) =>
             {
                 var info = await mediator.Send(new GetSubscriptionAccessQuery(), ct);
+                var addons = await mediator.Send(new GetUsableAddonsQuery(), ct);
                 return TypedResults.Ok(new AccessResponse(info.Access, info.Status, info.PastDueSince, info.ReadOnlyFrom,
-                    user.IsInRole(Role.Admin)));
+                    user.IsInRole(Role.Admin), addons));
             })
             .WithTags("Billing")
             .RequireAuthorization();

@@ -93,6 +93,14 @@ p-message {
 
 .issuer-card__header {
   margin-bottom: 1.25rem;
+
+  &--action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 }
 
 .issuer-card__title {

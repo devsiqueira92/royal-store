@@ -3,6 +3,9 @@ import { Store } from '@ngrx/store';
 import { SalesDashboardRequest } from '../interfaces/sales-dashboard.interface';
 import { DashboardActions } from '../store/dashboard.actions';
 import {
+  selectAtRiskCustomers,
+  selectAtRiskCustomersError,
+  selectAtRiskCustomersLoading,
   selectError,
   selectIsLoading,
   selectSales,
@@ -33,6 +36,10 @@ export class DashboardFacade {
   readonly stagnantProductsLoading = this.store.selectSignal(selectStagnantProductsLoading);
   readonly stagnantProductsError = this.store.selectSignal(selectStagnantProductsError);
 
+  readonly atRiskCustomers = this.store.selectSignal(selectAtRiskCustomers);
+  readonly atRiskCustomersLoading = this.store.selectSignal(selectAtRiskCustomersLoading);
+  readonly atRiskCustomersError = this.store.selectSignal(selectAtRiskCustomersError);
+
   readonly setupChecklist = this.store.selectSignal(selectSetupChecklist);
   readonly setupChecklistLoading = this.store.selectSignal(selectSetupChecklistLoading);
   readonly setupChecklistError = this.store.selectSignal(selectSetupChecklistError);
@@ -47,6 +54,10 @@ export class DashboardFacade {
 
   loadStagnantProducts(): void {
     this.store.dispatch(DashboardActions.loadStagnantProducts());
+  }
+
+  loadAtRiskCustomers(): void {
+    this.store.dispatch(DashboardActions.loadAtRiskCustomers());
   }
 
   loadSetupChecklist(): void {

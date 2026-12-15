@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -36,7 +37,7 @@ import { SignedPercentPipe } from '@app/shared/pipes/signed-percent.pipe';
   styleUrl: './price-lists.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PriceListsComponent implements OnInit {
+export class PriceListsComponent implements OnInit, OnDestroy {
   private readonly facade = inject(PriceListFacade);
   private readonly sidebar = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -121,5 +122,9 @@ export class PriceListsComponent implements OnInit {
 
   setDefaultPriceList(priceList: PriceList): void {
     this.facade.setDefault(priceList.id);
+  }
+
+  ngOnDestroy(): void {
+    this.sidebar.closeDrawer();
   }
 }

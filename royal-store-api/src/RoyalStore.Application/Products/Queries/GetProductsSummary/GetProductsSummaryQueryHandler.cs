@@ -9,10 +9,12 @@ public sealed class GetProductsSummaryQueryHandler
     : IRequestHandler<GetProductsSummaryQuery, Result<ProductsSummaryResponse>>
 {
     private readonly IProductRepository _productRepository;
+    private readonly TimeProvider _timeProvider;
 
-    public GetProductsSummaryQueryHandler(IProductRepository productRepository)
+    public GetProductsSummaryQueryHandler(IProductRepository productRepository, TimeProvider timeProvider)
     {
         _productRepository = productRepository;
+        _timeProvider = timeProvider;
     }
 
     public async Task<Result<ProductsSummaryResponse>> Handle(
@@ -20,7 +22,8 @@ public sealed class GetProductsSummaryQueryHandler
         CancellationToken cancellationToken)
     {
         var summary = await _productRepository.GetSummaryAsync(
-            request.CategoryId, request.SupplierId, cancellationToken);
+            request.CategoryId, request.SupplierId,
+            StagnantProducts.Since(_timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
         return Result<ProductsSummaryResponse>.Success(ProductsSummaryResponse.From(summary));
     }
 }

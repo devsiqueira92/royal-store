@@ -8,6 +8,7 @@ import { UpdateCustomerRequest } from '../interfaces/update-customer-request.int
 import { CashbackEntry } from '../interfaces/cashback-entry.interface';
 import { ContactTerms } from '../interfaces/contact-consent.interface';
 import { CustomerSearchItem } from '../interfaces/customer-search-item.interface';
+import { CustomerPurchaseHistory } from '../interfaces/customer-purchase.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -54,6 +55,19 @@ export class CustomerService {
   getCashbackHistory(id: string): Observable<CashbackEntry[]> {
     return this.http.get<CashbackEntry[]>(
       `${this.apiUrl}/${id}/cashback-history`,
+    );
+  }
+
+  /** RFM summary of every sale of the customer plus the latest `take` sales (API default 10, at most 50; 0 = RFM only). */
+  getPurchaseHistory(
+    id: string,
+    take?: number,
+  ): Observable<CustomerPurchaseHistory> {
+    const params =
+      take !== undefined ? new HttpParams().set('take', take) : undefined;
+    return this.http.get<CustomerPurchaseHistory>(
+      `${this.apiUrl}/${id}/purchases`,
+      { params },
     );
   }
 

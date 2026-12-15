@@ -24,6 +24,8 @@ const SEVERITY: Record<SaleInvoiceStatus, TagSeverity> = {
 export class SaleInvoiceComponent {
   readonly invoice = input.required<SaleInvoice>();
   readonly reissuing = input(false);
+  /** The store has the fiscal module: without it nothing is issued, nor reissued. */
+  readonly canIssue = input(true);
 
   /** Asks to issue a rejected NFC-e again, once the product's fiscal data was fixed. */
   readonly reissue = output<void>();

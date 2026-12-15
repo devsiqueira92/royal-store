@@ -21,6 +21,8 @@ import { formatDateOnly } from '@app/shared/utils/date-only.util';
 import { ContactConsentFieldComponent } from '@app/features/customer/components/contact-consent-field/contact-consent-field.component';
 import { ContactConsentRequest } from '@app/features/customer/interfaces/contact-consent.interface';
 import { CreateCustomerRequest } from '@app/features/customer/interfaces/create-customer-request.interface';
+import { RfmSegment } from '@app/features/customer/interfaces/customer-purchase.interface';
+import { RFM_SEGMENT_ICONS } from '@app/features/customer/utils/rfm-segment.util';
 import { Customer } from '../../interfaces/customer.interface';
 
 /** Page size of the customer search API: a full page means there may be more matches. */
@@ -65,6 +67,8 @@ export class CustomerPickerComponent {
   loading = input<boolean>(false);
   search = input.required<FormControl<string>>();
   selected = input<Customer | null>(null);
+  /** RFM segment of the selected customer; null while loading. */
+  segment = input<RfmSegment | null>(null);
   /** Loyalty module on: off hides tier, cashback rate, earnings and balance. */
   loyaltyEnabled = input<boolean>(true);
   /** Tier cashback as a 0..1 rate. */
@@ -82,6 +86,11 @@ export class CustomerPickerComponent {
   /** Quick add: name, optional birth date and whether they accept to be phoned. The parent creates it
    * and selects the result. */
   customerCreated = output<CreateCustomerRequest>();
+
+  protected readonly segmentIcon = computed(() => {
+    const segment = this.segment();
+    return segment ? RFM_SEGMENT_ICONS[segment] : null;
+  });
 
   protected readonly mayHaveMore = computed(
     () => this.customers().length >= SEARCH_PAGE_SIZE,

@@ -58,6 +58,7 @@ export class ProductStatsComponent {
   private readonly productFacade = inject(ProductFacade);
 
   protected readonly activeStatus = this.productFacade.stockStatusFilter;
+  protected readonly stagnantActive = this.productFacade.stagnantFilter;
   protected readonly statusFilters = STATUS_FILTERS;
 
   private readonly summary = toSignal(this.productFacade.summary$, {
@@ -95,7 +96,15 @@ export class ProductStatsComponent {
     };
   });
 
+  protected readonly stagnantCount = computed(
+    () => this.summary()?.stagnantCount ?? 0,
+  );
+
   protected toggleStatus(status: StockStatus): void {
     this.productFacade.setStockStatusFilter(status);
+  }
+
+  protected toggleStagnant(): void {
+    this.productFacade.toggleStagnantFilter();
   }
 }

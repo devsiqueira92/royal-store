@@ -5,6 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { LoyaltyTierFacade } from '@app/core/loyalty-tier/facade/loyalty-tier.facade';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CustomerFacade } from '../../facade/customer.facade';
 import { Customer } from '../../interfaces/customer.interface';
@@ -27,6 +28,10 @@ describe('CustomerFormComponent', () => {
     selectedCustomer$,
     cashbackHistory$: of([]),
     isLoadingHistory$: of(false),
+    customerRfm$: of(null),
+    rfmScores$: of([]),
+    recentPurchases$: of([]),
+    isLoadingPurchases$: of(false),
     isSaving$: of(false),
     contactTerms$: of([{ version: 1, text: 'Texto' }]),
     saved$: EMPTY,
@@ -64,6 +69,7 @@ describe('CustomerFormComponent', () => {
           useValue: { loyaltyTierOptions$: of([]), loadLoyaltyTierOptions: vi.fn() },
         },
         { provide: DetailsSidebarService, useValue: { contentToRender: signal(null) } },
+        { provide: AccountFacade, useValue: { useLoyalty: signal(true) } },
       ],
     });
   });

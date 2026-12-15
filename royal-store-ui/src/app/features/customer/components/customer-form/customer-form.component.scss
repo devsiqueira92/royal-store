@@ -7,6 +7,12 @@
   flex-direction: column;
 }
 
+.customer-form__purchases {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .customer-form__footer {
   display: flex;
   align-items: center;

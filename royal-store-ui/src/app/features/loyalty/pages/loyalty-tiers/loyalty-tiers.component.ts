@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ import { LoyaltyTierFormComponent } from '../../components/loyalty-tier-form/loy
   styleUrl: './loyalty-tiers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoyaltyTiersComponent implements OnInit {
+export class LoyaltyTiersComponent implements OnInit, OnDestroy {
   private readonly loyaltyTierFacade = inject(LoyaltyTierFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -83,5 +84,9 @@ export class LoyaltyTiersComponent implements OnInit {
       rejectLabel: this.translateService.instant('loyalty.form.cancel'),
       accept: () => this.loyaltyTierFacade.deleteLoyaltyTier(tier.id),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

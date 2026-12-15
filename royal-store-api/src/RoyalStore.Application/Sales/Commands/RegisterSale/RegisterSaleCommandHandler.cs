@@ -1,3 +1,5 @@
+using RoyalStore.Application.Abstractions.Billing;
+using AddonCodes = RoyalStore.Domain.Billing.AddonCodes;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using RoyalStore.Application.Abstractions.Data;
@@ -34,6 +36,7 @@ public sealed class RegisterSaleCommandHandler
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
     private readonly IFiscalReceiptQueue _fiscalQueue;
+    private readonly ITenantAddonAccess _addonAccess;
     private readonly ICashShiftRepository _cashShiftRepository;
     private readonly IPriceListRepository _priceListRepository;
     private readonly IIbsCbsRepository _ibsCbsRepository;
@@ -50,6 +53,7 @@ public sealed class RegisterSaleCommandHandler
         ITenantContext tenantContext,
         ICurrentUserService currentUserService,
         IFiscalReceiptQueue fiscalQueue,
+        ITenantAddonAccess addonAccess,
         ICashShiftRepository cashShiftRepository,
         IPriceListRepository priceListRepository,
         IIbsCbsRepository ibsCbsRepository,
@@ -65,6 +69,7 @@ public sealed class RegisterSaleCommandHandler
         _tenantContext = tenantContext;
         _currentUserService = currentUserService;
         _fiscalQueue = fiscalQueue;
+        _addonAccess = addonAccess;
         _cashShiftRepository = cashShiftRepository;
         _priceListRepository = priceListRepository;
         _ibsCbsRepository = ibsCbsRepository;
@@ -285,7 +290,9 @@ public sealed class RegisterSaleCommandHandler
                 "This customer's cashback balance changed concurrently. Refresh their balance and retry.");
         }
 
-        await _fiscalQueue.QueueSaleAsync(sale.TenantId, sale.Id, cancellationToken);
+        // Without the fiscal module the sale is not sent to the provider: its NFC-e stays pending.
+        if (await _addonAccess.HasAsync(AddonCodes.FiscalIssuing, cancellationToken))
+            await _fiscalQueue.QueueSaleAsync(sale.TenantId, sale.Id, cancellationToken);
 
         return new RegisterSaleResponse(sale.Id, SyncStatus.Created, cashbackApplied, cashbackEarned,
             paymentDiscount, loyaltyDiscount, taxAmount, totalAmount);

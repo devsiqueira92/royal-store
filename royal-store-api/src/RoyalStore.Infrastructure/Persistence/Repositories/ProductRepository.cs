@@ -104,6 +104,9 @@ public sealed class ProductRepository : IProductRepository
         if (filter.StockStatus.HasValue)
             query = WhereStockStatus(query, filter.StockStatus.Value);
 
+        if (filter.StagnantSince.HasValue)
+            query = WhereStagnant(query, filter.StagnantSince.Value);
+
         if (!string.IsNullOrEmpty(filter.NormalizedSearchTerm))
         {
             var pattern = "%" + filter.NormalizedSearchTerm + "%";
@@ -181,8 +184,26 @@ public sealed class ProductRepository : IProductRepository
             _ => query,
         };
 
+    /// <summary>
+    /// Stagnant products (Application <c>StagnantProducts</c>): active, stock-tracked, units on hand, created
+    /// before <paramref name="sinceUtc"/> and not sold since. Same rule as the dashboard card.
+    /// </summary>
+    private IQueryable<Product> WhereStagnant(IQueryable<Product> query, DateTime sinceUtc)
+    {
+        var since = new DateTimeOffset(DateTime.SpecifyKind(sinceUtc, DateTimeKind.Utc));
+        var saleItems = _context.SaleItems;
+        var sales = _context.Sales;
+        return query.Where(p =>
+            p.IsActive
+            && p.StockTrack
+            && p.CreatedAt < since
+            && p.Variants.Any(v => v.StockQuantity > 0)
+            && !saleItems.Any(item => item.ProductId == p.Id
+                && sales.Any(sale => sale.Id == item.SaleId && sale.SoldAt >= sinceUtc)));
+    }
+
     public async Task<ProductsSummary> GetSummaryAsync(
-        Guid? categoryId, Guid? supplierId, CancellationToken ct = default)
+        Guid? categoryId, Guid? supplierId, DateTime stagnantSince, CancellationToken ct = default)
     {
         var query = _context.Products.AsQueryable();
 
@@ -230,6 +251,7 @@ public sealed class ProductRepository : IProductRepository
         var lowStockCount = await WhereStockStatus(query, StockStatus.LowStock).CountAsync(ct);
         var outOfStockCount = await WhereStockStatus(query, StockStatus.OutOfStock).CountAsync(ct);
         var partialStockCount = await WhereStockStatus(query, StockStatus.PartialStock).CountAsync(ct);
+        var stagnantCount = await WhereStagnant(query, stagnantSince).CountAsync(ct);
 
         return new ProductsSummary(
             totals?.StockValue ?? 0m,
@@ -240,7 +262,8 @@ public sealed class ProductRepository : IProductRepository
             inStockCount,
             lowStockCount,
             outOfStockCount,
-            partialStockCount);
+            partialStockCount,
+            stagnantCount);
     }
 
     public Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default)

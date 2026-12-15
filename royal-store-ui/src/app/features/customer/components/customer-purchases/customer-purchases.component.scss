@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.purchases__caption {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.purchases__date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchases__more {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+.purchases__payments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  small {
+    margin-left: 0.25rem;
+    color: light-dark(var(--p-surface-500), var(--p-surface-400));
+  }
+}
+
+.purchases__amount {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

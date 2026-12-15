@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using RoyalStore.Application.Abstractions.Billing;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Abstractions.Services;
@@ -87,6 +88,7 @@ public sealed class SaveFiscalIssuerValidator : AbstractValidator<SaveFiscalIssu
 public sealed class FiscalIssuerRequestsHandler(
     IFiscalIssuerRepository repository,
     IFiscalProviderRegistry providerRegistry,
+    ITenantAddonAccess addonAccess,
     ITenantContext tenantContext,
     IUnitOfWork unitOfWork,
     ILogger<FiscalIssuerRequestsHandler> logger)
@@ -101,6 +103,10 @@ public sealed class FiscalIssuerRequestsHandler(
 
     public async Task<Result<FiscalIssuerResponse>> Handle(SaveFiscalIssuerCommand command, CancellationToken ct)
     {
+        // Registering at the provider is part of issuing: only with the module.
+        if (!await addonAccess.HasAsync(AddonCodes.FiscalIssuing, ct))
+            return FiscalErrors.ModuleInactive;
+
         var a = command.Address;
         var address = BillingAddress.Create(a.ZipCode, a.Street, a.Number, a.Complement, a.District, a.City, a.State);
         if (address.IsFailure)

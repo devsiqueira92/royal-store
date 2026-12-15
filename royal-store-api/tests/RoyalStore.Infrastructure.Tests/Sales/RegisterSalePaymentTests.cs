@@ -1,3 +1,4 @@
+using RoyalStore.Application.Abstractions.Billing;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Abstractions.Loyalty;
@@ -28,6 +29,8 @@ public sealed class RegisterSalePaymentTests
     private Customer? _customer;
     private UserPreferences? _preferences;
     private decimal? _accruedOn;
+    private bool _hasFiscalModule = true;
+    private int _queued;
 
     public RegisterSalePaymentTests()
     {
@@ -67,7 +70,8 @@ public sealed class RegisterSalePaymentTests
             Fake<IUnitOfWork>(),
             Fake<ITenantContext>(("get_TenantId", _ => Tenant)),
             Fake<ICurrentUserService>(("get_CurrentUserId", _ => "user")),
-            Fake<IFiscalReceiptQueue>(),
+            Fake<IFiscalReceiptQueue>(("QueueSaleAsync", _ => { _queued++; return ValueTask.CompletedTask; })),
+            Fake<ITenantAddonAccess>(("HasAsync", _ => Task.FromResult(_hasFiscalModule))),
             Fake<ICashShiftRepository>(("GetOpenByUserIdAsync", _ => Task.FromResult<CashShift?>(shift))),
             Fake<IPriceListRepository>(("GetDefaultAsync", _ => Task.FromResult<PriceList?>(_priceList))),
             Fake<IIbsCbsRepository>(
@@ -80,6 +84,19 @@ public sealed class RegisterSalePaymentTests
             new RegisterSaleCheckout(_customer is null ? null : new RegisterSaleCustomerRef(_customer.Id), false, new RegisterSaleFulfillment("pickup", "main"),
                 [new RegisterSalePayment(method.Id, 3, amount, 0, new RegisterSalePaymentCard(flag, "credit", installments))],
                 new RegisterSaleTotals(100, saleDiscount, 0, 0, 0, 0, 0, 0, 0, 0, 0))), CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task The_nfce_is_queued_only_with_the_fiscal_module(bool hasModule, int queued)
+    {
+        _hasFiscalModule = hasModule;
+
+        var result = await Register(Card(passFees: false), 100m);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        Assert.Equal(queued, _queued);
     }
 
     [Fact]

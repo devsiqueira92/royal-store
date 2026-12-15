@@ -90,5 +90,29 @@
         <span class="status-filter__hint">{{ 'product.stats.productsUnit' | translate }}</span>
       </button>
     }
+
+    <!-- Not a stock level: products with units on hand and no recent sale (same rule as the dashboard). -->
+    <button
+      type="button"
+      class="status-filter status-filter--stagnant"
+      [class.status-filter--active]="stagnantActive()"
+      [attr.aria-pressed]="stagnantActive()"
+      [attr.title]="'product.stats.stagnantHint' | translate"
+      (click)="toggleStagnant()"
+    >
+      <span class="status-filter__head">
+        <i class="pi pi-hourglass status-filter__icon" aria-hidden="true"></i>
+        <span class="status-filter__label">{{ 'product.stats.stagnant' | translate }}</span>
+        @if (stagnantActive()) {
+          <i class="pi pi-filter-fill status-filter__active-mark" aria-hidden="true"></i>
+        }
+      </span>
+      @if (isLoading()) {
+        <p-skeleton width="2.5rem" height="1.75rem" />
+      } @else {
+        <span class="status-filter__count">{{ stagnantCount() }}</span>
+      }
+      <span class="status-filter__hint">{{ 'product.stats.stagnantUnit' | translate }}</span>
+    </button>
   </div>
 </section>

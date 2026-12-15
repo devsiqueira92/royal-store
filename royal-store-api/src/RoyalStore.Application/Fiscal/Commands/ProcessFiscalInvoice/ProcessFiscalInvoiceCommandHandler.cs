@@ -1,6 +1,8 @@
 using MediatR;
+using RoyalStore.Application.Abstractions.Billing;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
+using AddonCodes = RoyalStore.Domain.Billing.AddonCodes;
 using RoyalStore.Domain.Common;
 using RoyalStore.Domain.Sales;
 
@@ -11,6 +13,7 @@ public sealed class ProcessFiscalInvoiceCommandHandler(
     ISaleRepository saleRepository,
     IFiscalIssuerRepository issuerRepository,
     IFiscalApiService fiscalApiService,
+    ITenantAddonAccess addonAccess,
     IUnitOfWork unitOfWork) : IRequestHandler<ProcessFiscalInvoiceCommand, Result>
 {
     public async Task<Result> Handle(ProcessFiscalInvoiceCommand request, CancellationToken cancellationToken)
@@ -22,12 +25,20 @@ public sealed class ProcessFiscalInvoiceCommandHandler(
         if (sale.FiscalStatus != InvoiceStatus.Pending)
             return Result.Success();
 
-        var issuer = await issuerRepository.GetCurrentAsync(cancellationToken);
-        var fiscalResult = issuer is { CanIssue: true }
-            ? await fiscalApiService.EmitInvoiceAsync(sale, issuer, cancellationToken)
-            // Not a rejection: the sale is issued once the store finishes its fiscal setup.
-            : FiscalResult.Failure("The store is not set up to issue NFC-e (fiscal issuer or provider token missing).",
-                isDefinitive: false);
+        // Not a rejection either way: the sale is issued once the store has the module and finishes its setup.
+        FiscalResult fiscalResult;
+        if (!await addonAccess.HasAsync(AddonCodes.FiscalIssuing, cancellationToken))
+        {
+            fiscalResult = FiscalResult.Failure(FiscalErrors.ModuleInactive.Message, isDefinitive: false);
+        }
+        else
+        {
+            var issuer = await issuerRepository.GetCurrentAsync(cancellationToken);
+            fiscalResult = issuer is { CanIssue: true }
+                ? await fiscalApiService.EmitInvoiceAsync(sale, issuer, cancellationToken)
+                : FiscalResult.Failure("The store is not set up to issue NFC-e (fiscal issuer or provider token missing).",
+                    isDefinitive: false);
+        }
 
         if (fiscalResult.IsSuccess)
             sale.UpdateFiscalStatus(InvoiceStatus.Authorized, fiscalResult.ExternalId, fiscalResult.ReceiptPrintUrl, null);

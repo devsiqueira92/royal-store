@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -15,7 +15,7 @@ import { SupplierFormComponent } from '../../components/supplier-form/supplier-f
   styleUrl: './suppliers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SuppliersComponent implements OnInit {
+export class SuppliersComponent implements OnInit, OnDestroy {
   private readonly supplierFacade = inject(SupplierFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
 
@@ -59,5 +59,9 @@ export class SuppliersComponent implements OnInit {
     } else {
       this.supplierFacade.deactivate(supplier.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

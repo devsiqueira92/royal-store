@@ -11,6 +11,8 @@ export interface ProductsSummary {
   outOfStockCount: number;
   /** Some variants sold out while others still have stock. */
   partialStockCount: number;
+  /** Same rule as the list's `stagnant` filter. */
+  stagnantCount: number;
 }
 
 export interface GetProductsSummaryParams {

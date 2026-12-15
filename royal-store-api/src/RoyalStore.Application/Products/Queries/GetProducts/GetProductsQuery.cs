@@ -15,5 +15,6 @@ public record GetProductsQuery(
     Guid? SupplierId = null,
     string? Search = null,
     PageRequest? Page = null,
-    ItemType? Type = null)
+    ItemType? Type = null,
+    bool Stagnant = false)
     : IRequest<Result<CursorPageResponse<ProductListItemResponse>>>;

@@ -15,4 +15,5 @@ public sealed record ProductsSummary(
     int InStockCount = 0,
     int LowStockCount = 0,
     int OutOfStockCount = 0,
-    int PartialStockCount = 0);
+    int PartialStockCount = 0,
+    int StagnantCount = 0);

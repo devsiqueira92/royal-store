@@ -49,13 +49,32 @@
     ></app-customer-addresses>
   </app-form-layout>
   @if (selectedCustomer$ | async; as customer) {
-    <app-form-layout title="customer.form.section.cashback" [index]="3">
-      <app-customer-cashback-history
-        [entries]="cashbackHistory()"
-        [isLoading]="isLoadingHistory()"
-        [balance]="customer?.cashbackBalance ?? 0"
-      ></app-customer-cashback-history>
+    <app-form-layout
+      title="customer.form.section.purchases"
+      [index]="3"
+      [collapsedPanel]="false"
+    >
+      <div class="customer-form__purchases">
+        <app-customer-rfm-summary
+          [rfm]="customerRfm()"
+          [scores]="rfmScores()"
+          [isLoading]="isLoadingPurchases()"
+        ></app-customer-rfm-summary>
+        <app-customer-purchases
+          [purchases]="recentPurchases()"
+          [isLoading]="isLoadingPurchases()"
+        ></app-customer-purchases>
+      </div>
     </app-form-layout>
+    @if (useLoyalty()) {
+      <app-form-layout title="customer.form.section.cashback" [index]="4">
+        <app-customer-cashback-history
+          [entries]="cashbackHistory()"
+          [isLoading]="isLoadingHistory()"
+          [balance]="customer?.cashbackBalance ?? 0"
+        ></app-customer-cashback-history>
+      </app-form-layout>
+    }
   }
   <div class="customer-form__footer">
     <app-button

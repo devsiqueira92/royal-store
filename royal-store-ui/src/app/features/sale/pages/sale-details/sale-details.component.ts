@@ -11,6 +11,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
+import { BillingAccessService } from '@app/core/billing-access/billing-access.service';
 import { map } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@app/shared/services/notification.service';
@@ -59,6 +60,8 @@ export class SaleDetailsComponent {
   private readonly translate = inject(TranslateService);
 
   protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
+  /** Past NFC-e stay visible; issuing again needs the fiscal module. */
+  protected readonly fiscalIssuing = inject(BillingAccessService).fiscalIssuing;
   protected readonly isReissuingInvoice = this.saleFacade.isReissuingInvoice;
 
   protected readonly showReceiptPreview = signal(false);

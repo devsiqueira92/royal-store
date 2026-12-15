@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
@@ -51,7 +52,7 @@ import { ExpenseMonthSwitchComponent } from '../../components/expense-month-swit
   templateUrl: './financial-accounts.component.html',
   styleUrl: './financial-accounts.component.scss',
 })
-export class FinancialAccountsComponent implements OnInit {
+export class FinancialAccountsComponent implements OnInit, OnDestroy {
   private readonly expenseFacade = inject(ExpenseFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -151,5 +152,9 @@ export class FinancialAccountsComponent implements OnInit {
       firstDayOfMonth(month),
       lastDayOfMonth(month),
     );
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

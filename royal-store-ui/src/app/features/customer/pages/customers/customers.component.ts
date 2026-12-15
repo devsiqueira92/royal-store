@@ -16,6 +16,7 @@ import { Customer } from '../../interfaces/customer.interface';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
 import { CustomerFormComponent } from '../../components/customer-form/customer-form.component';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { CUSTOMER_PARAM } from '../../utils/customer-link.util';
 
 @Component({
@@ -33,6 +34,7 @@ import { CUSTOMER_PARAM } from '../../utils/customer-link.util';
 export class CustomersComponent implements OnInit {
   private readonly customerFacade = inject(CustomerFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly accountFacade = inject(AccountFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -55,7 +57,10 @@ export class CustomersComponent implements OnInit {
       )
       .subscribe(id => {
         this.openCustomer(id!);
-        void this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          replaceUrl: true,
+        });
       });
   }
 
@@ -76,7 +81,11 @@ export class CustomersComponent implements OnInit {
     // The form shows whoever is selected: without this, the last customer until the new one arrives.
     this.customerFacade.clearSelectedCustomer();
     this.customerFacade.loadCustomer(id);
-    this.customerFacade.loadCashbackHistory(id);
+    // Loyalty module off: the form hides the cashback history, so it is not fetched.
+    if (this.accountFacade.useLoyalty()) {
+      this.customerFacade.loadCashbackHistory(id);
+    }
+    this.customerFacade.loadPurchaseHistory(id);
     this.detailsSidebarService.openDrawer(CustomerFormComponent, {
       title: 'customer.form.edit',
       subtitle: 'customer.form.subtitle',
@@ -103,5 +112,9 @@ export class CustomersComponent implements OnInit {
     } else {
       this.customerFacade.deactivateCustomer(customer.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

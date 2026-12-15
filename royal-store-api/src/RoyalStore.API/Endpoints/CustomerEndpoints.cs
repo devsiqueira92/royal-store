@@ -13,7 +13,9 @@ using RoyalStore.Application.Customers.Queries.GetContactTerms;
 using RoyalStore.Application.Customers.Queries.GetCustomerById;
 using RoyalStore.Application.Customers.Queries.GetCustomerCashbackBalance;
 using RoyalStore.Application.Customers.Queries.GetCustomerCashbackHistory;
+using RoyalStore.Application.Customers.Queries.GetCustomerPurchaseHistory;
 using RoyalStore.Application.Customers.Queries.GetCustomers;
+using RoyalStore.Application.Customers.DTOs;
 using RoyalStore.Application.Customers.Queries.SearchCustomers;
 using RoyalStore.Domain.Const;
 
@@ -42,6 +44,9 @@ public sealed class CustomerEndpoints : IEndpointDefinition
         routes.MapGet("{id:guid}", GetById).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("{id:guid}/cashback-balance", GetCashbackBalance).RequireAuthorization(PolicyNames.StaffRead);
         routes.MapGet("{id:guid}/cashback-history", GetCashbackHistory).RequireAuthorization(PolicyNames.StaffRead);
+        routes.MapGet("{id:guid}/purchases", GetPurchases)
+            .Produces<CustomerPurchaseHistoryResponse>()
+            .RequireAuthorization(PolicyNames.StaffRead);
     }
 
     private static async Task<IResult> Create(
@@ -150,6 +155,18 @@ public sealed class CustomerEndpoints : IEndpointDefinition
     private static async Task<IResult> GetCashbackHistory(Guid id, IMediator mediator, CancellationToken ct)
     {
         var result = await mediator.Send(new GetCustomerCashbackHistoryQuery(id), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>RFM summary of every sale of the customer, plus the latest <paramref name="take"/> sales (default 10, at most 50).</summary>
+    private static async Task<IResult> GetPurchases(
+        Guid id,
+        [FromQuery] int? take,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var query = new GetCustomerPurchaseHistoryQuery(id, take ?? GetCustomerPurchaseHistoryQuery.DefaultTake);
+        var result = await mediator.Send(query, ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 }

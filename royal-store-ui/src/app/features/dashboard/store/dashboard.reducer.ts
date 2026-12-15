@@ -1,7 +1,12 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { AuthActions } from '@app/core/auth/store/auth.actions';
 import { SalesDashboard } from '../interfaces/sales-dashboard.interface';
-import { SetupChecklist, StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
+import {
+  AtRiskCustomers,
+  SetupChecklist,
+  StagnantProducts,
+  UpcomingExpenses,
+} from '../interfaces/home.interface';
 import { DashboardActions } from './dashboard.actions';
 
 export interface DashboardState {
@@ -14,6 +19,9 @@ export interface DashboardState {
   stagnantProducts: StagnantProducts | null;
   stagnantProductsLoading: boolean;
   stagnantProductsError: string | null;
+  atRiskCustomers: AtRiskCustomers | null;
+  atRiskCustomersLoading: boolean;
+  atRiskCustomersError: string | null;
   setupChecklist: SetupChecklist | null;
   setupChecklistLoading: boolean;
   setupChecklistError: string | null;
@@ -29,6 +37,9 @@ const initialState: DashboardState = {
   stagnantProducts: null,
   stagnantProductsLoading: false,
   stagnantProductsError: null,
+  atRiskCustomers: null,
+  atRiskCustomersLoading: false,
+  atRiskCustomersError: null,
   setupChecklist: null,
   setupChecklistLoading: false,
   setupChecklistError: null,
@@ -83,6 +94,21 @@ export const dashboardFeature = createFeature({
       ...state,
       stagnantProductsLoading: false,
       stagnantProductsError: error,
+    })),
+    on(DashboardActions.loadAtRiskCustomers, (state): DashboardState => ({
+      ...state,
+      atRiskCustomersLoading: true,
+      atRiskCustomersError: null,
+    })),
+    on(DashboardActions.loadAtRiskCustomersSuccess, (state, { atRisk }): DashboardState => ({
+      ...state,
+      atRiskCustomers: atRisk,
+      atRiskCustomersLoading: false,
+    })),
+    on(DashboardActions.loadAtRiskCustomersFailure, (state, { error }): DashboardState => ({
+      ...state,
+      atRiskCustomersLoading: false,
+      atRiskCustomersError: error,
     })),
     on(DashboardActions.loadSetupChecklist, (state): DashboardState => ({
       ...state,

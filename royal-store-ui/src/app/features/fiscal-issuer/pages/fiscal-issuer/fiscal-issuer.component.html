@@ -41,9 +41,24 @@
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="issuer-page__form">
       <!-- Company -->
       <section class="issuer-card">
-        <header class="issuer-card__header">
-          <h2 class="issuer-card__title">{{ 'fiscalIssuer.company.title' | translate }}</h2>
-          <p class="issuer-card__subtitle">{{ 'fiscalIssuer.company.subtitle' | translate }}</p>
+        <header class="issuer-card__header issuer-card__header--action">
+          <div>
+            <h2 class="issuer-card__title">{{ 'fiscalIssuer.company.title' | translate }}</h2>
+            <p class="issuer-card__subtitle">{{ 'fiscalIssuer.company.subtitle' | translate }}</p>
+          </div>
+          @if (billingDetails()) {
+            <p-button
+              type="button"
+              icon="pi pi-copy"
+              severity="secondary"
+              size="small"
+              [outlined]="true"
+              [label]="'fiscalIssuer.company.useBilling' | translate"
+              [pTooltip]="'fiscalIssuer.company.useBillingHint' | translate"
+              tooltipPosition="bottom"
+              (onClick)="useBillingDetails()"
+            />
+          }
         </header>
 
         <div class="form-grid">

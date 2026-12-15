@@ -1,7 +1,9 @@
 using MediatR;
+using RoyalStore.Application.Abstractions.Billing;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Abstractions.Fiscal;
 using RoyalStore.Application.Sales.Commands.RegisterSale;
+using AddonCodes = RoyalStore.Domain.Billing.AddonCodes;
 using RoyalStore.Domain.Common;
 using RoyalStore.Domain.Fiscal;
 
@@ -20,10 +22,14 @@ public sealed class ReissueFiscalInvoiceCommandHandler(
     IProductRepository productRepository,
     IIbsCbsRepository ibsCbsRepository,
     IFiscalReceiptQueue fiscalQueue,
+    ITenantAddonAccess addonAccess,
     IUnitOfWork unitOfWork) : IRequestHandler<ReissueFiscalInvoiceCommand, Result>
 {
     public async Task<Result> Handle(ReissueFiscalInvoiceCommand request, CancellationToken cancellationToken)
     {
+        if (!await addonAccess.HasAsync(AddonCodes.FiscalIssuing, cancellationToken))
+            return Result.Failure(FiscalErrors.ModuleInactive);
+
         var sale = await saleRepository.GetForInvoicingAsync(request.SaleId, cancellationToken);
         if (sale is null)
             return Result.Failure(Error.NotFound("sale.not_found", $"Sale {request.SaleId} not found."));

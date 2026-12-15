@@ -8,15 +8,17 @@ using RoyalStore.Domain.Billing;
 namespace RoyalStore.Infrastructure.Seed;
 
 /// <summary>
-/// Records the basic plan (R$ 129,90/month, the default) and the founder coupon (40% off, forever) locally when
-/// missing, by code. Nothing is created or changed at Stripe: both are made in the Stripe dashboard and only linked
-/// here by id (<c>Billing:Catalog:BasicPlan:StripePriceId</c>, <c>Billing:Catalog:FounderCoupon:StripeCouponId</c>).
+/// Records the basic plan (R$ 129,90/month, the default), the founder coupon (40% off, forever) and the fiscal issuing
+/// add-on (R$ 39,90/month) locally when missing, by code. Nothing is created or changed at Stripe: all are made in the
+/// Stripe dashboard and only linked here by id (<c>Billing:Catalog:BasicPlan:StripePriceId</c>,
+/// <c>Billing:Catalog:FounderCoupon:StripeCouponId</c>, <c>Billing:Catalog:FiscalAddon:StripePriceId</c>).
 /// With Stripe and an empty id the row is skipped, logged; with the mock a fake id is used. Existing rows never change.
 /// </summary>
 public static class BillingCatalogSeeder
 {
     private const string MockPriceId = "price_mock_basic";
     private const string MockCouponId = "coupon_mock_founder";
+    private const string MockFiscalAddonPriceId = "price_mock_fiscal_nfe";
 
     public static async Task SeedAsync(IServiceProvider serviceProvider)
     {
@@ -32,6 +34,7 @@ public static class BillingCatalogSeeder
 
             await SeedBasicPlanAsync(options, catalog, logger);
             await SeedFounderCouponAsync(options, catalog, logger);
+            await SeedFiscalAddonAsync(options, catalog, logger);
             await unitOfWork.SaveChangesAsync();
         }
         catch (Exception ex)
@@ -97,6 +100,35 @@ public static class BillingCatalogSeeder
         await catalog.AddCouponAsync(coupon);
         logger.LogInformation("Billing catalog: founder coupon {CouponCode} recorded ({PercentOff}% forever).",
             code, settings.PercentOff);
+    }
+
+    private static async Task SeedFiscalAddonAsync(BillingOptions options, IBillingCatalogRepository catalog,
+        ILogger logger)
+    {
+        if (await catalog.AddonCodeExistsAsync(AddonCodes.FiscalIssuing))
+            return;
+
+        var settings = options.Catalog.FiscalAddon;
+        var priceId = ProviderId(options, settings.StripePriceId, MockFiscalAddonPriceId);
+        if (priceId is null)
+        {
+            logger.LogWarning(
+                "Billing catalog: add-on {AddonCode} not created, Billing:Catalog:FiscalAddon:StripePriceId is empty.",
+                AddonCodes.FiscalIssuing);
+            return;
+        }
+
+        var created = IntegrationAddon.Create(AddonCodes.FiscalIssuing, settings.Name, settings.Description, priceId,
+            settings.AmountInCents);
+        if (created.IsFailure)
+        {
+            logger.LogWarning("Billing catalog: add-on {AddonCode} not created: {Error}.", AddonCodes.FiscalIssuing,
+                created.Error.Code);
+            return;
+        }
+
+        await catalog.AddAddonAsync(created.Value);
+        logger.LogInformation("Billing catalog: add-on {AddonCode} recorded.", AddonCodes.FiscalIssuing);
     }
 
     /// <summary>The configured provider id; the mock id when not on Stripe; null when Stripe has none configured.</summary>

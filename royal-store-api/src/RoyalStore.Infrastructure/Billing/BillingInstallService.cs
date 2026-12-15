@@ -30,6 +30,7 @@ public sealed class BillingInstallService : IInstallService
         services.AddScoped<ITenantBillingContactReader, TenantBillingContactReader>();
         services.AddMemoryCache();
         services.AddScoped<ISubscriptionAccessService, SubscriptionAccessService>();
+        services.AddScoped<ITenantAddonAccess, TenantAddonAccess>();
 
         if (string.Equals(configuration[$"{BillingOptions.Section}:Provider"], "Stripe", StringComparison.OrdinalIgnoreCase))
         {

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -22,7 +23,7 @@ import { CostCompositionFormComponent } from '../../components/cost-composition-
   styleUrl: './cost-compositions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CostCompositionsComponent implements OnInit {
+export class CostCompositionsComponent implements OnInit, OnDestroy {
   private readonly facade = inject(CostCompositionFacade);
   private readonly sidebar = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -79,5 +80,9 @@ export class CostCompositionsComponent implements OnInit {
         this.sidebar.closeDrawer();
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    this.sidebar.closeDrawer();
   }
 }

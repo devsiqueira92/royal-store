@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -31,7 +32,7 @@ import { PaymentMethodFormComponent } from '../../components/payment-method-form
   styleUrl: './payment-methods.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PaymentMethodsComponent implements OnInit {
+export class PaymentMethodsComponent implements OnInit, OnDestroy {
   private readonly paymentMethodFacade = inject(PaymentMethodFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
 
@@ -71,5 +72,9 @@ export class PaymentMethodsComponent implements OnInit {
     } else {
       this.paymentMethodFacade.deactivate(paymentMethod.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

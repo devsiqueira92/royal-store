@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
@@ -33,7 +33,7 @@ interface RuleRow {
   styleUrl: './ibs-cbs-rules.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class IbsCbsRulesComponent implements OnInit {
+export class IbsCbsRulesComponent implements OnInit, OnDestroy {
   private readonly facade = inject(IbsCbsFacade);
   private readonly taxProfileFacade = inject(TaxProfileTemplateFacade);
   private readonly sidebar = inject(DetailsSidebarService);
@@ -114,5 +114,9 @@ export class IbsCbsRulesComponent implements OnInit {
       rejectLabel: this.translate.instant('ibsCbs.form.cancel'),
       accept: () => this.facade.deleteRule(rule.id),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.sidebar.closeDrawer();
   }
 }

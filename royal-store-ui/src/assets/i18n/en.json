@@ -171,7 +171,10 @@
       "filterGroup": "Filter products by stock status",
       "productsUnit": "products",
       "lowStock": "Low stock",
-      "outOfStock": "Out of stock"
+      "outOfStock": "Out of stock",
+      "stagnant": "Stagnant",
+      "stagnantUnit": "no sale in 30+ days",
+      "stagnantHint": "In stock with no sales in the last 30 days"
     },
     "filters": {
       "searchPlaceholder": "Filter products...",
@@ -835,6 +838,7 @@
         "accessKey": "Access key",
         "openDanfe": "Open DANFE",
         "pendingHint": "Issuing is tried again every few minutes, for up to 7 days after the sale.",
+        "moduleInactive": "The fiscal issuing module is not active: add it under Profile › Plan & Invoices to issue NF-e/NFC-e.",
         "rejectedHint": "SEFAZ refused the invoice.",
         "reissueHint": "Fix the product's fiscal data (NCM, CFOP, CST/CSOSN) or the issuer's and issue it again. The sale's prices and totals do not change.",
         "reissue": "Reissue NFC-e",
@@ -1020,6 +1024,7 @@
       "section": {
         "details": "Customer details",
         "addresses": "Addresses",
+        "purchases": "Purchases",
         "cashback": "Cashback history"
       },
       "name": "Name",
@@ -1072,6 +1077,61 @@
       "states": {
         "available": "Available",
         "used": "Used"
+      }
+    },
+    "purchases": {
+      "recentTitle": "Latest purchases",
+      "soldAt": "Date",
+      "products": "Products",
+      "payment": "Payment",
+      "amount": "Amount",
+      "empty": "No purchases recorded for this customer.",
+      "moreProducts": "+{{count}} items",
+      "lastPurchase": "Last purchase",
+      "purchaseCount": "Purchases",
+      "totalSpent": "Total spent",
+      "last12Months": "{{count}} in the last 12 months",
+      "averageTicket": "Average ticket {{value}}",
+      "scoreOf": "Score {{score}} of 5",
+      "daysAgo": {
+        "zero": "Today",
+        "one": "1 day ago",
+        "other": "{{days}} days ago"
+      },
+      "scores": {
+        "recency": "Recency",
+        "frequency": "Frequency",
+        "monetary": "Spend"
+      },
+      "segments": {
+        "noPurchases": {
+          "label": "No purchases",
+          "hint": "This customer has not bought from the store yet."
+        },
+        "champion": {
+          "label": "Champion",
+          "hint": "Buys often, bought recently and spends above average."
+        },
+        "loyal": {
+          "label": "Loyal",
+          "hint": "Comes back often. Worth recognizing."
+        },
+        "new": {
+          "label": "New",
+          "hint": "Made a first purchase recently. A good time to invite them back."
+        },
+        "atRisk": {
+          "label": "At risk",
+          "hint": "Used to buy well but has gone quiet. Reaching out now may bring them back."
+        },
+        "lost": {
+          "label": "Inactive",
+          "hint": "Has not bought in over 6 months."
+        },
+        "regular": {
+          "label": "Regular",
+          "hint": "Buys now and then, without standing out in frequency or spend."
+        }
       }
     }
   },
@@ -1732,7 +1792,11 @@
       "legalName": "Legal name",
       "tradeName": "Trade name",
       "cnpj": "CNPJ",
-      "stateRegistration": "State registration"
+      "stateRegistration": "State registration",
+      "useBilling": "Use billing details",
+      "useBillingHint": "Copies legal name, CNPJ, state registration and address from Profile › Billing details",
+      "billingApplied": "Billing details copied. Review and save.",
+      "billingAppliedNoIe": "Billing details copied. The billing state registration is exempt: enter the issuer's and save."
     },
     "address": {
       "title": "Address",
@@ -3105,6 +3169,16 @@
         "neverSold": "Never sold",
         "units": "{{quantity}} in stock",
         "empty": "Every product in stock sold in the period."
+      },
+      "atRisk": {
+        "title": "Customers at risk",
+        "subtitle": "Used to buy often or spend well and have been gone for over 90 days",
+        "viewAll": "View customers",
+        "count": "Customers",
+        "value": "Spent in the last 12 months",
+        "daysAgo": "Last purchase {{days}} days ago",
+        "purchases": "{{count}} purchases in 12 months",
+        "empty": "No customers at risk right now."
       },
       "setup": {
         "title": "Getting started",

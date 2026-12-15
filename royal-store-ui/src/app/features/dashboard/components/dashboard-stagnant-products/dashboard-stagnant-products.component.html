@@ -6,7 +6,9 @@
         {{ 'dashboard.home.stagnant.subtitle' | translate: { days: stagnant()?.days ?? 30 } }}
       </p>
     </div>
-    <a class="panel__link" routerLink="/products">{{ 'dashboard.home.stagnant.viewAll' | translate }}</a>
+    <a class="panel__link" [routerLink]="productsLink.commands" [queryParams]="productsLink.queryParams">
+      {{ 'dashboard.home.stagnant.viewAll' | translate }}
+    </a>
   </header>
 
   @if (error() && !stagnant()) {

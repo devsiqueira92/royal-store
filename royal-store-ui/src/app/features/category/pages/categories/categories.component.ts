@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
@@ -13,6 +14,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { SkeletonModule } from 'primeng/skeleton';
+import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CategoryFacade } from '../../facade/category.facade';
 import {
   CategoryCardComponent,
@@ -41,8 +43,10 @@ const normalize = (value: string): string =>
   styleUrl: './categories.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CategoriesComponent implements OnInit {
+export class CategoriesComponent implements OnInit, OnDestroy {
   private readonly categoryFacade = inject(CategoryFacade);
+  /** The cards open the edit drawer; it must not outlive the page. */
+  private readonly detailsSidebarService = inject(DetailsSidebarService);
 
   private readonly categories = toSignal(this.categoryFacade.categories$, {
     initialValue: [],
@@ -90,5 +94,9 @@ export class CategoriesComponent implements OnInit {
 
   protected clearSearch(): void {
     this.query.set('');
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

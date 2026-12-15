@@ -171,7 +171,10 @@
       "filterGroup": "Filtrar produtos por status do estoque",
       "productsUnit": "produtos",
       "lowStock": "Estoque baixo",
-      "outOfStock": "Sem estoque"
+      "outOfStock": "Sem estoque",
+      "stagnant": "Parados",
+      "stagnantUnit": "sem venda há 30+ dias",
+      "stagnantHint": "Com estoque e sem vendas nos últimos 30 dias"
     },
     "filters": {
       "searchPlaceholder": "Filtrar produtos...",
@@ -835,6 +838,7 @@
         "accessKey": "Chave de acesso",
         "openDanfe": "Abrir DANFE",
         "pendingHint": "A emissão é tentada de novo a cada poucos minutos, por até 7 dias após a venda.",
+        "moduleInactive": "O módulo de emissão fiscal não está ativo: contrate-o em Perfil › Assinatura & Faturas para emitir NF-e/NFC-e.",
         "rejectedHint": "A SEFAZ recusou a nota.",
         "reissueHint": "Corrija o cadastro fiscal do produto (NCM, CFOP, CST/CSOSN) ou do emitente e emita de novo. Preços e totais da venda não mudam.",
         "reissue": "Reemitir NFC-e",
@@ -1020,6 +1024,7 @@
       "section": {
         "details": "Dados do cliente",
         "addresses": "Endereços",
+        "purchases": "Compras",
         "cashback": "Histórico de cashback"
       },
       "name": "Nome",
@@ -1072,6 +1077,61 @@
       "states": {
         "available": "Disponível",
         "used": "Utilizado"
+      }
+    },
+    "purchases": {
+      "recentTitle": "Últimas compras",
+      "soldAt": "Data",
+      "products": "Produtos",
+      "payment": "Pagamento",
+      "amount": "Valor",
+      "empty": "Nenhuma compra registrada para este cliente.",
+      "moreProducts": "+{{count}} itens",
+      "lastPurchase": "Última compra",
+      "purchaseCount": "Compras",
+      "totalSpent": "Total gasto",
+      "last12Months": "{{count}} nos últimos 12 meses",
+      "averageTicket": "Ticket médio {{value}}",
+      "scoreOf": "Nota {{score}} de 5",
+      "daysAgo": {
+        "zero": "Hoje",
+        "one": "Há 1 dia",
+        "other": "Há {{days}} dias"
+      },
+      "scores": {
+        "recency": "Recência",
+        "frequency": "Frequência",
+        "monetary": "Valor gasto"
+      },
+      "segments": {
+        "noPurchases": {
+          "label": "Sem compras",
+          "hint": "Este cliente ainda não comprou na loja."
+        },
+        "champion": {
+          "label": "Campeão",
+          "hint": "Compra com frequência, comprou há pouco e gasta acima da média."
+        },
+        "loyal": {
+          "label": "Fiel",
+          "hint": "Volta com frequência. Vale reconhecer a fidelidade."
+        },
+        "new": {
+          "label": "Novo",
+          "hint": "Fez a primeira compra recentemente. Um bom momento para convidar a voltar."
+        },
+        "atRisk": {
+          "label": "Em risco",
+          "hint": "Comprava bem, mas sumiu. Um contato agora pode trazê-lo de volta."
+        },
+        "lost": {
+          "label": "Inativo",
+          "hint": "Não compra há mais de 6 meses."
+        },
+        "regular": {
+          "label": "Regular",
+          "hint": "Compra de vez em quando, sem destaque em frequência ou valor."
+        }
       }
     }
   },
@@ -1732,7 +1792,11 @@
       "legalName": "Razão social",
       "tradeName": "Nome fantasia",
       "cnpj": "CNPJ",
-      "stateRegistration": "Inscrição estadual"
+      "stateRegistration": "Inscrição estadual",
+      "useBilling": "Usar dados de cobrança",
+      "useBillingHint": "Copia razão social, CNPJ, inscrição estadual e endereço de Perfil › Dados de cobrança",
+      "billingApplied": "Dados de cobrança copiados. Revise e salve.",
+      "billingAppliedNoIe": "Dados de cobrança copiados. A inscrição estadual de cobrança é isenta: informe a do emitente e salve."
     },
     "address": {
       "title": "Endereço",
@@ -2644,7 +2708,7 @@
         "critical": "{{percent}}% usado — considere fazer upgrade."
       },
       "details": {
-        "title": "Dados fiscais",
+        "title": "Dados de cobrança",
         "subtitle": "Aparecem nas faturas e notas fiscais da assinatura.",
         "legalName": "Razão social",
         "cnpj": "CNPJ",
@@ -2958,7 +3022,7 @@
         "detail": "Só este dispositivo continua conectado."
       },
       "billingSaved": {
-        "summary": "Dados fiscais salvos",
+        "summary": "Dados de cobrança salvos",
         "detail": "As próximas faturas usarão estes dados."
       },
       "cardSimulated": {
@@ -3105,6 +3169,16 @@
         "neverSold": "Nunca vendido",
         "units": "{{quantity}} em estoque",
         "empty": "Todo produto com estoque vendeu no período."
+      },
+      "atRisk": {
+        "title": "Clientes em risco",
+        "subtitle": "Compravam com frequência ou gastavam bem e sumiram há mais de 90 dias",
+        "viewAll": "Ver clientes",
+        "count": "Clientes",
+        "value": "Gasto nos últimos 12 meses",
+        "daysAgo": "Última compra há {{days}} dias",
+        "purchases": "{{count}} compras em 12 meses",
+        "empty": "Nenhum cliente em risco no momento."
       },
       "setup": {
         "title": "Primeiros passos",

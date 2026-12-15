@@ -52,6 +52,7 @@ public sealed class BillingCatalogOptions
 {
     public BasicPlanOptions BasicPlan { get; init; } = new();
     public FounderCouponOptions FounderCoupon { get; init; } = new();
+    public FiscalAddonOptions FiscalAddon { get; init; } = new();
 }
 
 public sealed class BasicPlanOptions
@@ -85,4 +86,18 @@ public sealed class FounderCouponOptions
     /// provider: a fake id is used. Empty with Stripe: the coupon is not seeded (logged).
     /// </summary>
     public string StripeCouponId { get; init; } = string.Empty;
+}
+
+/// <summary>The NF-e/NFC-e issuing module, an add-on of the subscription (code <c>FISCAL-NFE</c>).</summary>
+public sealed class FiscalAddonOptions
+{
+    public string Name { get; init; } = "Emissão fiscal (NF-e/NFC-e)";
+    public string Description { get; init; } = "Emita NFC-e das vendas e NF-e direto pelo app.";
+    public long AmountInCents { get; init; } = 3_990;
+
+    /// <summary>
+    /// The Stripe recurring price (<c>price_…</c>) of R$ 39,90/month, created in the Stripe dashboard. Empty with the
+    /// mock provider: a fake id is used. Empty with Stripe: the add-on is not seeded (logged).
+    /// </summary>
+    public string StripePriceId { get; init; } = string.Empty;
 }

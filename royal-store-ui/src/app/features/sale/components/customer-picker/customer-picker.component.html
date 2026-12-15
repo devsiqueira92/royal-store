@@ -15,6 +15,16 @@
           </span>
         }
       </span>
+      @if (segment(); as seg) {
+        <span
+          class="customer-picker__segment"
+          [attr.data-segment]="seg"
+          [title]="'customer.purchases.segments.' + seg + '.hint' | translate"
+        >
+          <i class="pi" [class]="segmentIcon()" aria-hidden="true"></i>
+          {{ 'customer.purchases.segments.' + seg + '.label' | translate }}
+        </span>
+      }
     </span>
     <p-button
       icon="pi pi-arrow-right-arrow-left"

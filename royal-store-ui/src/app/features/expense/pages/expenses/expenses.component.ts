@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
@@ -63,7 +64,7 @@ type ExpenseTab = 'expenses' | 'recurrences' | 'reports';
   templateUrl: './expenses.component.html',
   styleUrl: './expenses.component.scss',
 })
-export class ExpensesComponent implements OnInit {
+export class ExpensesComponent implements OnInit, OnDestroy {
   private readonly expenseFacade = inject(ExpenseFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -306,5 +307,9 @@ export class ExpensesComponent implements OnInit {
       default:
         return item.status === status;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

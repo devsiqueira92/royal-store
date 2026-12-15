@@ -1,0 +1,80 @@
+@if (isLoading()) {
+  <div class="rfm">
+    <p-skeleton height="3rem" />
+    <div class="rfm__kpis">
+      <p-skeleton height="4.5rem" />
+      <p-skeleton height="4.5rem" />
+      <p-skeleton height="4.5rem" />
+    </div>
+  </div>
+} @else if (rfm(); as rfm) {
+  <div class="rfm">
+    <div class="rfm__header" [attr.data-segment]="rfm.segment">
+      <span class="rfm__segment">
+        @if (segmentIcon(); as icon) {
+          <i class="pi rfm__segment-icon" [class]="icon" aria-hidden="true"></i>
+        }
+        {{ 'customer.purchases.segments.' + rfm.segment + '.label' | translate }}
+      </span>
+      <p class="rfm__hint">
+        {{ 'customer.purchases.segments.' + rfm.segment + '.hint' | translate }}
+      </p>
+    </div>
+
+    @if (rfm.purchaseCount > 0) {
+      <div class="rfm__kpis">
+        <div class="rfm__kpi">
+          <span>{{ 'customer.purchases.lastPurchase' | translate }}</span>
+          <strong>{{ rfm.lastPurchaseAt | date: 'shortDate' }}</strong>
+          @if (daysAgoKey(); as key) {
+            <small>
+              {{ key | translate: { days: rfm.daysSinceLastPurchase } }}
+            </small>
+          }
+        </div>
+        <div class="rfm__kpi">
+          <span>{{ 'customer.purchases.purchaseCount' | translate }}</span>
+          <strong>{{ rfm.purchaseCount }}</strong>
+          <small>
+            {{
+              'customer.purchases.last12Months'
+                | translate: { count: rfm.purchasesLast12Months }
+            }}
+          </small>
+        </div>
+        <div class="rfm__kpi">
+          <span>{{ 'customer.purchases.totalSpent' | translate }}</span>
+          <strong>{{ rfm.totalSpent | currency }}</strong>
+          <small>
+            {{
+              'customer.purchases.averageTicket'
+                | translate: { value: (rfm.averageTicket | currency) }
+            }}
+          </small>
+        </div>
+      </div>
+
+      <ul class="rfm__scores">
+        @for (score of scores(); track score.key) {
+          <li class="rfm__score">
+            <span>{{ 'customer.purchases.scores.' + score.key | translate }}</span>
+            <span
+              class="rfm__dots"
+              role="img"
+              [attr.aria-label]="
+                'customer.purchases.scoreOf' | translate: { score: score.score }
+              "
+            >
+              @for (dot of dots; track dot) {
+                <span
+                  class="rfm__dot"
+                  [class.rfm__dot--on]="dot <= score.score"
+                ></span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

@@ -10,12 +10,14 @@ import { map, startWith } from 'rxjs';
 import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { AuthFacade } from '@app/core/auth/facade/auth.facade';
 import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
+import { BillingAccessService } from '@app/core/billing-access/billing-access.service';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
 import { SetupTask, TaxProfileStatus } from '../../interfaces/home.interface';
 import { DashboardSetupChecklistComponent } from '../../components/dashboard-setup-checklist/dashboard-setup-checklist.component';
 import { DashboardWelcomeComponent, DayPeriod } from '../../components/dashboard-welcome/dashboard-welcome.component';
 import { DashboardUpcomingPayablesComponent } from '../../components/dashboard-upcoming-payables/dashboard-upcoming-payables.component';
 import { DashboardStagnantProductsComponent } from '../../components/dashboard-stagnant-products/dashboard-stagnant-products.component';
+import { DashboardAtRiskCustomersComponent } from '../../components/dashboard-at-risk-customers/dashboard-at-risk-customers.component';
 import { DashboardTaxProfileStatusComponent } from '../../components/dashboard-tax-profile-status/dashboard-tax-profile-status.component';
 import { DashboardFacade } from '../../facade/dashboard.facade';
 import { SalesDashboardRequest } from '../../interfaces/sales-dashboard.interface';
@@ -43,7 +45,7 @@ const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
  * Home page (`/dashboard`), the landing screen after sign-in: a welcome panel, what needs attention
- * (payables due, stagnant products and — behind the `fiscal` flag — the tax profile), then the store's
+ * (payables due, stagnant products, at-risk customers and — with the fiscal module — the tax profile), then the store's
  * month against a comparison month.
  *
  * Smart component: owns the period (month + comparison month), resolves the time zone (the user's
@@ -69,6 +71,7 @@ const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
     DashboardWelcomeComponent,
     DashboardUpcomingPayablesComponent,
     DashboardStagnantProductsComponent,
+    DashboardAtRiskCustomersComponent,
     DashboardTaxProfileStatusComponent,
     DashboardSetupChecklistComponent,
   ],
@@ -86,7 +89,8 @@ export class DashboardComponent {
   private readonly taxProfileFacade = inject(TaxProfileTemplateFacade);
 
   private readonly flags = inject(FEATURE_FLAGS);
-  protected readonly fiscalEnabled = this.flags.fiscal;
+  /** The store has the fiscal module: its tax-profile card and setup tasks are shown. */
+  protected readonly fiscalEnabled = inject(BillingAccessService).fiscalIssuing;
 
   protected readonly today = new Date();
   protected readonly sales = this.facade.sales;
@@ -130,6 +134,9 @@ export class DashboardComponent {
   protected readonly stagnantProducts = this.facade.stagnantProducts;
   protected readonly stagnantProductsLoading = this.facade.stagnantProductsLoading;
   protected readonly stagnantProductsError = this.facade.stagnantProductsError;
+  protected readonly atRiskCustomers = this.facade.atRiskCustomers;
+  protected readonly atRiskCustomersLoading = this.facade.atRiskCustomersLoading;
+  protected readonly atRiskCustomersError = this.facade.atRiskCustomersError;
 
   private readonly taxTemplates = toSignal(this.taxProfileFacade.templates$, { initialValue: [] });
   private readonly taxTemplatesLoading = toSignal(this.taxProfileFacade.isLoading$, { initialValue: false });
@@ -154,16 +161,16 @@ export class DashboardComponent {
     () => this.facade.setupChecklistLoading() && !this.setupChecklist(),
   );
 
-  /** Fiscal tasks only while their screens exist (flags). */
+  /** Fiscal tasks only while their screens exist (the fiscal module). */
   protected readonly setupTasks = computed<SetupTask[]>(() => {
     const c = this.setupChecklist();
     const tasks: (SetupTask | false)[] = [
       { id: 'profileDocument', route: '/profile/profile', done: !!c?.hasProfileDocument },
-      this.fiscalEnabled && { id: 'ibsCbsRule', route: '/ibs-cbs-rules', done: !!c?.hasIbsCbsRule },
-      this.fiscalEnabled && { id: 'taxProfile', route: '/tax-profile-templates', done: !!c?.hasTaxProfile },
+      this.fiscalEnabled() && { id: 'ibsCbsRule', route: '/ibs-cbs-rules', done: !!c?.hasIbsCbsRule },
+      this.fiscalEnabled() && { id: 'taxProfile', route: '/tax-profile-templates', done: !!c?.hasTaxProfile },
       { id: 'category', route: '/categories', done: !!c?.hasCategory },
       { id: 'product', route: '/products', done: !!c?.hasProduct },
-      this.fiscalEnabled &&
+      this.flags.fiscal &&
         this.flags.accountBilling && { id: 'billingDetails', route: '/profile/billing', done: !!c?.hasBillingDetails },
     ];
     return tasks.filter((task): task is SetupTask => !!task);
@@ -328,9 +335,13 @@ export class DashboardComponent {
     this.loadSetupChecklist();
     this.loadUpcomingExpenses();
     this.loadStagnantProducts();
-    if (this.fiscalEnabled) {
-      this.loadTaxProfiles();
-    }
+    this.loadAtRiskCustomers();
+    // The module is known once the billing access loads: the card's data follows it.
+    effect(() => {
+      if (this.fiscalEnabled()) {
+        untracked(() => this.loadTaxProfiles());
+      }
+    });
 
     effect(() => {
       const request = this.request();
@@ -369,6 +380,10 @@ export class DashboardComponent {
 
   protected loadStagnantProducts(): void {
     this.facade.loadStagnantProducts();
+  }
+
+  protected loadAtRiskCustomers(): void {
+    this.facade.loadAtRiskCustomers();
   }
 
   protected loadTaxProfiles(): void {

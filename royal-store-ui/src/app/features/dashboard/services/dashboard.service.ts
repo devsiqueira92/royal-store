@@ -3,7 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SalesDashboard, SalesDashboardRequest } from '../interfaces/sales-dashboard.interface';
-import { SetupChecklist, StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
+import {
+  AtRiskCustomers,
+  SetupChecklist,
+  StagnantProducts,
+  UpcomingExpenses,
+} from '../interfaces/home.interface';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -33,6 +38,11 @@ export class DashboardService {
 
   getSetupChecklist(): Observable<SetupChecklist> {
     return this.http.get<SetupChecklist>(`${this.apiUrl}/setup-checklist`);
+  }
+
+  /** Customers in the RFM "at risk" segment (needs `ReportsViewFinancials`). */
+  getAtRiskCustomers(): Observable<AtRiskCustomers> {
+    return this.http.get<AtRiskCustomers>(`${this.apiUrl}/at-risk-customers`);
   }
 
   /** Products with stock and no sale in the last `days`. */

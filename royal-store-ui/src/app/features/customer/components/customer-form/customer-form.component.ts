@@ -29,6 +29,7 @@ import {
 } from '../../utils/customer-address-form.util';
 import { CustomerFacade } from '../../facade/customer.facade';
 import { LoyaltyTierFacade } from '@app/core/loyalty-tier/facade/loyalty-tier.facade';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
 import { PhoneInputFieldComponent } from '@app/shared/components/form-fields/phone-input-field/phone-input-field.component';
 import { phoneValidator } from '@app/shared/validators/phone.validator';
@@ -39,6 +40,12 @@ import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CustomerCashbackHistoryComponent } from '../customer-cashback-history/customer-cashback-history.component';
+import { CustomerRfmSummaryComponent } from '../customer-rfm-summary/customer-rfm-summary.component';
+import { CustomerPurchasesComponent } from '../customer-purchases/customer-purchases.component';
+import {
+  CustomerPurchaseRow,
+  RfmScoreView,
+} from '../../interfaces/customer-purchase.interface';
 import { CustomerAddressesComponent } from '../customer-addresses/customer-addresses.component';
 import { ContactConsentFieldComponent } from '../contact-consent-field/contact-consent-field.component';
 import { AsyncPipe } from '@angular/common';
@@ -60,6 +67,8 @@ import {
     ContactConsentFieldComponent,
     CustomerAddressesComponent,
     CustomerCashbackHistoryComponent,
+    CustomerRfmSummaryComponent,
+    CustomerPurchasesComponent,
     AsyncPipe,
     DatepickerFieldComponent,
   ],
@@ -71,6 +80,9 @@ export class CustomerFormComponent {
   private readonly customerFacade = inject(CustomerFacade);
   private readonly loyaltyTierFacade = inject(LoyaltyTierFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly accountFacade = inject(AccountFacade);
+  /** Loyalty module off: no cashback history section. */
+  protected readonly useLoyalty = this.accountFacade.useLoyalty;
 
   protected readonly selectedCustomer$ =
     this.customerFacade.selectedCustomer$.pipe(
@@ -108,6 +120,24 @@ export class CustomerFormComponent {
 
   protected readonly isLoadingHistory = toSignal(
     this.customerFacade.isLoadingHistory$,
+    { initialValue: false },
+  );
+
+  protected readonly customerRfm = toSignal(this.customerFacade.customerRfm$, {
+    initialValue: null,
+  });
+
+  protected readonly rfmScores = toSignal(this.customerFacade.rfmScores$, {
+    initialValue: [] as RfmScoreView[],
+  });
+
+  protected readonly recentPurchases = toSignal(
+    this.customerFacade.recentPurchases$,
+    { initialValue: [] as CustomerPurchaseRow[] },
+  );
+
+  protected readonly isLoadingPurchases = toSignal(
+    this.customerFacade.isLoadingPurchases$,
     { initialValue: false },
   );
 

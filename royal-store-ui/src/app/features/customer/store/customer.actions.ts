@@ -5,6 +5,7 @@ import { UpdateCustomerRequest } from '../interfaces/update-customer-request.int
 import { CashbackEntry } from '../interfaces/cashback-entry.interface';
 import { ContactTerms } from '../interfaces/contact-consent.interface';
 import { CustomerSearchItem } from '../interfaces/customer-search-item.interface';
+import { CustomerPurchaseHistory } from '../interfaces/customer-purchase.interface';
 
 export const CustomerActions = createActionGroup({
   source: 'Customer',
@@ -34,6 +35,12 @@ export const CustomerActions = createActionGroup({
     'Load Cashback Balance Success': props<{ balance: number }>(),
     'Load Cashback Balance Failure': props<{ error: string }>(),
     'Clear Cashback Balance': emptyProps(),
+    'Load Purchase History': props<{ id: string; take?: number }>(),
+    'Load Purchase History Success': props<{
+      history: CustomerPurchaseHistory;
+    }>(),
+    'Load Purchase History Failure': props<{ error: string }>(),
+    'Clear Purchase History': emptyProps(),
     'Clear Selected Customer': emptyProps(),
     'Load Contact Terms': emptyProps(),
     'Load Contact Terms Success': props<{ contactTerms: ContactTerms[] }>(),

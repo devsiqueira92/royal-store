@@ -14,6 +14,11 @@ import {
   selectIsLoading,
   selectIsLoadingHistory,
   selectIsLoadingBalance,
+  selectCustomerRfm,
+  selectRfmScores,
+  selectRecentPurchaseRows,
+  selectIsLoadingPurchases,
+  selectCustomerSegment,
   selectIsSaving,
   selectSearchResults,
   selectIsSearching,
@@ -36,6 +41,14 @@ export class CustomerFacade {
   isLoading$ = this.store.select(selectIsLoading);
   isLoadingHistory$ = this.store.select(selectIsLoadingHistory);
   isLoadingBalance$ = this.store.select(selectIsLoadingBalance);
+  /** RFM summary of the selected customer; null until `loadPurchaseHistory` answers. */
+  customerRfm$ = this.store.select(selectCustomerRfm);
+  rfmScores$ = this.store.select(selectRfmScores);
+  /** Latest purchases, newest first, folded into list rows. */
+  recentPurchases$ = this.store.select(selectRecentPurchaseRows);
+  isLoadingPurchases$ = this.store.select(selectIsLoadingPurchases);
+  /** RFM segment of the customer last loaded by `loadCustomerSegment`/`loadPurchaseHistory`. */
+  customerSegment$ = this.store.select(selectCustomerSegment);
   isSaving$ = this.store.select(selectIsSaving);
   error$ = this.store.select(selectError);
   searchResults$ = this.store.select(selectSearchResults);
@@ -85,6 +98,20 @@ export class CustomerFacade {
 
   loadCashbackBalance(id: string): void {
     this.store.dispatch(CustomerActions.loadCashbackBalance({ id }));
+  }
+
+  /** RFM summary and latest purchases of a customer (customer details). */
+  loadPurchaseHistory(id: string): void {
+    this.store.dispatch(CustomerActions.loadPurchaseHistory({ id }));
+  }
+
+  /** RFM segment only, no purchase list (checkout picker). */
+  loadCustomerSegment(id: string): void {
+    this.store.dispatch(CustomerActions.loadPurchaseHistory({ id, take: 0 }));
+  }
+
+  clearPurchaseHistory(): void {
+    this.store.dispatch(CustomerActions.clearPurchaseHistory());
   }
 
   loadContactTerms(): void {

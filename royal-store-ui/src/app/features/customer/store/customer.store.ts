@@ -7,6 +7,7 @@ import {
   reactivateCustomer,
   loadCashbackHistory,
   loadCashbackBalance,
+  loadPurchaseHistory,
   loadContactTerms,
   searchCustomers,
 } from './customer.effects';
@@ -20,6 +21,7 @@ export const customerStore = {
   reactivateCustomer,
   loadCashbackHistory,
   loadCashbackBalance,
+  loadPurchaseHistory,
   loadContactTerms,
   searchCustomers,
 };

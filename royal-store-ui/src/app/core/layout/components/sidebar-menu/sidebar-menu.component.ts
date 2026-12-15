@@ -6,6 +6,7 @@ import { LayoutService } from '../../services/layout.service';
 import { DeviceService } from '../../services/device.service';
 import { FEATURE_FLAGS, FeatureFlag } from '@app/core/feature-flags/feature-flags';
 import { AccountFacade } from '@app/features/profile/facade/account.facade';
+import { BillingAccessService } from '@app/core/billing-access/billing-access.service';
 
 const LOYALTY_ROUTE = '/loyalty';
 
@@ -50,6 +51,7 @@ export class SidebarMenuComponent {
   private readonly device = inject(DeviceService);
   private readonly accountFacade = inject(AccountFacade);
   private readonly flags = inject(FEATURE_FLAGS);
+  private readonly billingAccess = inject(BillingAccessService);
 
   protected readonly isMobile = this.device.isMobile;
   protected readonly visible = this.layoutService.sidebarVisible;
@@ -150,13 +152,20 @@ export class SidebarMenuComponent {
     },
   ];
 
-  /** The menu as shown: without unreleased features, nor "Fidelidade" when the user's preferences turn loyalty off. */
+  /**
+   * The menu as shown: without unreleased features, nor the fiscal screens while the store lacks the fiscal module,
+   * nor "Fidelidade" when the user's preferences turn loyalty off.
+   */
   protected readonly visibleGroups = computed<readonly NavGroup[]>(() => {
     const useLoyalty = this.accountFacade.useLoyalty();
+    const fiscalIssuing = this.billingAccess.fiscalIssuing();
     return this.groups.map(group => ({
       ...group,
       items: group.items.filter(
-        ({ flag, route }) => (!flag || this.flags[flag]) && (useLoyalty || route !== LOYALTY_ROUTE),
+        ({ flag, route }) =>
+          (!flag || this.flags[flag]) &&
+          (flag !== 'fiscal' || fiscalIssuing) &&
+          (useLoyalty || route !== LOYALTY_ROUTE),
       ),
     }));
   });

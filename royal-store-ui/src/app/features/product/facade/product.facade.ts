@@ -75,16 +75,26 @@ export class ProductFacade {
   private readonly _categoryFilter = signal<string | null>(null);
   private readonly _supplierFilter = signal<string | null>(null);
   private readonly _stockStatusFilter = signal<StockStatus | null>(null);
+  /** One card at a time: stagnant and a stock status never combine. */
+  private readonly _stagnantFilter = signal(false);
 
   readonly searchTerm = this._searchTerm.asReadonly();
   readonly categoryFilter = this._categoryFilter.asReadonly();
   readonly supplierFilter = this._supplierFilter.asReadonly();
   readonly stockStatusFilter = this._stockStatusFilter.asReadonly();
+  readonly stagnantFilter = this._stagnantFilter.asReadonly();
 
   private readonly structuredFilters = computed(() => ({
     categoryId: this._categoryFilter() ?? undefined,
     supplierId: this._supplierFilter() ?? undefined,
     stockStatus: this._stockStatusFilter() ?? undefined,
+    stagnant: this._stagnantFilter() || undefined,
+  }));
+
+  /** The list query for the current filters, for an explicit first load. */
+  readonly listParams = computed<GetProductsParams>(() => ({
+    ...this.structuredFilters(),
+    search: this._searchTerm().trim() || undefined,
   }));
 
   // GET /api/products/summary only accepts categoryId/supplierId (no
@@ -135,9 +145,21 @@ export class ProductFacade {
   }
 
   setStockStatusFilter(status: StockStatus | null): void {
+    this._stagnantFilter.set(false);
     this._stockStatusFilter.set(
       this._stockStatusFilter() === status ? null : status,
     );
+  }
+
+  toggleStagnantFilter(): void {
+    this.setStagnantFilter(!this._stagnantFilter());
+  }
+
+  setStagnantFilter(stagnant: boolean): void {
+    if (stagnant) {
+      this._stockStatusFilter.set(null);
+    }
+    this._stagnantFilter.set(stagnant);
   }
 
   /** (Re)starts the products list with these filters: first page. */

@@ -31,6 +31,25 @@ export interface StagnantProduct {
   daysWithoutSale: number;
 }
 
+/** Wire shape of `GET api/dashboard/at-risk-customers`: RFM "at risk" customers, the most valuable first. */
+export interface AtRiskCustomers {
+  totalCount: number;
+  /** What every at-risk customer spent in the last 12 months. */
+  totalSpentInWindow: number;
+  items: AtRiskCustomer[];
+}
+
+export interface AtRiskCustomer {
+  customerId: string;
+  name: string;
+  /** ISO date-time. */
+  lastPurchaseAt: string;
+  daysSinceLastPurchase: number;
+  /** Purchases in the last 12 months. */
+  purchasesInWindow: number;
+  spentInWindow: number;
+}
+
 /** Wire shape of `GET api/dashboard/setup-checklist`: which first-setup tasks are done. */
 export interface SetupChecklist {
   /** The signed-in user's CPF/CNPJ is on file. */

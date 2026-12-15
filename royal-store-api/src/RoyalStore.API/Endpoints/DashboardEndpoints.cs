@@ -2,6 +2,8 @@ using System.Globalization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
+using RoyalStore.Application.Dashboard.DTOs;
+using RoyalStore.Application.Dashboard.Queries.GetAtRiskCustomers;
 using RoyalStore.Application.Dashboard.Queries.GetSalesDashboard;
 using RoyalStore.Application.Dashboard.Queries.GetSetupChecklist;
 using RoyalStore.Application.Dashboard.Queries.GetStagnantProducts;
@@ -24,6 +26,11 @@ public sealed class DashboardEndpoints : IEndpointDefinition
         routes.MapGet("stagnant-products", GetStagnantProducts)
             .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
 
+        // What customers spent: same gate as the other financial figures.
+        routes.MapGet("at-risk-customers", GetAtRiskCustomers)
+            .Produces<AtRiskCustomersResponse>()
+            .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
+
         // Only yes/no flags, no figures: every signed-in user sees the setup checklist.
         routes.MapGet("setup-checklist", GetSetupChecklist).RequireAuthorization();
     }
@@ -31,6 +38,17 @@ public sealed class DashboardEndpoints : IEndpointDefinition
     private static async Task<IResult> GetSetupChecklist(IMediator mediator, CancellationToken ct)
     {
         var result = await mediator.Send(new GetSetupChecklistQuery(), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetAtRiskCustomers(
+        [FromQuery(Name = "take")] int? take,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(
+            new GetAtRiskCustomersQuery(take ?? GetAtRiskCustomersQuery.DefaultTake), ct);
+
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

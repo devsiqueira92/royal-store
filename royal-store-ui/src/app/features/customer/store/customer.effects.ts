@@ -184,6 +184,31 @@ export const loadCashbackHistory = createEffect(
   },
 );
 
+export const loadPurchaseHistory = createEffect(
+  (actions$ = inject(Actions), customerService = inject(CustomerService)) => {
+    return actions$.pipe(
+      ofType(CustomerActions.loadPurchaseHistory),
+      switchMap(({ id, take }) =>
+        customerService.getPurchaseHistory(id, take).pipe(
+          map(history =>
+            CustomerActions.loadPurchaseHistorySuccess({ history }),
+          ),
+          catchError(error =>
+            of(
+              CustomerActions.loadPurchaseHistoryFailure({
+                error: toError(error),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
 export const loadContactTerms = createEffect(
   (actions$ = inject(Actions), customerService = inject(CustomerService)) => {
     return actions$.pipe(

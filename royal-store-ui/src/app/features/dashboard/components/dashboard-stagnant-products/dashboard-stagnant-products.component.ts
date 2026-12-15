@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
+import { stagnantProductsLink } from '@app/features/product/utils/product-link.util';
 import { StagnantProducts } from '../../interfaces/home.interface';
 
 /** Products with stock on hand and no recent sale, the ones tying up the most money first. Presentational. */
@@ -19,4 +20,7 @@ export class DashboardStagnantProductsComponent {
   readonly loading = input(false);
   readonly error = input<string | null>(null);
   readonly retry = output<void>();
+
+  /** Opens the products list with the stagnant card on. */
+  protected readonly productsLink = stagnantProductsLink;
 }

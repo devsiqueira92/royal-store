@@ -1,0 +1,54 @@
+<section class="panel" aria-labelledby="at-risk-title" [attr.aria-busy]="loading()">
+  <header class="panel__head">
+    <div>
+      <h2 id="at-risk-title" class="panel__title">{{ 'dashboard.home.atRisk.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.home.atRisk.subtitle' | translate }}</p>
+    </div>
+    <a class="panel__link" routerLink="/customers">{{ 'dashboard.home.atRisk.viewAll' | translate }}</a>
+  </header>
+
+  @if (error() && !atRisk()) {
+    <div class="panel__empty">
+      <p>{{ 'dashboard.home.cardError' | translate }}</p>
+      <p-button [label]="'dashboard.retry' | translate" icon="pi pi-refresh" size="small" [text]="true" (onClick)="retry.emit()" />
+    </div>
+  } @else if (!atRisk()) {
+    <p-skeleton width="100%" height="10rem" />
+  } @else {
+    @let data = atRisk()!;
+    <dl class="summary">
+      <div class="summary__item" [class.summary__item--warn]="data.totalCount > 0">
+        <dt>{{ 'dashboard.home.atRisk.count' | translate }}</dt>
+        <dd>{{ data.totalCount | number }}</dd>
+      </div>
+      <div class="summary__item">
+        <dt>{{ 'dashboard.home.atRisk.value' | translate }}</dt>
+        <dd>{{ data.totalSpentInWindow | currency }}</dd>
+      </div>
+    </dl>
+
+    @if (!data.items.length) {
+      <p class="panel__empty">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        {{ 'dashboard.home.atRisk.empty' | translate }}
+      </p>
+    } @else {
+      <ul class="list">
+        @for (customer of data.items; track customer.customerId) {
+          @let link = customerLink(customer.customerId);
+          <li class="list__row">
+            <i class="pi" [class]="icon" aria-hidden="true"></i>
+            <a class="list__name" [routerLink]="link.commands" [queryParams]="link.queryParams">
+              {{ customer.name }}
+              <small>
+                {{ 'dashboard.home.atRisk.daysAgo' | translate: { days: customer.daysSinceLastPurchase } }}
+                · {{ 'dashboard.home.atRisk.purchases' | translate: { count: customer.purchasesInWindow } }}
+              </small>
+            </a>
+            <span class="list__amount">{{ customer.spentInWindow | currency }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

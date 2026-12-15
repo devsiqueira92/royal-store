@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -17,7 +17,7 @@ import { TaxProfileTemplateFormComponent } from '../../components/tax-profile-te
   styleUrl: './tax-profile-templates.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TaxProfileTemplatesComponent implements OnInit {
+export class TaxProfileTemplatesComponent implements OnInit, OnDestroy {
   private readonly taxProfileTemplateFacade = inject(TaxProfileTemplateFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -85,5 +85,9 @@ export class TaxProfileTemplatesComponent implements OnInit {
       rejectLabel: this.translateService.instant('taxProfileTemplate.form.cancel'),
       accept: () => this.taxProfileTemplateFacade.deactivateTemplate(template.id),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

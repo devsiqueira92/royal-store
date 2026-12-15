@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { CustomerFacade } from '../../facade/customer.facade';
 import { customerLink } from '../../utils/customer-link.util';
@@ -16,9 +17,10 @@ describe('CustomersComponent', () => {
     loadCustomers: vi.fn(),
     loadCustomer: vi.fn(),
     loadCashbackHistory: vi.fn(),
+    loadPurchaseHistory: vi.fn(),
     clearSelectedCustomer: vi.fn(),
   };
-  const drawer = { openDrawer: vi.fn(), sidebarVisible: signal(false) };
+  const drawer = { openDrawer: vi.fn(), closeDrawer: vi.fn(), sidebarVisible: signal(false) };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -29,6 +31,7 @@ describe('CustomersComponent', () => {
         provideTranslateService(),
         { provide: CustomerFacade, useValue: facade },
         { provide: DetailsSidebarService, useValue: drawer },
+        { provide: AccountFacade, useValue: { useLoyalty: signal(true) } },
       ],
     });
   });

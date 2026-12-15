@@ -41,7 +41,9 @@ public interface IProductRepository
     /// price's list; ids not found are left out.</summary>
     Task<IReadOnlyList<Product>> GetForRepricingAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
 
-    Task<ProductsSummary> GetSummaryAsync(Guid? categoryId, Guid? supplierId, CancellationToken ct = default);
+    /// <param name="stagnantSince">Start of the stagnant window, for <see cref="ProductsSummary.StagnantCount"/>.</param>
+    Task<ProductsSummary> GetSummaryAsync(
+        Guid? categoryId, Guid? supplierId, DateTime stagnantSince, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
 
     /// <summary>

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -20,7 +21,7 @@ import { SwitchComponent } from '@app/shared/components/switch/switch.component'
   styleUrl: './sellers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SellersComponent implements OnInit {
+export class SellersComponent implements OnInit, OnDestroy {
   private readonly sellerFacade = inject(SellerFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
 
@@ -73,5 +74,9 @@ export class SellersComponent implements OnInit {
     if (!active && seller.isActive) {
       this.sellerFacade.deactivateSeller(seller.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

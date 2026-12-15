@@ -17,6 +17,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { map, startWith } from 'rxjs';
 import { Options } from '@app/shared/interceptors/options.interface';
 import { CnpjInputFieldComponent } from '@app/shared/components/form-fields/cnpj-input-field/cnpj-input-field.component';
@@ -37,6 +38,7 @@ import {
   ZipCodeLookupControls,
 } from '@app/shared/utils/postal-address-form.util';
 import { cnpjValidator } from '@app/shared/validators/cnpj.validator';
+import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { CertificateUploadComponent } from '../../components/certificate-upload/certificate-upload.component';
 import { FiscalIssuerFacade } from '../../facade/fiscal-issuer.facade';
 import {
@@ -75,6 +77,7 @@ const CERTIFICATE_SEVERITY: Record<ReturnType<typeof certificateStatusOf>, TagSe
     MessageModule,
     SkeletonModule,
     TagModule,
+    TooltipModule,
     PlainDatePipe,
     InputFieldComponent,
     SelectFieldComponent,
@@ -93,12 +96,16 @@ export class FiscalIssuerComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly accountFacade = inject(AccountFacade);
 
   protected readonly issuer = this.facade.issuer;
   protected readonly isLoaded = this.facade.isLoaded;
   protected readonly isSaving = this.facade.isSaving;
   /** First setup: certificate and CSC are required, there is nothing at the provider yet. */
   protected readonly isFirstSetup = computed(() => this.isLoaded() && !this.issuer()?.registeredAtProvider);
+
+  /** The store's billing details (Perfil › Dados de cobrança): null when absent or not an admin. */
+  protected readonly billingDetails = this.accountFacade.billingDetails;
 
   protected readonly certificate = signal<CertificateFile | null>(null);
   protected readonly certificateMissing = signal(false);
@@ -178,6 +185,47 @@ export class FiscalIssuerComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.load();
+    this.accountFacade.loadBillingDetails();
+  }
+
+  /**
+   * Copies company and address from the billing details: the usual case is the same CNPJ. Each stays its own record:
+   * nothing changes until the issuer is saved, and "Descartar" brings back what was there.
+   */
+  protected useBillingDetails(): void {
+    const details = this.billingDetails();
+    if (!details) {
+      return;
+    }
+
+    const { legalName, cnpj, stateRegistration, address } = details;
+    // The NFC-e needs a numeric IE: an exempt billing profile ("ISENTO") leaves the field as it was.
+    const numericIe = /^\d+$/.test(stateRegistration);
+    this.form.patchValue({
+      legalName,
+      cnpj,
+      ...(numericIe ? { stateRegistration } : {}),
+      zipCode: address.zipCode,
+      street: address.street,
+      number: address.number,
+      complement: address.complement,
+      district: address.district,
+      city: address.city,
+      state: address.state,
+    });
+    this.form.markAsDirty();
+
+    if (address.street && address.district && address.city && address.state) {
+      lockZipCodeLookupFields(this.lookupControls);
+    } else {
+      openZipCodeLookupFields(this.lookupControls);
+    }
+
+    if (numericIe) {
+      this.notificationService.success({ detail: this.translate.instant('fiscalIssuer.company.billingApplied') });
+    } else {
+      this.notificationService.warn({ detail: this.translate.instant('fiscalIssuer.company.billingAppliedNoIe') });
+    }
   }
 
   protected onCertificateSelected(file: CertificateFile): void {

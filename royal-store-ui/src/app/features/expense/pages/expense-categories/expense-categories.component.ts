@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
@@ -34,7 +35,7 @@ import { ExpenseCategoryFormComponent } from '../../components/expense-category-
   templateUrl: './expense-categories.component.html',
   styleUrl: './expense-categories.component.scss',
 })
-export class ExpenseCategoriesComponent implements OnInit {
+export class ExpenseCategoriesComponent implements OnInit, OnDestroy {
   private readonly expenseFacade = inject(ExpenseFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -106,5 +107,9 @@ export class ExpenseCategoriesComponent implements OnInit {
       rejectLabel: this.translateService.instant('expense.categories.list.deleteReject'),
       accept: () => this.expenseFacade.deleteCategory(row.id),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.detailsSidebarService.closeDrawer();
   }
 }

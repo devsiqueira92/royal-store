@@ -3,6 +3,7 @@ import { Customer } from '../interfaces/customer.interface';
 import { CashbackEntry } from '../interfaces/cashback-entry.interface';
 import { ContactTerms } from '../interfaces/contact-consent.interface';
 import { CustomerSearchItem } from '../interfaces/customer-search-item.interface';
+import { CustomerPurchaseHistory } from '../interfaces/customer-purchase.interface';
 import { CustomerActions } from './customer.actions';
 
 export interface CustomerState {
@@ -13,6 +14,9 @@ export interface CustomerState {
   isLoading: boolean;
   isLoadingHistory: boolean;
   isLoadingBalance: boolean;
+  /** RFM summary and latest sales of the selected customer; null until loaded. */
+  purchaseHistory: CustomerPurchaseHistory | null;
+  isLoadingPurchases: boolean;
   /** A create or an update is on its way to the API (drives the form's submit spinner). */
   isSaving: boolean;
   /** The published texts a customer accepts to be phoned, the current one last. */
@@ -31,6 +35,8 @@ export const initialCustomerState: CustomerState = {
   isLoading: false,
   isLoadingHistory: false,
   isLoadingBalance: false,
+  purchaseHistory: null,
+  isLoadingPurchases: false,
   isSaving: false,
   contactTerms: [],
   searchResults: [],
@@ -188,6 +194,32 @@ export const customerFeature = createFeature({
       cashbackBalance: null,
       isLoadingBalance: false,
     })),
+    on(CustomerActions.loadPurchaseHistory, (state): CustomerState => ({
+      ...state,
+      purchaseHistory: null,
+      isLoadingPurchases: true,
+    })),
+    on(
+      CustomerActions.loadPurchaseHistorySuccess,
+      (state, { history }): CustomerState => ({
+        ...state,
+        purchaseHistory: history,
+        isLoadingPurchases: false,
+      }),
+    ),
+    on(
+      CustomerActions.loadPurchaseHistoryFailure,
+      (state, { error }): CustomerState => ({
+        ...state,
+        isLoadingPurchases: false,
+        error,
+      }),
+    ),
+    on(CustomerActions.clearPurchaseHistory, (state): CustomerState => ({
+      ...state,
+      purchaseHistory: null,
+      isLoadingPurchases: false,
+    })),
     on(
       CustomerActions.loadContactTermsSuccess,
       (state, { contactTerms }): CustomerState => ({ ...state, contactTerms }),
@@ -224,6 +256,8 @@ export const customerFeature = createFeature({
       selectedCustomer: null,
       cashbackHistory: [],
       cashbackBalance: null,
+      purchaseHistory: null,
+      isLoadingPurchases: false,
     })),
   ),
 });

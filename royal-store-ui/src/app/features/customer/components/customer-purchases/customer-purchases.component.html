@@ -1,0 +1,56 @@
+<p-table [value]="purchases()" [loading]="isLoading()" dataKey="saleId">
+  <ng-template #caption>
+    <span class="purchases__caption">
+      {{ 'customer.purchases.recentTitle' | translate }}
+    </span>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'customer.purchases.soldAt' | translate }}</th>
+      <th>{{ 'customer.purchases.products' | translate }}</th>
+      <th>{{ 'customer.purchases.payment' | translate }}</th>
+      <th class="purchases__amount">
+        {{ 'customer.purchases.amount' | translate }}
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-purchase>
+    <tr>
+      <td class="purchases__date">{{ purchase.soldAt | date: 'short' }}</td>
+      <td>
+        {{ purchase.productsSummary }}
+        @if (purchase.moreProducts > 0) {
+          <span class="purchases__more">
+            {{
+              'customer.purchases.moreProducts'
+                | translate: { count: purchase.moreProducts }
+            }}
+          </span>
+        }
+      </td>
+      <td>
+        <ul class="purchases__payments">
+          @for (payment of purchase.payments; track $index) {
+            <li>
+              {{
+                payment.name ??
+                  (payment.paymentMethod | paymentMethodType | translate)
+              }}
+              @if (purchase.payments.length > 1) {
+                <small>{{ payment.amount | currency }}</small>
+              }
+            </li>
+          }
+        </ul>
+      </td>
+      <td class="purchases__amount">
+        <strong>{{ purchase.totalAmount | currency }}</strong>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="4">{{ 'customer.purchases.empty' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>

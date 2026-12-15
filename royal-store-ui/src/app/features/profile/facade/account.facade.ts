@@ -73,6 +73,11 @@ export class AccountFacade {
     this.store.dispatch(AccountActions.endOtherSessions());
   }
 
+  /** Billing details only (admin-only, no error toast): e.g. to prefill the fiscal issuer. */
+  loadBillingDetails(): void {
+    this.store.dispatch(AccountActions.loadBillingDetails());
+  }
+
   loadBilling(): void {
     this.store.dispatch(AccountActions.loadBillingDetails());
     this.store.dispatch(AccountActions.loadInvoices());

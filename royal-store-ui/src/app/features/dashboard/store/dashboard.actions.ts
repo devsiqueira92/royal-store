@@ -1,6 +1,11 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { SalesDashboard, SalesDashboardRequest } from '../interfaces/sales-dashboard.interface';
-import { SetupChecklist, StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
+import {
+  AtRiskCustomers,
+  SetupChecklist,
+  StagnantProducts,
+  UpcomingExpenses,
+} from '../interfaces/home.interface';
 
 export const DashboardActions = createActionGroup({
   source: 'Dashboard',
@@ -16,6 +21,10 @@ export const DashboardActions = createActionGroup({
     'Load Stagnant Products': emptyProps(),
     'Load Stagnant Products Success': props<{ stagnant: StagnantProducts }>(),
     'Load Stagnant Products Failure': props<{ error: string }>(),
+
+    'Load At Risk Customers': emptyProps(),
+    'Load At Risk Customers Success': props<{ atRisk: AtRiskCustomers }>(),
+    'Load At Risk Customers Failure': props<{ error: string }>(),
 
     'Load Setup Checklist': emptyProps(),
     'Load Setup Checklist Success': props<{ checklist: SetupChecklist }>(),

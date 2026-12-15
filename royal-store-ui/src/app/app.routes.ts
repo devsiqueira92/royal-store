@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './core/layout/components/admin-layout/admin-layout.component';
 import { authGuard } from './core/auth/guards/auth.guard';
 import { featureFlagGuard } from './core/feature-flags/feature-flag.guard';
+import { fiscalModuleGuard } from './core/billing-access/fiscal-module.guard';
 import { onboardingGuard, onboardingPendingGuard } from './features/onboarding/guards/onboarding.guard';
 
 export const routes: Routes = [
@@ -114,7 +115,7 @@ export const routes: Routes = [
       },
       {
         path: 'tax-profile-templates',
-        canMatch: [featureFlagGuard('fiscal')],
+        canMatch: [fiscalModuleGuard],
         loadChildren: () =>
           import('./features/tax-profile-template/tax-profile-template.routes').then(
             (m) => m.TAX_PROFILE_TEMPLATE_ROUTES,
@@ -122,13 +123,13 @@ export const routes: Routes = [
       },
       {
         path: 'ibs-cbs-rules',
-        canMatch: [featureFlagGuard('fiscal')],
+        canMatch: [fiscalModuleGuard],
         loadChildren: () =>
           import('./features/ibs-cbs/ibs-cbs.routes').then((m) => m.IBS_CBS_ROUTES),
       },
       {
         path: 'fiscal-issuer',
-        canMatch: [featureFlagGuard('fiscal')],
+        canMatch: [fiscalModuleGuard],
         loadChildren: () =>
           import('./features/fiscal-issuer/fiscal-issuer.routes').then((m) => m.FISCAL_ISSUER_ROUTES),
       },

@@ -71,7 +71,7 @@
 
 .product-stats__filters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: 0.75rem;
 }
 
@@ -123,6 +123,25 @@
     --tone-border: var(--p-red-400);
     --tone-bg: var(--p-red-50);
     --tone-bg-dark: color-mix(in srgb, var(--p-red-900) 35%, var(--p-surface-900));
+  }
+
+  /* Off the severity scale: slow sellers, not a stock level. */
+  &--stagnant {
+    --tone: var(--p-slate-600);
+    --tone-dark: var(--p-slate-300);
+    --tone-border: var(--p-slate-400);
+    --tone-bg: var(--p-slate-100);
+    --tone-bg-dark: color-mix(in srgb, var(--p-slate-700) 45%, var(--p-surface-900));
+
+    /* Slate is quiet at rest; once filtering it must stand out like the other tones: violet, off the severity
+       scale and the (green) primary. */
+    &.status-filter--active {
+      --tone: var(--p-violet-700);
+      --tone-dark: var(--p-violet-300);
+      --tone-border: var(--p-violet-500);
+      --tone-bg: var(--p-violet-50);
+      --tone-bg-dark: color-mix(in srgb, var(--p-violet-900) 45%, var(--p-surface-900));
+    }
   }
 
   &:hover {

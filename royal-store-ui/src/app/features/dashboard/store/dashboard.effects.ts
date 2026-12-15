@@ -67,3 +67,17 @@ export const loadStagnantProducts = createEffect(
     ),
   { functional: true },
 );
+
+export const loadAtRiskCustomers = createEffect(
+  (actions$ = inject(Actions), service = inject(DashboardService)) =>
+    actions$.pipe(
+      ofType(DashboardActions.loadAtRiskCustomers),
+      switchMap(() =>
+        service.getAtRiskCustomers().pipe(
+          map(atRisk => DashboardActions.loadAtRiskCustomersSuccess({ atRisk })),
+          catchError(error => of(DashboardActions.loadAtRiskCustomersFailure({ error: toError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);

@@ -12,7 +12,7 @@
 
   <section class="dashboard__attention" aria-labelledby="attention-title">
     <h2 id="attention-title" class="dashboard__section-title">{{ 'dashboard.home.attention' | translate }}</h2>
-    <div class="dashboard__cards" [class.dashboard__cards--three]="fiscalEnabled">
+    <div class="dashboard__cards" [class.dashboard__cards--three]="!fiscalEnabled()">
       <app-dashboard-upcoming-payables
         [upcoming]="upcomingExpenses()"
         [loading]="upcomingExpensesLoading()"
@@ -25,7 +25,13 @@
         [error]="stagnantProductsError()"
         (retry)="loadStagnantProducts()"
       />
-      @if (fiscalEnabled) {
+      <app-dashboard-at-risk-customers
+        [atRisk]="atRiskCustomers()"
+        [loading]="atRiskCustomersLoading()"
+        [error]="atRiskCustomersError()"
+        (retry)="loadAtRiskCustomers()"
+      />
+      @if (fiscalEnabled()) {
         <app-dashboard-tax-profile-status
           [status]="taxProfileStatus()"
           [count]="activeTaxProfiles()"

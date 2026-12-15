@@ -104,6 +104,7 @@ public sealed class ProductEndpoints : IEndpointDefinition
         StockStatus? stockStatus,
         Guid? supplierId,
         string? search,
+        bool? stagnant,
         [FromQuery(Name = "cursor")] string? cursor,
         [FromQuery(Name = "page-size")] int? pageSize,
         IMediator mediator,
@@ -111,7 +112,7 @@ public sealed class ProductEndpoints : IEndpointDefinition
     {
         var result = await mediator.Send(
             new GetProductsQuery(isActive, categoryId, stockStatus, supplierId, search,
-                new PageRequest(cursor, pageSize)), ct);
+                new PageRequest(cursor, pageSize), Stagnant: stagnant ?? false), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

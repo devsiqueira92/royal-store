@@ -85,6 +85,9 @@ export class ProductService {
     if (params?.search !== undefined) {
       httpParams = httpParams.set('search', params.search);
     }
+    if (params?.stagnant) {
+      httpParams = httpParams.set('stagnant', true);
+    }
 
     return this.http.get<CursorPage<ProductListItem>>(this.apiUrl, {
       params: httpParams,

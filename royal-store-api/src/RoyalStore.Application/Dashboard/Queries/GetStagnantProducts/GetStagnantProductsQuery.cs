@@ -8,7 +8,7 @@ namespace RoyalStore.Application.Dashboard.Queries.GetStagnantProducts;
 public sealed record GetStagnantProductsQuery(int Days = GetStagnantProductsQuery.DefaultDays, int Take = GetStagnantProductsQuery.DefaultTake)
     : IRequest<Result<StagnantProductsResponse>>
 {
-    public const int DefaultDays = 30;
+    public const int DefaultDays = Products.StagnantProducts.DefaultDays;
     public const int DefaultTake = 6;
     public const int MinDays = 7;
     public const int MaxDays = 365;

@@ -179,6 +179,10 @@ export class SaleCheckoutComponent implements OnInit {
 
   /** Kept on its own: the search results change under it as soon as the term does. */
   protected readonly selectedCustomer = signal<Customer | null>(null);
+  /** RFM segment of the selected customer, fetched on selection. */
+  protected readonly customerSegment = toSignal(this.customerFacade.customerSegment$, {
+    initialValue: null,
+  });
 
   /** Quick add from the picker; the customer store's flag (no customer list loads on this page). */
   protected readonly isCreatingCustomer = toSignal(this.customerFacade.isLoading$, {
@@ -359,6 +363,7 @@ export class SaleCheckoutComponent implements OnInit {
       this.saleFacade.clearRegisterSaleResult();
       this.customerFacade.clearCustomerSearch();
       this.customerFacade.clearCashbackBalance();
+      this.customerFacade.clearPurchaseHistory();
     });
 
     // One request per pause in typing; the first page (blank term) loads right away.
@@ -426,7 +431,10 @@ export class SaleCheckoutComponent implements OnInit {
       this.customerFacade.clearCashbackBalance();
     }
 
-    if (!customer) {
+    if (customer) {
+      this.customerFacade.loadCustomerSegment(customer.id);
+    } else {
+      this.customerFacade.clearPurchaseHistory();
       this.search.setValue('');
     }
   }

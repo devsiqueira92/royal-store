@@ -45,6 +45,7 @@
             <app-sale-invoice
               [invoice]="data.invoice"
               [reissuing]="isReissuingInvoice()"
+              [canIssue]="fiscalIssuing()"
               (reissue)="reissueInvoice()"
             />
           </section>
