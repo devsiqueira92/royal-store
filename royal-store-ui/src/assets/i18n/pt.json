@@ -3187,7 +3187,7 @@
       },
       "atRisk": {
         "title": "Clientes em risco",
-        "subtitle": "Compravam com frequência ou gastavam bem e sumiram há mais de 90 dias",
+        "subtitle": "Bons clientes sem comprar há mais de 90 dias",
         "viewAll": "Ver clientes",
         "count": "Clientes",
         "value": "Gasto nos últimos 12 meses",

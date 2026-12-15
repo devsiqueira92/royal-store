@@ -16,7 +16,7 @@
 }
 
 .panel__head {
-  @include d.panel-head;
+  @include d.panel-head-action;
 }
 
 .panel__title {

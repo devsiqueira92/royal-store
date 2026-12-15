@@ -32,6 +32,15 @@ $warn: light-dark(var(--p-amber-600), var(--p-amber-400));
   margin-bottom: 0.875rem;
 }
 
+/// Header with title block + one action link: link pinned top-right,
+/// text block wraps on its own column instead of pushing the link down.
+@mixin panel-head-action {
+  @include panel-head;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
 @mixin panel-title {
   margin: 0;
   font-size: 0.875rem;
@@ -174,10 +183,21 @@ $stagger: 35ms;
 // ── Home cards ──────────────────────────────────────────────────────────────────────────────────
 
 @mixin link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-block: -0.1875rem;
+  border-radius: var(--p-border-radius-sm, 0.25rem);
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--p-primary-color);
   text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
 
   &:hover {
     text-decoration: underline;

@@ -3187,7 +3187,7 @@
       },
       "atRisk": {
         "title": "Customers at risk",
-        "subtitle": "Used to buy often or spend well and have been gone for over 90 days",
+        "subtitle": "Good customers with no purchase in over 90 days",
         "viewAll": "View customers",
         "count": "Customers",
         "value": "Spent in the last 12 months",
