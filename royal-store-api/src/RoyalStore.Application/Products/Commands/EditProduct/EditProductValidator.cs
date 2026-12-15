@@ -34,11 +34,10 @@ public sealed class EditProductValidator : AbstractValidator<EditProductCommand>
         When(x => x.Description is not null, () =>
             RuleFor(x => x.Description).MaximumLength(500));
 
-        RuleFor(x => x.Ncm)
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("NCM is required.")
-            .MaximumLength(8)
-            .Matches(@"^\d+$").WithMessage("NCM must contain digits only.");
+        When(x => !string.IsNullOrWhiteSpace(x.Ncm), () =>
+            RuleFor(x => x.Ncm)
+                .MaximumLength(8)
+                .Matches(@"^\d+$").WithMessage("NCM must contain digits only."));
 
         When(x => x.Cest is not null, () =>
             RuleFor(x => x.Cest)

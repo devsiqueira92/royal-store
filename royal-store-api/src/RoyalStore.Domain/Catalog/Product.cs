@@ -196,9 +196,6 @@ public sealed class Product : Entity, IAuditableEntity
         if (unit.IsFailure)
             return unit.Error;
 
-        if (string.IsNullOrWhiteSpace(ncm))
-            return Error.Validation("product.ncm_required", "NCM is required.");
-        
         var measureResult = ProductMeasure.Create(netWeight, grossWeight, width, height, length);
         if (!measureResult.IsSuccess)
             return measureResult.Error;
@@ -311,9 +308,6 @@ public sealed class Product : Entity, IAuditableEntity
         var unit = NormalizeUnitOfMeasure(unitOfMeasure);
         if (unit.IsFailure)
             return unit.Error;
-
-        if (string.IsNullOrWhiteSpace(ncm))
-            return Error.Validation("product.ncm_required", "NCM is required.");
 
         var measureResult = ProductMeasure.Create(netWeight, grossWeight, width, height, length);
         if (!measureResult.IsSuccess)

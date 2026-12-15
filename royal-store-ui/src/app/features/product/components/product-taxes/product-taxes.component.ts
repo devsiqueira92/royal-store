@@ -41,6 +41,13 @@ export class ProductTaxesComponent {
   protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
   protected readonly isService = computed(() => this.itemType() === 1);
 
+  /** Keeps a typed or erased code in the form: without it, clearing the field would leave the previous code. */
+  protected setCode(control: 'ncm' | 'nbs', text: string): void {
+    const formControl = this.parentForm().controls[control];
+    formControl.setValue(text.trim() || null);
+    formControl.markAsDirty();
+  }
+
   protected readonly templateOptions = computed<Options[]>(() =>
     this.templates().map(template => ({
       code: template.id,

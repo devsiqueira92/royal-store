@@ -25,6 +25,7 @@
           label="product.form.tax.nbs"
           [type]="itemType()"
           (codeSelected)="parentForm().controls.nbs.setValue($event)"
+          (textChanged)="setCode('nbs', $event)"
         ></app-ibpt-tax-autocomplete>
         <app-input-field
           [parentForm]="parentForm()"
@@ -37,6 +38,7 @@
           label="product.form.ncm"
           [type]="itemType()"
           (codeSelected)="parentForm().controls.ncm.setValue($event)"
+          (textChanged)="setCode('ncm', $event)"
         ></app-ibpt-tax-autocomplete>
         <!-- <app-select-field
           [parentForm]="parentForm()"

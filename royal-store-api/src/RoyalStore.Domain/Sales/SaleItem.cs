@@ -101,7 +101,8 @@ public sealed class SaleItem : Entity
         if (catalogResult.IsFailure)
             return catalogResult.Error;
 
-        var fiscalResult = ValidateFiscal(fiscal, itemType);
+        // NCM is optional on the catalog, so a sale may snapshot goods without it; only a reissue demands it.
+        var fiscalResult = ValidateFiscal(fiscal, itemType, requireNcm: false);
         if (fiscalResult.IsFailure)
             return fiscalResult.Error;
 
@@ -117,7 +118,7 @@ public sealed class SaleItem : Entity
     /// the catalog was fixed. Only the fiscal snapshot changes: prices and totals stay as sold.</summary>
     public Result RefreshFiscal(SaleItemFiscalSnapshot fiscal, ItemType itemType, string? unitMeasure = null)
     {
-        var result = ValidateFiscal(fiscal, itemType);
+        var result = ValidateFiscal(fiscal, itemType, requireNcm: true);
         if (result.IsFailure)
             return result;
 
@@ -164,7 +165,7 @@ public sealed class SaleItem : Entity
         return Result.Success();
     }
 
-    private static Result ValidateFiscal(SaleItemFiscalSnapshot fiscal, ItemType itemType)
+    private static Result ValidateFiscal(SaleItemFiscalSnapshot fiscal, ItemType itemType, bool requireNcm)
     {
         if (fiscal is null)
             return Result.Failure(Error.Validation("saleitem.fiscal_required", "Fiscal snapshot is required."));
@@ -177,7 +178,7 @@ public sealed class SaleItem : Entity
 
         if (itemType == ItemType.Product)
         {
-            if (string.IsNullOrWhiteSpace(fiscal.Ncm))
+            if (requireNcm && string.IsNullOrWhiteSpace(fiscal.Ncm))
                 return Result.Failure(Error.Validation("saleitem.ncm_required", "NCM is required for goods."));
         }
         else
