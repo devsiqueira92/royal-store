@@ -1560,6 +1560,17 @@
     "title": "Tax profile templates",
     "subtitle": "Reusable CFOP and CST rules for products and services.",
     "empty": "No tax profile templates found.",
+    "emptyState": {
+      "title": "No tax profiles yet",
+      "text": "Create the first template with the CFOP and CST codes your accountant gives you. Then pick it on your products.",
+      "action": "Create first template"
+    },
+    "default": "Default",
+    "codes": {
+      "cfop": "CFOP",
+      "icms": "ICMS CST",
+      "pisCofins": "PIS/COFINS CST"
+    },
     "newTemplate": "New template",
     "viewDetails": "Edit template",
     "yes": "Yes",
@@ -1577,7 +1588,9 @@
       "targetItemType": "Applies to",
       "defaultCfop": "Default CFOP",
       "isDefault": "Default",
-      "status": "Status"
+      "status": "Status",
+      "codes": "Tax codes",
+      "actions": "Actions"
     },
     "form": {
       "edit": "Edit template",
@@ -1607,6 +1620,22 @@
       "submit": "Save template",
       "createSubmit": "Create template",
       "ibsCbsHint": "The IBS/CBS CST and cClassTrib come from the IBS and CBS rules, not from the profile."
+    },
+    "guide": {
+      "title": "What to do here",
+      "steps": {
+        "create": "Create a template with the CFOP and CST codes your accountant gives you for the store's products.",
+        "default": "Mark that template as the default. It is preselected when you register a product.",
+        "others": "Create more templates only for products taxed differently."
+      },
+      "reason": "Each product uses a template to fill in the NFC-e tax codes, so you don't type the CFOP and CST on every product."
+    }
+  },
+  "shared": {
+    "pageGuide": {
+      "why": "Why:",
+      "show": "Show",
+      "hide": "Hide"
     }
   },
   "ibsCbs": {
@@ -1617,6 +1646,15 @@
     "delete": "Delete rule",
     "deleteConfirm": "Delete this rule? Sales already registered do not change.",
     "empty": "No rules yet.",
+    "emptyState": {
+      "title": "No IBS/CBS rules yet",
+      "text": "Start with a Sale rule for all items. It makes sure every sale goes out with a cClassTrib.",
+      "action": "Create general sale rule"
+    },
+    "createGeneralRule": "Create general rule",
+    "ruleCount": "{{count}} rule(s)",
+    "positionLabel": "Priority {{position}}",
+    "reductionValue": "IBS {{ibs}}% · CBS {{cbs}}%",
     "orderNote": "In each operation, the first rule on the list that fits the item applies: the longest NCM comes first, then the one with a tax profile.",
     "everything": "All items",
     "profile": "Tax profile: {{name}}",
@@ -1624,6 +1662,15 @@
     "ncm": {
       "exact": "NCM {{ncm}}",
       "prefix": "NCM starting with {{ncm}}"
+    },
+    "guide": {
+      "title": "What to do here",
+      "steps": {
+        "general": "Create a Sale rule for all items, with no NCM and no tax profile.",
+        "specific": "Create more rules, by NCM or tax profile, only for items treated differently.",
+        "accountant": "If you are unsure which cClassTrib to use, check with your accountant."
+      },
+      "reason": "Under the tax reform, every NFC-e item must state the IBS and CBS cClassTrib. At the sale, the system uses these rules to pick each item's code, with nothing for you to type."
     },
     "warning": {
       "noTable": "The official CST and cClassTrib tables have not been loaded yet. Rules cannot be created without them.",
@@ -1639,7 +1686,9 @@
       "operation": "Operation",
       "appliesTo": "Applies to",
       "classification": "cClassTrib",
-      "reduction": "IBS / CBS reduction"
+      "reduction": "Reduction",
+      "position": "Priority",
+      "actions": "Actions"
     },
     "form": {
       "create": "New rule",

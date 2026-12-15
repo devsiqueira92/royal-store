@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ConfirmationService } from 'primeng/api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { PageGuideComponent } from '@app/shared/components/page-guide/page-guide.component';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
 import { TaxProfileTemplate } from '@app/core/tax-profile-template/interfaces/tax-profile-template.interface';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { TaxProfileTemplateFormComponent } from '../../components/tax-profile-template-form/tax-profile-template-form.component';
 
 @Component({
-  imports: [TableModule, ButtonModule, TagModule, TranslatePipe],
+  imports: [TableModule, ButtonModule, TagModule, TranslatePipe, PageGuideComponent],
   templateUrl: './tax-profile-templates.component.html',
   styleUrl: './tax-profile-templates.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +26,16 @@ export class TaxProfileTemplatesComponent implements OnInit {
   protected readonly templates = toSignal(
     this.taxProfileTemplateFacade.templates$,
     { initialValue: [] as TaxProfileTemplate[] },
+  );
+
+  /** Active first, the default on top, then by name: inactive ones stay listed but out of the way. */
+  protected readonly rows = computed(() =>
+    [...this.templates()].sort(
+      (a, b) =>
+        Number(b.isActive) - Number(a.isActive) ||
+        Number(b.isDefault) - Number(a.isDefault) ||
+        a.name.localeCompare(b.name),
+    ),
   );
 
   protected readonly isLoading = toSignal(

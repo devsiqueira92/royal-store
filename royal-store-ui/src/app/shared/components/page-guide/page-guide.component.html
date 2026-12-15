@@ -1,0 +1,21 @@
+<details class="guide" [open]="open()" (toggle)="onToggle($event)">
+  <summary class="guide__summary">
+    <i class="pi pi-lightbulb guide__icon" aria-hidden="true"></i>
+    <span class="guide__title">{{ titleKey() | translate }}</span>
+    <span class="guide__toggle">
+      {{ (open() ? 'shared.pageGuide.hide' : 'shared.pageGuide.show') | translate }}
+      <i class="pi pi-chevron-down guide__chevron" aria-hidden="true"></i>
+    </span>
+  </summary>
+  <div class="guide__body">
+    <ol class="guide__steps">
+      @for (key of stepKeys(); track key) {
+        <li>{{ key | translate }}</li>
+      }
+    </ol>
+    <p class="guide__reason">
+      <strong>{{ 'shared.pageGuide.why' | translate }}</strong>
+      {{ reasonKey() | translate }}
+    </p>
+  </div>
+</details>

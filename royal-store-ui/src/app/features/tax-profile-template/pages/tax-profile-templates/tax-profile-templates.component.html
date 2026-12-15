@@ -15,70 +15,103 @@
     />
   </header>
 
+  <app-page-guide
+    storageKey="tax-profile-templates"
+    titleKey="taxProfileTemplate.guide.title"
+    [stepKeys]="['taxProfileTemplate.guide.steps.create', 'taxProfileTemplate.guide.steps.default', 'taxProfileTemplate.guide.steps.others']"
+    reasonKey="taxProfileTemplate.guide.reason"
+  />
+
   <div class="tax-profile-templates-page__panel">
-    <p-table [value]="templates()" [loading]="isLoading()" dataKey="id">
-      <ng-template #header>
-        <tr>
-          <th>{{ 'taxProfileTemplate.columns.name' | translate }}</th>
-          <th>{{ 'taxProfileTemplate.columns.targetItemType' | translate }}</th>
-          <th>{{ 'taxProfileTemplate.columns.defaultCfop' | translate }}</th>
-          <th>{{ 'taxProfileTemplate.columns.isDefault' | translate }}</th>
-          <th>{{ 'taxProfileTemplate.columns.status' | translate }}</th>
-          <th class="tax-profile-templates-page__action-col"></th>
-        </tr>
-      </ng-template>
-      <ng-template #body let-template>
-        <tr>
-          <td>
-            <span class="tax-profile-template-cell__name">{{ template.name }}</span>
-          </td>
-          <td>
-            <p-tag
-              [value]="targetItemTypeLabel(template.targetItemType) | translate"
-              severity="info"
-            />
-          </td>
-          <td>{{ template.defaultCfop ?? '—' }}</td>
-          <td>
-            @if (template.isDefault) {
-              <p-tag [value]="'taxProfileTemplate.yes' | translate" severity="success" />
-            } @else {
-              <span>—</span>
-            }
-          </td>
-          <td>
-            <p-tag
-              [value]="(template.isActive ? 'taxProfileTemplate.status.active' : 'taxProfileTemplate.status.inactive') | translate"
-              [severity]="template.isActive ? 'success' : 'danger'"
-            />
-          </td>
-          <td class="tax-profile-templates-page__actions">
-            <p-button
-              icon="pi pi-pencil"
-              [rounded]="true"
-              [text]="true"
-              severity="secondary"
-              [attr.aria-label]="'taxProfileTemplate.viewDetails' | translate"
-              (onClick)="editTemplate(template)"
-            />
-            @if (template.isActive) {
-              <p-button
-                icon="pi pi-ban"
-                [rounded]="true"
-                [text]="true"
-                severity="danger"
-                [attr.aria-label]="'taxProfileTemplate.form.deactivate' | translate"
-                (onClick)="deactivateTemplate(template, $event)"
+    @if (!isLoading() && !templates().length) {
+      <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true"><i class="pi pi-receipt"></i></span>
+        <h2 class="empty-state__title">{{ 'taxProfileTemplate.emptyState.title' | translate }}</h2>
+        <p class="empty-state__text">{{ 'taxProfileTemplate.emptyState.text' | translate }}</p>
+        <p-button
+          [label]="'taxProfileTemplate.emptyState.action' | translate"
+          icon="pi pi-plus"
+          (onClick)="createTemplate()"
+        />
+      </div>
+    } @else {
+      <p-table [value]="rows()" [loading]="isLoading()" dataKey="id" [tableStyle]="{ 'min-width': '46rem' }">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'taxProfileTemplate.columns.name' | translate }}</th>
+            <th>{{ 'taxProfileTemplate.columns.targetItemType' | translate }}</th>
+            <th>{{ 'taxProfileTemplate.columns.codes' | translate }}</th>
+            <th>{{ 'taxProfileTemplate.columns.status' | translate }}</th>
+            <th class="tax-profile-templates-page__action-col">
+              <span class="sr-only">{{ 'taxProfileTemplate.columns.actions' | translate }}</span>
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-template>
+          <tr [class.is-inactive]="!template.isActive">
+            <td>
+              <div class="name-cell">
+                <button type="button" class="name-cell__link" (click)="editTemplate(template)">
+                  {{ template.name }}
+                </button>
+                @if (template.isDefault) {
+                  <p-tag [value]="'taxProfileTemplate.default' | translate" severity="success" icon="pi pi-star-fill" />
+                }
+              </div>
+              @if (template.description) {
+                <span class="name-cell__description">{{ template.description }}</span>
+              }
+            </td>
+            <td>
+              <p-tag [value]="targetItemTypeLabel(template.targetItemType) | translate" severity="secondary" />
+            </td>
+            <td>
+              <dl class="codes">
+                <div>
+                  <dt>{{ 'taxProfileTemplate.codes.cfop' | translate }}</dt>
+                  <dd>{{ template.defaultCfop ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'taxProfileTemplate.codes.icms' | translate }}</dt>
+                  <dd>{{ template.icmsCst ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'taxProfileTemplate.codes.pisCofins' | translate }}</dt>
+                  <dd>{{ template.pisCofinsCst ?? '—' }}</dd>
+                </div>
+              </dl>
+            </td>
+            <td>
+              <p-tag
+                [value]="(template.isActive ? 'taxProfileTemplate.status.active' : 'taxProfileTemplate.status.inactive') | translate"
+                [severity]="template.isActive ? 'success' : 'secondary'"
               />
-            }
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template #emptymessage>
-        <tr>
-          <td colspan="6">{{ 'taxProfileTemplate.empty' | translate }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+            </td>
+            <td>
+              <div class="tax-profile-templates-page__actions">
+                <p-button
+                  icon="pi pi-pencil"
+                  [rounded]="true"
+                  [text]="true"
+                  severity="secondary"
+                  [ariaLabel]="('taxProfileTemplate.viewDetails' | translate) + ': ' + template.name"
+                  (onClick)="editTemplate(template)"
+                />
+                @if (template.isActive) {
+                  <p-button
+                    icon="pi pi-ban"
+                    [rounded]="true"
+                    [text]="true"
+                    severity="danger"
+                    [ariaLabel]="('taxProfileTemplate.form.deactivate' | translate) + ': ' + template.name"
+                    (onClick)="deactivateTemplate(template, $event)"
+                  />
+                }
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
   </div>
 </section>

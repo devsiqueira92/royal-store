@@ -1560,6 +1560,17 @@
     "title": "Modelos de perfil fiscal",
     "subtitle": "Regras reutilizáveis de CFOP e CST para produtos e serviços.",
     "empty": "Nenhum modelo de perfil fiscal encontrado.",
+    "emptyState": {
+      "title": "Nenhum perfil fiscal ainda",
+      "text": "Crie o primeiro modelo com o CFOP e os CST que o seu contador indicar. Depois é só escolhê-lo nos produtos.",
+      "action": "Criar primeiro modelo"
+    },
+    "default": "Padrão",
+    "codes": {
+      "cfop": "CFOP",
+      "icms": "CST ICMS",
+      "pisCofins": "CST PIS/COFINS"
+    },
     "newTemplate": "Novo modelo",
     "viewDetails": "Editar modelo",
     "yes": "Sim",
@@ -1577,7 +1588,9 @@
       "targetItemType": "Aplica-se a",
       "defaultCfop": "CFOP padrão",
       "isDefault": "Padrão",
-      "status": "Status"
+      "status": "Status",
+      "codes": "Códigos fiscais",
+      "actions": "Ações"
     },
     "form": {
       "edit": "Editar modelo",
@@ -1607,6 +1620,22 @@
       "submit": "Salvar modelo",
       "createSubmit": "Criar modelo",
       "ibsCbsHint": "O CST e o cClassTrib do IBS/CBS vêm das Regras de IBS e CBS, não do perfil."
+    },
+    "guide": {
+      "title": "O que fazer aqui",
+      "steps": {
+        "create": "Crie um modelo com o CFOP e os CST que o seu contador indicar para os produtos da loja.",
+        "default": "Marque esse modelo como padrão. Ele já vem escolhido quando você cadastra um produto.",
+        "others": "Crie outros modelos só para produtos com tributação diferente."
+      },
+      "reason": "Cada produto usa um modelo para preencher os códigos fiscais da NFC-e. Assim você não precisa digitar CFOP e CST produto por produto."
+    }
+  },
+  "shared": {
+    "pageGuide": {
+      "why": "Por quê:",
+      "show": "Mostrar",
+      "hide": "Ocultar"
     }
   },
   "ibsCbs": {
@@ -1617,6 +1646,15 @@
     "delete": "Excluir regra",
     "deleteConfirm": "Excluir esta regra? As vendas já registradas não mudam.",
     "empty": "Nenhuma regra cadastrada.",
+    "emptyState": {
+      "title": "Nenhuma regra de IBS/CBS ainda",
+      "text": "Comece por uma regra de Venda para todos os itens. Ela garante que toda venda saia com cClassTrib.",
+      "action": "Criar regra geral de venda"
+    },
+    "createGeneralRule": "Criar regra geral",
+    "ruleCount": "{{count}} regra(s)",
+    "positionLabel": "Prioridade {{position}}",
+    "reductionValue": "IBS {{ibs}}% · CBS {{cbs}}%",
     "orderNote": "Em cada operação, vale a primeira regra da lista que servir para o item: o NCM mais completo vem antes e, em seguida, a que tem perfil fiscal.",
     "everything": "Todos os itens",
     "profile": "Perfil fiscal: {{name}}",
@@ -1624,6 +1662,15 @@
     "ncm": {
       "exact": "NCM {{ncm}}",
       "prefix": "NCM que começa com {{ncm}}"
+    },
+    "guide": {
+      "title": "O que fazer aqui",
+      "steps": {
+        "general": "Crie uma regra de Venda para todos os itens, sem NCM e sem perfil fiscal.",
+        "specific": "Crie outras regras, com NCM ou perfil fiscal, só para os itens que têm tratamento diferente.",
+        "accountant": "Se tiver dúvida sobre qual cClassTrib usar, confirme com o seu contador."
+      },
+      "reason": "Com a reforma tributária, cada item da NFC-e precisa informar o cClassTrib do IBS e da CBS. Na venda, o sistema usa estas regras para escolher o código de cada item, sem você digitar nada."
     },
     "warning": {
       "noTable": "As tabelas oficiais de CST e cClassTrib ainda não foram carregadas. Sem elas não dá para criar regras.",
@@ -1639,7 +1686,9 @@
       "operation": "Operação",
       "appliesTo": "Aplica-se a",
       "classification": "cClassTrib",
-      "reduction": "Redução IBS / CBS"
+      "reduction": "Redução",
+      "position": "Prioridade",
+      "actions": "Ações"
     },
     "form": {
       "create": "Nova regra",

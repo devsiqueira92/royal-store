@@ -8,14 +8,17 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
+import { PageGuideComponent } from '@app/shared/components/page-guide/page-guide.component';
 import { IbsCbsRuleFormComponent } from '../../components/ibs-cbs-rule-form/ibs-cbs-rule-form.component';
 import { IbsCbsFacade } from '../../facade/ibs-cbs.facade';
-import { IbsCbsClassification, IbsCbsRule } from '../../interfaces/ibs-cbs.interface';
+import { FiscalOperation, IbsCbsClassification, IbsCbsRule } from '../../interfaces/ibs-cbs.interface';
 import { formatNcm, hasGeneralSaleRule, inOrderOfUse } from '../../utils/ibs-cbs-rule.util';
 
 /** A rule as the table shows it. */
 interface RuleRow {
   rule: IbsCbsRule;
+  /** 1-based, within the rule's operation: the first one that fits an item is used. */
+  position: number;
   ncm: string | null;
   isFullNcm: boolean;
   profileName: string | null;
@@ -25,7 +28,7 @@ interface RuleRow {
 
 /** The store's IBS/CBS rules, in the order they are tried. */
 @Component({
-  imports: [TableModule, ButtonModule, TagModule, MessageModule, TranslatePipe],
+  imports: [TableModule, ButtonModule, TagModule, MessageModule, TranslatePipe, PageGuideComponent],
   templateUrl: './ibs-cbs-rules.component.html',
   styleUrl: './ibs-cbs-rules.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,8 +44,9 @@ export class IbsCbsRulesComponent implements OnInit {
   protected readonly isLoading = this.facade.isLoading;
 
   protected readonly rows = computed<RuleRow[]>(() =>
-    inOrderOfUse(this.facade.rules()).map(rule => ({
+    inOrderOfUse(this.facade.rules()).map((rule, index, ordered) => ({
       rule,
+      position: index - ordered.findIndex(({ operation }) => operation === rule.operation) + 1,
       ncm: rule.ncmPrefix && formatNcm(rule.ncmPrefix),
       isFullNcm: rule.ncmPrefix?.length === 8,
       profileName:
@@ -52,6 +56,14 @@ export class IbsCbsRulesComponent implements OnInit {
         .find(({ code }) => code === rule.classificationCode),
     })),
   );
+
+  private readonly countByOperation = computed(() => {
+    const counts = new Map<FiscalOperation, number>();
+    for (const { operation } of this.facade.rules()) {
+      counts.set(operation, (counts.get(operation) ?? 0) + 1);
+    }
+    return counts;
+  });
 
   /** What leaves sales without a cClassTrib, the cause first. */
   protected readonly warning = computed(() => {
@@ -63,6 +75,10 @@ export class IbsCbsRulesComponent implements OnInit {
     }
     return hasGeneralSaleRule(this.facade.rules()) ? null : 'noGeneralRule';
   });
+
+  protected ruleCount(operation: FiscalOperation): number {
+    return this.countByOperation().get(operation) ?? 0;
+  }
 
   ngOnInit(): void {
     this.facade.load();
