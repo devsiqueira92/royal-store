@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Dashboard.Queries.GetSalesDashboard;
+using RoyalStore.Application.Dashboard.Queries.GetSetupChecklist;
 using RoyalStore.Application.Dashboard.Queries.GetStagnantProducts;
 using RoyalStore.Domain.Const;
 using RoyalStore.Domain.Permissions;
@@ -22,6 +23,15 @@ public sealed class DashboardEndpoints : IEndpointDefinition
         // Stock valued at cost: same gate as the other financial figures.
         routes.MapGet("stagnant-products", GetStagnantProducts)
             .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
+
+        // Only yes/no flags, no figures: every signed-in user sees the setup checklist.
+        routes.MapGet("setup-checklist", GetSetupChecklist).RequireAuthorization();
+    }
+
+    private static async Task<IResult> GetSetupChecklist(IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetSetupChecklistQuery(), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 
     private static async Task<IResult> GetStagnantProducts(

@@ -10,4 +10,7 @@ export const {
   selectStagnantProducts,
   selectStagnantProductsLoading,
   selectStagnantProductsError,
+  selectSetupChecklist,
+  selectSetupChecklistLoading,
+  selectSetupChecklistError,
 } = dashboardFeature;

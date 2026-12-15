@@ -1,7 +1,7 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { AuthActions } from '@app/core/auth/store/auth.actions';
 import { SalesDashboard } from '../interfaces/sales-dashboard.interface';
-import { StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
+import { SetupChecklist, StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
 import { DashboardActions } from './dashboard.actions';
 
 export interface DashboardState {
@@ -14,6 +14,9 @@ export interface DashboardState {
   stagnantProducts: StagnantProducts | null;
   stagnantProductsLoading: boolean;
   stagnantProductsError: string | null;
+  setupChecklist: SetupChecklist | null;
+  setupChecklistLoading: boolean;
+  setupChecklistError: string | null;
 }
 
 const initialState: DashboardState = {
@@ -26,6 +29,9 @@ const initialState: DashboardState = {
   stagnantProducts: null,
   stagnantProductsLoading: false,
   stagnantProductsError: null,
+  setupChecklist: null,
+  setupChecklistLoading: false,
+  setupChecklistError: null,
 };
 
 export const dashboardFeature = createFeature({
@@ -77,6 +83,21 @@ export const dashboardFeature = createFeature({
       ...state,
       stagnantProductsLoading: false,
       stagnantProductsError: error,
+    })),
+    on(DashboardActions.loadSetupChecklist, (state): DashboardState => ({
+      ...state,
+      setupChecklistLoading: true,
+      setupChecklistError: null,
+    })),
+    on(DashboardActions.loadSetupChecklistSuccess, (state, { checklist }): DashboardState => ({
+      ...state,
+      setupChecklist: checklist,
+      setupChecklistLoading: false,
+    })),
+    on(DashboardActions.loadSetupChecklistFailure, (state, { error }): DashboardState => ({
+      ...state,
+      setupChecklistLoading: false,
+      setupChecklistError: error,
     })),
     on(AuthActions.logout, (): DashboardState => initialState),
   ),

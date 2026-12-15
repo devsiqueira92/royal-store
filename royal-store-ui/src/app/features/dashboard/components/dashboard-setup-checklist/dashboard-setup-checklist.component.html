@@ -1,0 +1,55 @@
+<section class="panel" aria-labelledby="setup-title" [attr.aria-busy]="loading()">
+  <header class="panel__head">
+    <div>
+      <h2 id="setup-title" class="panel__title">{{ 'dashboard.home.setup.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.home.setup.subtitle' | translate }}</p>
+    </div>
+    @if (!loading() && !error()) {
+      <span class="progress__label">
+        {{ 'dashboard.home.setup.progress' | translate: { done: doneCount(), total: tasks().length } }}
+      </span>
+    }
+  </header>
+
+  @if (loading()) {
+    <p-skeleton width="100%" height="0.5rem" styleClass="progress__skeleton" />
+    @for (row of [1, 2, 3]; track row) {
+      <p-skeleton width="100%" height="2.25rem" styleClass="task__skeleton" />
+    }
+  } @else if (error()) {
+    <div class="panel__empty">
+      <p>{{ 'dashboard.home.cardError' | translate }}</p>
+      <p-button [label]="'dashboard.retry' | translate" icon="pi pi-refresh" size="small" [text]="true" (onClick)="retry.emit()" />
+    </div>
+  } @else {
+    <div
+      class="progress"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="percent()"
+      [attr.aria-label]="'dashboard.home.setup.title' | translate"
+    >
+      <span class="progress__bar" [style.width.%]="percent()"></span>
+    </div>
+
+    <ul class="tasks">
+      @for (task of tasks(); track task.id) {
+        <li class="task" [class.task--done]="task.done">
+          @if (task.done) {
+            <i class="pi pi-check-circle task__icon task__icon--done" aria-hidden="true"></i>
+            <span class="task__label">{{ 'dashboard.home.setup.tasks.' + task.id | translate }}</span>
+            <span class="sr-only">{{ 'dashboard.home.setup.done' | translate }}</span>
+          } @else {
+            <i class="pi pi-circle task__icon" aria-hidden="true"></i>
+            <span class="task__label">{{ 'dashboard.home.setup.tasks.' + task.id | translate }}</span>
+            <a class="task__action" [routerLink]="task.route">
+              {{ 'dashboard.home.setup.start' | translate }}
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

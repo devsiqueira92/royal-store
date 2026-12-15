@@ -3057,6 +3057,21 @@
         "units": "{{quantity}} in stock",
         "empty": "Every product in stock sold in the period."
       },
+      "setup": {
+        "title": "Getting started",
+        "subtitle": "Finish these tasks to get the store ready to sell.",
+        "progress": "{{done}} of {{total}} done",
+        "start": "Do it now",
+        "done": "Done",
+        "tasks": {
+          "profileDocument": "Fill in your registration details",
+          "ibsCbsRule": "Create an IBS/CBS rule",
+          "taxProfile": "Create a tax profile",
+          "category": "Create a category",
+          "product": "Create your first product",
+          "billingDetails": "Fill in the tax details for invoicing"
+        }
+      },
       "taxProfile": {
         "title": "Tax profile",
         "subtitle": "CFOP and CST rules applied to products on the NFC-e",

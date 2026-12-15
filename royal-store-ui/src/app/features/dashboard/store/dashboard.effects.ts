@@ -40,6 +40,20 @@ export const loadUpcomingExpenses = createEffect(
   { functional: true },
 );
 
+export const loadSetupChecklist = createEffect(
+  (actions$ = inject(Actions), service = inject(DashboardService)) =>
+    actions$.pipe(
+      ofType(DashboardActions.loadSetupChecklist),
+      switchMap(() =>
+        service.getSetupChecklist().pipe(
+          map(checklist => DashboardActions.loadSetupChecklistSuccess({ checklist })),
+          catchError(error => of(DashboardActions.loadSetupChecklistFailure({ error: toError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const loadStagnantProducts = createEffect(
   (actions$ = inject(Actions), service = inject(DashboardService)) =>
     actions$.pipe(

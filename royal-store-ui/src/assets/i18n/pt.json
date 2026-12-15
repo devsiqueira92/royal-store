@@ -3057,6 +3057,21 @@
         "units": "{{quantity}} em estoque",
         "empty": "Todo produto com estoque vendeu no período."
       },
+      "setup": {
+        "title": "Primeiros passos",
+        "subtitle": "Conclua estas tarefas para deixar a loja pronta para vender.",
+        "progress": "{{done}} de {{total}} concluídas",
+        "start": "Fazer agora",
+        "done": "Concluída",
+        "tasks": {
+          "profileDocument": "Preencher dados cadastrais",
+          "ibsCbsRule": "Criar regra de IBS/CBS",
+          "taxProfile": "Criar perfil fiscal",
+          "category": "Criar categoria",
+          "product": "Criar o primeiro produto",
+          "billingDetails": "Preencher dados fiscais para emissão de faturas"
+        }
+      },
       "taxProfile": {
         "title": "Perfil fiscal",
         "subtitle": "Regras de CFOP e CST aplicadas aos produtos na NFC-e",

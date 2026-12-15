@@ -31,5 +31,26 @@ export interface StagnantProduct {
   daysWithoutSale: number;
 }
 
+/** Wire shape of `GET api/dashboard/setup-checklist`: which first-setup tasks are done. */
+export interface SetupChecklist {
+  /** The signed-in user's CPF/CNPJ is on file. */
+  hasProfileDocument: boolean;
+  hasIbsCbsRule: boolean;
+  /** At least one active tax profile. */
+  hasTaxProfile: boolean;
+  hasCategory: boolean;
+  hasProduct: boolean;
+  hasBillingDetails: boolean;
+}
+
+export type SetupTaskId = 'profileDocument' | 'ibsCbsRule' | 'taxProfile' | 'category' | 'product' | 'billingDetails';
+
+export interface SetupTask {
+  id: SetupTaskId;
+  /** Where the task is done. */
+  route: string;
+  done: boolean;
+}
+
 /** Tax profile card: `missing` asks the store to register one. */
 export type TaxProfileStatus = 'loading' | 'error' | 'missing' | 'ok';

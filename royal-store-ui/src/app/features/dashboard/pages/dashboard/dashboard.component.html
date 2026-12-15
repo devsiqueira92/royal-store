@@ -1,6 +1,15 @@
 <section class="dashboard">
   <app-dashboard-welcome [name]="firstName()" [period]="dayPeriod" [dateLabel]="todayLabel()" />
 
+  @if (showSetupChecklist()) {
+    <app-dashboard-setup-checklist
+      [tasks]="setupTasks()"
+      [loading]="setupChecklistLoading()"
+      [error]="setupChecklistError()"
+      (retry)="loadSetupChecklist()"
+    />
+  }
+
   <section class="dashboard__attention" aria-labelledby="attention-title">
     <h2 id="attention-title" class="dashboard__section-title">{{ 'dashboard.home.attention' | translate }}</h2>
     <div class="dashboard__cards" [class.dashboard__cards--three]="fiscalEnabled">

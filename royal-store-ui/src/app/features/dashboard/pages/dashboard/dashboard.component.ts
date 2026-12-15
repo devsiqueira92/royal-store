@@ -11,7 +11,8 @@ import { AccountFacade } from '@app/features/profile/facade/account.facade';
 import { AuthFacade } from '@app/core/auth/facade/auth.facade';
 import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
-import { TaxProfileStatus } from '../../interfaces/home.interface';
+import { SetupTask, TaxProfileStatus } from '../../interfaces/home.interface';
+import { DashboardSetupChecklistComponent } from '../../components/dashboard-setup-checklist/dashboard-setup-checklist.component';
 import { DashboardWelcomeComponent, DayPeriod } from '../../components/dashboard-welcome/dashboard-welcome.component';
 import { DashboardUpcomingPayablesComponent } from '../../components/dashboard-upcoming-payables/dashboard-upcoming-payables.component';
 import { DashboardStagnantProductsComponent } from '../../components/dashboard-stagnant-products/dashboard-stagnant-products.component';
@@ -69,6 +70,7 @@ const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
     DashboardUpcomingPayablesComponent,
     DashboardStagnantProductsComponent,
     DashboardTaxProfileStatusComponent,
+    DashboardSetupChecklistComponent,
   ],
   providers: [CurrencyPipe, DecimalPipe],
   templateUrl: './dashboard.component.html',
@@ -83,7 +85,8 @@ export class DashboardComponent {
   private readonly authFacade = inject(AuthFacade);
   private readonly taxProfileFacade = inject(TaxProfileTemplateFacade);
 
-  protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
+  private readonly flags = inject(FEATURE_FLAGS);
+  protected readonly fiscalEnabled = this.flags.fiscal;
 
   protected readonly today = new Date();
   protected readonly sales = this.facade.sales;
@@ -143,6 +146,33 @@ export class DashboardComponent {
     }
     return this.activeTaxProfiles() > 0 ? 'ok' : 'missing';
   });
+
+  private readonly setupChecklist = this.facade.setupChecklist;
+  protected readonly setupChecklistError = this.facade.setupChecklistError;
+  /** Skeleton only on the first load: a refetch keeps the list on screen. */
+  protected readonly setupChecklistLoading = computed(
+    () => this.facade.setupChecklistLoading() && !this.setupChecklist(),
+  );
+
+  /** Fiscal tasks only while their screens exist (flags). */
+  protected readonly setupTasks = computed<SetupTask[]>(() => {
+    const c = this.setupChecklist();
+    const tasks: (SetupTask | false)[] = [
+      { id: 'profileDocument', route: '/profile/profile', done: !!c?.hasProfileDocument },
+      this.fiscalEnabled && { id: 'ibsCbsRule', route: '/ibs-cbs-rules', done: !!c?.hasIbsCbsRule },
+      this.fiscalEnabled && { id: 'taxProfile', route: '/tax-profile-templates', done: !!c?.hasTaxProfile },
+      { id: 'category', route: '/categories', done: !!c?.hasCategory },
+      { id: 'product', route: '/products', done: !!c?.hasProduct },
+      this.fiscalEnabled &&
+        this.flags.accountBilling && { id: 'billingDetails', route: '/profile/billing', done: !!c?.hasBillingDetails },
+    ];
+    return tasks.filter((task): task is SetupTask => !!task);
+  });
+
+  /** Leaves the page once every task is done. */
+  protected readonly showSetupChecklist = computed(
+    () => !this.setupChecklist() || this.setupTasks().some(task => !task.done),
+  );
 
   // ── Sales ───────────────────────────────────────────────────────────────────────────────────
 
@@ -295,6 +325,7 @@ export class DashboardComponent {
   });
 
   constructor() {
+    this.loadSetupChecklist();
     this.loadUpcomingExpenses();
     this.loadStagnantProducts();
     if (this.fiscalEnabled) {
@@ -326,6 +357,10 @@ export class DashboardComponent {
 
   protected reload(): void {
     this.facade.loadSales(this.request());
+  }
+
+  protected loadSetupChecklist(): void {
+    this.facade.loadSetupChecklist();
   }
 
   protected loadUpcomingExpenses(): void {

@@ -6,6 +6,9 @@ import {
   selectError,
   selectIsLoading,
   selectSales,
+  selectSetupChecklist,
+  selectSetupChecklistError,
+  selectSetupChecklistLoading,
   selectStagnantProducts,
   selectStagnantProductsError,
   selectStagnantProductsLoading,
@@ -30,6 +33,10 @@ export class DashboardFacade {
   readonly stagnantProductsLoading = this.store.selectSignal(selectStagnantProductsLoading);
   readonly stagnantProductsError = this.store.selectSignal(selectStagnantProductsError);
 
+  readonly setupChecklist = this.store.selectSignal(selectSetupChecklist);
+  readonly setupChecklistLoading = this.store.selectSignal(selectSetupChecklistLoading);
+  readonly setupChecklistError = this.store.selectSignal(selectSetupChecklistError);
+
   loadSales(request: SalesDashboardRequest): void {
     this.store.dispatch(DashboardActions.loadSalesDashboard({ request }));
   }
@@ -40,5 +47,9 @@ export class DashboardFacade {
 
   loadStagnantProducts(): void {
     this.store.dispatch(DashboardActions.loadStagnantProducts());
+  }
+
+  loadSetupChecklist(): void {
+    this.store.dispatch(DashboardActions.loadSetupChecklist());
   }
 }
