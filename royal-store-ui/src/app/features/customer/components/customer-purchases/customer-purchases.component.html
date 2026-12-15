@@ -16,7 +16,7 @@
   </ng-template>
   <ng-template #body let-purchase>
     <tr>
-      <td class="purchases__date">{{ purchase.soldAt | date: 'short' }}</td>
+      <td class="purchases__date">{{ purchase.soldAt | date: 'dd/MM/yyyy HH:mm' }}</td>
       <td>
         {{ purchase.productsSummary }}
         @if (purchase.moreProducts > 0) {
