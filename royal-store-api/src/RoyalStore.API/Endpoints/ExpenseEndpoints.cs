@@ -11,6 +11,7 @@ using RoyalStore.Application.Expenses.Queries.GetExpenseById;
 using RoyalStore.Application.Expenses.Queries.GetExpenses;
 using RoyalStore.Application.Expenses.Queries.GetExpenseCashFlowProjection;
 using RoyalStore.Application.Expenses.Queries.GetExpensesByCategoryReport;
+using RoyalStore.Application.Expenses.Queries.GetUpcomingExpenses;
 using RoyalStore.Domain.Const;
 using RoyalStore.Domain.Expenses;
 using RoyalStore.Domain.Permissions;
@@ -40,6 +41,10 @@ public sealed class ExpenseEndpoints : IEndpointDefinition
 
         routes.MapGet("reports/cash-flow", GetCashFlowProjection)
             .RequireAuthorization(PolicyNames.Permission(Permission.ExpensesViewReports));
+
+        // Day-to-day payables (home page): what is overdue or about to fall due.
+        routes.MapGet("upcoming", GetUpcoming)
+            .RequireAuthorization(PolicyNames.Permission(Permission.ExpensesView));
 
         routes.MapGet("{id:guid}", GetById)
             .RequireAuthorization(PolicyNames.Permission(Permission.ExpensesView));
@@ -156,6 +161,21 @@ public sealed class ExpenseEndpoints : IEndpointDefinition
         CancellationToken ct)
     {
         var result = await mediator.Send(new GetExpenseCashFlowProjectionQuery(weeks ?? 8), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetUpcoming(
+        [FromQuery(Name = "days")] int? days,
+        [FromQuery(Name = "take")] int? take,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(
+            new GetUpcomingExpensesQuery(
+                days ?? GetUpcomingExpensesQuery.DefaultDays,
+                take ?? GetUpcomingExpensesQuery.DefaultTake),
+            ct);
+
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

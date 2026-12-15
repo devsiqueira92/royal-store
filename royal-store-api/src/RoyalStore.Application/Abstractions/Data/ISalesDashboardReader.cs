@@ -18,6 +18,12 @@ public interface ISalesDashboardReader
 
     /// <summary>Tracked-stock variants of active products at or below their minimum, most depleted first.</summary>
     Task<IReadOnlyList<DashboardStockAlertRow>> GetStockAlertsAsync(int take, CancellationToken ct = default);
+
+    /// <summary>
+    /// Active, stock-tracked products with units on hand, created before <paramref name="sinceUtc"/>, and
+    /// not sold since then (or never sold).
+    /// </summary>
+    Task<IReadOnlyList<DashboardStagnantProductRow>> GetStagnantProductsAsync(DateTime sinceUtc, CancellationToken ct = default);
 }
 
 /// <summary><paramref name="ReceivedAmount"/> is the sale's estimated net amount, or its total on sales made
@@ -60,3 +66,12 @@ public sealed record DashboardStockAlertRow(
     string? VariantLabel,
     decimal Quantity,
     decimal MinQuantity);
+
+/// <summary><paramref name="LastSoldAtUtc"/> is null when the product was never sold.</summary>
+public sealed record DashboardStagnantProductRow(
+    Guid ProductId,
+    string ProductName,
+    decimal StockQuantity,
+    decimal CostPrice,
+    DateTime? LastSoldAtUtc,
+    DateTimeOffset CreatedAt);

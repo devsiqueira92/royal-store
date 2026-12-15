@@ -59,7 +59,7 @@ export class SidebarMenuComponent {
       id: 'overview',
       labelKey: 'layout.nav.overview',
       items: [
-        { labelKey: 'layout.nav.dashboard', icon: 'pi pi-chart-bar', route: '/dashboard' },
+        { labelKey: 'layout.nav.dashboard', icon: 'pi pi-home', route: '/dashboard' },
       ],
     },
     {

@@ -36,9 +36,13 @@ export class IbptTaxAutocompleteComponent {
   label = input<string>('product.form.ncm');
   /** 0 = NCM (products) → &type=0 ; 1 = NBS (services) → &type=1 */
   type = input<number>(0);
+  /** Marks the field as invalid (red border), e.g. when the parent control fails validation. */
+  invalid = input<boolean>(false);
 
   /** Emits the selected IBPT tax `code`. */
   codeSelected = output<string>();
+  /** Emits the raw text as the user types or clears it (`''`), for parents that accept a partial code. */
+  textChanged = output<string>();
 
   protected readonly minLength = MIN_QUERY_LENGTH;
 
@@ -72,6 +76,13 @@ export class IbptTaxAutocompleteComponent {
     // Each call replaces the previous search; the effect uses switchMap to
     // cancel the in-flight request.
     this.facade.search(query, this.type());
+  }
+
+  protected onModelChange(value: IbptTax | string | null): void {
+    this.model.set(value);
+    if (value === null || typeof value === 'string') {
+      this.textChanged.emit(value ?? '');
+    }
   }
 
   protected onSelect(event: AutoCompleteSelectEvent): void {

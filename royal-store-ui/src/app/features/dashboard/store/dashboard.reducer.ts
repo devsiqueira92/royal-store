@@ -1,18 +1,31 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { AuthActions } from '@app/core/auth/store/auth.actions';
 import { SalesDashboard } from '../interfaces/sales-dashboard.interface';
+import { StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
 import { DashboardActions } from './dashboard.actions';
 
 export interface DashboardState {
   sales: SalesDashboard | null;
   isLoading: boolean;
   error: string | null;
+  upcomingExpenses: UpcomingExpenses | null;
+  upcomingExpensesLoading: boolean;
+  upcomingExpensesError: string | null;
+  stagnantProducts: StagnantProducts | null;
+  stagnantProductsLoading: boolean;
+  stagnantProductsError: string | null;
 }
 
 const initialState: DashboardState = {
   sales: null,
   isLoading: false,
   error: null,
+  upcomingExpenses: null,
+  upcomingExpensesLoading: false,
+  upcomingExpensesError: null,
+  stagnantProducts: null,
+  stagnantProductsLoading: false,
+  stagnantProductsError: null,
 };
 
 export const dashboardFeature = createFeature({
@@ -34,6 +47,36 @@ export const dashboardFeature = createFeature({
       ...state,
       isLoading: false,
       error,
+    })),
+    on(DashboardActions.loadUpcomingExpenses, (state): DashboardState => ({
+      ...state,
+      upcomingExpensesLoading: true,
+      upcomingExpensesError: null,
+    })),
+    on(DashboardActions.loadUpcomingExpensesSuccess, (state, { upcoming }): DashboardState => ({
+      ...state,
+      upcomingExpenses: upcoming,
+      upcomingExpensesLoading: false,
+    })),
+    on(DashboardActions.loadUpcomingExpensesFailure, (state, { error }): DashboardState => ({
+      ...state,
+      upcomingExpensesLoading: false,
+      upcomingExpensesError: error,
+    })),
+    on(DashboardActions.loadStagnantProducts, (state): DashboardState => ({
+      ...state,
+      stagnantProductsLoading: true,
+      stagnantProductsError: null,
+    })),
+    on(DashboardActions.loadStagnantProductsSuccess, (state, { stagnant }): DashboardState => ({
+      ...state,
+      stagnantProducts: stagnant,
+      stagnantProductsLoading: false,
+    })),
+    on(DashboardActions.loadStagnantProductsFailure, (state, { error }): DashboardState => ({
+      ...state,
+      stagnantProductsLoading: false,
+      stagnantProductsError: error,
     })),
     on(AuthActions.logout, (): DashboardState => initialState),
   ),

@@ -24,6 +24,7 @@ import { InputFieldComponent } from '@app/shared/components/form-fields/input-fi
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { CnpjInputFieldComponent } from '@app/shared/components/form-fields/cnpj-input-field/cnpj-input-field.component';
 import { cnpjValidator } from '@app/shared/validators/cnpj.validator';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { ZipcodeInputFieldComponent } from '@app/shared/components/form-fields/zipcode-input-field/zipcode-input-field.component';
 import { ZipCodeAddress } from '@app/shared/interfaces/zip-code-address.interface';
 import { NotificationService } from '@app/shared/services/notification.service';
@@ -119,6 +120,9 @@ export class AccountBillingTabComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly locale = inject(LOCALE_ID);
   private readonly billingAccess = inject(BillingAccessService);
+
+  /** Fiscal data (billing details) only while NFC-e issuing is released. */
+  protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
 
   private readonly detailsSettled = this.facade.settled('billingDetails');
   private readonly invoicesSettled = this.facade.settled('invoices');

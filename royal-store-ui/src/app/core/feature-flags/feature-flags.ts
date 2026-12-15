@@ -10,10 +10,10 @@ import { InjectionToken } from '@angular/core';
 const flags = {
   /** NFC-e issuing: issuer, IBS/CBS rules, the sale's invoice and the official code lists. The API has its own
    * switch (`Features:Fiscal`): turn both on together. */
-  fiscal: false,
+  fiscal: true,
   sellers: false,
-  accountSecurity: false,
-  accountBilling: false,
+  accountSecurity: true,
+  accountBilling: true,
   /** File uploads: product photos and the profile picture. (The A1 certificate sits behind `fiscal`.) */
   fileUploads: false,
 };

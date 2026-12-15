@@ -3,7 +3,8 @@
     <p-autocomplete
       inputId="ibpt-ncm"
       [ngModel]="model()"
-      (ngModelChange)="model.set($event)"
+      (ngModelChange)="onModelChange($event)"
+      [invalid]="invalid()"
       [suggestions]="suggestions()"
       optionLabel="code"
       [minLength]="minLength"

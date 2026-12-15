@@ -170,3 +170,95 @@ $stagger: 35ms;
     animation-delay: calc(#{$delay} + var(--i, 0) * #{$stagger});
   }
 }
+
+// ── Home cards ──────────────────────────────────────────────────────────────────────────────────
+
+@mixin link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--p-primary-color);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/// Two headline figures above a card's list.
+@mixin summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+@mixin summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  background: $surface-muted;
+
+  dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: $ink-3;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: $ink;
+  }
+}
+
+@mixin list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@mixin row {
+  display: grid;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid $border;
+  font-size: 0.8125rem;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+@mixin row-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  color: $ink;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  small {
+    overflow: hidden;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: $ink-3;
+    text-overflow: ellipsis;
+  }
+}
+
+@mixin amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  color: $ink;
+}

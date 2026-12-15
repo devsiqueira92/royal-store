@@ -1,0 +1,56 @@
+<section
+  class="panel"
+  [class.panel--alert]="status() === 'missing'"
+  aria-labelledby="tax-profile-title"
+  [attr.aria-busy]="status() === 'loading'"
+>
+  <header class="panel__head">
+    <div>
+      <h2 id="tax-profile-title" class="panel__title">{{ 'dashboard.home.taxProfile.title' | translate }}</h2>
+      <p class="panel__subtitle">{{ 'dashboard.home.taxProfile.subtitle' | translate }}</p>
+    </div>
+    @if (status() === 'ok') {
+      <a class="panel__link" routerLink="/tax-profile-templates">{{ 'dashboard.home.taxProfile.manage' | translate }}</a>
+    }
+  </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p-skeleton width="100%" height="6rem" />
+    }
+    @case ('error') {
+      <div class="panel__empty">
+        <p>{{ 'dashboard.home.cardError' | translate }}</p>
+        <p-button [label]="'dashboard.retry' | translate" icon="pi pi-refresh" size="small" [text]="true" (onClick)="retry.emit()" />
+      </div>
+    }
+    @case ('missing') {
+      <div class="state state--alert" role="alert">
+        <i class="pi pi-exclamation-triangle state__icon" aria-hidden="true"></i>
+        <div>
+          <p class="state__title">{{ 'dashboard.home.taxProfile.missingTitle' | translate }}</p>
+          <p class="state__text">{{ 'dashboard.home.taxProfile.missingText' | translate }}</p>
+        </div>
+      </div>
+      <a
+        pButton
+        routerLink="/tax-profile-templates"
+        severity="warn"
+        size="small"
+        class="state__action"
+      >
+        <i class="pi pi-exclamation-triangle" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>{{ 'dashboard.home.taxProfile.register' | translate }}</span>
+      </a>
+    }
+    @case ('ok') {
+      <div class="state">
+        <i class="pi pi-check-circle state__icon state__icon--good" aria-hidden="true"></i>
+        <div>
+          <p class="state__title">{{ 'dashboard.home.taxProfile.okTitle' | translate: { count: count() } }}</p>
+          <p class="state__text">{{ 'dashboard.home.taxProfile.okText' | translate }}</p>
+        </div>
+      </div>
+    }
+  }
+</section>

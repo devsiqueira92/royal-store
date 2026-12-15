@@ -1,0 +1,63 @@
+<section class="panel" aria-labelledby="payables-title" [attr.aria-busy]="loading()">
+  <header class="panel__head">
+    <div>
+      <h2 id="payables-title" class="panel__title">{{ 'dashboard.home.payables.title' | translate }}</h2>
+      <p class="panel__subtitle">
+        {{ 'dashboard.home.payables.subtitle' | translate: { days: upcoming()?.days ?? 7 } }}
+      </p>
+    </div>
+    <a class="panel__link" routerLink="/expenses">{{ 'dashboard.home.payables.viewAll' | translate }}</a>
+  </header>
+
+  @if (error() && !upcoming()) {
+    <div class="panel__empty">
+      <p>{{ 'dashboard.home.cardError' | translate }}</p>
+      <p-button [label]="'dashboard.retry' | translate" icon="pi pi-refresh" size="small" [text]="true" (onClick)="retry.emit()" />
+    </div>
+  } @else if (!upcoming()) {
+    <p-skeleton width="100%" height="10rem" />
+  } @else {
+    @let data = upcoming()!;
+    <dl class="summary">
+      <div class="summary__item" [class.summary__item--bad]="data.overdueCount > 0">
+        <dt>{{ 'dashboard.home.payables.overdue' | translate: { count: data.overdueCount } }}</dt>
+        <dd>{{ data.overdueAmount | currency }}</dd>
+      </div>
+      <div class="summary__item">
+        <dt>{{ 'dashboard.home.payables.dueSoon' | translate: { count: data.dueSoonCount } }}</dt>
+        <dd>{{ data.dueSoonAmount | currency }}</dd>
+      </div>
+    </dl>
+
+    @if (!data.items.length) {
+      <p class="panel__empty">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        {{ 'dashboard.home.payables.empty' | translate: { days: data.days } }}
+      </p>
+    } @else {
+      <ul class="list">
+        @for (item of data.items; track item.id) {
+          <li class="list__row" [class.list__row--overdue]="item.isOverdue">
+            <span class="list__date">{{ item.dueDate | plainDate: 'dd/MM' }}</span>
+            <span class="list__name">
+              {{ item.description }}
+              <small>
+                @if (item.isOverdue) {
+                  {{ 'expense.list.overdueDays' | translate: { days: item.daysOverdue } }}
+                } @else if (daysUntil(item) === 0) {
+                  {{ 'expense.list.dueToday' | translate }}
+                } @else {
+                  {{ 'expense.list.dueIn' | translate: { days: daysUntil(item) } }}
+                }
+                @if (item.payeeName) {
+                  · {{ item.payeeName }}
+                }
+              </small>
+            </span>
+            <span class="list__amount">{{ item.remainingBalance | currency }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

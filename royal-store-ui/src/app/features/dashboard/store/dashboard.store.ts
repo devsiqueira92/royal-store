@@ -1,3 +1,3 @@
-import { loadSalesDashboard } from './dashboard.effects';
+import { loadSalesDashboard, loadStagnantProducts, loadUpcomingExpenses } from './dashboard.effects';
 
-export const dashboardStore = { loadSalesDashboard };
+export const dashboardStore = { loadSalesDashboard, loadUpcomingExpenses, loadStagnantProducts };

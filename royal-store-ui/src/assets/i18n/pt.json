@@ -46,7 +46,7 @@
       "costCompositions": "Composição de custos",
       "labels": "Etiquetas",
       "overview": "Visão geral",
-      "dashboard": "Painel"
+      "dashboard": "Início"
     },
     "drawer": {
       "close": "Fechar"
@@ -2945,7 +2945,7 @@
     }
   },
   "dashboard": {
-    "title": "Painel de resultados",
+    "title": "Resultados do mês",
     "empty": "Nenhuma venda no período.",
     "loadError": "Não foi possível carregar o painel.",
     "retry": "Tentar novamente",
@@ -3016,6 +3016,57 @@
       "allGood": "Nenhum produto abaixo do estoque mínimo.",
       "outOfStock": "Esgotado",
       "lowStock": "Baixo"
+    },
+    "home": {
+      "attention": "O que precisa da sua atenção",
+      "subtitle": "Veja as contas a vencer, os produtos parados e como foi o mês da loja.",
+      "cardError": "Não foi possível carregar.",
+      "greeting": {
+        "morning": "Bom dia, {{name}}",
+        "afternoon": "Boa tarde, {{name}}",
+        "evening": "Boa noite, {{name}}"
+      },
+      "greetingAnonymous": {
+        "morning": "Bom dia",
+        "afternoon": "Boa tarde",
+        "evening": "Boa noite"
+      },
+      "shortcuts": {
+        "label": "Atalhos",
+        "pos": "Abrir PDV",
+        "cashShift": "Caixa",
+        "products": "Produtos",
+        "expenses": "Despesas"
+      },
+      "payables": {
+        "title": "Contas a pagar",
+        "subtitle": "Vencidas e com vencimento nos próximos {{days}} dias",
+        "viewAll": "Ver despesas",
+        "overdue": "Vencidas ({{count}})",
+        "dueSoon": "A vencer ({{count}})",
+        "empty": "Nenhuma conta a vencer nos próximos {{days}} dias."
+      },
+      "stagnant": {
+        "title": "Produtos parados",
+        "subtitle": "Com estoque e sem vendas há mais de {{days}} dias",
+        "viewAll": "Ver produtos",
+        "count": "Produtos",
+        "value": "Estoque parado (custo)",
+        "daysWithoutSale": "{{days}} dias sem venda",
+        "neverSold": "Nunca vendido",
+        "units": "{{quantity}} em estoque",
+        "empty": "Todo produto com estoque vendeu no período."
+      },
+      "taxProfile": {
+        "title": "Perfil fiscal",
+        "subtitle": "Regras de CFOP e CST aplicadas aos produtos na NFC-e",
+        "manage": "Gerenciar",
+        "missingTitle": "Nenhum perfil fiscal cadastrado",
+        "missingText": "Sem um perfil fiscal, os produtos ficam sem as regras de tributação necessárias para emitir NFC-e.",
+        "register": "Cadastrar perfil fiscal",
+        "okTitle": "{{count}} perfil(is) fiscal(is) ativo(s)",
+        "okText": "Os produtos podem usar estas regras na emissão da NFC-e."
+      }
     }
   },
   "notification": {

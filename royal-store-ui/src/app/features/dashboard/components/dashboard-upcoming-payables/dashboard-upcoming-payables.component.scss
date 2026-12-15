@@ -1,0 +1,82 @@
+@use '../../dashboard' as d;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  @include d.panel;
+  height: 100%;
+}
+
+.panel__head {
+  @include d.panel-head;
+}
+
+.panel__title {
+  @include d.panel-title;
+}
+
+.panel__subtitle {
+  @include d.panel-subtitle;
+}
+
+.panel__link {
+  @include d.link;
+}
+
+.panel__empty {
+  @include d.empty;
+
+  p {
+    margin: 0 0 0.25rem;
+  }
+
+  i {
+    margin-right: 0.25rem;
+    color: d.$good;
+  }
+}
+
+.summary {
+  @include d.summary;
+}
+
+.summary__item {
+  @include d.summary-item;
+
+  &--bad dt,
+  &--bad dd {
+    color: d.$bad;
+  }
+}
+
+.list {
+  @include d.list;
+}
+
+.list__row {
+  @include d.row;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  &--overdue .list__date,
+  &--overdue small {
+    color: d.$bad;
+  }
+}
+
+.list__date {
+  min-width: 2.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: d.$ink-2;
+}
+
+.list__name {
+  @include d.row-name;
+}
+
+.list__amount {
+  @include d.amount;
+}

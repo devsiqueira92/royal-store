@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Dashboard.Queries.GetSalesDashboard;
+using RoyalStore.Application.Dashboard.Queries.GetStagnantProducts;
 using RoyalStore.Domain.Const;
 using RoyalStore.Domain.Permissions;
 
@@ -17,6 +18,25 @@ public sealed class DashboardEndpoints : IEndpointDefinition
 
         routes.MapGet("sales", GetSales)
             .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
+
+        // Stock valued at cost: same gate as the other financial figures.
+        routes.MapGet("stagnant-products", GetStagnantProducts)
+            .RequireAuthorization(PolicyNames.Permission(Permission.ReportsViewFinancials));
+    }
+
+    private static async Task<IResult> GetStagnantProducts(
+        [FromQuery(Name = "days")] int? days,
+        [FromQuery(Name = "take")] int? take,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(
+            new GetStagnantProductsQuery(
+                days ?? GetStagnantProductsQuery.DefaultDays,
+                take ?? GetStagnantProductsQuery.DefaultTake),
+            ct);
+
+        return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 
     private static async Task<IResult> GetSales(

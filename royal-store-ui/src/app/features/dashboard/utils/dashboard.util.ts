@@ -70,3 +70,11 @@ export const niceCeiling = (max: number): number => {
   const step = [1, 2, 2.5, 5, 10].find(m => m * exponent >= max) ?? 10;
   return step * exponent;
 };
+
+/** Whole days from today (local calendar) to a plain `yyyy-MM-dd` date; negative when past. */
+export function daysUntil(isoDate: string, today: Date = new Date()): number {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const due = Date.UTC(y, m - 1, d);
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((due - now) / 86_400_000);
+}

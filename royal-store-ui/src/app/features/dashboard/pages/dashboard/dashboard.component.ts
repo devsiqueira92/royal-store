@@ -8,6 +8,14 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { MessageModule } from 'primeng/message';
 import { map, startWith } from 'rxjs';
 import { AccountFacade } from '@app/features/profile/facade/account.facade';
+import { AuthFacade } from '@app/core/auth/facade/auth.facade';
+import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
+import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
+import { TaxProfileStatus } from '../../interfaces/home.interface';
+import { DashboardWelcomeComponent, DayPeriod } from '../../components/dashboard-welcome/dashboard-welcome.component';
+import { DashboardUpcomingPayablesComponent } from '../../components/dashboard-upcoming-payables/dashboard-upcoming-payables.component';
+import { DashboardStagnantProductsComponent } from '../../components/dashboard-stagnant-products/dashboard-stagnant-products.component';
+import { DashboardTaxProfileStatusComponent } from '../../components/dashboard-tax-profile-status/dashboard-tax-profile-status.component';
 import { DashboardFacade } from '../../facade/dashboard.facade';
 import { SalesDashboardRequest } from '../../interfaces/sales-dashboard.interface';
 import { DashboardKpiCardComponent, DeltaPolarity } from '../../components/dashboard-kpi-card/dashboard-kpi-card.component';
@@ -33,10 +41,12 @@ interface KpiCard {
 const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
- * Management dashboard (`/dashboard`): the store's month against a comparison month.
+ * Home page (`/dashboard`), the landing screen after sign-in: a welcome panel, what needs attention
+ * (payables due, stagnant products and — behind the `fiscal` flag — the tax profile), then the store's
+ * month against a comparison month.
  *
  * Smart component: owns the period (month + comparison month), resolves the time zone (the user's
- * preference, else the browser's), loads through the facade and formats the headline figures. Every
+ * preference, else the browser's), loads through the facades and formats the headline figures. Every
  * panel below is presentational.
  */
 @Component({
@@ -55,6 +65,10 @@ const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
     DashboardHourlyChartComponent,
     DashboardTopProductsComponent,
     DashboardStockAlertsComponent,
+    DashboardWelcomeComponent,
+    DashboardUpcomingPayablesComponent,
+    DashboardStagnantProductsComponent,
+    DashboardTaxProfileStatusComponent,
   ],
   providers: [CurrencyPipe, DecimalPipe],
   templateUrl: './dashboard.component.html',
@@ -66,6 +80,10 @@ export class DashboardComponent {
   private readonly translate = inject(TranslateService);
   private readonly currency = inject(CurrencyPipe);
   private readonly decimal = inject(DecimalPipe);
+  private readonly authFacade = inject(AuthFacade);
+  private readonly taxProfileFacade = inject(TaxProfileTemplateFacade);
+
+  protected readonly fiscalEnabled = inject(FEATURE_FLAGS).fiscal;
 
   protected readonly today = new Date();
   protected readonly sales = this.facade.sales;
@@ -89,6 +107,45 @@ export class DashboardComponent {
   protected readonly monthDate = computed(() => monthToDate(this.month()));
   protected readonly compareDate = computed(() => monthToDate(this.effectiveCompareMonth()));
 
+  // ── Home ────────────────────────────────────────────────────────────────────────────────────
+
+  private readonly user = toSignal(this.authFacade.user$, { initialValue: null });
+
+  /** First name of the signed-in user. */
+  protected readonly firstName = computed(() => {
+    const fullName = this.user()?.fullName?.trim();
+    return fullName ? fullName.split(/\s+/)[0] : null;
+  });
+
+  protected readonly dayPeriod: DayPeriod =
+    this.today.getHours() < 12 ? 'morning' : this.today.getHours() < 18 ? 'afternoon' : 'evening';
+
+  protected readonly upcomingExpenses = this.facade.upcomingExpenses;
+  protected readonly upcomingExpensesLoading = this.facade.upcomingExpensesLoading;
+  protected readonly upcomingExpensesError = this.facade.upcomingExpensesError;
+
+  protected readonly stagnantProducts = this.facade.stagnantProducts;
+  protected readonly stagnantProductsLoading = this.facade.stagnantProductsLoading;
+  protected readonly stagnantProductsError = this.facade.stagnantProductsError;
+
+  private readonly taxTemplates = toSignal(this.taxProfileFacade.templates$, { initialValue: [] });
+  private readonly taxTemplatesLoading = toSignal(this.taxProfileFacade.isLoading$, { initialValue: false });
+  private readonly taxTemplatesError = toSignal(this.taxProfileFacade.error$, { initialValue: null });
+
+  protected readonly activeTaxProfiles = computed(() => this.taxTemplates().filter(t => t.isActive).length);
+
+  protected readonly taxProfileStatus = computed<TaxProfileStatus>(() => {
+    if (this.taxTemplatesLoading()) {
+      return 'loading';
+    }
+    if (this.taxTemplatesError()) {
+      return 'error';
+    }
+    return this.activeTaxProfiles() > 0 ? 'ok' : 'missing';
+  });
+
+  // ── Sales ───────────────────────────────────────────────────────────────────────────────────
+
   private readonly lang = toSignal(
     this.translate.onLangChange.pipe(
       map(event => event.lang),
@@ -96,6 +153,12 @@ export class DashboardComponent {
     ),
     { initialValue: 'pt' },
   );
+
+  /** "Segunda-feira, 14 de dezembro de 2026". */
+  protected readonly todayLabel = computed(() => {
+    const label = new Intl.DateTimeFormat(this.lang() === 'en' ? 'en-US' : 'pt-BR', { dateStyle: 'full' }).format(this.today);
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  });
 
   protected readonly monthLabel = computed(() => monthLabel(this.month(), this.lang()));
   protected readonly compareLabel = computed(() => monthLabel(this.effectiveCompareMonth(), this.lang()));
@@ -232,6 +295,12 @@ export class DashboardComponent {
   });
 
   constructor() {
+    this.loadUpcomingExpenses();
+    this.loadStagnantProducts();
+    if (this.fiscalEnabled) {
+      this.loadTaxProfiles();
+    }
+
     effect(() => {
       const request = this.request();
       untracked(() => this.facade.loadSales(request));
@@ -257,5 +326,17 @@ export class DashboardComponent {
 
   protected reload(): void {
     this.facade.loadSales(this.request());
+  }
+
+  protected loadUpcomingExpenses(): void {
+    this.facade.loadUpcomingExpenses();
+  }
+
+  protected loadStagnantProducts(): void {
+    this.facade.loadStagnantProducts();
+  }
+
+  protected loadTaxProfiles(): void {
+    this.taxProfileFacade.loadTemplates();
   }
 }

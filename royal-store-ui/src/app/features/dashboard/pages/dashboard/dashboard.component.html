@@ -1,7 +1,35 @@
-<section class="dashboard" [attr.aria-busy]="isLoading()">
+<section class="dashboard">
+  <app-dashboard-welcome [name]="firstName()" [period]="dayPeriod" [dateLabel]="todayLabel()" />
+
+  <section class="dashboard__attention" aria-labelledby="attention-title">
+    <h2 id="attention-title" class="dashboard__section-title">{{ 'dashboard.home.attention' | translate }}</h2>
+    <div class="dashboard__cards" [class.dashboard__cards--three]="fiscalEnabled">
+      <app-dashboard-upcoming-payables
+        [upcoming]="upcomingExpenses()"
+        [loading]="upcomingExpensesLoading()"
+        [error]="upcomingExpensesError()"
+        (retry)="loadUpcomingExpenses()"
+      />
+      <app-dashboard-stagnant-products
+        [stagnant]="stagnantProducts()"
+        [loading]="stagnantProductsLoading()"
+        [error]="stagnantProductsError()"
+        (retry)="loadStagnantProducts()"
+      />
+      @if (fiscalEnabled) {
+        <app-dashboard-tax-profile-status
+          [status]="taxProfileStatus()"
+          [count]="activeTaxProfiles()"
+          (retry)="loadTaxProfiles()"
+        />
+      }
+    </div>
+  </section>
+
+  <section class="dashboard__sales" aria-labelledby="sales-title" [attr.aria-busy]="isLoading()">
   <header class="dashboard__header">
     <div class="dashboard__intro">
-      <h1 class="dashboard__title">{{ 'dashboard.title' | translate }}</h1>
+      <h2 id="sales-title" class="dashboard__title">{{ 'dashboard.title' | translate }}</h2>
       <p class="dashboard__subtitle" aria-live="polite">{{ periodNote() }}</p>
     </div>
 
@@ -92,4 +120,5 @@
     <app-dashboard-hourly-chart class="dashboard__wide" [hours]="sales()?.byHour ?? null" />
     <app-dashboard-stock-alerts [alerts]="sales()?.stockAlerts ?? null" />
   </div>
+  </section>
 </section>

@@ -30,10 +30,10 @@ export const routes: Routes = [
     // Signed out → homepage; signed in without preferences yet → the initial setup.
     canActivate: [authGuard, onboardingGuard],
     children: [
-      // Default screen of the authenticated area. It lives here instead of a
-      // `router.navigate` in the layout constructor, so deep links and the back
+      // Default screen of the authenticated area — the home page, where sign-in lands. It lives
+      // here instead of a `router.navigate` in the layout constructor, so deep links and the back
       // button keep working.
-      { path: '', redirectTo: 'products', pathMatch: 'full' },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
         loadChildren: () =>

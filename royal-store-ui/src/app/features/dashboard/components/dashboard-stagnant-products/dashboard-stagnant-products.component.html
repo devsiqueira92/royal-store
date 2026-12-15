@@ -1,0 +1,59 @@
+<section class="panel" aria-labelledby="stagnant-title" [attr.aria-busy]="loading()">
+  <header class="panel__head">
+    <div>
+      <h2 id="stagnant-title" class="panel__title">{{ 'dashboard.home.stagnant.title' | translate }}</h2>
+      <p class="panel__subtitle">
+        {{ 'dashboard.home.stagnant.subtitle' | translate: { days: stagnant()?.days ?? 30 } }}
+      </p>
+    </div>
+    <a class="panel__link" routerLink="/products">{{ 'dashboard.home.stagnant.viewAll' | translate }}</a>
+  </header>
+
+  @if (error() && !stagnant()) {
+    <div class="panel__empty">
+      <p>{{ 'dashboard.home.cardError' | translate }}</p>
+      <p-button [label]="'dashboard.retry' | translate" icon="pi pi-refresh" size="small" [text]="true" (onClick)="retry.emit()" />
+    </div>
+  } @else if (!stagnant()) {
+    <p-skeleton width="100%" height="10rem" />
+  } @else {
+    @let data = stagnant()!;
+    <dl class="summary">
+      <div class="summary__item" [class.summary__item--warn]="data.totalCount > 0">
+        <dt>{{ 'dashboard.home.stagnant.count' | translate }}</dt>
+        <dd>{{ data.totalCount | number }}</dd>
+      </div>
+      <div class="summary__item">
+        <dt>{{ 'dashboard.home.stagnant.value' | translate }}</dt>
+        <dd>{{ data.totalStockValue | currency }}</dd>
+      </div>
+    </dl>
+
+    @if (!data.items.length) {
+      <p class="panel__empty">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        {{ 'dashboard.home.stagnant.empty' | translate }}
+      </p>
+    } @else {
+      <ul class="list">
+        @for (product of data.items; track product.productId) {
+          <li class="list__row">
+            <i class="pi pi-hourglass" aria-hidden="true"></i>
+            <span class="list__name">
+              {{ product.productName }}
+              <small>
+                @if (product.lastSoldAt) {
+                  {{ 'dashboard.home.stagnant.daysWithoutSale' | translate: { days: product.daysWithoutSale } }}
+                } @else {
+                  {{ 'dashboard.home.stagnant.neverSold' | translate }}
+                }
+                · {{ 'dashboard.home.stagnant.units' | translate: { quantity: (product.stockQuantity | number: '1.0-2') } }}
+              </small>
+            </span>
+            <span class="list__amount">{{ product.stockValue | currency }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

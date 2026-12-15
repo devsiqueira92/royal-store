@@ -203,6 +203,9 @@ public sealed class GetSalesDashboardQueryHandlerTests
         public Task<IReadOnlyList<DashboardStockAlertRow>> GetStockAlertsAsync(int take, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<DashboardStockAlertRow>>([.. StockAlerts.Take(take)]);
 
+        public Task<IReadOnlyList<DashboardStagnantProductRow>> GetStagnantProductsAsync(DateTime sinceUtc, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<DashboardStagnantProductRow>>([]);
+
         private HashSet<Guid> InWindow(DateTime fromUtc, DateTime toUtc) =>
             [.. _sales.Where(s => s.SoldAtUtc >= fromUtc && s.SoldAtUtc < toUtc).Select(s => s.Id)];
     }

@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
 import { ButtonComponent } from '@app/shared/components/button/button.component';
-import { InputFieldComponent } from '@app/shared/components/form-fields/input-field/input-field.component';
+import { IbptTaxAutocompleteComponent } from '@app/shared/components/form-fields/ibpt-tax-autocomplete/ibpt-tax-autocomplete.component';
 import { SelectFieldComponent } from '@app/shared/components/form-fields/select-field/select-field.component';
 import { FormLayoutComponent } from '@app/shared/components/layouts/form-layout/form-layout.component';
 import { Options } from '@app/shared/interceptors/options.interface';
@@ -24,7 +24,7 @@ const CST_LENGTH = 3;
     TranslatePipe,
     PlainDatePipe,
     ButtonComponent,
-    InputFieldComponent,
+    IbptTaxAutocompleteComponent,
     SelectFieldComponent,
     FormLayoutComponent,
   ],
@@ -137,6 +137,13 @@ export class IbsCbsRuleFormComponent {
     });
 
     this.facade.saved$.pipe(takeUntilDestroyed()).subscribe(() => this.close());
+  }
+
+  /** From the NCM autocomplete: a code picked from the list or the text typed (a prefix is enough). */
+  protected setNcmPrefix(value: string): void {
+    const control = this.form.controls.ncmPrefix;
+    control.setValue(value.trim() || null);
+    control.markAsDirty();
   }
 
   protected close(): void {

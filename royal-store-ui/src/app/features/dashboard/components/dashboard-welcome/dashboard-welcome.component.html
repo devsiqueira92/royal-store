@@ -1,0 +1,29 @@
+<section class="welcome" aria-labelledby="welcome-title">
+  <div class="welcome__text">
+    <p class="welcome__date">{{ dateLabel() }}</p>
+    <h1 id="welcome-title" class="welcome__title">
+      @if (name()) {
+        {{ 'dashboard.home.greeting.' + period() | translate: { name: name() } }}
+      } @else {
+        {{ 'dashboard.home.greetingAnonymous.' + period() | translate }}
+      }
+    </h1>
+    <p class="welcome__subtitle">{{ 'dashboard.home.subtitle' | translate }}</p>
+  </div>
+
+  <nav class="welcome__shortcuts" [attr.aria-label]="'dashboard.home.shortcuts.label' | translate">
+    @for (shortcut of shortcuts; track shortcut.route) {
+      <a
+        pButton
+        [routerLink]="shortcut.route"
+        [outlined]="true"
+        severity="secondary"
+        size="small"
+        class="welcome__shortcut"
+      >
+        <i [class]="shortcut.icon" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>{{ shortcut.labelKey | translate }}</span>
+      </a>
+    }
+  </nav>
+</section>

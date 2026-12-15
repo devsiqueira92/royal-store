@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
+import { IbptTaxFacade } from '@app/core/ibpt-tax/facade/ibpt-tax.facade';
 import { DetailsSidebarService } from '@app/shared/services/details-sidebar.service';
 import { IbsCbsFacade } from '../../facade/ibs-cbs.facade';
 import { IbsCbsClassification, IbsCbsRule } from '../../interfaces/ibs-cbs.interface';
@@ -54,6 +55,7 @@ describe('IbsCbsRuleFormComponent', () => {
         provideTranslateService(),
         { provide: IbsCbsFacade, useValue: facade },
         { provide: TaxProfileTemplateFacade, useValue: { templates$: of([]) } },
+        { provide: IbptTaxFacade, useValue: { results$: of([]), search: vi.fn(), clear: vi.fn() } },
         { provide: DetailsSidebarService, useValue: drawer },
       ],
     });

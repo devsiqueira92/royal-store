@@ -5,6 +5,10 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { DashboardService } from '../services/dashboard.service';
 import { DashboardActions } from './dashboard.actions';
 
+/** Home cards' windows: payables due within a week, products idle for a month. */
+export const UPCOMING_EXPENSES_DAYS = 7;
+export const STAGNANT_PRODUCTS_DAYS = 30;
+
 const toError = (error: HttpErrorResponse): string => error.error?.message ?? 'error.unknowError';
 
 /** `switchMap`: stepping months quickly only keeps the last request. */
@@ -16,6 +20,34 @@ export const loadSalesDashboard = createEffect(
         service.getSales(request).pipe(
           map(dashboard => DashboardActions.loadSalesDashboardSuccess({ dashboard })),
           catchError(error => of(DashboardActions.loadSalesDashboardFailure({ error: toError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const loadUpcomingExpenses = createEffect(
+  (actions$ = inject(Actions), service = inject(DashboardService)) =>
+    actions$.pipe(
+      ofType(DashboardActions.loadUpcomingExpenses),
+      switchMap(() =>
+        service.getUpcomingExpenses(UPCOMING_EXPENSES_DAYS).pipe(
+          map(upcoming => DashboardActions.loadUpcomingExpensesSuccess({ upcoming })),
+          catchError(error => of(DashboardActions.loadUpcomingExpensesFailure({ error: toError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const loadStagnantProducts = createEffect(
+  (actions$ = inject(Actions), service = inject(DashboardService)) =>
+    actions$.pipe(
+      ofType(DashboardActions.loadStagnantProducts),
+      switchMap(() =>
+        service.getStagnantProducts(STAGNANT_PRODUCTS_DAYS).pipe(
+          map(stagnant => DashboardActions.loadStagnantProductsSuccess({ stagnant })),
+          catchError(error => of(DashboardActions.loadStagnantProductsFailure({ error: toError(error) }))),
         ),
       ),
     ),

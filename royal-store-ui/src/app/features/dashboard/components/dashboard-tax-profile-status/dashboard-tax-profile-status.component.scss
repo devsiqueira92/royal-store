@@ -1,0 +1,77 @@
+@use '../../dashboard' as d;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  @include d.panel;
+  height: 100%;
+
+  &--alert {
+    border-color: color-mix(in srgb, var(--p-amber-500) 55%, transparent);
+    background: color-mix(in srgb, var(--p-amber-500) 7%, d.$surface);
+  }
+}
+
+.panel__head {
+  @include d.panel-head;
+}
+
+.panel__title {
+  @include d.panel-title;
+}
+
+.panel__subtitle {
+  @include d.panel-subtitle;
+}
+
+.panel__link {
+  @include d.link;
+}
+
+.panel__empty {
+  @include d.empty;
+
+  p {
+    margin: 0 0 0.25rem;
+  }
+}
+
+.state {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.state__icon {
+  margin-top: 0.125rem;
+  font-size: 1.25rem;
+  color: d.$warn;
+
+  &--good {
+    color: d.$good;
+  }
+}
+
+.state__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: d.$ink;
+}
+
+.state__text {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: d.$ink-2;
+}
+
+.state__action {
+  align-self: flex-start;
+  gap: 0.375rem;
+  margin-top: 1rem;
+  text-decoration: none;
+}

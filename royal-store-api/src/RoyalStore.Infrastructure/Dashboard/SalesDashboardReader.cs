@@ -100,4 +100,34 @@ public sealed class SalesDashboardReader(RoyalStoreContext context) : ISalesDash
                 r.Min)),
         ];
     }
+
+    public async Task<IReadOnlyList<DashboardStagnantProductRow>> GetStagnantProductsAsync(
+        DateTime sinceUtc, CancellationToken ct = default)
+    {
+        var since = new DateTimeOffset(DateTime.SpecifyKind(sinceUtc, DateTimeKind.Utc));
+
+        // Correlated subqueries: stock on hand and the last sale per product, filtered in the database.
+        var rows = await (
+                from product in context.Products.AsNoTracking()
+                where product.IsActive && product.StockTrack && product.CreatedAt < since
+                let stock = context.ProductVariants
+                    .Where(v => v.ProductId == product.Id && v.StockQuantity > 0)
+                    .Sum(v => v.StockQuantity) ?? 0m
+                let lastSoldAt = (
+                    from item in context.SaleItems
+                    join sale in context.Sales on item.SaleId equals sale.Id
+                    where item.ProductId == product.Id
+                    select (DateTime?)sale.SoldAt).Max()
+                where stock > 0 && (lastSoldAt == null || lastSoldAt < sinceUtc)
+                select new DashboardStagnantProductRow(
+                    product.Id,
+                    product.Name,
+                    stock,
+                    product.BaseCostPrice,
+                    lastSoldAt,
+                    product.CreatedAt))
+            .ToListAsync(ct);
+
+        return rows;
+    }
 }

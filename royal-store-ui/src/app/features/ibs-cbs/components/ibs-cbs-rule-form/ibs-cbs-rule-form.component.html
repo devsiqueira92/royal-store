@@ -11,11 +11,14 @@
       label="ibsCbs.form.operation"
       [options]="operationOptions"
     />
-    <app-input-field
-      controlName="ncmPrefix"
-      [parentForm]="form"
+    <!-- Picks a full NCM from the IBPT table, or keeps what was typed: a prefix (2–8 digits) is valid too. -->
+    <app-ibpt-tax-autocomplete
+      [code]="form.controls.ncmPrefix.value"
       label="ibsCbs.form.ncm"
-      inputmode="decimal"
+      [type]="0"
+      [invalid]="form.controls.ncmPrefix.invalid && form.controls.ncmPrefix.touched"
+      (codeSelected)="setNcmPrefix($event)"
+      (textChanged)="setNcmPrefix($event)"
     />
     <p class="rule-form__hint">{{ 'ibsCbs.form.ncmHint' | translate }}</p>
     <app-select-field

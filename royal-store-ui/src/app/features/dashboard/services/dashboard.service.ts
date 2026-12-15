@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SalesDashboard, SalesDashboardRequest } from '../interfaces/sales-dashboard.interface';
+import { StagnantProducts, UpcomingExpenses } from '../interfaces/home.interface';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -22,5 +23,17 @@ export class DashboardService {
     }
 
     return this.http.get<SalesDashboard>(`${this.apiUrl}/sales`, { params });
+  }
+
+  /** Payables overdue or due within `days` (needs `ExpensesView`). */
+  getUpcomingExpenses(days: number): Observable<UpcomingExpenses> {
+    const params = new HttpParams().set('days', days);
+    return this.http.get<UpcomingExpenses>(`${environment.apiUrl}/api/expenses/upcoming`, { params });
+  }
+
+  /** Products with stock and no sale in the last `days`. */
+  getStagnantProducts(days: number): Observable<StagnantProducts> {
+    const params = new HttpParams().set('days', days);
+    return this.http.get<StagnantProducts>(`${this.apiUrl}/stagnant-products`, { params });
   }
 }
