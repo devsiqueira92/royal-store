@@ -70,3 +70,7 @@
 .cash-shift-summary__dot--closed {
   background: light-dark(var(--p-surface-300), var(--p-surface-600));
 }
+
+.cash-shift-summary__dot--pending {
+  background: light-dark(var(--p-amber-500), var(--p-amber-400));
+}

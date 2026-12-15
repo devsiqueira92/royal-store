@@ -9,6 +9,8 @@ public static class NotificationAudience
     {
         // Whoever decides on offers and gifts is who calls the customer.
         NotificationType.CustomerBirthday => [Role.Admin, Role.Manager],
+        // Goes to the shift's operator; these only when the shift has none left (its user was removed).
+        NotificationType.CashShiftPendingValidation => [Role.Admin, Role.Manager],
         _ => [],
     };
 }

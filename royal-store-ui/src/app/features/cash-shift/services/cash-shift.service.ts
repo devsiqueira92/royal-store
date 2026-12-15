@@ -6,6 +6,7 @@ import { CashShift } from '../interfaces/cash-shift.interface';
 import { OpenCashShiftRequest } from '../interfaces/open-cash-shift-request.interface';
 import { CloseCashShiftRequest } from '../interfaces/close-cash-shift-request.interface';
 import { CloseCashShiftResponse } from '../interfaces/close-cash-shift-response.interface';
+import { PendingValidationShift } from '../interfaces/pending-validation-shift.interface';
 import { RecordCashMovementRequest } from '../interfaces/record-cash-movement-request.interface';
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
@@ -46,6 +47,15 @@ export class CashShiftService {
       : `${this.apiUrl}/close`;
     return this.http.patch<CloseCashShiftResponse>(url, request);
   }
+  getPendingValidation(): Observable<PendingValidationShift[]> {
+    return this.http.get<PendingValidationShift[]>(`${this.apiUrl}/pending-validation`);
+  }
+
+  /** A shift the system closed at the end of its day: counted and confirmed. */
+  confirm(request: CloseCashShiftRequest, shiftId: string): Observable<CloseCashShiftResponse> {
+    return this.http.patch<CloseCashShiftResponse>(`${this.apiUrl}/${shiftId}/confirm`, request);
+  }
+
 
   getMovements(
     shiftId: string,

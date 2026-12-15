@@ -5,22 +5,44 @@
     <p class="open-cash-shift__subtitle">{{ 'cashShift.open.subtitle' | translate }}</p>
   </div>
 
-  <form [formGroup]="formGroup" class="open-cash-shift__form">
-    <app-input-number-field
-      [parentForm]="formGroup"
-      controlName="openingBalance"
-      [label]="'cashShift.open.openingBalance'"
-      [id]="'openingBalance'"
-    ></app-input-number-field>
-    <p class="open-cash-shift__hint">{{ 'cashShift.open.hint' | translate }}</p>
-  </form>
+  @if (blockingShift(); as shift) {
+    <!-- A shift the system closed at the end of its day: counted and confirmed before another opens. -->
+    <div class="open-cash-shift__blocked" role="alert">
+      <i class="pi pi-exclamation-triangle open-cash-shift__blocked-icon" aria-hidden="true"></i>
+      <div>
+        <p class="open-cash-shift__blocked-title">{{ 'cashShift.open.pendingValidation.title' | translate }}</p>
+        <p class="open-cash-shift__blocked-text">
+          {{ 'cashShift.open.pendingValidation.text' | translate: { date: (shift.openedAt | date: 'dd/MM') } }}
+        </p>
+      </div>
+    </div>
 
-  <div class="open-cash-shift__footer">
-    <p-button
-      [label]="'cashShift.open.submit' | translate"
-      [loading]="submitting()"
-      [disabled]="formGroup.invalid"
-      (onClick)="confirm()"
-    ></p-button>
-  </div>
+    <div class="open-cash-shift__footer">
+      <p-button
+        [label]="'cashShift.open.pendingValidation.action' | translate"
+        icon="pi pi-check-square"
+        severity="warn"
+        (onClick)="validate(shift)"
+      ></p-button>
+    </div>
+  } @else {
+    <form [formGroup]="formGroup" class="open-cash-shift__form">
+      <app-input-number-field
+        [parentForm]="formGroup"
+        controlName="openingBalance"
+        [label]="'cashShift.open.openingBalance'"
+        [id]="'openingBalance'"
+      ></app-input-number-field>
+      <p class="open-cash-shift__hint">{{ 'cashShift.open.hint' | translate }}</p>
+    </form>
+
+    <div class="open-cash-shift__footer">
+      <p-button
+        [label]="'cashShift.open.submit' | translate"
+        [loading]="submitting() || !pendingValidationLoaded()"
+        [disabled]="formGroup.invalid || !pendingValidationLoaded()"
+        (onClick)="confirm()"
+      ></p-button>
+    </div>
+  }
 </div>

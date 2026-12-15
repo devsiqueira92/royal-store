@@ -1371,9 +1371,11 @@
     },
     "status": {
       "open": "Open",
-      "closed": "Closed"
+      "closed": "Closed",
+      "pendingValidation": "To validate"
     },
     "list": {
+      "validateShift": "Validate shift",
       "title": "Cash shifts",
       "subtitle": "Every shift opened in the store, with its sales and cash movements.",
       "empty": "No cash shifts found.",
@@ -1406,7 +1408,19 @@
       "subtitle": "Count the cash in the drawer before you begin selling.",
       "openingBalance": "Initial Value",
       "hint": "You won't be able to use the register until a shift is open.",
-      "submit": "Open Shift"
+      "submit": "Open Shift",
+      "pendingValidation": {
+        "title": "A shift waits for validation",
+        "text": "Your shift opened on {{date}} was closed at the end of the day and waits for validation. Count the drawer and confirm it before opening a new shift.",
+        "action": "Validate shift"
+      }
+    },
+    "validate": {
+      "title": "Validate shift",
+      "subtitle": "The shift was left open and closed at 23:59:59 of the day it was opened. Count the drawer and confirm what is in it.",
+      "confirmMessage": "Confirm the shift declaring {{amount}} in the drawer? This cannot be undone.",
+      "confirmAccept": "Confirm",
+      "submit": "Confirm with"
     },
     "close": {
       "confirmMessage": "Close the shift declaring {{amount}} in the drawer? This cannot be undone.",
@@ -3223,6 +3237,12 @@
       "past": "Their birthday was on {{date}}.",
       "call": "Call to offer a gift or a deal.",
       "noPhone": "There is no phone on file."
+    },
+    "cashShiftPendingValidation": {
+      "title": "Cash shift to validate",
+      "closed": "Your shift opened on {{date}} was left open and closed at 23:59:59.",
+      "closedOf": "{{name}}'s shift opened on {{date}} was left open and closed at 23:59:59.",
+      "action": "Count the drawer and confirm the shift."
     },
     "unknown": {
       "title": "New notification",

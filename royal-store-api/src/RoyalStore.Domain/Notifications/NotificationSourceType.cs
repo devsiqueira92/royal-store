@@ -5,4 +5,5 @@ namespace RoyalStore.Domain.Notifications;
 public enum NotificationSourceType
 {
     Customer = 1,
+    CashShift = 2,
 }

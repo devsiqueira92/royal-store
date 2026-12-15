@@ -4,6 +4,7 @@ using RoyalStore.API.Extensions;
 using RoyalStore.Application.Common.Pagination;
 using RoyalStore.Application.DTOs;
 using RoyalStore.Application.Sales.Commands.CloseCashShift;
+using RoyalStore.Application.Sales.Commands.ConfirmCashShift;
 using RoyalStore.Application.Sales.Commands.OpenCashShift;
 using RoyalStore.Application.Sales.Commands.RecordCashMovement;
 using RoyalStore.Application.Sales.DTOs;
@@ -11,6 +12,7 @@ using RoyalStore.Application.Sales.Queries.GetCashShiftById;
 using RoyalStore.Application.Sales.Queries.GetCashShiftMovements;
 using RoyalStore.Application.Sales.Queries.GetCashShifts;
 using RoyalStore.Application.Sales.Queries.GetCurrentCashShift;
+using RoyalStore.Application.Sales.Queries.GetMyPendingValidationShifts;
 using RoyalStore.Domain.Const;
 using RoyalStore.Domain.Permissions;
 using RoyalStore.Domain.Sales;
@@ -27,6 +29,17 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
         routes.MapGet("", GetAll).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("close", Close).RequireAuthorization(PolicyNames.Admin);
         routes.MapPatch("{shiftId:guid}/close", CloseById).RequireAuthorization(PolicyNames.Admin);
+        // A shift the system closed at the end of its day: counted and confirmed.
+        routes.MapPatch("{shiftId:guid}/confirm", Confirm)
+            .RequireAuthorization(PolicyNames.Admin)
+            .Produces<CloseCashShiftResponse>()
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status409Conflict);
+        // Before /{shiftId}: the caller's shifts waiting for validation, which block opening another.
+        routes.MapGet("pending-validation", GetMyPendingValidation)
+            .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterView))
+            .Produces<IReadOnlyList<PendingValidationShiftResponse>>();
         routes.MapGet("current", GetCurrent)
             .RequireAuthorization(PolicyNames.Permission(Permission.CashRegisterView))
             .Produces<CashShiftResponse>()
@@ -79,6 +92,22 @@ public sealed class CashShiftEndpoints : IEndpointDefinition
         CancellationToken ct)
     {
         var result = await mediator.Send(command with { ShiftId = shiftId }, ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> Confirm(
+        Guid shiftId,
+        ConfirmCashShiftCommand command,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(command with { ShiftId = shiftId }, ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetMyPendingValidation(IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetMyPendingValidationShiftsQuery(), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 

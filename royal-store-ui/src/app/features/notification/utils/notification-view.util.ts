@@ -1,4 +1,5 @@
 import { customerLink } from '@app/features/customer/utils/customer-link.util';
+import { cashShiftManagementLink } from '@app/features/cash-shift/utils/cash-shift-link.util';
 import { formatDateOnly } from '@app/shared/utils/date-only.util';
 import { AppNotification, NotificationSource } from '../interfaces/app-notification.interface';
 
@@ -24,6 +25,7 @@ export interface NotificationView {
 /** The screen of each kind of source. The only place that knows it: the API stores no routes. */
 const LINKS: Readonly<Record<string, (id: string) => NotificationLink>> = {
   customer: customerLink,
+  cashShift: cashShiftManagementLink,
 };
 
 const linkTo = ({ type, id }: NotificationSource): NotificationLink | null =>
@@ -53,6 +55,21 @@ const contentOf = (notification: AppNotification, today: Date): Content => {
           `notification.customerBirthday.${data.hasPhone ? 'call' : 'noPhone'}`,
         ],
         params: { name: data.customerName, date: `${day}/${month}` },
+      };
+    }
+    case 'cashShiftPendingValidation': {
+      const { data, occurredOn } = notification;
+      const [, month, day] = occurredOn.split('-');
+      return {
+        icon: 'pi pi-wallet',
+        titleKey: 'notification.cashShiftPendingValidation.title',
+        textKeys: [
+          data.operatorName
+            ? 'notification.cashShiftPendingValidation.closedOf'
+            : 'notification.cashShiftPendingValidation.closed',
+          'notification.cashShiftPendingValidation.action',
+        ],
+        params: { date: `${day}/${month}`, name: data.operatorName ?? '' },
       };
     }
     // The API is deployed apart from the app and may already send a type this version does not know.

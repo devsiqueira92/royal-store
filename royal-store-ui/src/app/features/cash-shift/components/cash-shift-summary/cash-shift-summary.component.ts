@@ -6,7 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CashShiftOverview } from '../../interfaces/cash-shift-overview.interface';
+import { CashShiftOverview, CashShiftStatus } from '../../interfaces/cash-shift-overview.interface';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +19,8 @@ export class CashShiftSummaryComponent {
   readonly cashShift = input.required<CashShiftOverview>();
 
   protected readonly dateFormat = 'HH:mm · MMM d, y';
-  // The current-shift endpoint omits closedAt, so "missing" counts as open too.
-  protected readonly isOpen = computed(() => !this.cashShift().closedAt);
+  // The current-shift endpoint omits status and closedAt: it is always open.
+  protected readonly status = computed<CashShiftStatus>(
+    () => this.cashShift().status ?? (this.cashShift().closedAt ? 'closed' : 'open'),
+  );
 }

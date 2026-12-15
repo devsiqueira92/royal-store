@@ -117,10 +117,21 @@ export class CashShiftDetailsComponent {
 
   protected readonly isOpen = computed(() => !this.cashShift()?.closedAt);
 
+  // Closed by the system at the end of its day: counted and confirmed here, as a close.
+  protected readonly isPendingValidation = computed(
+    () => this.cashShift()?.status === 'pendingValidation',
+  );
+
   // Only on the management page. By id the API says whether the caller operates the shift or
   // holds cashRegister.close; without an id it is the caller's own shift.
   protected readonly canClose = computed(() => {
-    if (!this.isManagement() || !this.isOpen()) {
+    if (!this.isManagement()) {
+      return false;
+    }
+    if (this.isPendingValidation()) {
+      return this.details()?.canClose ?? false;
+    }
+    if (!this.isOpen()) {
       return false;
     }
     return this.byIdShiftId()
@@ -164,7 +175,7 @@ export class CashShiftDetailsComponent {
       // Once closed, the read-only page shows its closing balance and reason.
       this.cashShiftFacade.shiftDetails$
         .pipe(
-          filter(details => details?.id === byIdShiftId && !!details.closedAt),
+          filter(details => details?.id === byIdShiftId && details.status === 'closed'),
           take(1),
           takeUntilDestroyed(this.destroyRef),
         )
@@ -174,7 +185,11 @@ export class CashShiftDetailsComponent {
           }),
         );
 
-      this.cashShiftFacade.closeCashShift(request, byIdShiftId);
+      if (this.isPendingValidation()) {
+        this.cashShiftFacade.confirmCashShift(request, byIdShiftId);
+      } else {
+        this.cashShiftFacade.closeCashShift(request, byIdShiftId);
+      }
       return;
     }
 

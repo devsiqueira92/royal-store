@@ -1,4 +1,5 @@
 using RoyalStore.Application.Abstractions.Data;
+using RoyalStore.Application.Accounts.Common;
 using RoyalStore.Domain.Sales;
 
 namespace RoyalStore.Application.Sales.DTOs;
@@ -10,6 +11,10 @@ public record CashShiftDetailsResponse(
     decimal StartingCash,
     DateTime OpenedAt,
     DateTime? ClosedAt,
+    /// <summary>camelCase <c>CashShiftStatus</c>: <c>open</c>, <c>pendingValidation</c>, <c>closed</c>.</summary>
+    string Status,
+    /// <summary>When a shift closed by the system was confirmed; null for one closed by hand.</summary>
+    DateTime? ValidatedAt,
     decimal TotalSales,
     decimal TotalSupplements,
     decimal TotalWithdrawals,
@@ -22,11 +27,13 @@ public record CashShiftDetailsResponse(
     decimal? ExpectedEndingCash,
     decimal? ActualEndingCash,
     string? ClosingNote,
-    /// <summary>Whether the caller may close this shift: it is open and they operate it or hold cashRegister.close.</summary>
+    /// <summary>Whether the caller may close (open) or confirm (pending validation) this shift: they operate it or
+    /// hold cashRegister.close.</summary>
     bool CanClose)
 {
     public static CashShiftDetailsResponse From(CashShiftDetailsRow shift, ShiftSalesTotals totals, bool canClose) =>
         new(shift.Id, shift.UserId, shift.OperatorName, shift.StartingCash, shift.OpenedAt, shift.ClosedAt,
+            ApiNames.Of(shift.Status), shift.ValidatedAt,
             totals.TotalSales,
             shift.TotalSupplements,
             shift.TotalWithdrawals,

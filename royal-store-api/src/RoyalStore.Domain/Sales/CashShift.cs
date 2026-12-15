@@ -15,6 +15,13 @@ public sealed class CashShift : Entity, IAuditableEntity
     public string? UserId { get; private set; }
     public DateTime OpenedAt { get; private set; }
     public DateTime? ClosedAt { get; private set; }
+
+    /// <summary>Open → Closed by its operator; or Open → <see cref="CashShiftStatus.PendingValidation"/> when the
+    /// day ends with it still open (closed by the system) → Closed once someone counts the drawer and confirms.</summary>
+    public CashShiftStatus Status { get; private set; } = CashShiftStatus.Open;
+
+    /// <summary>When a shift closed by the system was confirmed; null for one closed by hand.</summary>
+    public DateTime? ValidatedAt { get; private set; }
     public decimal StartingCash { get; private set; }
     public decimal? ExpectedEndingCash { get; private set; }
     public decimal? ActualEndingCash { get; private set; }
@@ -128,23 +135,73 @@ public sealed class CashShift : Entity, IAuditableEntity
     /// (<see cref="CalculateExpectedCash"/>), so the two figures never diverge.</summary>
     public Result Close(decimal actualEndingCash, decimal cashSales, string? closingNote = null)
     {
-        if (ClosedAt is not null)
-            return Result.Failure(Error.Conflict("cashshift.already_closed", "Cash shift is already closed."));
+        if (Status != CashShiftStatus.Open)
+            return Result.Failure(AlreadyClosed);
 
-        if (actualEndingCash < 0)
-            return Result.Failure(Error.Validation("cashshift.ending_cash_negative", "Actual ending cash cannot be negative."));
-
-        var note = string.IsNullOrWhiteSpace(closingNote) ? null : closingNote.Trim();
-        if (note?.Length > ClosingNoteMaxLength)
-            return Result.Failure(Error.Validation("cashshift.closing_note_too_long",
-                $"Closing note must not exceed {ClosingNoteMaxLength} characters."));
+        var counted = Count(actualEndingCash, closingNote);
+        if (counted.IsFailure)
+            return Result.Failure(counted.Error);
 
         ClosedAt = DateTime.UtcNow;
         ActualEndingCash = actualEndingCash;
-        ClosingNote = note;
+        ClosingNote = counted.Value;
         ExpectedEndingCash = CalculateExpectedCash(cashSales);
+        Status = CashShiftStatus.Closed;
         Version++;
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Closes a shift left open past its day, at <paramref name="closedAt"/> (the end of the day it was opened).
+    /// Nobody counted the drawer, so it waits in <see cref="CashShiftStatus.PendingValidation"/> with the expected
+    /// cash only, and takes no more movements or sales.
+    /// </summary>
+    public Result AutoClose(DateTime closedAt, decimal cashSales)
+    {
+        if (Status != CashShiftStatus.Open)
+            return Result.Failure(AlreadyClosed);
+
+        ClosedAt = closedAt;
+        ExpectedEndingCash = CalculateExpectedCash(cashSales);
+        Status = CashShiftStatus.PendingValidation;
+        Version++;
+        return Result.Success();
+    }
+
+    /// <summary>Confirms a shift closed by the system with the cash counted in the drawer. Its closing time and
+    /// expected cash stay the ones of the day it was opened.</summary>
+    public Result ConfirmValidation(decimal actualEndingCash, string? closingNote, DateTime validatedAt)
+    {
+        if (Status != CashShiftStatus.PendingValidation)
+            return Result.Failure(Error.Conflict("cashshift.not_pending_validation",
+                "Only a cash shift closed by the system waits for validation."));
+
+        var counted = Count(actualEndingCash, closingNote);
+        if (counted.IsFailure)
+            return Result.Failure(counted.Error);
+
+        ActualEndingCash = actualEndingCash;
+        ClosingNote = counted.Value;
+        ValidatedAt = validatedAt;
+        Status = CashShiftStatus.Closed;
+        Version++;
+        return Result.Success();
+    }
+
+    private static readonly Error AlreadyClosed = Error.Conflict("cashshift.already_closed", "Cash shift is already closed.");
+
+    /// <summary>The counted cash and note a close or a validation records; the note trimmed, null when blank.</summary>
+    private static Result<string?> Count(decimal actualEndingCash, string? closingNote)
+    {
+        if (actualEndingCash < 0)
+            return Error.Validation("cashshift.ending_cash_negative", "Actual ending cash cannot be negative.");
+
+        var note = string.IsNullOrWhiteSpace(closingNote) ? null : closingNote.Trim();
+        if (note?.Length > ClosingNoteMaxLength)
+            return Error.Validation("cashshift.closing_note_too_long",
+                $"Closing note must not exceed {ClosingNoteMaxLength} characters.");
+
+        return note;
     }
 
     private Result<CashMovement> AddMovement(Guid movementId, string? userId, MovementType type,

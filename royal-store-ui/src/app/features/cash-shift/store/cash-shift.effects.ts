@@ -3,9 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, exhaustMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { NotificationService } from '@app/shared/services/notification.service';
 import { CashShiftService } from '../services/cash-shift.service';
+import { PENDING_VALIDATION_ERROR_CODE } from '../interfaces/pending-validation-shift.interface';
 import { CashShiftActions } from './cash-shift.actions';
 import {
   selectIsLoadingMoreMovements,
@@ -90,9 +91,34 @@ export const openCashShift = createEffect(
       switchMap(({ request }) =>
         cashShiftService.open(request).pipe(
           map(cashShift => CashShiftActions.openCashShiftSuccess({ cashShift })),
+          catchError((error: HttpErrorResponse) => {
+            const failure = CashShiftActions.openCashShiftFailure({
+              error: error.error?.message ?? 'error.unknowError',
+            });
+            // A shift the system closed since the screen loaded: show it, so it can be validated.
+            return error.error?.code === PENDING_VALIDATION_ERROR_CODE
+              ? of(failure, CashShiftActions.loadPendingValidation())
+              : of(failure);
+          }),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+export const loadPendingValidation = createEffect(
+  (actions$ = inject(Actions), cashShiftService = inject(CashShiftService)) => {
+    return actions$.pipe(
+      ofType(CashShiftActions.loadPendingValidation),
+      switchMap(() =>
+        cashShiftService.getPendingValidation().pipe(
+          map(shifts => CashShiftActions.loadPendingValidationSuccess({ shifts })),
           catchError((error: HttpErrorResponse) =>
             of(
-              CashShiftActions.openCashShiftFailure({
+              CashShiftActions.loadPendingValidationFailure({
                 error: error.error?.message ?? 'error.unknowError',
               }),
             ),
@@ -112,6 +138,29 @@ export const closeCashShift = createEffect(
       ofType(CashShiftActions.closeCashShift),
       switchMap(({ request, shiftId }) =>
         cashShiftService.close(request, shiftId).pipe(
+          map(result => CashShiftActions.closeCashShiftSuccess({ result })),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              CashShiftActions.closeCashShiftFailure({
+                error: error.error?.message ?? 'error.unknowError',
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
+export const confirmCashShift = createEffect(
+  (actions$ = inject(Actions), cashShiftService = inject(CashShiftService)) => {
+    return actions$.pipe(
+      ofType(CashShiftActions.confirmCashShift),
+      exhaustMap(({ request, shiftId }) =>
+        cashShiftService.confirm(request, shiftId).pipe(
           map(result => CashShiftActions.closeCashShiftSuccess({ result })),
           catchError((error: HttpErrorResponse) =>
             of(

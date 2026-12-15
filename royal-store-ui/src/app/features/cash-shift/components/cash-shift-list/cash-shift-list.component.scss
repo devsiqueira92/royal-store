@@ -85,3 +85,8 @@
   color: light-dark(var(--p-surface-700), var(--p-surface-100));
   background: light-dark(var(--p-surface-100), var(--p-surface-700));
 }
+
+.cash-shift-list__badge--pending {
+  color: light-dark(var(--p-amber-800), var(--p-amber-200));
+  background: light-dark(var(--p-amber-100), var(--p-amber-900));
+}

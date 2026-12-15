@@ -12,6 +12,8 @@ import {
   selectCurrent,
   selectCurrentLoaded,
   selectIsOpening,
+  selectPendingValidation,
+  selectPendingValidationLoaded,
   selectIsClosing,
   selectMovements,
   selectMovementsShiftId,
@@ -36,6 +38,8 @@ export class CashShiftFacade {
   current$ = this.store.select(selectCurrent);
   currentLoaded$ = this.store.select(selectCurrentLoaded);
   isOpening$ = this.store.select(selectIsOpening);
+  pendingValidation$ = this.store.select(selectPendingValidation);
+  pendingValidationLoaded$ = this.store.select(selectPendingValidationLoaded);
   isClosing$ = this.store.select(selectIsClosing);
   movements$ = this.store.select(selectMovements);
   movementsShiftId$ = this.store.select(selectMovementsShiftId);
@@ -66,8 +70,18 @@ export class CashShiftFacade {
     this.store.dispatch(CashShiftActions.refreshCurrent());
   }
 
+  /** The caller's shifts waiting for validation, which block opening another. */
+  loadPendingValidation(): void {
+    this.store.dispatch(CashShiftActions.loadPendingValidation());
+  }
+
   openCashShift(request: OpenCashShiftRequest): void {
     this.store.dispatch(CashShiftActions.openCashShift({ request }));
+  }
+
+  /** Confirms, with the counted cash, a shift the system closed at the end of its day. */
+  confirmCashShift(request: CloseCashShiftRequest, shiftId: string): void {
+    this.store.dispatch(CashShiftActions.confirmCashShift({ request, shiftId }));
   }
 
   /** Closes the caller's own open shift, or the shift `shiftId` when given. */

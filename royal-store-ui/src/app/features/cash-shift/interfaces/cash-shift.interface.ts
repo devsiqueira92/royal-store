@@ -1,7 +1,6 @@
-import { CashShiftStatus } from '@app/shared/enum/cash-shift-status.enum';
 import { CashShiftOverview } from './cash-shift-overview.interface';
 
+/** The caller's current shift: always open, so it carries no status. */
 export interface CashShift extends CashShiftOverview {
-  status: CashShiftStatus;
   over: number | null;
 }

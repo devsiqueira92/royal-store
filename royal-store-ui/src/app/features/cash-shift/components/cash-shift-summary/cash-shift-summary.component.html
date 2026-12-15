@@ -6,13 +6,11 @@
     <span class="cash-shift-summary__value">
       <span
         class="cash-shift-summary__dot"
-        [class.cash-shift-summary__dot--closed]="!isOpen()"
+        [class.cash-shift-summary__dot--closed]="status() === 'closed'"
+        [class.cash-shift-summary__dot--pending]="status() === 'pendingValidation'"
         aria-hidden="true"
       ></span>
-      {{
-        (isOpen() ? 'cashShift.status.open' : 'cashShift.status.closed')
-          | translate
-      }}
+      {{ 'cashShift.status.' + status() | translate }}
     </span>
     <span class="cash-shift-summary__caption">
       @if (cashShift().closedAt; as closedAt) {

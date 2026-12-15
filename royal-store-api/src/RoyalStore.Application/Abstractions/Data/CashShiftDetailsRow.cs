@@ -1,3 +1,5 @@
+using RoyalStore.Domain.Sales;
+
 namespace RoyalStore.Application.Abstractions.Data;
 
 /// <summary>One shift as the details screen reads it: its columns, the operator's display name and the
@@ -9,6 +11,8 @@ public sealed record CashShiftDetailsRow(
     decimal StartingCash,
     DateTime OpenedAt,
     DateTime? ClosedAt,
+    CashShiftStatus Status,
+    DateTime? ValidatedAt,
     decimal? ExpectedEndingCash,
     decimal? ActualEndingCash,
     string? ClosingNote,

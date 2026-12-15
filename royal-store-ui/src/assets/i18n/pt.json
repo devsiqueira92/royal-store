@@ -1371,9 +1371,11 @@
     },
     "status": {
       "open": "Aberto",
-      "closed": "Fechado"
+      "closed": "Fechado",
+      "pendingValidation": "Validar"
     },
     "list": {
+      "validateShift": "Validar turno",
       "title": "Turnos de caixa",
       "subtitle": "Todos os turnos abertos na loja, com suas vendas e movimentações de caixa.",
       "empty": "Nenhum turno de caixa encontrado.",
@@ -1406,7 +1408,19 @@
       "subtitle": "Conte o dinheiro na gaveta antes de começar a vender.",
       "openingBalance": "Valor inicial",
       "hint": "Você não poderá usar o caixa até que um turno esteja aberto.",
-      "submit": "Abrir turno"
+      "submit": "Abrir turno",
+      "pendingValidation": {
+        "title": "Há um turno para validar",
+        "text": "Seu turno aberto em {{date}} foi fechado no fim do dia e aguarda validação. Conte a gaveta e confirme antes de abrir um novo turno.",
+        "action": "Validar turno"
+      }
+    },
+    "validate": {
+      "title": "Validar turno",
+      "subtitle": "O turno ficou aberto e foi fechado às 23:59:59 do dia em que foi aberto. Conte a gaveta e confirme o que está nela.",
+      "confirmMessage": "Confirmar o turno declarando {{amount}} na gaveta? Esta ação não pode ser desfeita.",
+      "confirmAccept": "Confirmar",
+      "submit": "Confirmar com"
     },
     "close": {
       "confirmMessage": "Fechar o turno declarando {{amount}} na gaveta? Esta ação não pode ser desfeita.",
@@ -3223,6 +3237,12 @@
       "past": "Fez aniversário em {{date}}.",
       "call": "Ligue para oferecer um brinde ou uma oferta.",
       "noPhone": "Não tem telefone cadastrado."
+    },
+    "cashShiftPendingValidation": {
+      "title": "Turno de caixa para validar",
+      "closed": "Seu turno aberto em {{date}} ficou aberto e foi fechado às 23:59:59.",
+      "closedOf": "O turno de {{name}} aberto em {{date}} ficou aberto e foi fechado às 23:59:59.",
+      "action": "Conte a gaveta e confirme o turno."
     },
     "unknown": {
       "title": "Nova notificação",

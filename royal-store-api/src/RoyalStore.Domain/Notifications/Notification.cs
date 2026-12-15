@@ -63,6 +63,13 @@ public sealed class Notification : Entity, IAuditableEntity
         Create(tenantId, NotificationType.CustomerBirthday, NotificationSourceType.Customer, customerId, birthday,
             new { customerName, hasPhone });
 
+    /// <param name="openedOn">The store's day the shift was opened, and closed at its end.</param>
+    /// <param name="operatorName">Who operated it, for whoever confirms it in their place.</param>
+    public static Result<Notification> CashShiftPendingValidation(
+        Guid tenantId, Guid shiftId, DateOnly openedOn, string? operatorName) =>
+        Create(tenantId, NotificationType.CashShiftPendingValidation, NotificationSourceType.CashShift, shiftId,
+            openedOn, new { operatorName });
+
     private static Result<Notification> Create(Guid tenantId, NotificationType type,
         NotificationSourceType sourceType, Guid sourceId, DateOnly occurredOn, object data)
     {

@@ -1,3 +1,5 @@
+import { CashShiftStatus } from './cash-shift-overview.interface';
+
 export interface CashShiftListItem {
   id: string;
   userId: string | null;
@@ -5,6 +7,7 @@ export interface CashShiftListItem {
   startingCash: number;
   openedAt: string;
   closedAt: string | null;
+  status: CashShiftStatus;
   totalSales: number;
   totalSupplements: number;
   totalWithdrawals: number;
@@ -13,6 +16,6 @@ export interface CashShiftListItem {
   cardSales: number;
   salesCount: number;
   numberOfMovements: number;
-  /** The shift is open and the caller operates it or holds cashRegister.close. */
+  /** The shift is open (close) or waits for validation (confirm), and the caller operates it or holds cashRegister.close. */
   canClose: boolean;
 }

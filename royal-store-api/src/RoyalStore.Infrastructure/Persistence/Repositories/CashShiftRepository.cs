@@ -84,6 +84,7 @@ public sealed class CashShiftRepository : ICashShiftRepository
                 s.StartingCash,
                 s.OpenedAt,
                 s.ClosedAt,
+                s.Status,
                 s.Movements.Where(m => m.Type == MovementType.In).Sum(m => m.Amount),
                 s.Movements.Where(m => m.Type == MovementType.Out).Sum(m => m.Amount),
                 s.Movements.Count))
@@ -107,12 +108,49 @@ public sealed class CashShiftRepository : ICashShiftRepository
                 s.StartingCash,
                 s.OpenedAt,
                 s.ClosedAt,
+                s.Status,
+                s.ValidatedAt,
                 s.ExpectedEndingCash,
                 s.ActualEndingCash,
                 s.ClosingNote,
                 s.Movements.Where(m => m.Type == MovementType.In).Sum(m => m.Amount),
                 s.Movements.Where(m => m.Type == MovementType.Out).Sum(m => m.Amount)))
             .FirstOrDefaultAsync(ct);
+
+    // OpenedAt is "timestamp with time zone", and Npgsql only writes a Kind=Utc DateTime.
+    public async Task<IReadOnlyList<CashShift>> GetOpenOpenedBeforeAsync(DateTime openedBefore, CancellationToken ct = default)
+    {
+        var before = DateTime.SpecifyKind(openedBefore, DateTimeKind.Utc);
+        return await _context.CashShifts
+            .Include(s => s.Movements)
+            .Where(s => s.Status == CashShiftStatus.Open && s.OpenedAt < before)
+            .ToListAsync(ct);
+    }
+
+    // Operator name as in GetDetailsByIdAsync: profile full name, else login name.
+    public async Task<IReadOnlyList<PendingValidationShift>> GetPendingValidationAsync(CancellationToken ct = default) =>
+        await _context.CashShifts
+            .AsNoTracking()
+            .Where(s => s.Status == CashShiftStatus.PendingValidation)
+            .OrderBy(s => s.OpenedAt)
+            .Select(s => new PendingValidationShift(
+                s.Id,
+                s.UserId,
+                s.UserId == null
+                    ? null
+                    : _context.Profiles.Where(p => p.UserId == s.UserId).Select(p => p.FullName).FirstOrDefault()
+                      ?? _context.Users.Where(u => u.Id == s.UserId).Select(u => u.UserName).FirstOrDefault(),
+                s.OpenedAt))
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<PendingValidationShift>> GetPendingValidationByUserIdAsync(
+        string userId, CancellationToken ct = default) =>
+        await _context.CashShifts
+            .AsNoTracking()
+            .Where(s => s.UserId == userId && s.Status == CashShiftStatus.PendingValidation)
+            .OrderBy(s => s.OpenedAt)
+            .Select(s => new PendingValidationShift(s.Id, s.UserId, null, s.OpenedAt))
+            .ToListAsync(ct);
 
     public Task UpdateAsync(CashShift cashShift, CancellationToken ct = default)
     {

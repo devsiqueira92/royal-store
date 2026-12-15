@@ -29,6 +29,11 @@ public sealed class CashShiftConfiguration : IEntityTypeConfiguration<CashShift>
         builder.Property(e => e.ActualEndingCash)
             .HasColumnType("decimal(18,2)");
 
+        builder.Property(e => e.Status)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .IsRequired();
+
         builder.Property(e => e.ClosingNote)
             .HasMaxLength(CashShift.ClosingNoteMaxLength);
 
@@ -56,5 +61,8 @@ public sealed class CashShiftConfiguration : IEntityTypeConfiguration<CashShift>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(e => e.TenantId);
+
+        // The auto-close run looks for the open shifts of each store, and then for those waiting for validation.
+        builder.HasIndex(e => new { e.TenantId, e.Status });
     }
 }

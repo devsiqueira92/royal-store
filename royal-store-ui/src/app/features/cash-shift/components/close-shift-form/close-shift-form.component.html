@@ -1,12 +1,12 @@
 <section class="close-shift">
   <header>
     <h3 class="close-shift__title">
-      {{ 'cashShift.close.title' | translate }}
+      {{ textKey() + '.title' | translate }}
     </h3>
     <p class="close-shift__subtitle">
       {{
         (isOpenShift()
-          ? 'cashShift.close.subtitle'
+          ? textKey() + '.subtitle'
           : 'cashShift.close.closedSubtitle'
         ) | translate
       }}
@@ -167,7 +167,7 @@
       [loading]="isClosing()"
       (onClick)="confirm($event)"
     >
-      {{ 'cashShift.close.submit' | translate }}
+      {{ textKey() + '.submit' | translate }}
       {{ actualEndingCash() ?? 0 | currency: 'BRL' }}
     </p-button>
   }

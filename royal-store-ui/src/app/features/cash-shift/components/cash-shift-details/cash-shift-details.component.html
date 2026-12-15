@@ -29,7 +29,8 @@
 
       <app-close-shift-form
         class="cash-shift-details__aside"
-        [isOpenShift]="isOpen()"
+        [isOpenShift]="isOpen() || isPendingValidation()"
+        [validating]="isPendingValidation()"
         [cashShift]="shiftData()"
         [isClosing]="isClosing()"
         [canPerformAction]="canClose()"

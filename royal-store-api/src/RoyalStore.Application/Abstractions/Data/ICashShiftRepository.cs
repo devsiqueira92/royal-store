@@ -21,4 +21,14 @@ public interface ICashShiftRepository
     Task<CashShift?> GetByIdForUpdateAsync(Guid id, CancellationToken ct = default);
     Task<IReadOnlyList<CashShiftWithMovementTotals>> GetAllWithMovementTotalsAsync(CancellationToken ct = default);
     Task<CashShiftDetailsRow?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>Tracked, with movements: the open shifts opened before <paramref name="openedBefore"/> (UTC), whose
+    /// day has ended.</summary>
+    Task<IReadOnlyList<CashShift>> GetOpenOpenedBeforeAsync(DateTime openedBefore, CancellationToken ct = default);
+
+    /// <summary>The shifts closed by the system that wait for someone to confirm them.</summary>
+    Task<IReadOnlyList<PendingValidationShift>> GetPendingValidationAsync(CancellationToken ct = default);
+
+    /// <summary>The shifts of <paramref name="userId"/> waiting for validation, oldest first; no operator name.</summary>
+    Task<IReadOnlyList<PendingValidationShift>> GetPendingValidationByUserIdAsync(string userId, CancellationToken ct = default);
 }

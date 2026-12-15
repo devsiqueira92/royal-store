@@ -8,6 +8,7 @@ import { CashMovementResponse } from '../interfaces/cash-movement-response.inter
 import { CursorPage } from '@app/shared/interfaces/cursor-page.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
 import { CashShiftDetails } from '../interfaces/cash-shift-details.interface';
+import { PendingValidationShift } from '../interfaces/pending-validation-shift.interface';
 
 export const CashShiftActions = createActionGroup({
   source: 'CashShift',
@@ -23,10 +24,15 @@ export const CashShiftActions = createActionGroup({
     'Refresh Current': emptyProps(),
     'Load Current Success': props<{ cashShift: CashShift | null }>(),
     'Load Current Failure': props<{ error: string }>(),
+    'Load Pending Validation': emptyProps(),
+    'Load Pending Validation Success': props<{ shifts: PendingValidationShift[] }>(),
+    'Load Pending Validation Failure': props<{ error: string }>(),
     'Open Cash Shift': props<{ request: OpenCashShiftRequest }>(),
     'Open Cash Shift Success': props<{ cashShift: CashShift }>(),
     'Open Cash Shift Failure': props<{ error: string }>(),
     'Close Cash Shift': props<{ request: CloseCashShiftRequest; shiftId?: string }>(),
+    /** Confirms a shift waiting for validation; ends as a close (success/failure). */
+    'Confirm Cash Shift': props<{ request: CloseCashShiftRequest; shiftId: string }>(),
     'Close Cash Shift Success': props<{ result: CloseCashShiftResponse }>(),
     'Close Cash Shift Failure': props<{ error: string }>(),
     'Load Movements': props<{ shiftId: string }>(),

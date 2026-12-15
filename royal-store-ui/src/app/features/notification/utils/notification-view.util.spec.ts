@@ -1,7 +1,11 @@
-import { AppNotification } from '../interfaces/app-notification.interface';
+import {
+  AppNotification,
+  CashShiftPendingValidationNotification,
+  CustomerBirthdayNotification,
+} from '../interfaces/app-notification.interface';
 import { toNotificationView } from './notification-view.util';
 
-const birthday = (patch: Partial<AppNotification> = {}): AppNotification => ({
+const birthday = (patch: Partial<CustomerBirthdayNotification> = {}): CustomerBirthdayNotification => ({
   id: 'n1',
   type: 'customerBirthday',
   source: { type: 'customer', id: 'c1' },
@@ -18,6 +22,27 @@ const textOf = (notification: AppNotification, today: Date) =>
   toNotificationView(notification, today).textKeys.map(key => key.split('.').at(-1));
 
 describe('toNotificationView', () => {
+  it('asks to validate a shift closed by the system and leads to its management page', () => {
+    const shift: CashShiftPendingValidationNotification = {
+      id: 'n2',
+      type: 'cashShiftPendingValidation',
+      source: { type: 'cashShift', id: 's1' },
+      occurredOn: '2026-12-11',
+      data: { operatorName: null },
+      createdAt: '2026-12-12T03:00:00Z',
+      readAt: null,
+    };
+
+    const own = toNotificationView(shift, at(12, 12));
+    expect(own.titleKey).toBe('notification.cashShiftPendingValidation.title');
+    expect(textOf(shift, at(12, 12))).toEqual(['closed', 'action']);
+    expect(own.params).toEqual({ date: '11/12', name: '' });
+    expect(own.link).toEqual({ commands: ['/cash-shift/management'], queryParams: { shift: 's1' } });
+
+    const ofAnother = { ...shift, data: { operatorName: 'Ana' } };
+    expect(textOf(ofAnother, at(12, 12))).toEqual(['closedOf', 'action']);
+  });
+
   it('says whose birthday it is and leads to the customer', () => {
     const view = toNotificationView(birthday(), at(12, 3));
 
@@ -43,7 +68,7 @@ describe('toNotificationView', () => {
 
   it('still shows a type or a source this version does not know', () => {
     const newer = birthday({
-      type: 'lowStock' as AppNotification['type'],
+      type: 'lowStock' as CustomerBirthdayNotification['type'],
       source: { type: 'product', id: 'p1' },
     });
     const view = toNotificationView(newer, at(12, 3));

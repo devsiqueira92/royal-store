@@ -54,7 +54,7 @@ export class CashShiftListComponent implements OnInit {
     this.router.navigate(['/cash-shift', shift.id]);
   }
 
-  // Closing happens only on the management page; another operator's shift goes as ?shift=<id>.
+  // Closing and validating happen only on the management page; another shift goes as ?shift=<id>.
   protected goToClose(shift: CashShiftListItem): void {
     const queryParams =
       shift.id === this.current()?.id ? {} : { shift: shift.id };

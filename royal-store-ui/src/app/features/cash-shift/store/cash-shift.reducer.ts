@@ -3,6 +3,7 @@ import { CashShift } from '../interfaces/cash-shift.interface';
 import { CashMovementResponse } from '../interfaces/cash-movement-response.interface';
 import { CashShiftListItem } from '../interfaces/cash-shift-list-item.interface';
 import { CashShiftDetails } from '../interfaces/cash-shift-details.interface';
+import { PendingValidationShift } from '../interfaces/pending-validation-shift.interface';
 import { CashShiftActions } from './cash-shift.actions';
 
 export interface CashShiftState {
@@ -13,6 +14,9 @@ export interface CashShiftState {
   current: CashShift | null;
   currentLoaded: boolean;
   isOpening: boolean;
+  /** The caller's shifts closed by the system, waiting for validation: they block opening another. */
+  pendingValidation: PendingValidationShift[];
+  pendingValidationLoaded: boolean;
   isClosing: boolean;
   movements: CashMovementResponse[];
   movementsShiftId: string | null;
@@ -34,6 +38,8 @@ export const initialCashShiftState: CashShiftState = {
   current: null,
   currentLoaded: false,
   isOpening: false,
+  pendingValidation: [],
+  pendingValidationLoaded: false,
   isClosing: false,
   movements: [],
   movementsShiftId: null,
@@ -120,13 +126,24 @@ export const cashShiftFeature = createFeature({
       isOpening: false,
       error,
     })),
-    on(CashShiftActions.closeCashShift, (state): CashShiftState => ({
+    on(CashShiftActions.loadPendingValidationSuccess, (state, { shifts }): CashShiftState => ({
+      ...state,
+      pendingValidation: shifts,
+      pendingValidationLoaded: true,
+    })),
+    // Unknown is treated as none: the API refuses the opening anyway, and the refusal reloads it.
+    on(CashShiftActions.loadPendingValidationFailure, (state): CashShiftState => ({
+      ...state,
+      pendingValidationLoaded: true,
+    })),
+    on(CashShiftActions.closeCashShift, CashShiftActions.confirmCashShift, (state): CashShiftState => ({
       ...state,
       isClosing: true,
       error: null,
     })),
     on(CashShiftActions.closeCashShiftSuccess, (state, { result }): CashShiftState => ({
       ...state,
+      pendingValidation: state.pendingValidation.filter(shift => shift.id !== result.id),
       // Closing someone else's shift by id leaves the caller's own shift open.
       current: state.current?.id === result.id ? null : state.current,
       shiftDetails:
@@ -137,12 +154,13 @@ export const cashShiftFeature = createFeature({
               expectedEndingCash: result.expectedEndingCash,
               actualEndingCash: result.actualEndingCash,
               closingNote: result.closingNote,
+              status: 'closed',
               canClose: false,
             }
           : state.shiftDetails,
       shifts: state.shifts.map(shift =>
         shift.id === result.id
-          ? { ...shift, closedAt: result.closedAt, canClose: false }
+          ? { ...shift, closedAt: result.closedAt, status: 'closed', canClose: false }
           : shift,
       ),
       isClosing: false,

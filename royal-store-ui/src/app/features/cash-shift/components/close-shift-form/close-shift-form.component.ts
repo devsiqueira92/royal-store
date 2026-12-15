@@ -46,6 +46,8 @@ export class CloseShiftFormComponent {
   readonly isOpenShift = input.required<boolean>();
   readonly isClosing = input(false);
   readonly canPerformAction = input(true);
+  /** A shift the system closed at the end of its day: the same count, worded as a validation. */
+  readonly validating = input(false);
 
   readonly confirmed = output<CloseCashShiftRequest>();
 
@@ -75,6 +77,11 @@ export class CloseShiftFormComponent {
     this.isOpenShift()
       ? this.actualEndingCash()
       : (this.cashShift().actualEndingCash ?? null),
+  );
+
+  /** Where the texts that differ between closing and validating live. */
+  protected readonly textKey = computed(() =>
+    this.validating() ? 'cashShift.validate' : 'cashShift.close',
   );
 
   protected readonly closingNote = computed(
@@ -131,13 +138,13 @@ export class CloseShiftFormComponent {
     const actualEndingCash = this.formGroup.controls.actualEndingCash.value!;
     this.confirmationService.confirm({
       target: event.currentTarget as EventTarget,
-      message: this.translateService.instant('cashShift.close.confirmMessage', {
+      message: this.translateService.instant(`${this.textKey()}.confirmMessage`, {
         amount: this.currencyPipe.transform(actualEndingCash, 'BRL'),
       }),
-      icon: 'pi pi-lock',
+      icon: this.validating() ? 'pi pi-check-square' : 'pi pi-lock',
       acceptButtonProps: { severity: 'contrast' },
       rejectButtonProps: { severity: 'secondary', outlined: true },
-      acceptLabel: this.translateService.instant('cashShift.close.confirmAccept'),
+      acceptLabel: this.translateService.instant(`${this.textKey()}.confirmAccept`),
       rejectLabel: this.translateService.instant('cashShift.close.confirmReject'),
       accept: () =>
         this.confirmed.emit({

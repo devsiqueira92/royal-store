@@ -39,6 +39,11 @@ public sealed class OpenCashShiftCommandHandler
             var existing = await _cashShiftRepository.GetOpenByUserIdAsync(userId, cancellationToken);
             if (existing is not null)
                 return CashShiftErrors.AlreadyOpen;
+
+            // A shift the system closed at the end of its day must be counted and confirmed first.
+            var pending = await _cashShiftRepository.GetPendingValidationByUserIdAsync(userId, cancellationToken);
+            if (pending.Count > 0)
+                return CashShiftErrors.PendingValidation;
         }
 
         var shiftResult = CashShift.Create(Guid.NewGuid(), tenantId, userId, DateTime.UtcNow, command.openingBalance);

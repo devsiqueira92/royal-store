@@ -37,7 +37,8 @@ public sealed class GetCashShiftByIdQueryHandler
 
         var totals = await _saleRepository.GetShiftSalesTotalsAsync(shift.Id, cancellationToken);
 
-        var canClose = shift.ClosedAt is null
+        // Open: may close it; closed by the system: may confirm it.
+        var canClose = shift.Status != CashShiftStatus.Closed
             && (CashShift.IsOperator(shift.UserId, _currentUserService.CurrentUserId)
                 || _currentUserService.HasPermission(Permission.CashRegisterClose));
 

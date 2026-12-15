@@ -8,6 +8,8 @@ export const {
   selectCurrent,
   selectCurrentLoaded,
   selectIsOpening,
+  selectPendingValidation,
+  selectPendingValidationLoaded,
   selectIsClosing,
   selectMovements,
   selectMovementsShiftId,

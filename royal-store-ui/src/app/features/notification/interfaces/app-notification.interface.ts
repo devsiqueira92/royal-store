@@ -1,6 +1,6 @@
 /** The record that caused a notification: enough to open it. */
 export interface NotificationSource {
-  /** Kind of record (`customer`). The API may send kinds this version of the app cannot open. */
+  /** Kind of record (`customer`, `cashShift`). The API may send kinds this version of the app cannot open. */
   type: string;
   id: string;
 }
@@ -23,5 +23,11 @@ export type CustomerBirthdayNotification = NotificationOf<
   { customerName: string; hasPhone: boolean }
 >;
 
+/** A shift left open was closed by the system at 23:59:59 of `occurredOn`: it waits for validation. */
+export type CashShiftPendingValidationNotification = NotificationOf<
+  'cashShiftPendingValidation',
+  { operatorName: string | null }
+>;
+
 /** Wire shape of `GET api/notifications`: one member per type. Each new one is added here. */
-export type AppNotification = CustomerBirthdayNotification;
+export type AppNotification = CustomerBirthdayNotification | CashShiftPendingValidationNotification;
