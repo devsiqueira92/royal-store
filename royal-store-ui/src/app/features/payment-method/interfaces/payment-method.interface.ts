@@ -40,10 +40,19 @@ export interface PaymentFee {
   description: string | null;
 }
 
+/**
+ * When the money reaches the store: the first installment `settlementDays` after the sale (D+N), each next
+ * one `settlementIntervalDays` later; an interval of 0 receives them all on the same day (anticipated).
+ */
+export interface SettlementTerms {
+  settlementDays: number;
+  settlementIntervalDays: number;
+}
+
 /** A fee while it is typed: the value may still be empty. */
 export type PaymentFeeDraft = Omit<PaymentFee, 'value'> & { value: number | null };
 
-export interface PaymentMethod {
+export interface PaymentMethod extends SettlementTerms {
   id: string;
   /** The store's own name, unique ignoring case. */
   name: string;
@@ -62,7 +71,7 @@ export interface PaymentMethod {
 }
 
 /** Body of both create and update; brands and fees are the complete sets. */
-export interface SavePaymentMethodRequest {
+export interface SavePaymentMethodRequest extends SettlementTerms {
   name: string;
   paymentType: string;
   maxInstallments: number;
@@ -78,4 +87,6 @@ export interface PaymentMethodFormControls {
   maxInstallments: FormControl<number | null>;
   discount: FormControl<number | null>;
   passFeesToCustomer: FormControl<boolean>;
+  settlementDays: FormControl<number | null>;
+  settlementIntervalDays: FormControl<number | null>;
 }

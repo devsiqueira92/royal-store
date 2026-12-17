@@ -48,6 +48,9 @@ public static class PermissionCatalog
         new(Permission.ExpensesManageCategories, "expenses.manageCategories", PermissionResource.Expenses, "Manage expense categories, cost centers and financial accounts"),
         new(Permission.ExpensesManageRecurrences, "expenses.manageRecurrences", PermissionResource.Expenses, "Manage recurring expense templates"),
         new(Permission.ExpensesViewReports, "expenses.viewReports", PermissionResource.Expenses, "View expense reports"),
+
+        new(Permission.ReceivablesView, "receivables.view", PermissionResource.Receivables, "View accounts receivable"),
+        new(Permission.ReceivablesReceive, "receivables.receive", PermissionResource.Receivables, "Receive installments and reverse receipts"),
     ];
 
     private static readonly Dictionary<Permission, PermissionEntry> ByPermission =

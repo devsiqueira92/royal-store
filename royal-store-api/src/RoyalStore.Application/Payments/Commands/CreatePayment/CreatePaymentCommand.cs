@@ -12,4 +12,6 @@ public record CreatePaymentCommand(
     IReadOnlyList<string>? AcceptedBrands = null,
     IReadOnlyList<PaymentFeeDto>? Fees = null,
     int? Discount = null,
-    bool? PassFeesToCustomer = null) : IRequest<Result<PaymentResponse>>, IPaymentRequest;
+    bool? PassFeesToCustomer = null,
+    int? SettlementDays = null,
+    int? SettlementIntervalDays = null) : IRequest<Result<PaymentResponse>>, IPaymentRequest;

@@ -56,6 +56,11 @@ import {
   patchFee,
   toFiscalCode,
 } from '../../utils/payment-method-form.util';
+import {
+  defaultSettlementFor,
+  guaranteesSettlement,
+  MAX_SETTLEMENT_DAYS,
+} from '../../utils/payment-fees.util';
 import { BrandRateGroupComponent, RatesPatch } from '../brand-rate-group/brand-rate-group.component';
 import { FeeOption, PaymentFeeRowComponent } from '../payment-fee-row/payment-fee-row.component';
 
@@ -67,6 +72,11 @@ const DEBIT_CODE = toFiscalCode(PaymentMethodType.DebitCard);
 const CREDIT_CODE = toFiscalCode(PaymentMethodType.CreditCard);
 /** Suggested when a new method is a credit card; every other starts at 1x. */
 const DEFAULT_CREDIT_INSTALLMENTS = 12;
+/** Installments spelled out in the preview of the terms; the rest is "…". */
+const PREVIEW_INSTALLMENTS = 4;
+
+const typeOf = (code: string | null): PaymentMethodType | null =>
+  code ? (Number.parseInt(code, 10) as PaymentMethodType) : null;
 
 /**
  * Creates or edits a payment method, in the details drawer. The page selects the method (or clears
@@ -130,6 +140,28 @@ export class PaymentMethodFormComponent {
   protected readonly isCard = computed(() => isCardCode(this.paymentType()));
   protected readonly isDebit = computed(() => this.paymentType() === DEBIT_CODE);
   protected readonly maxInstallments = computed(() => this.installments() ?? 1);
+  protected readonly maxSettlementDays = MAX_SETTLEMENT_DAYS;
+
+  private readonly settlementDays = toSignal(this.formGroup.controls.settlementDays.valueChanges, {
+    initialValue: this.formGroup.controls.settlementDays.value,
+  });
+  private readonly settlementInterval = toSignal(this.formGroup.controls.settlementIntervalDays.valueChanges, {
+    initialValue: this.formGroup.controls.settlementIntervalDays.value,
+  });
+
+  /** "D+30, D+60, D+90…": when each installment of the most installments is received. */
+  protected readonly settlementPreview = computed(() => {
+    const first = this.settlementDays() ?? 0;
+    const interval = this.settlementInterval() ?? 0;
+    const count = interval > 0 ? this.maxInstallments() : 1;
+    const days = Array.from({ length: Math.min(count, PREVIEW_INSTALLMENTS) }, (_, k) => `D+${first + k * interval}`);
+    return days.join(', ') + (count > PREVIEW_INSTALLMENTS ? '…' : '');
+  });
+  /** Nothing is left to receive when it all comes in on the day of the sale. */
+  protected readonly isDeferred = computed(
+    () => (this.settlementDays() ?? 0) > 0 || ((this.settlementInterval() ?? 0) > 0 && this.maxInstallments() > 1),
+  );
+  protected readonly isGuaranteed = computed(() => guaranteesSettlement(typeOf(this.paymentType())));
 
   private nextKey = 0;
 
@@ -208,10 +240,16 @@ export class PaymentMethodFormComponent {
     this.facade.saveFailed$.pipe(takeUntilDestroyed()).subscribe(code => this.showRefusal(code));
 
     // A new credit card starts with the usual 12x, so its whole table is there to fill.
-    const { paymentType, maxInstallments } = this.formGroup.controls;
+    // And with the type's usual terms (D+30 for a credit card), until they are typed.
+    const { paymentType, maxInstallments, settlementDays, settlementIntervalDays } = this.formGroup.controls;
     paymentType.valueChanges.pipe(takeUntilDestroyed()).subscribe(code => {
       if (!this.editing && maxInstallments.pristine) {
         maxInstallments.setValue(code === CREDIT_CODE ? DEFAULT_CREDIT_INSTALLMENTS : 1);
+      }
+      if (!this.editing && settlementDays.pristine && settlementIntervalDays.pristine) {
+        const terms = defaultSettlementFor(typeOf(code));
+        settlementDays.setValue(terms.settlementDays);
+        settlementIntervalDays.setValue(terms.settlementIntervalDays);
       }
     });
   }
@@ -291,7 +329,8 @@ export class PaymentMethodFormComponent {
     this.submitted.set(true);
     // Refused for the fees, which may have been lowered since: the API checks them again.
     this.formGroup.controls.passFeesToCustomer.updateValueAndValidity();
-    const { name, paymentType, maxInstallments, discount, passFeesToCustomer } = this.formGroup.getRawValue();
+    const { name, paymentType, maxInstallments, discount, passFeesToCustomer, settlementDays, settlementIntervalDays } =
+      this.formGroup.getRawValue();
 
     if (this.formGroup.invalid || !paymentType || !maxInstallments || this.hasFeeIssues()) {
       this.formGroup.markAllAsTouched();
@@ -307,6 +346,8 @@ export class PaymentMethodFormComponent {
       fees: [...this.tableFees(), ...this.normalizedFees().filter(isCompleteFee)],
       passFeesToCustomer,
       discount: discount ?? 0,
+      settlementDays: settlementDays ?? 0,
+      settlementIntervalDays: settlementIntervalDays ?? 0,
     };
 
     if (this.editing) {
@@ -372,6 +413,14 @@ export class PaymentMethodFormComponent {
       ]),
       discount: new FormControl(method?.discount ?? 0, [Validators.min(0), Validators.max(100)]),
       passFeesToCustomer: new FormControl(method?.passFeesToCustomer ?? false, { nonNullable: true }),
+      settlementDays: new FormControl(method?.settlementDays ?? 0, [
+        Validators.min(0),
+        Validators.max(MAX_SETTLEMENT_DAYS),
+      ]),
+      settlementIntervalDays: new FormControl(method?.settlementIntervalDays ?? 0, [
+        Validators.min(0),
+        Validators.max(MAX_SETTLEMENT_DAYS),
+      ]),
     });
   }
 

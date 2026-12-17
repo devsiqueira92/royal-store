@@ -25,6 +25,19 @@ public abstract class PaymentRequestValidator<T> : AbstractValidator<T> where T 
         RuleFor(x => x.Discount)
             .InclusiveBetween(0, 100).WithMessage("Discount must be between 0 and 100.");
 
+        RuleFor(x => x.SettlementDays)
+            .InclusiveBetween(0, SettlementTerms.MaxDays)
+            .WithMessage($"Settlement days must be between 0 and {SettlementTerms.MaxDays}.");
+
+        RuleFor(x => x.SettlementIntervalDays)
+            .InclusiveBetween(0, SettlementTerms.MaxDays)
+            .WithMessage($"Settlement interval must be between 0 and {SettlementTerms.MaxDays} days.");
+
+        RuleFor(x => x)
+            .Must(x => x.SettlementDays.HasValue == x.SettlementIntervalDays.HasValue)
+            .WithName("SettlementIntervalDays")
+            .WithMessage("Settlement days and interval are sent together.");
+
         RuleFor(x => x.Fees)
             .Must(fees => fees is null || fees.Count <= MaxFees)
             .WithMessage($"At most {MaxFees} fees are accepted.");

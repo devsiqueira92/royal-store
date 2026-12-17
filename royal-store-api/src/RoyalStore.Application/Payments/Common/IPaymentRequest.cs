@@ -27,13 +27,21 @@ public interface IPaymentRequest
     /// <summary>Whether the customer pays the fees. Null creates with it off, and an update keeps what is
     /// stored.</summary>
     bool? PassFeesToCustomer { get; }
+
+    /// <summary>D+N of the first installment. Sent with <see cref="SettlementIntervalDays"/> or not at all:
+    /// null creates with the type's default, and an update keeps what is stored.</summary>
+    int? SettlementDays { get; }
+
+    /// <summary>Days between installments; 0 receives them all on the first one's day.</summary>
+    int? SettlementIntervalDays { get; }
 }
 
 /// <summary>The request's codes and names turned into domain values.</summary>
 internal sealed record PaymentValues(
     PaymentMethodType PaymentMethod,
     IReadOnlyList<CardBrand> AcceptedBrands,
-    IReadOnlyList<PaymentFeeSpec> Fees)
+    IReadOnlyList<PaymentFeeSpec> Fees,
+    SettlementTerms? Settlement)
 {
     public static Result<PaymentValues> From(IPaymentRequest request)
     {
@@ -67,7 +75,11 @@ internal sealed record PaymentValues(
             fees.Add(new PaymentFeeSpec(type, valueType, fee.Value, brand, fee.Installments, period, fee.Description));
         }
 
-        return new PaymentValues(method, brands, fees);
+        SettlementTerms? settlement = request is { SettlementDays: { } first, SettlementIntervalDays: { } interval }
+            ? new SettlementTerms(first, interval)
+            : null;
+
+        return new PaymentValues(method, brands, fees, settlement);
     }
 
     /// <summary>Exactly the two digits of a <see cref="PaymentMethodType"/> value.</summary>

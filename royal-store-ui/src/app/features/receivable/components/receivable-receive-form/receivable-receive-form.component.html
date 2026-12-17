@@ -1,0 +1,95 @@
+<div class="payment-form">
+  @if (receivable(); as current) {
+    <div class="payment-form__body">
+      <section class="payment-form__target">
+        <p class="payment-form__target-name">
+          {{ current.customerName ?? ('receivable.list.noCustomer' | translate) }}
+        </p>
+        <p class="payment-form__target-meta">
+          {{ current.paymentName }} ·
+          {{ 'receivable.list.installment' | translate: { number: current.installment, count: current.installmentCount } }}
+          · {{ 'receivable.receive.due' | translate: { date: (current.dueDate | plainDate: 'dd/MM/yyyy') } }}
+        </p>
+
+        <dl class="payment-form__figures">
+          <div>
+            <dt>{{ 'receivable.receive.installmentAmount' | translate }}</dt>
+            <dd>{{ current.amount | currency }}</dd>
+          </div>
+          @if (current.lateCharge > 0) {
+            <div>
+              <dt>
+                {{ 'receivable.receive.lateCharge' | translate: { days: current.daysOverdue } }}
+              </dt>
+              <dd class="payment-form__overdue">{{ current.lateCharge | currency }}</dd>
+            </div>
+          } @else if (current.status === 'scheduled' && current.feeAmount > 0) {
+            <div>
+              <dt>{{ 'receivable.receive.fees' | translate }}</dt>
+              <dd>{{ current.feeAmount | currency }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'receivable.receive.expected' | translate }}</dt>
+            <dd class="payment-form__remaining">
+              {{
+                (current.status === 'scheduled' ? current.netAmount : current.amount + current.lateCharge)
+                  | currency
+              }}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+        <div class="payment-form__row">
+          <app-input-number-field
+            [parentForm]="formGroup"
+            controlName="amount"
+            label="receivable.receive.amount"
+            id="receivableAmount"
+          ></app-input-number-field>
+
+          <app-datepicker-field
+            controlName="receivedOn"
+            [parentForm]="formGroup"
+            label="receivable.receive.receivedOn"
+            [maxDate]="today"
+          ></app-datepicker-field>
+        </div>
+        <p class="payment-form__hint">{{ 'receivable.receive.amountHint' | translate }}</p>
+
+        <app-select-field
+          controlName="financialAccountId"
+          [parentForm]="formGroup"
+          label="receivable.receive.account"
+          placeholder="receivable.receive.accountPlaceholder"
+          [options]="accountOptions()"
+        ></app-select-field>
+
+        @if (!accountOptions().length) {
+          <!-- Without an account there is nowhere to record the money coming in. -->
+          <p class="payment-form__warning" role="alert">{{ 'receivable.receive.noAccounts' | translate }}</p>
+        }
+
+        <app-input-field
+          controlName="notes"
+          [parentForm]="formGroup"
+          label="receivable.receive.notes"
+          placeholder="receivable.receive.notesPlaceholder"
+        ></app-input-field>
+
+        <div class="payment-form__footer">
+          <app-button label="receivable.receive.cancel" severity="secondary" (onClick)="onClose()"></app-button>
+
+          <app-button
+            type="submit"
+            label="receivable.receive.submit"
+            [loading]="isSaving()"
+            [disabled]="!accountOptions().length"
+          ></app-button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

@@ -31,6 +31,22 @@
           </span>
         }
       </span>
+      @if (payment.receivables.length) {
+        <ul class="sale-payments__receivables" [attr.aria-label]="'sale.details.receivables.title' | translate">
+          @for (receivable of payment.receivables; track receivable.installment) {
+            <li class="sale-payments__receivable">
+              <span>
+                {{ receivable.installment }}/{{ payment.receivables.length }} ·
+                {{ receivable.dueDate + 'T00:00:00' | date: 'dd/MM/yyyy' }}
+              </span>
+              <span class="sale-payments__receivable-status" [attr.data-status]="statusKey(receivable)">
+                {{ statusKey(receivable) | translate }}
+              </span>
+              <span class="sale-payments__receivable-amount">{{ receivable.netAmount | currency: 'BRL' }}</span>
+            </li>
+          }
+        </ul>
+      }
     </li>
   }
 </ul>

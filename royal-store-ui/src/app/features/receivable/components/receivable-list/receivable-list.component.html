@@ -1,0 +1,127 @@
+<p-table
+  [value]="items()"
+  [loading]="loading()"
+  [lazy]="true"
+  [paginator]="totalCount() > rows()"
+  [rows]="rows()"
+  [first]="first()"
+  [totalRecords]="totalCount()"
+  dataKey="id"
+  class="receivable-table"
+  [tableStyle]="{ 'min-width': '56rem' }"
+  (onLazyLoad)="onLazyLoad($event)"
+>
+  <ng-template #header>
+    <tr>
+      <th class="receivable-table__due">{{ 'receivable.columns.due' | translate }}</th>
+      <th>{{ 'receivable.columns.customer' | translate }}</th>
+      <th>{{ 'receivable.columns.method' | translate }}</th>
+      <th class="receivable-table__numeric">{{ 'receivable.columns.amount' | translate }}</th>
+      <th>{{ 'receivable.columns.status' | translate }}</th>
+      <th class="receivable-table__actions-col">
+        <span class="sr-only">{{ 'receivable.columns.actions' | translate }}</span>
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-item>
+    <tr>
+      <td class="receivable-table__due">
+        <span class="due__date">{{ item.dueDate | plainDate: 'dd/MM/yyyy' }}</span>
+        <span class="due__hint" [class]="'due__hint--' + tone(item)">
+          @switch (tone(item)) {
+            @case ('received') {
+              {{ 'receivable.list.receivedOn' | translate: { date: (item.receivedOn | plainDate: 'dd/MM') } }}
+            }
+            @case ('overdue') {
+              {{ 'receivable.list.overdueDays' | translate: { days: item.daysOverdue } }}
+            }
+            @case ('today') {
+              {{ 'receivable.list.dueToday' | translate }}
+            }
+            @default {
+              @if (daysUntil(item) > 0) {
+                {{ 'receivable.list.dueIn' | translate: { days: daysUntil(item) } }}
+              } @else {
+                {{ 'receivable.list.awaitingConfirmation' | translate }}
+              }
+            }
+          }
+        </span>
+      </td>
+
+      <td>
+        <span class="receivable__name">{{ item.customerName ?? ('receivable.list.noCustomer' | translate) }}</span>
+        <a class="receivable__meta receivable__link" [routerLink]="['/sales/history', item.saleId]">
+          {{ 'receivable.list.soldOn' | translate: { date: (item.soldAt | date: 'dd/MM/yyyy') } }}
+        </a>
+      </td>
+
+      <td>
+        <span class="receivable__name">{{ item.paymentName }}</span>
+        <span class="receivable__meta">
+          {{ 'receivable.list.installment' | translate: { number: item.installment, count: item.installmentCount } }}
+        </span>
+      </td>
+
+      <td class="receivable-table__numeric">
+        @if (item.status === 'received') {
+          <span class="amount">{{ item.receivedAmount | currency }}</span>
+          <span class="receivable__meta">{{ item.financialAccountName }}</span>
+        } @else {
+          <span class="amount">{{ item.amount | currency }}</span>
+          @if (item.lateCharge > 0) {
+            <span class="receivable__meta receivable__meta--overdue">
+              {{ 'receivable.list.lateCharge' | translate: { amount: (item.lateCharge | currency) } }}
+            </span>
+          } @else if (item.feeAmount > 0) {
+            <span class="receivable__meta">
+              {{ 'receivable.list.net' | translate: { amount: (item.netAmount | currency) } }}
+            </span>
+          }
+        }
+      </td>
+
+      <td>
+        <span class="status" [class]="'status--' + (item.isOverdue ? 'overdue' : item.status)">
+          {{ 'receivable.status.' + (item.isOverdue ? 'overdue' : item.status) | translate }}
+        </span>
+      </td>
+
+      <td class="receivable-table__actions">
+        @if (item.status === 'received') {
+          <p-button
+            icon="pi pi-undo"
+            severity="secondary"
+            [rounded]="true"
+            [text]="true"
+            [attr.aria-label]="'receivable.list.reverse' | translate"
+            [pTooltip]="'receivable.list.reverse' | translate"
+            tooltipPosition="bottom"
+            (onClick)="reverse.emit({ item, event: $event })"
+          />
+        } @else {
+          <p-button
+            icon="pi pi-check-circle"
+            severity="secondary"
+            [rounded]="true"
+            [text]="true"
+            [attr.aria-label]="'receivable.list.receive' | translate"
+            [pTooltip]="'receivable.list.receive' | translate"
+            tooltipPosition="bottom"
+            (onClick)="receive.emit(item)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="6" class="receivable-table__empty">
+        <p class="receivable-table__empty-title">{{ 'receivable.list.emptyTitle' | translate }}</p>
+        <p class="receivable-table__empty-text">{{ 'receivable.list.emptyText' | translate }}</p>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

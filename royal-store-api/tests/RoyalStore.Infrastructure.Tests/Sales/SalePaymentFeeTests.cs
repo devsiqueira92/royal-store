@@ -12,7 +12,8 @@ public sealed class SalePaymentFeeTests
         new(type, valueType, value, brand, installments, period);
 
     private static Payment Card(params PaymentFeeSpec[] fees) =>
-        Payment.Create(Tenant, "Crédito", PaymentMethodType.CreditCard, 3, [CardBrand.Visa, CardBrand.Elo], fees).Value;
+        Payment.Create(Tenant, "Crédito", PaymentMethodType.CreditCard, 3, [CardBrand.Visa, CardBrand.Elo], fees,
+            settlement: SettlementTerms.Immediate).Value;
 
     private static Sale NewSale(decimal total, decimal cashback = 0m) =>
         Sale.Create(Guid.NewGuid(), Tenant, null, "user", null, total + cashback, 0, 0, 0, 0, total, cashback, 0,
@@ -86,7 +87,7 @@ public sealed class SalePaymentFeeTests
     {
         var method = Card(Fee(PaymentFeeType.Anticipation, 2m, period: FeePeriod.Monthly));
 
-        Assert.Equal(expected, Assert.Single(method.FeesFor(CardBrand.Visa, installments)).AmountOn(100m, installments));
+        Assert.Equal(expected, Assert.Single(method.FeesFor(CardBrand.Visa, installments)).AmountOn(100m, SettlementTerms.Immediate.AnticipatedMonthsFor(installments)));
     }
 
     [Fact]
@@ -117,7 +118,8 @@ public sealed class SalePaymentFeeTests
     // --- fees passed on to the customer ---
 
     private static Payment PassingOn(params PaymentFeeSpec[] fees) =>
-        Payment.Create(Tenant, "Crédito", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true).Value;
+        Payment.Create(Tenant, "Crédito", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true,
+            settlement: SettlementTerms.Immediate).Value;
 
     /// <summary>What the terminal charges for the store to be left with <paramref name="due"/>.</summary>
     private static decimal Charge(decimal due, decimal rate, decimal fixedAmount) =>
@@ -173,8 +175,10 @@ public sealed class SalePaymentFeeTests
 
         // 14% a month over 12 installments is 91%, plus 10%.
         Assert.Equal("payment.passed_fees_too_high",
-            Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true).Error.Code);
-        Assert.True(Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 11, fees: fees, passFeesToCustomer: true).IsSuccess);
+            Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 12, fees: fees, passFeesToCustomer: true,
+                settlement: SettlementTerms.Immediate).Error.Code);
+        Assert.True(Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 11, fees: fees, passFeesToCustomer: true,
+            settlement: SettlementTerms.Immediate).IsSuccess);
         Assert.True(Payment.Create(Tenant, "X", PaymentMethodType.CreditCard, 12, fees: fees).IsSuccess);
     }
 }

@@ -86,6 +86,11 @@ export class SidebarMenuComponent {
           exact: true,
         },
         {
+          labelKey: 'layout.nav.receivables',
+          icon: 'pi pi-inbox',
+          route: '/receivables',
+        },
+        {
           labelKey: 'layout.nav.expenseCategories',
           icon: 'pi pi-sitemap',
           route: '/expenses/categories',

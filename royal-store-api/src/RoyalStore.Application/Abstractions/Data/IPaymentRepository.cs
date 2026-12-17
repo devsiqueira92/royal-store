@@ -12,6 +12,9 @@ public interface IPaymentRepository
     /// <summary>Every method of the current tenant, with its fees.</summary>
     Task<IReadOnlyList<Payment>> GetAllAsync(CancellationToken ct = default);
 
+    /// <summary>These methods of the current tenant, untracked, with their fees.</summary>
+    Task<IReadOnlyList<Payment>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
     /// <summary>Whether another method of the tenant, active or not, has this name.</summary>
     Task<bool> ExistsByNormalizedNameAsync(string normalizedName, Guid? excludeId, CancellationToken ct = default);
 

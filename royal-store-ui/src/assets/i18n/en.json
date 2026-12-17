@@ -46,7 +46,8 @@
       "costCompositions": "Cost compositions",
       "labels": "Labels",
       "overview": "Overview",
-      "dashboard": "Home"
+      "dashboard": "Home",
+      "receivables": "Receivables"
     },
     "drawer": {
       "close": "Close"
@@ -843,6 +844,15 @@
         "reissueHint": "Fix the product's fiscal data (NCM, CFOP, CST/CSOSN) or the issuer's and issue it again. The sale's prices and totals do not change.",
         "reissue": "Reissue NFC-e",
         "reissued": "NFC-e sent to be issued again."
+      },
+      "receivables": {
+        "title": "Receivables",
+        "status": {
+          "scheduled": "Scheduled",
+          "pending": "Pending",
+          "overdue": "Overdue",
+          "received": "Received"
+        }
       }
     },
     "stats": {
@@ -1173,7 +1183,14 @@
       "status": "Active",
       "cancel": "Cancel",
       "submit": "Save changes",
-      "createSubmit": "Create"
+      "createSubmit": "Create",
+      "settlementDays": "1st installment received in",
+      "settlementInterval": "Days between installments",
+      "days": "days",
+      "settlementPreview": "Installments received in {{days}}.",
+      "settlementScheduled": "Guaranteed by the acquirer: recorded as scheduled receivables.",
+      "settlementPending": "Depend on the customer paying: recorded as pending receivables until settled.",
+      "settlementImmediate": "Received on the day of the sale (D+0)."
     },
     "fees": {
       "hint": "Add one fee per scenario, such as issuance in 3x. Without an installment count, it applies to all of them. An amount in R$ covers the whole payment, not each installment.",
@@ -3248,6 +3265,80 @@
     "unknown": {
       "title": "New notification",
       "text": "Reload the page to see the details."
+    }
+  },
+  "receivable": {
+    "title": "Accounts receivable",
+    "subtitle": "Installments of sales received after the day of the sale: bank slips and store credit the customer still pays, and cards the acquirer deposits.",
+    "summary": {
+      "overdue": "Overdue",
+      "pending": "Owed by customers",
+      "scheduled": "Expected from acquirers",
+      "received": "Received this month",
+      "count": "{{count}} installment(s)",
+      "scheduledMeta": "{{count}} installment(s), net of fees"
+    },
+    "filters": {
+      "status": "Filter by status",
+      "open": "Open",
+      "overdue": "Overdue",
+      "pending": "From customers",
+      "scheduled": "Scheduled",
+      "received": "Received",
+      "all": "All",
+      "search": "Search customer or method"
+    },
+    "columns": {
+      "due": "Due",
+      "customer": "Customer",
+      "method": "Method",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "received": "Received"
+    },
+    "list": {
+      "receivedOn": "Received on {{date}}",
+      "overdueDays": "{{days}} day(s) overdue",
+      "dueToday": "Due today",
+      "dueIn": "In {{days}} day(s)",
+      "awaitingConfirmation": "Awaiting confirmation",
+      "noCustomer": "Walk-in customer",
+      "soldOn": "Sale of {{date}}",
+      "installment": "Installment {{number}}/{{count}}",
+      "lateCharge": "+ {{amount}} fine and interest",
+      "net": "Net {{amount}}",
+      "receive": "Receive",
+      "reverse": "Reverse receipt",
+      "reverseConfirm": "Reverse the receipt of this installment? It becomes open again.",
+      "reverseAccept": "Reverse",
+      "reverseReject": "Keep",
+      "emptyTitle": "No installments found",
+      "emptyText": "Sales by bank slip, store credit or card with settlement terms show up here."
+    },
+    "receive": {
+      "title": "Receive installment",
+      "subtitle": "Record what came in and into which account.",
+      "due": "due {{date}}",
+      "installmentAmount": "Installment",
+      "lateCharge": "Fine and interest ({{days}} day(s))",
+      "fees": "Fees",
+      "expected": "Expected",
+      "amount": "Amount received",
+      "receivedOn": "Received on",
+      "amountHint": "Already includes the late fine and interest. Change it if the store waived part, or the acquirer deposited another amount.",
+      "account": "Account",
+      "accountPlaceholder": "Select the account",
+      "noAccounts": "Add a financial account to receive installments.",
+      "notes": "Notes",
+      "notesPlaceholder": "e.g. paid at the counter",
+      "cancel": "Cancel",
+      "submit": "Confirm receipt"
     }
   }
 }

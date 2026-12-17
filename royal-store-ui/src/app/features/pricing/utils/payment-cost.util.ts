@@ -18,7 +18,7 @@ const roundMoney = (value: number): number => Math.round(value * 100) / 100;
 export function brandTermsOf(method: PaymentMethod): BrandTerms[] {
   const counts = installmentCounts(method.maxInstallments);
   const termsOf = (brand: CardBrand | null): FeeTerms[] =>
-    counts.map(count => feeTermsFor(method.fees, brand, count));
+    counts.map(count => feeTermsFor(method.fees, brand, count, method));
 
   const accepted = method.acceptedBrands;
   const named = CARD_BRANDS.filter(brand =>

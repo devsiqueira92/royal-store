@@ -3639,6 +3639,12 @@ namespace RoyalStore.Infrastructure.Migrations
                         .HasColumnType("character(2)")
                         .IsFixedLength();
 
+                    b.Property<int>("SettlementDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SettlementIntervalDays")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
@@ -4213,6 +4219,68 @@ namespace RoyalStore.Infrastructure.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("SalePaymentFees", (string)null);
+                });
+
+            modelBuilder.Entity("RoyalStore.Domain.Sales.SalePaymentReceivable", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("FeeAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid?>("FinancialAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Guaranteed")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Installment")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<decimal?>("ReceivedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly?>("ReceivedOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("SalePaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialAccountId");
+
+                    b.HasIndex("SalePaymentId", "Installment")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Status", "DueDate");
+
+                    b.ToTable("SalePaymentReceivables", (string)null);
                 });
 
             modelBuilder.Entity("RoyalStore.Domain.Security.SecurityAuditEvent", b =>
@@ -5458,6 +5526,20 @@ namespace RoyalStore.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RoyalStore.Domain.Sales.SalePaymentReceivable", b =>
+                {
+                    b.HasOne("RoyalStore.Domain.Expenses.FinancialAccount", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RoyalStore.Domain.Sales.SalePayment", null)
+                        .WithMany("Receivables")
+                        .HasForeignKey("SalePaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RoyalStore.Domain.Sellers.Seller", b =>
                 {
                     b.HasOne("RoyalStore.Domain.Identity.UserEntity", null)
@@ -5538,6 +5620,8 @@ namespace RoyalStore.Infrastructure.Migrations
             modelBuilder.Entity("RoyalStore.Domain.Sales.SalePayment", b =>
                 {
                     b.Navigation("Fees");
+
+                    b.Navigation("Receivables");
                 });
 #pragma warning restore 612, 618
         }

@@ -65,6 +65,9 @@ public sealed class SaleRepository : ISaleRepository
             .Include(s => s.Items)
             .Include(s => s.Payments)
             .ThenInclude(p => p.Fees)
+            .Include(s => s.Payments)
+            .ThenInclude(p => p.Receivables)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (sale is null)
             return null;
@@ -83,7 +86,8 @@ public sealed class SaleRepository : ISaleRepository
                 methodById[p.PaymentId].PaymentMethod,
                 p.Card.Flag,
                 p.Card.Installments ?? 1,
-                p.Amount))
+                p.Amount,
+                [.. p.Receivables.OrderBy(r => r.Installment).Select(SaleReceivableResponse.From)]))
             .ToList();
 
         var sellerName = sale.UserId is null

@@ -229,7 +229,7 @@ public sealed class RegisterSaleCommandHandler
                 return added.Error;
         }
 
-        var buildPaymentsResult = BuildPayments(resolvedPayments, tenantId, sale, cashbackApplied);
+        var buildPaymentsResult = BuildPayments(resolvedPayments, tenantId, sale, cashbackApplied, FiscalDay.Of(soldAt));
         if (buildPaymentsResult.IsFailure)
             return buildPaymentsResult.Error;
 
@@ -470,7 +470,7 @@ public sealed class RegisterSaleCommandHandler
     }
 
     private static Result BuildPayments(
-        List<ResolvedPayment> resolvedPayments, Guid tenantId, Sale sale, decimal cashbackApplied)
+        List<ResolvedPayment> resolvedPayments, Guid tenantId, Sale sale, decimal cashbackApplied, DateOnly soldOn)
     {
         foreach (var resolved in resolvedPayments)
         {
@@ -485,7 +485,9 @@ public sealed class RegisterSaleCommandHandler
 
             var paymentResult = SalePayment.Create(
                 Guid.NewGuid(), tenantId, sale.Id, resolved.FiscalType, amount, resolved.CatalogPayment.Id, card,
-                resolved.Fees);
+                resolved.Fees,
+                // Redeemed cashback is never received later: it was the customer's own balance.
+                resolved.IsCashback ? null : SalePaymentSettlement.Of(resolved.CatalogPayment, soldOn));
 
             if (paymentResult.IsFailure)
                 return Result.Failure(paymentResult.Error);

@@ -25,6 +25,8 @@ const method = (paymentMethod: PaymentMethodType, paymentType: string): PaymentM
   acceptedBrands: [],
   fees: [],
   passFeesToCustomer: false,
+  settlementDays: 0,
+  settlementIntervalDays: 0,
   discount: 0,
   active: true,
 });

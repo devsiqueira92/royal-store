@@ -44,4 +44,7 @@ public enum Permission
     // Appended, not grouped with the other Customers values, so no existing member changes its number.
     CustomersView,
     CustomersEdit,
+
+    ReceivablesView,
+    ReceivablesReceive,
 }

@@ -1,0 +1,42 @@
+@if (loading() && !summary()) {
+  <div class="summary">
+    @for (slot of [1, 2, 3, 4]; track slot) {
+      <article class="summary__card">
+        <p-skeleton width="4rem" height="0.7rem" />
+        <p-skeleton width="8rem" height="1.6rem" styleClass="mt-2" />
+        <p-skeleton width="5rem" height="0.7rem" styleClass="mt-2" />
+      </article>
+    }
+  </div>
+} @else if (summary(); as data) {
+  <div class="summary">
+    <article class="summary__card">
+      <p class="summary__label">{{ 'receivable.summary.overdue' | translate }}</p>
+      <p class="summary__value summary__value--overdue">{{ data.overdueAmount | currency }}</p>
+      <p class="summary__meta">{{ 'receivable.summary.count' | translate: { count: data.overdueCount } }}</p>
+    </article>
+
+    <article class="summary__card">
+      <p class="summary__label">{{ 'receivable.summary.pending' | translate }}</p>
+      <p class="summary__value">{{ data.pendingAmount | currency }}</p>
+      <p class="summary__meta">{{ 'receivable.summary.count' | translate: { count: data.pendingCount } }}</p>
+    </article>
+
+    <!-- Net: what the acquirers will actually deposit once their fees are taken. -->
+    <article class="summary__card">
+      <p class="summary__label">{{ 'receivable.summary.scheduled' | translate }}</p>
+      <p class="summary__value">{{ data.scheduledAmount | currency }}</p>
+      <p class="summary__meta">
+        {{ 'receivable.summary.scheduledMeta' | translate: { count: data.scheduledCount } }}
+      </p>
+    </article>
+
+    <article class="summary__card">
+      <p class="summary__label">{{ 'receivable.summary.received' | translate }}</p>
+      <p class="summary__value summary__value--received">{{ data.receivedThisMonthAmount | currency }}</p>
+      <p class="summary__meta">
+        {{ 'receivable.summary.count' | translate: { count: data.receivedThisMonthCount } }}
+      </p>
+    </article>
+  </div>
+}

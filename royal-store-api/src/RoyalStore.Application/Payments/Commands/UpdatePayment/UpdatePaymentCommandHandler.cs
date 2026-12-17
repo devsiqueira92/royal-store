@@ -43,7 +43,8 @@ public sealed class UpdatePaymentCommandHandler(
             values.Value.AcceptedBrands,
             values.Value.Fees,
             command.Discount ?? payment.Discount,
-            command.PassFeesToCustomer ?? payment.PassFeesToCustomer);
+            command.PassFeesToCustomer ?? payment.PassFeesToCustomer,
+            values.Value.Settlement);
         if (update.IsFailure)
             return update.Error;
 

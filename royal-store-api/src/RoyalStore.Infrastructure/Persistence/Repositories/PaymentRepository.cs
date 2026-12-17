@@ -22,6 +22,9 @@ public sealed class PaymentRepository : IPaymentRepository
     public async Task<IReadOnlyList<Payment>> GetAllAsync(CancellationToken ct = default) =>
         await _context.Payments.AsNoTracking().Include(p => p.Fees).OrderBy(p => p.CreatedAt).ThenBy(p => p.PaymentType).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Payment>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        await _context.Payments.AsNoTracking().Include(p => p.Fees).Where(p => ids.Contains(p.Id)).ToListAsync(ct);
+
     public async Task<bool> ExistsByNormalizedNameAsync(
         string normalizedName, Guid? excludeId, CancellationToken ct = default) =>
         await _context.Payments.AnyAsync(

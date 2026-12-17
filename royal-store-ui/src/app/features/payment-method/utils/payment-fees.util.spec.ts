@@ -1,5 +1,13 @@
+import { PaymentMethodType } from '@app/shared/enum/payment-method-type.enum';
 import { PaymentFee } from '../interfaces/payment-method.interface';
-import { chargeFor, feeTermsFor, NO_FEES } from './payment-fees.util';
+import {
+  anticipatedMonthsFor,
+  chargeFor,
+  defaultSettlementFor,
+  feeTermsFor,
+  guaranteesSettlement,
+  NO_FEES,
+} from './payment-fees.util';
 
 const fee = (patch: Partial<PaymentFee>): PaymentFee => ({
   type: 'acquirer',
@@ -36,6 +44,26 @@ describe('payment fees', () => {
     const fees = [fee({ type: 'anticipation', value: 2, period: 'monthly' })];
     expect(feeTermsFor(fees, null, 1).rate).toBeCloseTo(0.02);
     expect(feeTermsFor(fees, null, 3).rate).toBeCloseTo(0.04);
+  });
+
+  it('charges anticipation only for the months actually brought forward', () => {
+    const fees = [fee({ type: 'anticipation', value: 2, period: 'monthly' })];
+    const terms = (settlementDays: number, settlementIntervalDays: number) => ({ settlementDays, settlementIntervalDays });
+
+    expect(anticipatedMonthsFor(terms(0, 0), 3)).toBeCloseTo(2);
+    expect(anticipatedMonthsFor(terms(30, 30), 3)).toBe(0);
+    expect(anticipatedMonthsFor(terms(1, 0), 1)).toBeCloseTo(29 / 30);
+    expect(feeTermsFor(fees, null, 3, terms(30, 30)).rate).toBe(0);
+    expect(feeTermsFor(fees, null, 1, terms(1, 0)).rate).toBeCloseTo((0.02 * 29) / 30);
+  });
+
+  it('starts each type with its usual terms and knows who guarantees them', () => {
+    expect(defaultSettlementFor(PaymentMethodType.CreditCard)).toEqual({ settlementDays: 30, settlementIntervalDays: 30 });
+    expect(defaultSettlementFor(PaymentMethodType.DebitCard)).toEqual({ settlementDays: 1, settlementIntervalDays: 0 });
+    expect(defaultSettlementFor(PaymentMethodType.Cash)).toEqual({ settlementDays: 0, settlementIntervalDays: 0 });
+    expect(guaranteesSettlement(PaymentMethodType.CreditCard)).toBe(true);
+    expect(guaranteesSettlement(PaymentMethodType.BankSlip)).toBe(false);
+    expect(guaranteesSettlement(PaymentMethodType.StoreCard)).toBe(false);
   });
 
   it('raises the charge so the store is left with the amount due', () => {

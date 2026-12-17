@@ -1,0 +1,31 @@
+<section class="receivables-page">
+  <header class="receivables-page__header">
+    <div class="receivables-page__intro">
+      <h1 class="receivables-page__title">{{ 'receivable.title' | translate }}</h1>
+      <p class="receivables-page__subtitle">{{ 'receivable.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <app-receivable-summary-cards [summary]="summary()" [loading]="isLoading()" />
+
+  <div class="receivables-page__panel">
+    <app-receivable-filters
+      [chips]="chips()"
+      [active]="filter()"
+      [search]="search()"
+      (filterChange)="onFilterChange($event)"
+      (searchChange)="onSearchChange($event)"
+    />
+
+    <app-receivable-list
+      [items]="items()"
+      [loading]="isLoading()"
+      [totalCount]="totalCount()"
+      [rows]="rows()"
+      [first]="first()"
+      (pageChange)="onPageChange($event)"
+      (receive)="onReceive($event)"
+      (reverse)="onReverse($event)"
+    />
+  </div>
+</section>

@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.receivables-page {
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.receivables-page__header {
+  margin-bottom: 1.25rem;
+}
+
+.receivables-page__intro {
+  max-width: 34rem;
+}
+
+.receivables-page__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+.receivables-page__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+}
+
+.receivables-page__panel {
+  margin-top: 1.25rem;
+  border-radius: 0.75rem;
+  background: light-dark(var(--p-surface-0), var(--p-surface-900));
+  border: 1px solid light-dark(var(--p-surface-200), var(--p-surface-700));
+  overflow: hidden;
+}

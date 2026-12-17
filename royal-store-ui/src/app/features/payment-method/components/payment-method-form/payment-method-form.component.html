@@ -45,6 +45,47 @@
       </p-floatlabel>
     </div>
 
+    <div class="payment-method-form__row">
+      <p-floatlabel variant="on">
+        <p-inputnumber
+          inputId="paymentSettlementDays"
+          formControlName="settlementDays"
+          prefix="D+"
+          [min]="0"
+          [max]="maxSettlementDays"
+          [showButtons]="true"
+          [allowEmpty]="false"
+          [fluid]="true"
+        />
+        <label for="paymentSettlementDays">{{ 'paymentMethod.form.settlementDays' | translate }}</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <p-inputnumber
+          inputId="paymentSettlementInterval"
+          formControlName="settlementIntervalDays"
+          [suffix]="' ' + ('paymentMethod.form.days' | translate)"
+          [min]="0"
+          [max]="maxSettlementDays"
+          [showButtons]="true"
+          [allowEmpty]="false"
+          [fluid]="true"
+        />
+        <label for="paymentSettlementInterval">{{ 'paymentMethod.form.settlementInterval' | translate }}</label>
+      </p-floatlabel>
+    </div>
+    <p id="paymentSettlementHint" class="payment-method-form__hint">
+      @if (isDeferred()) {
+        {{ 'paymentMethod.form.settlementPreview' | translate: { days: settlementPreview() } }}
+        {{
+          (isGuaranteed() ? 'paymentMethod.form.settlementScheduled' : 'paymentMethod.form.settlementPending')
+            | translate
+        }}
+      } @else {
+        {{ 'paymentMethod.form.settlementImmediate' | translate }}
+      }
+    </p>
+
     <div class="payment-method-form__status">
       <label for="paymentPassFees">
         {{ 'paymentMethod.form.passFees' | translate }}

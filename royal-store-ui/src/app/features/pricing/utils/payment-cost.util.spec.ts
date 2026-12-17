@@ -23,6 +23,8 @@ const method = (patch: Partial<PaymentMethod>): PaymentMethod => ({
   acceptedBrands: [],
   fees: [],
   passFeesToCustomer: false,
+  settlementDays: 0,
+  settlementIntervalDays: 0,
   discount: 0,
   active: true,
   ...patch,

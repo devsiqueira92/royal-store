@@ -1,0 +1,30 @@
+<div class="filters">
+  <div class="filters__set" role="group" [attr.aria-label]="'receivable.filters.status' | translate">
+    @for (chip of chips(); track chip.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="active() === chip.value"
+        [attr.aria-pressed]="active() === chip.value"
+        (click)="filterChange.emit(chip.value)"
+      >
+        <span>{{ chip.labelKey | translate }}</span>
+        @if (chip.count !== null) {
+          <span class="chip__count">{{ chip.count }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <p-iconfield class="filters__search">
+    <p-inputicon class="pi pi-search" />
+    <input
+      pInputText
+      type="search"
+      [value]="search()"
+      [placeholder]="'receivable.filters.search' | translate"
+      [attr.aria-label]="'receivable.filters.search' | translate"
+      (input)="onSearch($event)"
+    />
+  </p-iconfield>
+</div>

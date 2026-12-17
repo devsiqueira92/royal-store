@@ -11,8 +11,16 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SelectModule } from 'primeng/select';
 import { map, startWith, switchMap } from 'rxjs';
 import { CardBrandIconComponent } from '@app/features/payment-method/components/card-brand-icon/card-brand-icon.component';
-import { CardBrand, PaymentFee } from '@app/features/payment-method/interfaces/payment-method.interface';
-import { chargeFor, feeTermsFor } from '@app/features/payment-method/utils/payment-fees.util';
+import {
+  CardBrand,
+  PaymentFee,
+  SettlementTerms,
+} from '@app/features/payment-method/interfaces/payment-method.interface';
+import {
+  chargeFor,
+  feeTermsFor,
+  IMMEDIATE_SETTLEMENT,
+} from '@app/features/payment-method/utils/payment-fees.util';
 import { CARD_BRAND_LABELS } from '@app/features/payment-method/utils/payment-method-form.util';
 import { CardPaymentForm } from '../../interfaces/payment.interface';
 
@@ -40,6 +48,8 @@ export class CardPaymentFormComponent {
   due = input<number>(0);
   /** Fees the customer pays on top; empty when the store pays them. */
   fees = input<readonly PaymentFee[]>([]);
+  /** The method's terms, which an anticipation fee depends on. */
+  settlement = input<SettlementTerms>(IMMEDIATE_SETTLEMENT);
   /** Most installments the method accepts; with more than one, 1x up to it is offered. */
   maxInstallments = input<number>(1);
 
@@ -63,7 +73,7 @@ export class CardPaymentFormComponent {
   protected readonly installmentOptions = computed<InstallmentOption[]>(() =>
     Array.from({ length: this.maxInstallments() }, (_, index) => {
       const count = index + 1;
-      const total = chargeFor(this.due(), feeTermsFor(this.fees(), this.selectedFlag(), count));
+      const total = chargeFor(this.due(), feeTermsFor(this.fees(), this.selectedFlag(), count, this.settlement()));
       return {
         value: count,
         amount: Math.round((total / count) * 100) / 100,

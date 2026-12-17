@@ -2,6 +2,7 @@ import {
   CardBrand,
   PaymentFee,
   PaymentMethod,
+  SettlementTerms,
 } from '@app/features/payment-method/interfaces/payment-method.interface';
 import { CARD_BRANDS } from '@app/features/payment-method/utils/payment-method-form.util';
 import { CardPaymentType } from './payment.interface';
@@ -61,6 +62,8 @@ export interface SelectablePaymentMethod {
   maxInstallments: number;
   /** Fees the customer pays on top of the sale; empty when the store pays them. */
   passedFees: readonly PaymentFee[];
+  /** When the money reaches the store: an anticipation fee is charged for the months brought forward. */
+  settlement: SettlementTerms;
   /** Paid in cash, so the cashier can type what was handed over and get the change. */
   isCash: boolean;
   /** Numeric fiscal payment code the backend expects on the charge payload. */
@@ -93,6 +96,10 @@ function toSelectableOption(method: PaymentMethod): SelectablePaymentMethod {
     brands: !cardType ? [] : method.acceptedBrands.length ? method.acceptedBrands : CARD_BRANDS,
     maxInstallments: method.maxInstallments,
     passedFees: method.passFeesToCustomer ? method.fees : [],
+    settlement: {
+      settlementDays: method.settlementDays,
+      settlementIntervalDays: method.settlementIntervalDays,
+    },
     isCash: fiscalType === CASH_FISCAL_TYPE,
     fiscalType,
   };

@@ -62,6 +62,8 @@ import { supplierFeature } from './features/supplier/store/supplier.reducer';
 import { supplierStore } from './features/supplier/store/supplier.store';
 import { expenseFeature } from './features/expense/store/expense.reducer';
 import { expenseStore } from './features/expense/store/expense.store';
+import { receivableFeature } from './features/receivable/store/receivable.reducer';
+import { receivableStore } from './features/receivable/store/receivable.store';
 import { priceListFeature } from './features/price-list/store/price-list.reducer';
 import { priceListStore } from './features/price-list/store/price-list.store';
 import { costCompositionFeature } from './features/cost-composition/store/cost-composition.reducer';
@@ -124,6 +126,7 @@ export const appConfig: ApplicationConfig = {
       [currentSellerFeature.name]: currentSellerFeature.reducer,
       [supplierFeature.name]: supplierFeature.reducer,
       [expenseFeature.name]: expenseFeature.reducer,
+      [receivableFeature.name]: receivableFeature.reducer,
       [priceListFeature.name]: priceListFeature.reducer,
       [costCompositionFeature.name]: costCompositionFeature.reducer,
       [labelFeature.name]: labelFeature.reducer,
@@ -155,6 +158,7 @@ export const appConfig: ApplicationConfig = {
       currentSellerStore,
       supplierStore,
       expenseStore,
+      receivableStore,
       priceListStore,
       costCompositionStore,
       labelStore,

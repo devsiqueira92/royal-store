@@ -50,6 +50,12 @@ public sealed class SalePaymentConfiguration : IEntityTypeConfiguration<SalePaym
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(e => e.Fees).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasMany(e => e.Receivables)
+            .WithOne()
+            .HasForeignKey(r => r.SalePaymentId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(e => e.Receivables).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasIndex(e => e.TenantId);
         builder.HasIndex(e => e.SaleId);
     }

@@ -17,6 +17,8 @@ const method = (type: PaymentMethodType, name: string, config: Partial<PaymentMe
   acceptedBrands: [],
   fees: [],
   passFeesToCustomer: false,
+  settlementDays: 0,
+  settlementIntervalDays: 0,
   discount: 0,
   active: true,
   ...config,

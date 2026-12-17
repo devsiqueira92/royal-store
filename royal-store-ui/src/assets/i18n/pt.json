@@ -46,7 +46,8 @@
       "costCompositions": "Composição de custos",
       "labels": "Etiquetas",
       "overview": "Visão geral",
-      "dashboard": "Início"
+      "dashboard": "Início",
+      "receivables": "Contas a receber"
     },
     "drawer": {
       "close": "Fechar"
@@ -843,6 +844,15 @@
         "reissueHint": "Corrija o cadastro fiscal do produto (NCM, CFOP, CST/CSOSN) ou do emitente e emita de novo. Preços e totais da venda não mudam.",
         "reissue": "Reemitir NFC-e",
         "reissued": "NFC-e enviada para emissão de novo."
+      },
+      "receivables": {
+        "title": "Recebimentos",
+        "status": {
+          "scheduled": "Previsto",
+          "pending": "Pendente",
+          "overdue": "Vencido",
+          "received": "Recebido"
+        }
       }
     },
     "stats": {
@@ -1173,7 +1183,14 @@
       "status": "Ativa",
       "cancel": "Cancelar",
       "submit": "Salvar alterações",
-      "createSubmit": "Criar"
+      "createSubmit": "Criar",
+      "settlementDays": "Recebe a 1ª parcela em",
+      "settlementInterval": "Intervalo entre parcelas",
+      "days": "dias",
+      "settlementPreview": "Parcelas recebidas em {{days}}.",
+      "settlementScheduled": "A operadora garante: ficam como recebimentos previstos.",
+      "settlementPending": "Dependem do cliente pagar: ficam como recebimentos pendentes até a baixa.",
+      "settlementImmediate": "Recebido no dia da venda (D+0)."
     },
     "fees": {
       "hint": "Cadastre uma taxa para cada cenário, como a emissão em 3x. Sem parcela, ela vale para todas. Valor em R$ vale para o pagamento inteiro, não por parcela.",
@@ -3248,6 +3265,80 @@
     "unknown": {
       "title": "Nova notificação",
       "text": "Atualize a página para ver os detalhes."
+    }
+  },
+  "receivable": {
+    "title": "Contas a receber",
+    "subtitle": "Parcelas das vendas recebidas depois do dia da venda: boletos e crediário que o cliente ainda paga, e cartões que a operadora deposita.",
+    "summary": {
+      "overdue": "Vencido",
+      "pending": "A receber de clientes",
+      "scheduled": "Previsto das operadoras",
+      "received": "Recebido no mês",
+      "count": "{{count}} parcela(s)",
+      "scheduledMeta": "{{count}} parcela(s), líquido de taxas"
+    },
+    "filters": {
+      "status": "Filtrar por situação",
+      "open": "Em aberto",
+      "overdue": "Vencidos",
+      "pending": "De clientes",
+      "scheduled": "Previstos",
+      "received": "Recebidos",
+      "all": "Todos",
+      "search": "Buscar cliente ou forma"
+    },
+    "columns": {
+      "due": "Vencimento",
+      "customer": "Cliente",
+      "method": "Forma",
+      "amount": "Valor",
+      "status": "Situação",
+      "actions": "Ações"
+    },
+    "status": {
+      "scheduled": "Previsto",
+      "pending": "Pendente",
+      "overdue": "Vencido",
+      "received": "Recebido"
+    },
+    "list": {
+      "receivedOn": "Recebido em {{date}}",
+      "overdueDays": "Vencido há {{days}} dia(s)",
+      "dueToday": "Vence hoje",
+      "dueIn": "Em {{days}} dia(s)",
+      "awaitingConfirmation": "Aguardando confirmação",
+      "noCustomer": "Consumidor",
+      "soldOn": "Venda de {{date}}",
+      "installment": "Parcela {{number}}/{{count}}",
+      "lateCharge": "+ {{amount}} de multa e juros",
+      "net": "Líquido {{amount}}",
+      "receive": "Dar baixa",
+      "reverse": "Estornar baixa",
+      "reverseConfirm": "Estornar a baixa desta parcela? Ela volta a ficar em aberto.",
+      "reverseAccept": "Estornar",
+      "reverseReject": "Manter",
+      "emptyTitle": "Nenhuma parcela encontrada",
+      "emptyText": "Vendas em boleto, crediário ou cartão com prazo aparecem aqui."
+    },
+    "receive": {
+      "title": "Dar baixa",
+      "subtitle": "Registre o que entrou e em qual conta.",
+      "due": "vence {{date}}",
+      "installmentAmount": "Parcela",
+      "lateCharge": "Multa e juros ({{days}} dia(s))",
+      "fees": "Taxas",
+      "expected": "Esperado",
+      "amount": "Valor recebido",
+      "receivedOn": "Recebido em",
+      "amountHint": "Já inclui multa e juros do atraso. Altere se a loja dispensou parte, ou se a operadora depositou outro valor.",
+      "account": "Conta",
+      "accountPlaceholder": "Selecione a conta",
+      "noAccounts": "Cadastre uma conta financeira para dar baixa.",
+      "notes": "Observação",
+      "notesPlaceholder": "ex.: pago no balcão",
+      "cancel": "Cancelar",
+      "submit": "Confirmar recebimento"
     }
   }
 }

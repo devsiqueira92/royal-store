@@ -53,31 +53,44 @@ public sealed class PaymentFee : Entity
     private PaymentFee() : base(Guid.NewGuid()) { }
 
     /// <summary>
-    /// What this fee takes from a payment. A fee with a period (anticipation) is charged for the time each
-    /// installment is brought forward, as simple interest: the k-th one falls due k months after the sale,
-    /// so on average the money is anticipated (n + 1) / 2 months. A month counts as 30 days.
+    /// What this fee takes from a payment. A fee with a period (anticipation) is charged, as simple
+    /// interest, for the <paramref name="anticipatedMonths"/> the money is brought forward on average
+    /// (<see cref="SettlementTerms.AnticipatedMonthsFor"/>). A month counts as 30 days.
     /// </summary>
-    public decimal AmountOn(decimal paymentAmount, int installments) =>
-        Math.Round(paymentAmount * RateFor(installments) + FixedFor(installments), 2, MidpointRounding.AwayFromZero);
+    public decimal AmountOn(decimal paymentAmount, decimal anticipatedMonths) =>
+        Math.Round(paymentAmount * RateFor(anticipatedMonths) + FixedFor(anticipatedMonths), 2,
+            MidpointRounding.AwayFromZero);
 
     /// <summary>The fee's share of the payment (0.05 = 5%); zero for a fixed amount.</summary>
-    internal decimal RateFor(int installments) =>
-        ValueType == FeeValueType.Percentage ? Value / 100m * PeriodsFor(installments) : 0m;
+    internal decimal RateFor(decimal anticipatedMonths) =>
+        ValueType == FeeValueType.Percentage ? Value / 100m * PeriodsFor(anticipatedMonths) : 0m;
 
     /// <summary>The fee's fixed amount; zero for a percentage.</summary>
-    internal decimal FixedFor(int installments) =>
-        ValueType == FeeValueType.Fixed ? Value * PeriodsFor(installments) : 0m;
+    internal decimal FixedFor(decimal anticipatedMonths) =>
+        ValueType == FeeValueType.Fixed ? Value * PeriodsFor(anticipatedMonths) : 0m;
 
-    private decimal PeriodsFor(int installments)
+    /// <summary>
+    /// What a late charge adds to <paramref name="amount"/> paid <paramref name="daysLate"/> days late: the
+    /// fine once, the interest per day or per 30-day month of delay. Zero for any other fee.
+    /// </summary>
+    internal decimal LateAmountOn(decimal amount, int daysLate)
     {
-        var averageMonths = (installments + 1) / 2m;
-        return Period switch
-        {
-            FeePeriod.Monthly => averageMonths,
-            FeePeriod.Daily => averageMonths * 30m,
-            _ => 1m,
-        };
+        if (!IsLateCharge || daysLate <= 0)
+            return 0m;
+
+        var periods = Type == PaymentFeeType.LateFine ? 1m
+            : Period == FeePeriod.Daily ? daysLate
+            : daysLate / 30m;
+
+        return ValueType == FeeValueType.Percentage ? amount * Value / 100m * periods : Value * periods;
     }
+
+    private decimal PeriodsFor(decimal anticipatedMonths) => Period switch
+    {
+        FeePeriod.Monthly => anticipatedMonths,
+        FeePeriod.Daily => anticipatedMonths * 30m,
+        _ => 1m,
+    };
 
     internal static Result<PaymentFee> Create(Guid tenantId, Guid paymentId, PaymentFeeSpec spec)
     {

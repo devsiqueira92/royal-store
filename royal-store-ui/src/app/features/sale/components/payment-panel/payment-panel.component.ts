@@ -173,7 +173,7 @@ export class PaymentPanelComponent implements OnInit {
       methodId: method,
       fiscalType: option?.fiscalType ?? 0,
       discountRate: option ? option.discount / 100 : 0,
-      passedFees: feeTermsFor(option?.passedFees ?? [], card.flag, card.installments),
+      passedFees: feeTermsFor(option?.passedFees ?? [], card.flag, card.installments, option?.settlement),
       card: option?.cardType
         ? {
             flag: card.flag,

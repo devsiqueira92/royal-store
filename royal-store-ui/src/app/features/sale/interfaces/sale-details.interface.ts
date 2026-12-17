@@ -19,6 +19,21 @@ export interface SalePaymentFee {
   amount: number;
 }
 
+/** `scheduled`: guaranteed by the acquirer or bank, received on its date. `pending`: the customer still pays it. */
+export type ReceivableStatus = 'scheduled' | 'pending' | 'received';
+
+/** An installment received after the day of the sale (D+N). */
+export interface SaleReceivable {
+  installment: number;
+  /** ISO date (YYYY-MM-DD). A pending one past it is overdue. */
+  dueDate: string;
+  amount: number;
+  /** This installment's share of the fees. */
+  feeAmount: number;
+  netAmount: number;
+  status: ReceivableStatus;
+}
+
 /** One line the sale was settled with. */
 export interface SalePaymentDetails {
   /** The store's own name for the method. */
@@ -28,6 +43,8 @@ export interface SalePaymentDetails {
   brand: CardBrand | null;
   installments: number;
   amount: number;
+  /** Empty when it was all received on the day of the sale. */
+  receivables: SaleReceivable[];
 }
 
 export type SaleInvoiceStatus = 'Pending' | 'Processing' | 'Authorized' | 'Rejected';

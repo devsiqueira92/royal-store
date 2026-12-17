@@ -44,6 +44,7 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<SaleItem> SaleItems { get; set; } = null!;
     public DbSet<SalePayment> SalePayments { get; set; } = null!;
     public DbSet<SalePaymentFee> SalePaymentFees { get; set; } = null!;
+    public DbSet<SalePaymentReceivable> SalePaymentReceivables { get; set; } = null!;
     public DbSet<Seller> Sellers { get; set; } = null!;
     public DbSet<Profile> Profiles { get; set; } = null!;
     public DbSet<Supplier> Suppliers { get; set; } = null!;
@@ -221,6 +222,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<SalePaymentFee>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<SalePaymentReceivable>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<Customer>()

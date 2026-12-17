@@ -15,8 +15,52 @@
 
 .sale-payments__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+.sale-payments__receivables {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 0 0 3.25rem;
+  list-style: none;
+  font-size: 0.75rem;
+  color: t.$text-muted;
+}
+
+.sale-payments__receivable {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  > span:first-child {
+    flex: 1;
+  }
+}
+
+.sale-payments__receivable-status {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+
+  &[data-status$='pending'] {
+    background: light-dark(var(--p-amber-100), color-mix(in srgb, var(--p-amber-500) 20%, transparent));
+    color: light-dark(var(--p-amber-800), var(--p-amber-200));
+  }
+
+  &[data-status$='overdue'] {
+    background: light-dark(var(--p-red-100), color-mix(in srgb, var(--p-red-500) 20%, transparent));
+    color: light-dark(var(--p-red-800), var(--p-red-200));
+  }
+}
+
+.sale-payments__receivable-amount {
+  color: t.$text;
+  font-variant-numeric: tabular-nums;
 }
 
 .sale-payments__icon {
