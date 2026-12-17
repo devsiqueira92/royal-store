@@ -3,7 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TooltipModule } from 'primeng/tooltip';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ConfirmationService } from 'primeng/api';
 import { ProductListItem } from '../../interfaces/product-list-item.interface';
 import { InfiniteScrollDirective } from '@app/shared/directives/infinite-scroll.directive';
 import { SwitchComponent } from '@app/shared/components/switch/switch.component';
@@ -32,6 +34,7 @@ const STATUS_ICON: Record<StockDisplayStatus, string> = {
   imports: [
     TableModule,
     ButtonModule,
+    TooltipModule,
     CurrencyPipe,
     DatePipe,
     TranslatePipe,
@@ -45,6 +48,8 @@ const STATUS_ICON: Record<StockDisplayStatus, string> = {
 export class ProductsTableComponent {
   private readonly productFacade = inject(ProductFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly translateService = inject(TranslateService);
 
   protected readonly products = toSignal(this.productFacade.products$, {
     initialValue: [] as ProductListItem[],
@@ -95,6 +100,22 @@ export class ProductsTableComponent {
     } else {
       this.productFacade.enableProduct(product.id);
     }
+  }
+
+  /** Asks first: the product is deleted for good. Sales already made keep what was sold. */
+  protected confirmDelete(event: Event, product: ProductListItem): void {
+    this.confirmationService.confirm({
+      target: event.currentTarget as EventTarget,
+      message: this.translateService.instant('product.delete.confirmation', {
+        name: product.name,
+      }),
+      icon: 'pi pi-info-circle',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      acceptLabel: this.translateService.instant('product.delete.accept'),
+      rejectLabel: this.translateService.instant('product.delete.reject'),
+      accept: () => this.productFacade.deleteProduct(product.id),
+    });
   }
 
   /** Null when the product doesn't control stock: its stored quantities mean nothing. */

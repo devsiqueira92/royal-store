@@ -10,6 +10,11 @@ public sealed class SaleItem : Entity
     public Guid SaleId { get; private set; }
     public Guid ProductId { get; private set; }
     public Guid VariantId { get; private set; }
+
+    /// <summary>The product's category at sale time. Keeps the sale in its category on reports after the
+    /// product is deleted; null on lines sold before the snapshot existed whose product was already gone.</summary>
+    public Guid? CategoryId { get; private set; }
+
     public string ProductName { get; private set; } = string.Empty;
     public string? ProductCode { get; private set; }
     public decimal Quantity { get; private set; }
@@ -29,13 +34,15 @@ public sealed class SaleItem : Entity
     private SaleItem(Guid id, Guid tenantId, Guid saleId, Guid productId, Guid variantId,
         string productName, string? productCode, decimal quantity, decimal unitPrice, decimal costPrice,
         decimal discountItem, decimal totalPrice,
-        SaleItemCatalogSnapshot catalog, SaleItemFiscalSnapshot fiscal, SaleItemTaxRates taxRates)
+        SaleItemCatalogSnapshot catalog, SaleItemFiscalSnapshot fiscal, SaleItemTaxRates taxRates,
+        Guid? categoryId)
         : base(id)
     {
         TenantId = tenantId;
         SaleId = saleId;
         ProductId = productId;
         VariantId = variantId;
+        CategoryId = categoryId;
         ProductName = productName;
         ProductCode = productCode;
         Quantity = quantity;
@@ -52,7 +59,8 @@ public sealed class SaleItem : Entity
         Guid id, Guid tenantId, Guid saleId, Guid productId, Guid variantId, ItemType itemType,
         string productName, string? productCode, decimal quantity, decimal unitPrice, decimal costPrice,
         decimal discountItem,
-        SaleItemCatalogSnapshot catalog, SaleItemFiscalSnapshot fiscal, SaleItemTaxRates taxRates)
+        SaleItemCatalogSnapshot catalog, SaleItemFiscalSnapshot fiscal, SaleItemTaxRates taxRates,
+        Guid? categoryId = null)
     {
         if (id == Guid.Empty)
             return Error.Validation("saleitem.id_required", "Sale item ID is required.");
@@ -111,7 +119,8 @@ public sealed class SaleItem : Entity
             return ratesResult.Error;
 
         return new SaleItem(id, tenantId, saleId, productId, variantId, productName, productCode,
-            quantity, unitPrice, costPrice, discountItem, grossPrice - discountItem, catalog, fiscal, taxRates);
+            quantity, unitPrice, costPrice, discountItem, grossPrice - discountItem, catalog, fiscal, taxRates,
+            categoryId);
     }
 
     /// <summary>Takes the product's current fiscal classification, so a rejected NFC-e can be issued again after

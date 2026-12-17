@@ -42,6 +42,9 @@ public sealed class CategoryRepository : ICategoryRepository
     public async Task<bool> HasProductsAsync(Guid categoryId, CancellationToken ct = default) =>
         await _context.Products.AnyAsync(p => p.CategoryId == categoryId, ct);
 
+    public async Task<bool> HasSalesAsync(Guid categoryId, CancellationToken ct = default) =>
+        await _context.SaleItems.AnyAsync(i => i.CategoryId == categoryId, ct);
+
     public Task DeleteAsync(Category category, CancellationToken ct = default)
     {
         _context.Categories.Remove(category);

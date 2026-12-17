@@ -160,6 +160,12 @@
       "endOfList": "All products are loaded."
     },
     "edit": "Edit product",
+    "delete": {
+      "action": "Delete product",
+      "confirmation": "Delete \"{{name}}\" for good? Sales and reports already recorded will not change.",
+      "accept": "Delete",
+      "reject": "Cancel"
+    },
     "stats": {
       "inventoryValue": "Inventory value",
       "inventoryCost": "Inventory cost",

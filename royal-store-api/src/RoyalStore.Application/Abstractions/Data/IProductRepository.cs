@@ -46,6 +46,10 @@ public interface IProductRepository
         Guid? categoryId, Guid? supplierId, DateTime stagnantSince, CancellationToken ct = default);
     Task UpdateAsync(Product product, int? expectedVersion, CancellationToken ct = default);
 
+    /// <summary>Deletes the product for good, with its variants, photos and prices (cascade). Sales keep their
+    /// snapshot: sale lines hold no foreign key to the catalog.</summary>
+    void Remove(Product product);
+
     /// <summary>
     /// One page of the variants the POS can sell (active product with a price on the default list), by product
     /// name and size, strictly after <paramref name="after"/> (null → first page). Read-only.

@@ -41,6 +41,10 @@ export const ProductActions = createActionGroup({
     'Enable Product': props<{ id: string }>(),
     'Enable Product Success': props<{ id: string }>(),
     'Enable Product Failure': props<{ id: string; error: string }>(),
+    // Hard delete, applied on success only: the row leaves the list and the summary is refetched.
+    'Delete Product': props<{ id: string }>(),
+    'Delete Product Success': props<{ id: string }>(),
+    'Delete Product Failure': props<{ id: string; error: string }>(),
     // Sends product fields plus variant adds/updates in a single batched
     // call (backend `PUT /api/products/{id}`). Removal is not part of the
     // batch contract: it is applied immediately through the standalone

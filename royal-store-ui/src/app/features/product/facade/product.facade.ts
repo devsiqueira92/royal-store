@@ -130,6 +130,24 @@ export class ProductFacade {
     toObservable(this.summaryFilters)
       .pipe(skip(1), takeUntilDestroyed())
       .subscribe(filters => this.loadProductsSummary(filters));
+
+    // Every write that changes the catalog moves the counters (stock, value, status counts, stagnant —
+    // which only counts active items). The summary effect switchMaps, so a burst of writes ends in one load.
+    this.actions$
+      .pipe(
+        ofType(
+          ProductActions.createProductSuccess,
+          ProductActions.updateProductSuccess,
+          ProductActions.deleteProductSuccess,
+          ProductActions.enableProductSuccess,
+          ProductActions.disableProductSuccess,
+          ProductActions.removeProductVariantSuccess,
+          ServiceActions.createServiceSuccess,
+          ServiceActions.updateServiceSuccess,
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.loadProductsSummary(this.summaryFilters()));
   }
 
   setSearchTerm(term: string): void {
@@ -194,6 +212,11 @@ export class ProductFacade {
 
   enableProduct(id: string): void {
     this.store.dispatch(ProductActions.enableProduct({ id }));
+  }
+
+  /** Hard delete; sales already made are not touched. */
+  deleteProduct(id: string): void {
+    this.store.dispatch(ProductActions.deleteProduct({ id }));
   }
 
   removeProductVariant(variantId: string): void {

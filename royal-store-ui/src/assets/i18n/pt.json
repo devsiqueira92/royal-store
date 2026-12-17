@@ -160,6 +160,12 @@
       "endOfList": "Todos os produtos foram carregados."
     },
     "edit": "Editar produto",
+    "delete": {
+      "action": "Excluir produto",
+      "confirmation": "Excluir \"{{name}}\" definitivamente? As vendas e relatórios já registrados não serão alterados.",
+      "accept": "Excluir",
+      "reject": "Cancelar"
+    },
     "stats": {
       "inventoryValue": "Valor do estoque",
       "inventoryCost": "Custo do estoque",

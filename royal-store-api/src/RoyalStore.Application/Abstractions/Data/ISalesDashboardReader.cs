@@ -39,7 +39,8 @@ public sealed record DashboardSaleRow(
     decimal Discounts,
     Guid? CustomerId);
 
-/// <summary><paramref name="CategoryId"/> is null when the product no longer resolves.</summary>
+/// <summary><paramref name="CategoryId"/> is the product's current category, or the one snapshotted on the sale
+/// line once the product is deleted; null only when neither is known.</summary>
 public sealed record DashboardItemRow(
     Guid SaleId,
     Guid ProductId,

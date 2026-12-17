@@ -72,7 +72,8 @@ public static class SaleItemEnricher
             discountItem: 0m,
             catalog: catalog,
             fiscal: fiscal,
-            taxRates: taxRates);
+            taxRates: taxRates,
+            categoryId: product.CategoryId);
 
         if (itemResult.IsFailure)
             return Error.Validation(itemResult.Error.Code,

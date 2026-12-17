@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using RoyalStore.Domain.Catalog;
 using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Sales;
 
@@ -18,6 +17,7 @@ public sealed class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
         builder.Property(e => e.SaleId).IsRequired();
         builder.Property(e => e.ProductId).IsRequired();
         builder.Property(e => e.VariantId).IsRequired();
+        builder.Property(e => e.CategoryId);
 
         builder.Property(e => e.ProductName).HasMaxLength(200).IsRequired();
         builder.Property(e => e.ProductCode).HasMaxLength(100);
@@ -84,16 +84,10 @@ public sealed class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
         });
         builder.Navigation(e => e.TaxRates).IsRequired();
 
-        builder.HasOne<Product>()
-            .WithMany()
-            .HasForeignKey(e => e.ProductId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne<ProductVariant>()
-            .WithMany()
-            .HasForeignKey(e => e.VariantId)
-            .OnDelete(DeleteBehavior.Restrict);
-
+        // No foreign key to Products/ProductVariants: a product can be deleted for good and its sales stay
+        // as sold. ProductId/VariantId are historical references; everything a sale shows is snapshotted.
+        builder.HasIndex(e => e.ProductId);
+        builder.HasIndex(e => e.VariantId);
         builder.HasIndex(e => e.TenantId);
         builder.HasIndex(e => e.SaleId);
     }

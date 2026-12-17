@@ -12,5 +12,8 @@ public interface ICategoryRepository
     Task<bool> ExistsByNameAsync(string name, Guid? excludeId, CancellationToken ct = default);
     Task UpdateAsync(Category category, CancellationToken ct = default);
     Task<bool> HasProductsAsync(Guid categoryId, CancellationToken ct = default);
+
+    /// <summary>Whether a sale line was sold under the category (snapshot kept after its product is deleted).</summary>
+    Task<bool> HasSalesAsync(Guid categoryId, CancellationToken ct = default);
     Task DeleteAsync(Category category, CancellationToken ct = default);
 }

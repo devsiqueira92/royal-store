@@ -240,6 +240,19 @@ export const productFeature = createFeature({
       setActive(state, id, true),
     ),
 
+    on(ProductActions.deleteProductSuccess, (state, { id }): ProductState => ({
+      ...state,
+      list: { ...state.list, items: state.list.items.filter(item => item.id !== id) },
+      selectedProduct: state.selectedProduct?.id === id ? null : state.selectedProduct,
+      selectedLabelProducts: state.selectedLabelProducts.filter(item => item.id !== id),
+      error: null,
+    })),
+
+    on(ProductActions.deleteProductFailure, (state, { error }): ProductState => ({
+      ...state,
+      error,
+    })),
+
     on(
       ProductActions.disableProductFailure,
       ProductActions.enableProductFailure,

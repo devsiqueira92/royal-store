@@ -37,7 +37,8 @@ public sealed class SalesDashboardReader(RoyalStoreContext context) : ISalesDash
                     item.SaleId,
                     item.ProductId,
                     item.ProductName,
-                    product == null ? null : product.CategoryId,
+                    // The live category while the product exists; once deleted, the one snapshotted at sale time.
+                    product == null ? item.CategoryId : product.CategoryId,
                     item.Quantity,
                     item.TotalPrice,
                     item.CostPrice))

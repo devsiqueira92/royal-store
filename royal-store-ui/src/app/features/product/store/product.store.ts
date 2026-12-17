@@ -7,6 +7,7 @@ import {
   saveProductEdit,
   disableProduct,
   enableProduct,
+  deleteProduct,
   removeProductVariant,
 } from './product.effects';
 import { createService, saveServiceEdit } from './service.effects';
@@ -20,6 +21,7 @@ export const productStore = {
   saveProductEdit,
   disableProduct,
   enableProduct,
+  deleteProduct,
   removeProductVariant,
   createService,
   saveServiceEdit,

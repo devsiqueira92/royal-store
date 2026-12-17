@@ -4,6 +4,7 @@ using RoyalStore.API.Extensions;
 using RoyalStore.Application.Products.Commands.AddProductPhoto;
 using RoyalStore.Application.Products.Commands.AddProductVariant;
 using RoyalStore.Application.Products.Commands.CreateProduct;
+using RoyalStore.Application.Products.Commands.DeleteProduct;
 using RoyalStore.Application.Products.Commands.DisableProduct;
 using RoyalStore.Application.Products.Commands.EditProduct;
 using RoyalStore.Application.Products.Commands.EnableProduct;
@@ -35,6 +36,7 @@ public sealed class ProductEndpoints : IEndpointDefinition
         routes.MapPut("{id:guid}", Update);
         routes.MapPatch("{id:guid}/disable", Disable);
         routes.MapPatch("{id:guid}/enable", Enable);
+        routes.MapDelete("{id:guid}", Delete);
         routes.MapGet("", GetAll);
         routes.MapGet("summary", GetSummary);
         routes.MapGet("by-ids", GetByIds);
@@ -95,6 +97,13 @@ public sealed class ProductEndpoints : IEndpointDefinition
     private static async Task<IResult> Enable(Guid id, IMediator mediator, CancellationToken ct)
     {
         var result = await mediator.Send(new EnableProductCommand(id), ct);
+        return result.ToHttpResult(() => TypedResults.NoContent());
+    }
+
+    /// <summary>Hard delete. Sales and reports keep what was sold: sale lines are snapshots.</summary>
+    private static async Task<IResult> Delete(Guid id, IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new DeleteProductCommand(id), ct);
         return result.ToHttpResult(() => TypedResults.NoContent());
     }
 

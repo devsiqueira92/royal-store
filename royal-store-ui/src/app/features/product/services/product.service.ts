@@ -117,6 +117,11 @@ export class ProductService {
     });
   }
 
+  /** Hard delete: the product leaves the catalog for good; sales already made keep what was sold. */
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
   getById(id: string): Observable<Product> {
     return this.http.get<Product>(`${this.apiUrl}/${id}`);
   }

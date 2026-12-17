@@ -288,6 +288,8 @@ public sealed class ProductRepository : IProductRepository
         return Task.CompletedTask;
     }
 
+    public void Remove(Product product) => _context.Products.Remove(product);
+
     private const string LikeEscape = "\\";
 
     private static string ContainsPattern(string term) =>

@@ -39,6 +39,11 @@ public sealed class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategor
             return Result.Failure(Error.Conflict("category.has_products",
                 "Category cannot be deleted because it has associated products."));
 
+        // Sales of deleted products still report under their category: deleting it would move them.
+        if (await _categoryRepository.HasSalesAsync(command.Id, cancellationToken))
+            return Result.Failure(Error.Conflict("category.has_sales",
+                "Category cannot be deleted because it has sales on record."));
+
         await _categoryRepository.DeleteAsync(category, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -3,15 +3,16 @@ import { generateSku } from './sku.util';
 describe('generateSku', () => {
   const zero = () => 0;
 
-  it('joins the shortened name and a random suffix', () => {
-    expect(generateSku('Camiseta Básica Algodão', zero)).toBe('CAMISETABASI-AAAA');
+  it('joins the first three characters of the category and a random suffix', () => {
+    expect(generateSku('Camisetas', zero)).toBe('CAM-AAAA');
   });
 
-  it('strips accents and symbols', () => {
-    expect(generateSku('Calção #1', zero)).toBe('CALCAO1-AAAA');
+  it('strips accents, spaces and symbols before taking the prefix', () => {
+    expect(generateSku('Ácido & Cia', zero)).toBe('ACI-AAAA');
+    expect(generateSku('Á #1', zero)).toBe('A1-AAAA');
   });
 
-  it('is only the suffix without a name', () => {
+  it('is only the suffix without a category', () => {
     expect(generateSku(null, zero)).toBe('AAAA');
   });
 

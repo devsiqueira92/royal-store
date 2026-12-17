@@ -244,6 +244,30 @@ export const enableProduct = createEffect(
   },
 );
 
+export const deleteProduct = createEffect(
+  (actions$ = inject(Actions), productService = inject(ProductService)) => {
+    return actions$.pipe(
+      ofType(ProductActions.deleteProduct),
+      concatMap(({ id }) =>
+        productService.delete(id).pipe(
+          map(() => ProductActions.deleteProductSuccess({ id })),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              ProductActions.deleteProductFailure({
+                id,
+                error: error.error?.message ?? 'error.unknowError',
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  {
+    functional: true,
+  },
+);
+
 export const disableProduct = createEffect(
   (actions$ = inject(Actions), productService = inject(ProductService)) => {
     return actions$.pipe(

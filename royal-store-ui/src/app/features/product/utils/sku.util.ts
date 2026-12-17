@@ -1,6 +1,6 @@
 /** SKU helpers: build a readable, collision-resistant reference code for a product. */
 
-const BASE_MAX_LENGTH = 12;
+const PREFIX_LENGTH = 3;
 const SUFFIX_LENGTH = 4;
 // No 0/O or 1/I, so the code reads back unambiguously from a label.
 const SUFFIX_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -23,15 +23,15 @@ function randomSuffix(random: () => number): string {
 }
 
 /**
- * `NAME-XXXX`: the product name, shortened, and a random suffix that keeps two
- * products with the same name apart (SKUs are unique per store). Short enough
- * for the variants' `-1`, `-2`… to fit in the 50-character limit.
+ * `CAT-XXXX`: the first three characters of the category name and a random suffix that keeps
+ * the products of one category apart (SKUs are unique per store). Short enough for the
+ * variants' `-1`, `-2`… to fit in the 50-character limit.
  */
 export function generateSku(
-  productName: string | null | undefined,
+  categoryName: string | null | undefined,
   random: () => number = Math.random,
 ): string {
-  return [normalize(productName).slice(0, BASE_MAX_LENGTH), randomSuffix(random)]
+  return [normalize(categoryName).slice(0, PREFIX_LENGTH), randomSuffix(random)]
     .filter(Boolean)
     .join('-');
 }

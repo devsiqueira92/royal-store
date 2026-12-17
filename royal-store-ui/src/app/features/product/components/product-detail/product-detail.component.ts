@@ -21,6 +21,8 @@ import { map, startWith, switchMap } from 'rxjs';
 import { UnitMeasureOptionFacade } from '@app/core/unit-measure-option/facade/unit-measure-option.facade';
 import { FEATURE_FLAGS } from '@app/core/feature-flags/feature-flags';
 import { generateSku } from '../../utils/sku.util';
+import { CategoryFacade } from '@app/features/category/facade/category.facade';
+import { Category } from '@app/features/category/interfaces/category.interface';
 
 @Component({
   selector: 'app-product-detail',
@@ -41,6 +43,7 @@ import { generateSku } from '../../utils/sku.util';
 export class ProductDetailComponent {
   private readonly unitMeasureOptionFacade = inject(UnitMeasureOptionFacade);
   private readonly supplierFacade = inject(SupplierFacade);
+  private readonly categoryFacade = inject(CategoryFacade);
   protected readonly fileUploadsEnabled = inject(FEATURE_FLAGS).fileUploads;
 
   formGroup = input.required<FormGroup<ProductFormControls>>();
@@ -71,6 +74,11 @@ export class ProductDetailComponent {
 
   // Suppliers are loaded once, app-wide, by AdminLayoutComponent — read the
   // store here, never dispatch another load from this component.
+  // Loaded for the category field next to it; read here only for the SKU prefix.
+  private readonly categories = toSignal(this.categoryFacade.categories$, {
+    initialValue: [] as Category[],
+  });
+
   private readonly allSuppliers = toSignal(this.supplierFacade.suppliers$, {
     initialValue: [] as Supplier[],
   });
@@ -103,10 +111,12 @@ export class ProductDetailComponent {
     this.photoFiles.set(files);
   }
 
-  /** Fills the reference code from the product name; the variants follow with `-1`, `-2`… */
+  /** Fills the reference code from the category's first letters; the variants follow with `-1`, `-2`… */
   protected generateReferenceCode(): void {
     const control = this.formGroup().controls.sku;
-    control.setValue(generateSku(this.formGroup().controls.name.value));
+    const categoryId = this.formGroup().controls.categoryId.value;
+    const category = this.categories().find(c => c.id === categoryId);
+    control.setValue(generateSku(category?.name));
     control.markAsDirty();
     this.onReferenceCodeBlur();
   }

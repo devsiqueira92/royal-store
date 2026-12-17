@@ -82,7 +82,7 @@
           (changed)="updateStatus(product)"
         />
       </td>
-      <td>
+      <td class="products-table__actions">
         <p-button
           icon="pi pi-pencil"
           [rounded]="true"
@@ -90,6 +90,16 @@
           severity="secondary"
           [attr.aria-label]="'product.edit' | translate"
           (onClick)="editProduct(product)"
+        />
+        <p-button
+          icon="pi pi-trash"
+          [rounded]="true"
+          [text]="true"
+          severity="danger"
+          [attr.aria-label]="'product.delete.action' | translate"
+          [pTooltip]="'product.delete.action' | translate"
+          tooltipPosition="top"
+          (onClick)="confirmDelete($event, product)"
         />
       </td>
     </tr>
