@@ -29,6 +29,10 @@ public static class RolePermissions
         Permission.CustomersView,
         Permission.CustomersCreate,
         Permission.CustomersEdit,
+        // Managers keep the catalog (AdminOrManager): purchases and stock corrections go with it (074).
+        Permission.InventoryView,
+        Permission.InventoryReceive,
+        Permission.InventoryAdjust,
     };
 
     private static readonly IReadOnlySet<Permission> Empty = new HashSet<Permission>();

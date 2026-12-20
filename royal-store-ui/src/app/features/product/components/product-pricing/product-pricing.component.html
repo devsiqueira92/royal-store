@@ -22,7 +22,7 @@
     <app-input-number-field
       controlName="productCost"
       [parentForm]="localFormGroup"
-      label="product.form.productCost"
+      [label]="costLocked() ? 'product.form.averageCost' : 'product.form.productCost'"
       [min]="0"
       [step]="0.01"
       (blurred)="onProductCostBlur()"
@@ -36,10 +36,17 @@
       [loading]="isLoadingCostCompositions()"
       [showClear]="true"
       [filter]="true"
-      (onSelect)="onCostCompositionChange()"
     ></app-select-field>
   </div>
+  @if (costLocked()) {
+    <p class="pricing-lock-hint">
+      <i class="pi pi-lock" aria-hidden="true"></i>
+      {{ 'product.form.averageCostHint' | translate }}
+    </p>
+  }
 
+  <!-- With the price table open, every list has its own margin there. -->
+  @if (!showPriceTable()) {
   <div class="form__row form__row--2">
     <app-input-number-field
       controlName="profitMarginPercent"
@@ -53,18 +60,20 @@
       (blurred)="onProfitMarginBlur()"
     ></app-input-number-field>
 
-    @if (!showPriceTable()) {
-      <app-input-number-field
-        controlName="basePrice"
-        [parentForm]="formGroup()"
-        label="product.form.price"
-      ></app-input-number-field>
-    }
+    <app-input-number-field
+      controlName="basePrice"
+      [parentForm]="formGroup()"
+      label="product.form.price"
+    ></app-input-number-field>
   </div>
+  }
 
   @if (showPriceTable()) {
     <app-product-price-table
-      [costPrice]="basePrice()"
+      [basePrice]="basePrice()"
+      [costPrice]="totalCost()"
+      [repriceKey]="repriceKey()"
+      [productId]="productId()"
       [prices]="formGroup().controls.prices"
     />
   }
@@ -85,7 +94,7 @@
         </button>
       </span>
       <strong class="pricing-summary__value">
-        {{ baseCostPrice() ?? 0 | currency: 'BRL' }}
+        {{ totalCost() | currency: 'BRL' }}
       </strong>
     </div>
 

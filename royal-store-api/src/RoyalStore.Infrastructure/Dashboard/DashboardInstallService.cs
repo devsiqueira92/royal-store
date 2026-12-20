@@ -14,5 +14,6 @@ public sealed class DashboardInstallService : IInstallService
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ISalesDashboardReader, SalesDashboardReader>();
         services.AddScoped<ISetupChecklistReader, SetupChecklistReader>();
+        services.AddScoped<IPurchasesDashboardReader, PurchasesDashboardReader>();
     }
 }

@@ -97,6 +97,12 @@ public sealed class ProductVariant : Entity
         return Result.Success();
     }
 
+    /// <summary>Adds received units (074). A tracked variant with no quantity yet counts as zero.</summary>
+    internal void AddToStock(decimal quantity) => StockQuantity = (StockQuantity ?? 0m) + quantity;
+
+    /// <summary>Sets the counted quantity (074 stock correction).</summary>
+    internal void SetStock(decimal quantity) => StockQuantity = quantity;
+
     /// <summary>
     /// Human-readable composition of the variant's distinguishing attributes, used on receipts and
     /// snapshotted onto a sale line. Falls back to the product name when the variant has none.

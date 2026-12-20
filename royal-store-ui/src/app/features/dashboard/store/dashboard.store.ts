@@ -1,5 +1,6 @@
 import {
   loadAtRiskCustomers,
+  loadPurchasesDashboard,
   loadSalesDashboard,
   loadSetupChecklist,
   loadStagnantProducts,
@@ -8,6 +9,7 @@ import {
 
 export const dashboardStore = {
   loadSalesDashboard,
+  loadPurchasesDashboard,
   loadUpcomingExpenses,
   loadStagnantProducts,
   loadAtRiskCustomers,

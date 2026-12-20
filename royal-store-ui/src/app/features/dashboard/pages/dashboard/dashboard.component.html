@@ -136,4 +136,55 @@
     <app-dashboard-stock-alerts [alerts]="sales()?.stockAlerts ?? null" />
   </div>
   </section>
+
+  <section class="dashboard__purchases" aria-labelledby="purchases-title" [attr.aria-busy]="purchasesLoading()">
+    <div class="dashboard__intro">
+      <h2 id="purchases-title" class="dashboard__title">{{ 'dashboard.purchases.title' | translate }}</h2>
+      <p class="dashboard__subtitle">{{ 'dashboard.purchases.subtitle' | translate }}</p>
+    </div>
+
+    @if (purchasesError() && !purchases()) {
+      <p-message severity="error" styleClass="dashboard__error">
+        <span>{{ 'dashboard.purchases.loadError' | translate }}</span>
+        <p-button
+          [label]="'dashboard.retry' | translate"
+          icon="pi pi-refresh"
+          size="small"
+          [text]="true"
+          (onClick)="reloadPurchases()"
+        />
+      </p-message>
+    }
+
+    <div class="dashboard__kpis">
+      @for (kpi of purchaseKpis(); track kpi.id) {
+        <app-dashboard-kpi-card
+          [label]="kpi.labelKey | translate"
+          [icon]="kpi.icon"
+          [value]="kpi.value"
+          [delta]="kpi.delta"
+          [polarity]="kpi.polarity"
+          [hint]="kpi.hint"
+          [sparkline]="kpi.sparkline"
+          [compareLabel]="vsLabel()"
+          [loading]="purchasesLoading()"
+        />
+      }
+    </div>
+
+    <div class="dashboard__row dashboard__row--halves">
+      <app-dashboard-ranked-list
+        [title]="'dashboard.purchases.suppliers.title' | translate"
+        [subtitle]="'dashboard.purchases.suppliers.subtitle' | translate"
+        [emptyText]="'dashboard.purchases.empty' | translate"
+        [rows]="supplierRows()"
+      />
+      <app-dashboard-ranked-list
+        [title]="'dashboard.purchases.products.title' | translate"
+        [subtitle]="'dashboard.purchases.products.subtitle' | translate"
+        [emptyText]="'dashboard.purchases.empty' | translate"
+        [rows]="productRows()"
+      />
+    </div>
+  </section>
 </section>

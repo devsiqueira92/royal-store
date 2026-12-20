@@ -1,5 +1,6 @@
 using RoyalStore.Application.Products.DTOs;
 using RoyalStore.Application.Products.Queries.GetProducts;
+using RoyalStore.Application.Purchases.Queries.SearchPurchasableVariants;
 using RoyalStore.Application.Sales.Queries.GetPosProducts;
 using RoyalStore.Domain.Catalog;
 
@@ -73,4 +74,25 @@ public interface IProductRepository
     /// </summary>
     Task<IReadOnlyList<Product>> GetForPricingAsync(
         IReadOnlyCollection<Guid> variantIds, CancellationToken ct = default);
+
+    /// <summary>
+    /// Read-only: the products (active or not) owning the supplied variants, each with every variant —
+    /// what putting a variant on a purchase needs (its product's name and kind, its label) (074).
+    /// </summary>
+    Task<IReadOnlyList<Product>> GetForPurchaseAsync(
+        IReadOnlyCollection<Guid> variantIds, CancellationToken ct = default);
+
+    /// <summary>
+    /// Variants of active items of the product kind, ordered by product name, matched by name, SKU or barcode when
+    /// <paramref name="search"/> is given (074 purchase form). Read-only projection.
+    /// </summary>
+    Task<IReadOnlyList<PurchasableVariantRow>> SearchPurchasableVariantsAsync(
+        PurchasableVariantsSearch? search, int take, CancellationToken ct = default);
+
+    /// <summary>
+    /// Tracked: the products in <paramref name="ids"/> with every variant, so their total stock and weighted
+    /// average cost can be recomputed (074 FR-010) and saved with the caller's SaveChanges.
+    /// </summary>
+    Task<IReadOnlyList<Product>> GetForStockAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
 }

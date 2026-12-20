@@ -46,9 +46,14 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         // Sale prices live only in ProductPrices.
         builder.Ignore(p => p.DefaultSalePrice);
 
+        // The weighted average cost (074 FR-012): 4 decimals so repeated averaging does not drift.
         builder.Property(p => p.BaseCostPrice)
-            .HasPrecision(18, 2)
+            .HasPrecision(18, Product.AverageCostDecimals)
             .IsRequired();
+
+        builder.Property(p => p.CostFromPurchases)
+            .IsRequired()
+            .HasDefaultValue(false);
 
         builder.Property(p => p.Ncm)
             .HasMaxLength(8);

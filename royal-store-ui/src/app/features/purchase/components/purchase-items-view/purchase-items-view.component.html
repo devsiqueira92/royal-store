@@ -1,0 +1,39 @@
+<p-table [value]="items()" dataKey="id" [tableStyle]="{ 'min-width': showAllocation() ? '52rem' : '36rem' }">
+  <ng-template #header>
+    <tr>
+      <th>{{ 'purchase.items.product' | translate }}</th>
+      <th class="items-view__numeric">{{ 'purchase.items.quantity' | translate }}</th>
+      <th class="items-view__numeric">{{ 'purchase.items.unitCost' | translate }}</th>
+      <th class="items-view__numeric">{{ 'purchase.items.lineTotal' | translate }}</th>
+      @if (showAllocation()) {
+        <th class="items-view__numeric">{{ 'purchase.items.freight' | translate }}</th>
+        <th class="items-view__numeric">{{ 'purchase.items.discount' | translate }}</th>
+        <th class="items-view__numeric">{{ 'purchase.items.landedUnitCost' | translate }}</th>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-item>
+    <tr>
+      <td>
+        <span class="items-view__name">{{ item.productName }}</span>
+        <span class="items-view__meta">
+          @if (item.variantLabel !== item.productName) {
+            {{ item.variantLabel }} ·
+          }
+          {{ item.sku }}
+        </span>
+      </td>
+      <td class="items-view__numeric">{{ item.quantity | number: '1.0-3' }}</td>
+      <td class="items-view__numeric">{{ item.unitCost | currency: 'BRL' : 'symbol' : '1.2-4' }}</td>
+      <td class="items-view__numeric">{{ item.lineTotal | currency: 'BRL' }}</td>
+      @if (showAllocation()) {
+        <td class="items-view__numeric">{{ item.allocatedFreight | currency: 'BRL' }}</td>
+        <td class="items-view__numeric">{{ item.allocatedDiscount | currency: 'BRL' }}</td>
+        <td class="items-view__numeric items-view__strong">
+          {{ item.landedUnitCost | currency: 'BRL' : 'symbol' : '1.2-4' }}
+        </td>
+      }
+    </tr>
+  </ng-template>
+</p-table>

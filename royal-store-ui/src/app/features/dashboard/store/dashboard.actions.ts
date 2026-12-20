@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { SalesDashboard, SalesDashboardRequest } from '../interfaces/sales-dashboard.interface';
+import { PurchasesDashboard } from '../interfaces/purchases-dashboard.interface';
 import {
   AtRiskCustomers,
   SetupChecklist,
@@ -13,6 +14,10 @@ export const DashboardActions = createActionGroup({
     'Load Sales Dashboard': props<{ request: SalesDashboardRequest }>(),
     'Load Sales Dashboard Success': props<{ dashboard: SalesDashboard }>(),
     'Load Sales Dashboard Failure': props<{ error: string }>(),
+
+    'Load Purchases Dashboard': props<{ request: SalesDashboardRequest }>(),
+    'Load Purchases Dashboard Success': props<{ dashboard: PurchasesDashboard }>(),
+    'Load Purchases Dashboard Failure': props<{ error: string }>(),
 
     'Load Upcoming Expenses': emptyProps(),
     'Load Upcoming Expenses Success': props<{ upcoming: UpcomingExpenses }>(),

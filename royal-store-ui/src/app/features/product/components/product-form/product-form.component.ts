@@ -7,11 +7,9 @@ import {
 import { AsyncPipe } from '@angular/common';
 import {
   FormArray,
-  FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
-  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, startWith, withLatestFrom } from 'rxjs';
@@ -19,7 +17,6 @@ import { DetailsSidebarService } from '@app/shared/services/details-sidebar.serv
 import {
   ItemType,
   Product,
-  ProductFormControls,
   ProductVariantFormControls,
 } from '../../interfaces/product.interface';
 import { ToggleFieldComponent } from '@app/shared/components/form-fields/toggle-field/toggle-field.component';
@@ -34,9 +31,12 @@ import { toggleControl } from '@app/shared/utils/toggle-control.utils';
 import { ProductLogisticsComponent } from '../product-logistics/product-logistics.component';
 import { TaxProfileTemplateFacade } from '@app/core/tax-profile-template/facade/tax-profile-template.facade';
 import { TaxProfileTemplate } from '@app/core/tax-profile-template/interfaces/tax-profile-template.interface';
-import { ProductPriceFormControls } from '../../interfaces/price-list.interface';
+import { createProductFormGroup } from '../../utils/product-form.util';
 import { defaultSalePrice } from '../../utils/product-price-form.util';
 import { FormRevealService } from '@app/shared/services/form-reveal.service';
+import { StockMovementFacade } from '../../facade/stock-movement.facade';
+import { ProductStockMovementsComponent } from '../product-stock-movements/product-stock-movements.component';
+import { ProductCostHistoryComponent } from '../product-cost-history/product-cost-history.component';
 
 // Advanced fiscal controls driven by the tax profile template's override matrix.
 // `cest` is intentionally excluded — it's a free Product field, not template-driven.
@@ -54,6 +54,8 @@ import { FormRevealService } from '@app/shared/services/form-reveal.service';
     ProductFooterComponent,
     ProductVariantsComponent,
     ProductLogisticsComponent,
+    ProductStockMovementsComponent,
+    ProductCostHistoryComponent,
   ],
   // Lets a failed submit open the collapsed sections that hold invalid fields.
   providers: [FormRevealService],
@@ -65,8 +67,9 @@ export class ProductFormComponent {
   private readonly productFacade = inject(ProductFacade);
   private readonly taxProfileTemplateFacade = inject(TaxProfileTemplateFacade);
   private readonly detailsSidebarService = inject(DetailsSidebarService);
+  private readonly stockMovementFacade = inject(StockMovementFacade);
 
-  protected readonly formGroup = this.buildFormGroup();
+  protected readonly formGroup = createProductFormGroup();
 
   /** The item being edited; null while creating (the list clears it before opening the drawer). */
   protected readonly selectedProduct$ = this.productFacade.selectedProduct$;
@@ -131,6 +134,19 @@ export class ProductFormComponent {
     this.productFacade.saved$
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.close());
+
+    // An adjustment changed the stock and the product's version on the API: the variant's field takes the
+    // counted quantity (a save would otherwise type the old one back) and the product reloads for the version.
+    this.stockMovementFacade.adjusted$
+      .pipe(
+        filter(({ productId }) => productId === this.formGroup.controls.id.value),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ productId, variant }) => {
+        const group = this.variants.controls.find(g => g.controls.id.value === variant.id);
+        group?.controls.stockQuantity.setValue(variant.stockQuantity ?? null);
+        this.productFacade.loadProduct(productId);
+      });
 
     this.formGroup.controls.type.valueChanges
       .pipe(takeUntilDestroyed())
@@ -261,55 +277,4 @@ export class ProductFormComponent {
     }
   }
 
-  private buildFormGroup(): FormGroup<ProductFormControls> {
-    return new FormGroup<ProductFormControls>({
-      id: new FormControl(null),
-      type: new FormControl(0, { nonNullable: true }),
-      categoryId: new FormControl(null, [Validators.required]),
-      name: new FormControl(null, [
-        Validators.required,
-        Validators.maxLength(120),
-      ]),
-      sku: new FormControl(null, [
-        Validators.required,
-        Validators.maxLength(50),
-      ]),
-      description: new FormControl(null, [Validators.maxLength(500)]),
-      basePrice: new FormControl(0, [
-        Validators.required,
-        Validators.min(0.01),
-      ]),
-      baseCostPrice: new FormControl(0, [Validators.min(0.01)]),
-      unitOfMeasure: new FormControl(null),
-      isActive: new FormControl(true),
-      supplierId: new FormControl(null),
-
-      stockTrack: new FormControl(true),
-      taxProfileTemplateId: new FormControl(null),
-      ncm: new FormControl(null, [Validators.maxLength(10)]),
-      origin: new FormControl('0', [Validators.required]),
-      nbs: new FormControl({ value: null, disabled: true }),
-      issCode: new FormControl({ value: null, disabled: true }),
-
-      overrideTaxProfile: new FormControl(false, { nonNullable: true }),
-      cest: new FormControl(null),
-      defaultCfop: new FormControl({ value: null, disabled: true }),
-      icmsCst: new FormControl({ value: null, disabled: true }),
-      pisCofinsCst: new FormControl({ value: null, disabled: true }),
-      isSelectiveTax: new FormControl(
-        { value: false, disabled: true },
-        { nonNullable: true },
-      ),
-
-      netWeight: new FormControl(null, [Validators.min(0)]),
-      grossWeight: new FormControl(null, [Validators.min(0)]),
-      width: new FormControl(null, [Validators.min(0)]),
-      height: new FormControl(null, [Validators.min(0)]),
-      length: new FormControl(null, [Validators.min(0)]),
-
-      variants: new FormArray<FormGroup<ProductVariantFormControls>>([]),
-      prices: new FormArray<FormGroup<ProductPriceFormControls>>([]),
-      costCompositionId: new FormControl<string | null>(null),
-    });
-  }
 }

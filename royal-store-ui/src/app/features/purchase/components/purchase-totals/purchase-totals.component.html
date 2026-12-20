@@ -1,0 +1,18 @@
+<dl class="totals">
+  <div class="totals__row">
+    <dt>{{ 'purchase.totals.subtotal' | translate: { count: itemCount() } }}</dt>
+    <dd>{{ totals().subtotal | currency: 'BRL' }}</dd>
+  </div>
+  <div class="totals__row">
+    <dt>{{ 'purchase.totals.freight' | translate }}</dt>
+    <dd>+ {{ totals().freight | currency: 'BRL' }}</dd>
+  </div>
+  <div class="totals__row">
+    <dt>{{ 'purchase.totals.discount' | translate }}</dt>
+    <dd>− {{ totals().discount | currency: 'BRL' }}</dd>
+  </div>
+  <div class="totals__row totals__row--total">
+    <dt>{{ 'purchase.totals.total' | translate }}</dt>
+    <dd [class.totals__negative]="totals().total < 0">{{ totals().total | currency: 'BRL' }}</dd>
+  </div>
+</dl>

@@ -193,6 +193,8 @@ public sealed class DependencyInjection : IInstallService
         services.AddScoped<ICashbackLedger, CashbackLedger>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IReceivableRepository, ReceivableRepository>();
+        services.AddScoped<IPurchaseRepository, PurchaseRepository>();
+        services.AddScoped<IStockMovementRepository, StockMovementRepository>();
 
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IIdentityService, IdentityService>();

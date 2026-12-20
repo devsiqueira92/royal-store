@@ -421,8 +421,13 @@
           </td>
 
           <td class="pricing-table__num">
-            @if (row.product.baseCostPrice > 0) {
-              {{ row.product.baseCostPrice | currency }}
+            @if (row.input.cost > 0) {
+              {{ row.input.cost | currency }}
+              @if (row.product.compositionCost > 0) {
+                <span class="pricing-table__cost-breakdown">
+                  {{ 'pricing.table.costBreakdown' | translate: { cost: (row.product.baseCostPrice | currency), composition: (row.product.compositionCost | currency) } }}
+                </span>
+              }
             } @else {
               <span class="pricing-table__muted">{{ 'pricing.table.noCost' | translate }}</span>
             }
@@ -592,7 +597,7 @@
       [fixedExpensesTotal]="expensesTotal()"
       [breakEvenRevenue]="breakEven()"
     />
-    @if (row.product.baseCostPrice > 0) {
+    @if (row.input.cost > 0) {
       <app-pricing-simulator
         [methods]="paymentMethods()"
         [usual]="usualInstallments()"

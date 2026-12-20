@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.purchase-items__name {
+  display: block;
+  font-weight: 600;
+}
+
+.purchase-items__meta {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.purchase-items__input-col {
+  width: 10rem;
+}
+
+.purchase-items__numeric {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-items__total {
+  font-weight: 600;
+}
+
+.purchase-items__actions-col {
+  width: 3.5rem;
+  text-align: right;
+}
+
+.purchase-items__empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--p-text-muted-color);
+}

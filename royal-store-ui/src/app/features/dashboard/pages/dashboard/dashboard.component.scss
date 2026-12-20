@@ -21,13 +21,15 @@
 }
 
 .dashboard__attention,
-.dashboard__sales {
+.dashboard__sales,
+.dashboard__purchases {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.dashboard__sales {
+.dashboard__sales,
+.dashboard__purchases {
   margin-top: 0.5rem;
 }
 
@@ -121,6 +123,12 @@
 
   @media (min-width: 64rem) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.dashboard__row--halves {
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

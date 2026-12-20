@@ -12,12 +12,14 @@ using RoyalStore.Domain.Common;
 using RoyalStore.Domain.Expenses;
 using RoyalStore.Domain.Fiscal;
 using RoyalStore.Domain.Identity;
+using RoyalStore.Domain.Inventory;
 using RoyalStore.Domain.Labels;
 using RoyalStore.Domain.Loyalty;
 using RoyalStore.Domain.Notifications;
 using RoyalStore.Domain.Payments;
 using RoyalStore.Domain.Permissions;
 using RoyalStore.Domain.Profiles;
+using RoyalStore.Domain.Purchases;
 using RoyalStore.Domain.Security;
 using RoyalStore.Domain.Sales;
 using RoyalStore.Domain.Sellers;
@@ -114,6 +116,9 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
     public DbSet<CostCompositionList> CostCompositionLists { get; set; } = null!;
     public DbSet<LabelTemplate> LabelTemplates { get; set; } = null!;
     public DbSet<LabelFormat> LabelFormats { get; set; } = null!;
+    public DbSet<Purchase> Purchases { get; set; } = null!;
+    public DbSet<PurchaseItem> PurchaseItems { get; set; } = null!;
+    public DbSet<StockMovement> StockMovements { get; set; } = null!;
 
     public RoyalStoreContext(
         DbContextOptions<RoyalStoreContext> options,
@@ -340,6 +345,15 @@ public sealed class RoyalStoreContext : IdentityDbContext<UserEntity>, IUnitOfWo
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         modelBuilder.Entity<NotificationDelivery>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<Purchase>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<PurchaseItem>()
+            .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+
+        modelBuilder.Entity<StockMovement>()
             .HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
 
         // AccountDeletionRequest is deliberately unfiltered: a system record the purge worker reads

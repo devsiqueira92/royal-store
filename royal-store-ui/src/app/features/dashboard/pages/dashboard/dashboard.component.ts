@@ -28,6 +28,8 @@ import { DashboardCategoryBreakdownComponent } from '../../components/dashboard-
 import { DashboardHourlyChartComponent } from '../../components/dashboard-hourly-chart/dashboard-hourly-chart.component';
 import { DashboardTopProductsComponent } from '../../components/dashboard-top-products/dashboard-top-products.component';
 import { DashboardStockAlertsComponent } from '../../components/dashboard-stock-alerts/dashboard-stock-alerts.component';
+import { DashboardRankedListComponent } from '../../components/dashboard-ranked-list/dashboard-ranked-list.component';
+import { RankedRow } from '../../interfaces/purchases-dashboard.interface';
 import { dateToMonth, Delta, deltaOf, monthLabel, monthToDate } from '../../utils/dashboard.util';
 
 interface KpiCard {
@@ -68,6 +70,7 @@ const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
     DashboardHourlyChartComponent,
     DashboardTopProductsComponent,
     DashboardStockAlertsComponent,
+    DashboardRankedListComponent,
     DashboardWelcomeComponent,
     DashboardUpcomingPayablesComponent,
     DashboardStagnantProductsComponent,
@@ -331,6 +334,122 @@ export class DashboardComponent {
     ];
   });
 
+  // ── Purchases (074) ─────────────────────────────────────────────────────────────────────────
+
+  protected readonly purchases = this.facade.purchases;
+  protected readonly purchasesLoading = this.facade.purchasesLoading;
+  protected readonly purchasesError = this.facade.purchasesError;
+
+  protected readonly purchaseKpis = computed<KpiCard[]>(() => {
+    this.lang();
+    const purchases = this.purchases();
+    const c = purchases?.current;
+    const p = purchases?.previous;
+    const inventory = purchases?.inventory;
+    const money = (value: number) => this.currency.transform(value) ?? '';
+    const count = (value: number, digits = '1.0-0') => this.decimal.transform(value, digits) ?? '';
+
+    // Spending more is not good or bad by itself: changes are shown without a verdict.
+    return [
+      {
+        id: 'purchased',
+        labelKey: 'dashboard.purchases.kpi.total',
+        icon: 'pi pi-shopping-bag',
+        value: c ? money(c.total) : null,
+        delta: c && p ? deltaOf(c.total, p.total) : null,
+        polarity: 'neutral',
+        hint: c && (c.freight > 0 || c.discount > 0)
+          ? this.translate.instant('dashboard.purchases.kpi.freightDiscount', {
+              freight: money(c.freight),
+              discount: money(c.discount),
+            })
+          : null,
+        sparkline: null,
+      },
+      {
+        id: 'purchaseCount',
+        labelKey: 'dashboard.purchases.kpi.count',
+        icon: 'pi pi-inbox',
+        value: c ? count(c.purchaseCount) : null,
+        delta: c && p ? deltaOf(c.purchaseCount, p.purchaseCount) : null,
+        polarity: 'neutral',
+        hint: c ? this.translate.instant('dashboard.purchases.kpi.suppliers', { count: c.supplierCount }) : null,
+        sparkline: null,
+      },
+      {
+        id: 'averagePurchase',
+        labelKey: 'dashboard.purchases.kpi.average',
+        icon: 'pi pi-receipt',
+        value: c ? money(c.averagePurchase) : null,
+        delta: c && p ? deltaOf(c.averagePurchase, p.averagePurchase) : null,
+        polarity: 'neutral',
+        hint: null,
+        sparkline: null,
+      },
+      {
+        id: 'itemsBought',
+        labelKey: 'dashboard.purchases.kpi.items',
+        icon: 'pi pi-box',
+        value: c ? count(c.itemsQuantity, '1.0-3') : null,
+        delta: c && p ? deltaOf(c.itemsQuantity, p.itemsQuantity) : null,
+        polarity: 'neutral',
+        hint: null,
+        sparkline: null,
+      },
+      {
+        id: 'inventory',
+        labelKey: 'dashboard.purchases.kpi.inventory',
+        icon: 'pi pi-warehouse',
+        value: inventory ? money(inventory.value) : null,
+        // Today's stock: there is no comparison month.
+        delta: null,
+        polarity: 'neutral',
+        hint: inventory
+          ? this.translate.instant('dashboard.purchases.kpi.inventoryHint', {
+              units: count(inventory.units, '1.0-3'),
+              products: inventory.products,
+            })
+          : null,
+        sparkline: null,
+      },
+    ];
+  });
+
+  protected readonly supplierRows = computed<RankedRow[] | null>(() => {
+    this.lang();
+    const suppliers = this.purchases()?.bySupplier;
+    if (!suppliers) {
+      return null;
+    }
+    const noSupplier = this.translate.instant('dashboard.purchases.suppliers.none');
+    return suppliers.map(s => ({
+      id: s.supplierId ?? 'none',
+      name: s.supplierName ?? noSupplier,
+      value: s.total,
+      detail: this.translate.instant('dashboard.purchases.suppliers.detail', {
+        count: s.purchaseCount,
+        share: this.decimal.transform(s.sharePercentage, '1.1-1') ?? '',
+      }),
+    }));
+  });
+
+  protected readonly productRows = computed<RankedRow[] | null>(() => {
+    this.lang();
+    const products = this.purchases()?.topProducts;
+    if (!products) {
+      return null;
+    }
+    return products.map(p => ({
+      id: p.productId,
+      name: p.name,
+      value: p.total,
+      detail: this.translate.instant('dashboard.purchases.products.detail', {
+        quantity: this.decimal.transform(p.quantity, '1.0-3') ?? '',
+        cost: this.currency.transform(p.averageLandedCost, 'BRL', 'symbol', '1.2-4') ?? '',
+      }),
+    }));
+  });
+
   constructor() {
     this.loadSetupChecklist();
     this.loadUpcomingExpenses();
@@ -345,7 +464,10 @@ export class DashboardComponent {
 
     effect(() => {
       const request = this.request();
-      untracked(() => this.facade.loadSales(request));
+      untracked(() => {
+        this.facade.loadSales(request);
+        this.facade.loadPurchases(request);
+      });
     });
   }
 
@@ -368,6 +490,10 @@ export class DashboardComponent {
 
   protected reload(): void {
     this.facade.loadSales(this.request());
+  }
+
+  protected reloadPurchases(): void {
+    this.facade.loadPurchases(this.request());
   }
 
   protected loadSetupChecklist(): void {

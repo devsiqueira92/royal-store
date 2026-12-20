@@ -29,6 +29,7 @@
       "products": "Produtos",
       "categories": "Categorias",
       "suppliers": "Fornecedores",
+      "purchases": "Compras",
       "customers": "Clientes",
       "loyalty": "Fidelidade",
       "sellers": "Vendedores",
@@ -339,6 +340,8 @@
       "price": "Preço",
       "cost": "Preço de custo",
       "productCost": "Custo do produto",
+      "averageCost": "Custo médio",
+      "averageCostHint": "Custo calculado pela média ponderada das compras recebidas; muda a cada compra. A composição de custos é somada a ele apenas para formar o preço de venda.",
       "costComposition": "Composição de custo",
       "costCompositionHint": "Cada linha soma ao preço de custo",
       "costItemDescriptionPlaceholder": "ex.: Embalagem",
@@ -534,6 +537,60 @@
       "total": "{{count}} etiquetas · {{lines}} itens",
       "inStockOnly": "Somente com estoque",
       "hidden": "{{count}} sem estoque ocultos (não serão impressos)"
+    },
+    "stock": {
+      "title": "Movimentações de estoque",
+      "hint": "Entradas, saídas e ajustes, com o custo de cada uma",
+      "notTracked": "Este produto não controla estoque: compras ainda formam o custo médio, mas as vendas não dão baixa.",
+      "removedVariant": "Variação removida",
+      "openSale": "Ver venda",
+      "openPurchase": "Ver compra nº {{number}}",
+      "productFormReason": "Edição do produto",
+      "averageChange": "Média {{before}} → {{after}}",
+      "empty": "Nenhuma movimentação registrada.",
+      "loadMore": "Carregar mais",
+      "loadMoreFailed": "Não foi possível carregar mais movimentações.",
+      "retry": "Tentar de novo",
+      "columns": {
+        "date": "Data",
+        "movement": "Movimentação",
+        "quantity": "Qtd.",
+        "stockAfter": "Estoque após",
+        "cost": "Custo unit."
+      },
+      "type": {
+        "opening-balance": "Saldo inicial",
+        "purchase-entry": "Compra",
+        "purchase-cancellation": "Compra cancelada",
+        "sale-exit": "Venda",
+        "adjustment": "Ajuste"
+      },
+      "adjust": {
+        "title": "Ajustar estoque (contagem)",
+        "variant": "Variação",
+        "variantPlaceholder": "Escolha a variação",
+        "current": "Atual: {{quantity}}",
+        "counted": "Quantidade contada",
+        "reason": "Motivo",
+        "reasonPlaceholder": "Ex.: inventário, avaria, perda",
+        "submit": "Ajustar",
+        "difference": "Diferença: {{quantity}}"
+      }
+    },
+    "costHistory": {
+      "title": "Evolução do custo",
+      "hint": "Como cada compra moveu o custo médio do produto.",
+      "current": "Custo médio atual:",
+      "empty": "Nenhuma compra registrada para este produto ainda.",
+      "loadError": "Não foi possível carregar a evolução do custo.",
+      "aria": "Gráfico do custo médio por compra. Use as setas para percorrer os eventos.",
+      "legend": {
+        "average": "Custo médio",
+        "purchase": "Custo da compra"
+      },
+      "quantity": "Quantidade",
+      "unitCost": "Custo unitário",
+      "average": "Custo médio"
     }
   },
   "category": {
@@ -2476,7 +2533,8 @@
       "loadMore": "Carregar mais produtos",
       "search": "Buscar produtos",
       "searchPlaceholder": "Buscar por nome ou SKU",
-      "noResults": "Nenhum produto ativo encontrado para esta busca."
+      "noResults": "Nenhum produto ativo encontrado para esta busca.",
+      "costBreakdown": "{{cost}} + composição {{composition}}"
     },
     "gap": {
       "below": "{{value}} abaixo",
@@ -3168,6 +3226,33 @@
       "outOfStock": "Esgotado",
       "lowStock": "Baixo"
     },
+    "purchases": {
+      "title": "Compras do mês",
+      "subtitle": "Compras recebidas no período, pela data da compra, e o estoque atual valorizado pelo custo médio.",
+      "loadError": "Não foi possível carregar as compras.",
+      "empty": "Nenhuma compra recebida no período.",
+      "kpi": {
+        "total": "Total comprado",
+        "count": "Compras recebidas",
+        "average": "Compra média",
+        "items": "Itens comprados",
+        "inventory": "Estoque a custo",
+        "freightDiscount": "Frete {{freight}} · desconto {{discount}}",
+        "suppliers": "{{count}} fornecedores",
+        "inventoryHint": "{{units}} un. em {{products}} produtos"
+      },
+      "suppliers": {
+        "title": "Principais fornecedores",
+        "subtitle": "Valor comprado por fornecedor no mês",
+        "none": "Sem fornecedor",
+        "detail": "{{count}} compras · {{share}}%"
+      },
+      "products": {
+        "title": "Produtos mais comprados",
+        "subtitle": "Valor dos itens, antes de frete e desconto",
+        "detail": "{{quantity}} un. · custo final {{cost}}"
+      }
+    },
     "home": {
       "attention": "O que precisa da sua atenção",
       "subtitle": "Veja as contas a vencer, os produtos parados e como foi o mês da loja.",
@@ -3345,6 +3430,126 @@
       "notesPlaceholder": "ex.: pago no balcão",
       "cancel": "Cancelar",
       "submit": "Confirmar recebimento"
+    }
+  },
+  "purchase": {
+    "title": "Compras",
+    "subtitle": "Entradas de mercadoria com o custo de cada compra. Ao receber, o estoque sobe e o custo médio dos produtos é recalculado.",
+    "filters": {
+      "status": "Filtrar por situação",
+      "all": "Todas",
+      "supplier": "Fornecedor",
+      "from": "De",
+      "to": "Até"
+    },
+    "status": {
+      "draft": "Rascunho",
+      "received": "Recebida",
+      "cancelled": "Cancelada"
+    },
+    "columns": {
+      "number": "Nº",
+      "date": "Data",
+      "supplier": "Fornecedor",
+      "invoice": "Nota fiscal",
+      "items": "Itens",
+      "total": "Total",
+      "status": "Situação"
+    },
+    "list": {
+      "new": "Nova compra",
+      "noSupplier": "Sem fornecedor",
+      "emptyTitle": "Nenhuma compra encontrada",
+      "emptyText": "Registre a próxima entrada de mercadoria para manter o histórico de custos.",
+      "loadingMore": "Carregando mais compras…",
+      "loadMoreFailed": "Não foi possível carregar mais compras.",
+      "retry": "Tentar de novo",
+      "endOfList": "Fim da lista"
+    },
+    "form": {
+      "supplier": "Fornecedor",
+      "purchaseDate": "Data da compra",
+      "invoiceNumber": "Nota fiscal",
+      "invoiceNumberPlaceholder": "Número da NF (opcional)",
+      "freight": "Frete",
+      "discount": "Desconto",
+      "notes": "Observações",
+      "addItem": "Adicionar produto",
+      "addItemPlaceholder": "Busque por nome, SKU ou código de barras",
+      "noVariantFound": "Nenhum produto encontrado. Use \"Cadastrar produto\" abaixo.",
+      "inStock": "{{quantity}} em estoque"
+    },
+    "items": {
+      "product": "Produto",
+      "quantity": "Quantidade",
+      "unitCost": "Custo unitário",
+      "lineTotal": "Total",
+      "actions": "Ações",
+      "remove": "Remover item",
+      "empty": "Nenhum item. Busque um produto acima para adicionar.",
+      "freight": "Frete rateado",
+      "discount": "Desconto rateado",
+      "landedUnitCost": "Custo final unit."
+    },
+    "totals": {
+      "subtotal": "Subtotal ({{count}} itens)",
+      "freight": "Frete",
+      "discount": "Desconto",
+      "total": "Total"
+    },
+    "editor": {
+      "titleNew": "Nova compra",
+      "titleNumber": "Compra nº {{number}}",
+      "subtitleDraft": "Rascunho: não altera o estoque até ser recebida.",
+      "subtitleDone": "Compra registrada no estoque e no custo médio.",
+      "back": "Voltar para compras",
+      "loading": "Carregando compra…",
+      "sections": {
+        "header": "Dados da compra",
+        "items": "Itens",
+        "totals": "Resumo"
+      },
+      "costHint": "O custo unitário sugerido é o custo atual do produto. Frete e desconto são rateados entre os itens pelo valor ao receber.",
+      "discountTooHigh": "O desconto não pode ser maior que o subtotal mais o frete.",
+      "saveAndReceive": "Salvar e receber",
+      "saveDraft": "Salvar rascunho",
+      "delete": "Excluir rascunho",
+      "receiveHint": "Receber dá entrada no estoque e recalcula o custo médio dos produtos. Depois disso a compra só pode ser cancelada.",
+      "purchasedOn": "Comprada em {{date}}",
+      "invoice": "NF {{number}}",
+      "receivedAt": "Recebida em {{date}}",
+      "cancelledAt": "Cancelada em {{date}}",
+      "cancelPurchase": "Cancelar compra",
+      "cancelHint": "Cancelar retira do estoque as quantidades recebidas e desfaz o efeito no custo médio.",
+      "saved": "Rascunho salvo",
+      "receivedToast": "Compra recebida: estoque e custo médio atualizados",
+      "cancelledToast": "Compra cancelada: estoque revertido",
+      "deletedToast": "Rascunho excluído",
+      "tooManyItems": "Uma compra aceita no máximo {{max}} itens.",
+      "receiveNeedsItems": "Adicione ao menos um item para receber a compra.",
+      "receiveConfirm": "Receber esta compra? O estoque e o custo médio dos produtos serão atualizados.",
+      "receiveAccept": "Receber",
+      "cancelConfirm": "Cancelar esta compra? As quantidades saem do estoque e o custo médio é revertido.",
+      "cancelAccept": "Cancelar compra",
+      "deleteConfirm": "Excluir este rascunho? Esta ação não pode ser desfeita.",
+      "deleteAccept": "Excluir",
+      "keep": "Voltar",
+      "invalid": "Revise os campos destacados."
+    },
+    "quickProduct": {
+      "open": "Cadastrar produto",
+      "title": "Cadastrar produto",
+      "hint": "Para um produto que ainda não está no catálogo. Ele nasce com estoque zero: a compra traz o estoque e define o custo médio. O custo do produto abaixo é o custo unitário desta compra. Grade, fotos e dados fiscais ficam no cadastro completo.",
+      "name": "Nome",
+      "category": "Categoria",
+      "sku": "SKU",
+      "size": "Tamanho",
+      "color": "Cor",
+      "barcode": "Código de barras",
+      "cancel": "Cancelar",
+      "submit": "Cadastrar e adicionar",
+      "created": "{{name}} cadastrado e adicionado à compra.",
+      "noDefaultPriceList": "Nenhuma lista de preços padrão ativa: configure uma antes de cadastrar produtos."
     }
   }
 }

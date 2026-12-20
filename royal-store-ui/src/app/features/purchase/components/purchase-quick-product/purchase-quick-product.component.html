@@ -1,0 +1,54 @@
+<form class="quick-product" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <p class="quick-product__hint">{{ 'purchase.quickProduct.hint' | translate }}</p>
+
+  <app-input-field [parentForm]="form" controlName="name" label="purchase.quickProduct.name"></app-input-field>
+
+  <div class="quick-product__row">
+    <app-select-field
+      [parentForm]="form"
+      controlName="categoryId"
+      label="purchase.quickProduct.category"
+      [options]="categories()"
+      [loading]="categoriesLoading()"
+      [filter]="true"
+    ></app-select-field>
+    <div class="quick-product__generated-field">
+      <app-input-field [parentForm]="form" controlName="sku" label="purchase.quickProduct.sku"></app-input-field>
+      <button
+        type="button"
+        class="quick-product__generate"
+        [attr.aria-label]="'product.form.generateSku' | translate"
+        [title]="'product.form.generateSku' | translate"
+        (click)="generateSku()"
+      >
+        <i class="pi pi-bolt" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <app-size-picker-field [parentForm]="variant" controlName="size" label="purchase.quickProduct.size" />
+
+  <div class="quick-product__row">
+    <app-input-field [parentForm]="variant" controlName="color" label="purchase.quickProduct.color"></app-input-field>
+    <app-barcode-input-field [parentForm]="variant" controlName="barcode" />
+  </div>
+
+  <app-product-pricing [formGroup]="form" [variants]="form.controls.variants" />
+
+  <footer class="quick-product__actions">
+    <p-button
+      type="button"
+      [label]="'purchase.quickProduct.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      [disabled]="saving()"
+      (onClick)="cancelled.emit()"
+    />
+    <p-button
+      type="submit"
+      icon="pi pi-check"
+      [label]="'purchase.quickProduct.submit' | translate"
+      [loading]="saving()"
+    />
+  </footer>
+</form>

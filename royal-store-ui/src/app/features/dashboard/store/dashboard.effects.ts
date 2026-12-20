@@ -26,6 +26,21 @@ export const loadSalesDashboard = createEffect(
   { functional: true },
 );
 
+/** Same period as the sales figures; `switchMap` keeps only the last month asked for. */
+export const loadPurchasesDashboard = createEffect(
+  (actions$ = inject(Actions), service = inject(DashboardService)) =>
+    actions$.pipe(
+      ofType(DashboardActions.loadPurchasesDashboard),
+      switchMap(({ request }) =>
+        service.getPurchases(request).pipe(
+          map(dashboard => DashboardActions.loadPurchasesDashboardSuccess({ dashboard })),
+          catchError(error => of(DashboardActions.loadPurchasesDashboardFailure({ error: toError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const loadUpcomingExpenses = createEffect(
   (actions$ = inject(Actions), service = inject(DashboardService)) =>
     actions$.pipe(

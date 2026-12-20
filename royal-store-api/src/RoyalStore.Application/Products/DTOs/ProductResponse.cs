@@ -37,7 +37,8 @@ public record ProductResponse(
     IReadOnlyList<ProductPriceResponse> Prices,
     Guid? CostCompositionId,
     IReadOnlyList<ProductCostItemResponse> CostItems,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    bool CostFromPurchases)
 {
     public static ProductResponse From(Product product) =>
         new(product.Id, product.TenantId, product.CategoryId,
@@ -67,5 +68,7 @@ public record ProductResponse(
                 .OrderBy(c => c.SortOrder)
                 .Select(ProductCostItemResponse.From)
                 .ToList(),
-            product.CreatedAt);
+            product.CreatedAt,
+            // True once a purchase set the cost: the form shows it read-only as the average cost (074 FR-014).
+            product.CostFromPurchases);
 }

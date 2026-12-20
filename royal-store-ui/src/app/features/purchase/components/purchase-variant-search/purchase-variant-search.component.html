@@ -1,0 +1,43 @@
+<label class="variant-search__label" for="purchase-variant-search">
+  {{ 'purchase.form.addItem' | translate }}
+</label>
+<p-autocomplete
+  inputId="purchase-variant-search"
+  class="variant-search"
+  [ngModel]="term()"
+  (ngModelChange)="term.set($event)"
+  [suggestions]="results()"
+  [disabled]="disabled()"
+  optionLabel="productName"
+  [minLength]="1"
+  [delay]="0"
+  [showEmptyMessage]="!loading()"
+  [emptyMessage]="'purchase.form.noVariantFound' | translate"
+  [forceSelection]="false"
+  [fluid]="true"
+  [placeholder]="'purchase.form.addItemPlaceholder' | translate"
+  (completeMethod)="onComplete($event)"
+  (onSelect)="onSelect($event)"
+>
+  <ng-template let-variant #item>
+    <div class="variant-option">
+      <div class="variant-option__main">
+        <span class="variant-option__name">{{ variant.productName }}</span>
+        <span class="variant-option__meta">
+          @if (variant.variantLabel !== variant.productName) {
+            {{ variant.variantLabel }} ·
+          }
+          {{ variant.sku }}
+        </span>
+      </div>
+      <div class="variant-option__side">
+        <span class="variant-option__cost">{{ variant.currentCost | currency: 'BRL' }}</span>
+        @if (variant.stockTrack) {
+          <span class="variant-option__meta">
+            {{ 'purchase.form.inStock' | translate: { quantity: (variant.stockQuantity ?? 0 | number: '1.0-3') } }}
+          </span>
+        }
+      </div>
+    </div>
+  </ng-template>
+</p-autocomplete>

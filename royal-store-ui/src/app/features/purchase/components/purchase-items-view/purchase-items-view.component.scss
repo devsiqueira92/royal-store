@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.items-view__name {
+  display: block;
+  font-weight: 600;
+}
+
+.items-view__meta {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.items-view__numeric {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.items-view__strong {
+  font-weight: 700;
+}

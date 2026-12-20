@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using RoyalStore.API.Extensions;
 using RoyalStore.Application.Products.Commands.AddProductPhoto;
 using RoyalStore.Application.Products.Commands.AddProductVariant;
+using RoyalStore.Application.Products.Commands.AdjustVariantStock;
+using RoyalStore.Application.Products.Queries.GetProductCostHistory;
+using RoyalStore.Application.Products.Queries.GetProductStockMovements;
+using RoyalStore.Domain.Permissions;
 using RoyalStore.Application.Products.Commands.CreateProduct;
 using RoyalStore.Application.Products.Commands.DeleteProduct;
 using RoyalStore.Application.Products.Commands.DisableProduct;
@@ -45,6 +49,14 @@ public sealed class ProductEndpoints : IEndpointDefinition
         routes.MapPost("{id:guid}/variants", AddVariant);
         routes.MapPut("{id:guid}/variants/{variantId:guid}", UpdateVariant);
         routes.MapDelete("variants/{variantId:guid}", RemoveVariant);
+
+        // Stock history and manual corrections (074 US2, US4).
+        routes.MapGet("{id:guid}/stock-movements", GetStockMovements)
+            .RequireAuthorization(PolicyNames.Permission(Permission.InventoryView));
+        routes.MapGet("{id:guid}/cost-history", GetCostHistory)
+            .RequireAuthorization(PolicyNames.Permission(Permission.InventoryView));
+        routes.MapPost("{id:guid}/variants/{variantId:guid}/stock-adjustments", AdjustStock)
+            .RequireAuthorization(PolicyNames.Permission(Permission.InventoryAdjust));
 
         routes.MapPut("prices/default", SetDefaultPrices);
         routes.MapDelete("{id:guid}/prices/{priceListId:guid}", RemovePrice);
@@ -208,6 +220,39 @@ public sealed class ProductEndpoints : IEndpointDefinition
         CancellationToken ct)
     {
         var result = await mediator.Send(new SetProductCoverPhotoCommand(id, photoId), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetStockMovements(
+        Guid id,
+        [FromQuery(Name = "cursor")] string? cursor,
+        [FromQuery(Name = "page-size")] int? pageSize,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(
+            new GetProductStockMovementsQuery(id, new PageRequest(cursor, pageSize)), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    private static async Task<IResult> GetCostHistory(Guid id, IMediator mediator, CancellationToken ct)
+    {
+        var result = await mediator.Send(new GetProductCostHistoryQuery(id), ct);
+        return result.ToHttpResult(r => TypedResults.Ok(r));
+    }
+
+    /// <summary>The counted quantity and why it differs (074 FR-019).</summary>
+    public sealed record StockAdjustmentRequest(decimal CountedQuantity, string Reason);
+
+    private static async Task<IResult> AdjustStock(
+        Guid id,
+        Guid variantId,
+        StockAdjustmentRequest request,
+        IMediator mediator,
+        CancellationToken ct)
+    {
+        var result = await mediator.Send(
+            new AdjustVariantStockCommand(id, variantId, request.CountedQuantity, request.Reason), ct);
         return result.ToHttpResult(r => TypedResults.Ok(r));
     }
 }

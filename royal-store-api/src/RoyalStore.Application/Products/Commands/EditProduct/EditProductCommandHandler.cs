@@ -25,6 +25,7 @@ public sealed class EditProductCommandHandler
     private readonly ISecurityAuditService _auditService;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IStockMovementRepository _stockMovementRepository;
 
     public EditProductCommandHandler(
         IProductRepository productRepository,
@@ -37,8 +38,10 @@ public sealed class EditProductCommandHandler
         ISecurityAuditService auditService,
         ITenantContext tenantContext,
         ICurrentUserService currentUserService,
-        ILogger<EditProductCommandHandler> logger)
+        ILogger<EditProductCommandHandler> logger,
+        IStockMovementRepository stockMovementRepository)
     {
+        _stockMovementRepository = stockMovementRepository;
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _taxProfileTemplateRepository = taxProfileTemplateRepository;
@@ -133,6 +136,10 @@ public sealed class EditProductCommandHandler
         if (!prices.IsSuccess)
             return prices.Error;
 
+        // What each variant held before the save, to record what the save changed (074 FR-015).
+        var stockBefore = product.StockSnapshot();
+        var stockTrackBefore = product.StockTrack;
+
         var updateResult = product.UpdateProductWithVariants(
             command.CategoryId, command.Name, command.Sku, command.StockTrack,
             prices.Value, priceLists, command.BaseCostPrice, command.Description, command.UnitOfMeasure,
@@ -158,6 +165,9 @@ public sealed class EditProductCommandHandler
 
         foreach (var price in updateResult.Value.Removed)
             _productRepository.RemovePrice(price);
+
+        await _stockMovementRepository.AddRangeAsync(
+            product.StockChangesSince(stockBefore, stockTrackBefore, DateTimeOffset.UtcNow), cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

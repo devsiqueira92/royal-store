@@ -1,4 +1,5 @@
 using RoyalStore.Domain.Common;
+using RoyalStore.Domain.Inventory;
 using RoyalStore.Domain.Primitives;
 using RoyalStore.Domain.Suppliers;
 
@@ -22,6 +23,11 @@ public sealed class Product : Entity, IAuditableEntity
     public ItemType Type { get; private set; }
     public bool StockTrack { get; private set; }
     public decimal BaseCostPrice { get; private set; }
+
+    /// <summary>True once a purchase of this product has been received (074 FR-014): from then on
+    /// <see cref="BaseCostPrice"/> is the weighted average cost, moved only by purchases, and a product
+    /// save keeps it as it is.</summary>
+    public bool CostFromPurchases { get; private set; }
     public string? Ncm { get; private set; }
     public string? Cest { get; private set; }
     public string Origin { get; private set; }
@@ -330,7 +336,9 @@ public sealed class Product : Entity, IAuditableEntity
         Name = trimmedName;
         Sku = trimmedSku;
         StockTrack = stockTrack;
-        BaseCostPrice = bcp;
+        // Once purchases set the cost, a product save never overwrites it (074 FR-014).
+        if (!CostFromPurchases)
+            BaseCostPrice = bcp;
         Description = description;
         UnitOfMeasure = unit.Value;
         Ncm = Normalize(ncm);
@@ -861,6 +869,207 @@ public sealed class Product : Entity, IAuditableEntity
 
         return result;
     }
+
+    // ---------------------------------------------------------------- stock movements and average cost (074)
+
+    /// <summary>Decimals the weighted average cost is kept with (074 FR-012).</summary>
+    public const int AverageCostDecimals = 4;
+
+    /// <summary>Stock across every variant; zero when the product does not track stock. Requires
+    /// <see cref="Variants"/> loaded.</summary>
+    public decimal TotalStock => StockTrack ? Variants.Sum(v => v.StockQuantity ?? 0m) : 0m;
+
+    /// <summary>
+    /// Receives purchased units into a variant and folds their landed cost into the product's weighted
+    /// average cost (074 FR-010). A product that does not track stock takes the landed cost as is and
+    /// keeps its quantities untouched.
+    /// </summary>
+    public Result<StockMovement> ReceiveStock(Guid variantId, decimal quantity, decimal unitCost,
+        Guid purchaseId, DateTimeOffset occurredAt)
+    {
+        var check = ValidateStockChange(variantId, quantity, unitCost);
+        if (check.IsFailure)
+            return check.Error;
+
+        var variant = check.Value;
+        var stockBefore = TotalStock;
+        var costBefore = BaseCostPrice;
+
+        BaseCostPrice = !StockTrack || stockBefore <= 0m
+            ? RoundCost(unitCost)
+            : RoundCost((stockBefore * costBefore + quantity * unitCost) / (stockBefore + quantity));
+
+        if (StockTrack)
+            variant.AddToStock(quantity);
+
+        CostFromPurchases = true;
+        Version++;
+        return StockMovement.Create(TenantId, Id, variant.Id, StockMovementType.PurchaseEntry, quantity, unitCost,
+            StockTrack ? variant.StockQuantity : null, costBefore, BaseCostPrice, purchaseId, null, occurredAt);
+    }
+
+    /// <summary>
+    /// Takes the units of a cancelled purchase back out of a variant and out of the average (074 FR-011).
+    /// <paramref name="costBeforeEntry"/> is the average the product had right before that purchase was
+    /// received (the entry movement's <see cref="StockMovement.AverageCostBefore"/>); the cost returns to it
+    /// when no units would be left, or when the reverse formula would turn negative.
+    /// </summary>
+    public Result<StockMovement> ReverseStock(Guid variantId, decimal quantity, decimal unitCost,
+        decimal costBeforeEntry, Guid purchaseId, DateTimeOffset occurredAt)
+    {
+        var check = ValidateStockChange(variantId, quantity, unitCost);
+        if (check.IsFailure)
+            return check.Error;
+
+        var variant = check.Value;
+        if (StockTrack && (variant.StockQuantity ?? 0m) < quantity)
+            return Error.Conflict("product.insufficient_stock_to_reverse",
+                $"Variant '{variant.Id}' holds {variant.StockQuantity ?? 0m} units; {quantity} are needed to cancel the purchase.");
+
+        var stockBefore = TotalStock;
+        var costBefore = BaseCostPrice;
+        var remaining = stockBefore - quantity;
+
+        var reversed = StockTrack && remaining > 0m
+            ? (stockBefore * costBefore - quantity * unitCost) / remaining
+            : -1m;
+
+        BaseCostPrice = reversed >= 0m ? RoundCost(reversed) : RoundCost(costBeforeEntry);
+
+        if (StockTrack)
+            variant.AddToStock(-quantity);
+
+        Version++;
+        return StockMovement.Create(TenantId, Id, variant.Id, StockMovementType.PurchaseCancellation, -quantity,
+            unitCost, StockTrack ? variant.StockQuantity : null, costBefore, BaseCostPrice, purchaseId, null, occurredAt);
+    }
+
+    /// <summary>
+    /// Sets a variant to its counted quantity with a reason (074 FR-019). The cost does not change.
+    /// Returns null when the quantity is already the one on hand: nothing to record.
+    /// </summary>
+    public Result<StockMovement?> AdjustVariantStock(Guid variantId, decimal countedQuantity, string? reason,
+        DateTimeOffset occurredAt)
+    {
+        if (!StockTrack)
+            return Error.Conflict("product.stock_not_tracked", "This product does not track stock.");
+
+        var variant = Variants.FirstOrDefault(v => v.Id == variantId);
+        if (variant is null)
+            return Error.NotFound("variant.not_found", "Variant not found for this product.");
+
+        if (countedQuantity < 0m)
+            return Error.Validation("variant.stock_negative", "Stock quantity must be zero or greater.");
+
+        reason = Normalize(reason);
+        if (reason is null)
+            return Error.Validation("stock.adjustment_reason_required", "A reason is required to correct stock.");
+
+        if (reason.Length > StockMovement.ReasonMaxLength)
+            return Error.Validation("stock.adjustment_reason_too_long",
+                $"The reason must not exceed {StockMovement.ReasonMaxLength} characters.");
+
+        var difference = countedQuantity - (variant.StockQuantity ?? 0m);
+        if (difference == 0m)
+            return (StockMovement?)null;
+
+        variant.SetStock(countedQuantity);
+        Version++;
+        return StockMovement.Create(TenantId, Id, variant.Id, StockMovementType.Adjustment, difference,
+            BaseCostPrice, countedQuantity, BaseCostPrice, BaseCostPrice, null, reason, occurredAt);
+    }
+
+    /// <summary>
+    /// Debits a sold quantity (as <see cref="DecreaseVariantStock"/>) and returns its sale exit (074 FR-015),
+    /// at the cost written on the sale line. Null when nothing was debited: the product does not track
+    /// stock, or the variant keeps no quantity.
+    /// </summary>
+    public Result<StockMovement?> RecordSaleExit(Guid variantId, decimal quantity, decimal unitCost,
+        Guid saleId, DateTimeOffset occurredAt)
+    {
+        var variant = Variants.FirstOrDefault(v => v.Id == variantId);
+        var debits = StockTrack && variant?.StockQuantity is not null;
+
+        var result = DecreaseVariantStock(variantId, quantity);
+        if (result.IsFailure)
+            return result.Error;
+
+        if (!debits)
+            return (StockMovement?)null;
+
+        return StockMovement.Create(TenantId, Id, variant!.Id, StockMovementType.SaleExit, -quantity, unitCost,
+            variant.StockQuantity, BaseCostPrice, BaseCostPrice, saleId, null, occurredAt);
+    }
+
+    /// <summary>What each variant held before a product save, to tell afterwards what the save changed.</summary>
+    public IReadOnlyDictionary<Guid, decimal?> StockSnapshot() =>
+        Variants.ToDictionary(v => v.Id, v => StockTrack ? v.StockQuantity : null);
+
+    /// <summary>
+    /// The movements a product save made to its stock (074 FR-015), against the <see cref="StockSnapshot"/>
+    /// taken before it: an opening balance for a variant that starts being tracked with stock (new, or the
+    /// product just turned stock control on), a correction for a tracked quantity typed differently.
+    /// Corrections from the product form carry <see cref="StockMovement.ProductFormReason"/>.
+    /// </summary>
+    public IReadOnlyList<StockMovement> StockChangesSince(IReadOnlyDictionary<Guid, decimal?> before,
+        bool stockTrackBefore, DateTimeOffset occurredAt)
+    {
+        if (!StockTrack)
+            return [];
+
+        var movements = new List<StockMovement>();
+        foreach (var variant in Variants)
+        {
+            if (!stockTrackBefore || !before.TryGetValue(variant.Id, out var previous))
+            {
+                if (OpenStockBalance(variant.Id, occurredAt) is { } opening)
+                    movements.Add(opening);
+                continue;
+            }
+
+            var difference = (variant.StockQuantity ?? 0m) - (previous ?? 0m);
+            if (difference != 0m)
+                movements.Add(StockMovement.Create(TenantId, Id, variant.Id, StockMovementType.Adjustment,
+                    difference, BaseCostPrice, variant.StockQuantity ?? 0m, BaseCostPrice, BaseCostPrice, null,
+                    StockMovement.ProductFormReason, occurredAt));
+        }
+
+        return movements;
+    }
+
+    /// <summary>The first movement of a variant created with stock, at the product's cost (074 FR-020).
+    /// Null when the product does not track stock or the variant has none.</summary>
+    public StockMovement? OpenStockBalance(Guid variantId, DateTimeOffset occurredAt)
+    {
+        var variant = Variants.FirstOrDefault(v => v.Id == variantId);
+        if (!StockTrack || variant?.StockQuantity is not > 0m)
+            return null;
+
+        return StockMovement.Create(TenantId, Id, variant.Id, StockMovementType.OpeningBalance,
+            variant.StockQuantity.Value, BaseCostPrice, variant.StockQuantity, BaseCostPrice, BaseCostPrice,
+            null, null, occurredAt);
+    }
+
+    private Result<ProductVariant> ValidateStockChange(Guid variantId, decimal quantity, decimal unitCost)
+    {
+        if (Type != ItemType.Product)
+            return Error.Conflict("product.not_purchasable", "Only items of the product kind can be bought.");
+
+        var variant = Variants.FirstOrDefault(v => v.Id == variantId);
+        if (variant is null)
+            return Error.NotFound("variant.not_found", "Variant not found for this product.");
+
+        if (quantity <= 0m)
+            return Error.Validation("stock.quantity_invalid", "Quantity must be greater than zero.");
+
+        if (unitCost < 0m)
+            return Error.Validation("stock.unit_cost_negative", "Unit cost must be zero or greater.");
+
+        return variant;
+    }
+
+    private static decimal RoundCost(decimal value) =>
+        Math.Round(value, AverageCostDecimals, MidpointRounding.AwayFromZero);
 
     public Result<ProductPhoto> AddPhoto(Guid tenantId, string url)
     {

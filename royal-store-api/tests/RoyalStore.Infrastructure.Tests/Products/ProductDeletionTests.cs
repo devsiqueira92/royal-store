@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using RoyalStore.Application.Abstractions.Services;
 using RoyalStore.Domain.Catalog;
+using RoyalStore.Domain.Inventory;
 using RoyalStore.Domain.Sales;
 using RoyalStore.Infrastructure.Persistence;
 using RoyalStore.Infrastructure.Tests.Security;
@@ -39,8 +40,9 @@ public sealed class ProductDeletionTests
             .Where(fk => !fk.IsOwnership)
             .ToList();
 
+        // Stock movements go with their product (074 FR-017); purchase items keep a snapshot instead.
         Assert.True(referencing.Select(fk => fk.DeclaringEntityType.ClrType).ToHashSet()
-            .SetEquals([typeof(ProductVariant), typeof(ProductPhoto), typeof(ProductPrice)]));
+            .SetEquals([typeof(ProductVariant), typeof(ProductPhoto), typeof(ProductPrice), typeof(StockMovement)]));
         Assert.All(referencing, fk => Assert.Equal(DeleteBehavior.Cascade, fk.DeleteBehavior));
     }
 

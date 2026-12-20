@@ -10,13 +10,16 @@ public sealed class UpdateProductVariantCommandHandler
 {
     private readonly IProductRepository _productRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IStockMovementRepository _stockMovementRepository;
 
     public UpdateProductVariantCommandHandler(
         IProductRepository productRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IStockMovementRepository stockMovementRepository)
     {
         _productRepository = productRepository;
         _unitOfWork = unitOfWork;
+        _stockMovementRepository = stockMovementRepository;
     }
 
     public async Task<Result<ProductVariantResponse>> Handle(
@@ -27,6 +30,8 @@ public sealed class UpdateProductVariantCommandHandler
         if (product is null)
             return Error.NotFound("product.not_found", "Product not found.");
 
+        var stockBefore = product.StockSnapshot();
+
         var updateResult = product.UpdateVariant(
             command.VariantId,
             command.Size, command.Color, command.OptionName, command.Sku, command.Barcode,
@@ -36,6 +41,11 @@ public sealed class UpdateProductVariantCommandHandler
             return updateResult.Error;
 
         await _productRepository.UpdateAsync(product, null, cancellationToken);
+
+        // A quantity typed differently is a correction in the stock history (074 FR-015).
+        await _stockMovementRepository.AddRangeAsync(
+            product.StockChangesSince(stockBefore, product.StockTrack, DateTimeOffset.UtcNow), cancellationToken);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var variant = product.Variants.First(v => v.Id == command.VariantId);

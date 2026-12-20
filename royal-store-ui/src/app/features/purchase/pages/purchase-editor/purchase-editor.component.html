@@ -1,0 +1,241 @@
+@let current = purchase();
+
+<app-detail-layout
+  [router]="['/purchases']"
+  [title]="current ? ('purchase.editor.titleNumber' | translate: { number: current.number }) : 'purchase.editor.titleNew'"
+  [subtitle]="editable() ? 'purchase.editor.subtitleDraft' : 'purchase.editor.subtitleDone'"
+  backText="purchase.editor.back"
+>
+  @if (current) {
+    <p-tag
+      actions-panel
+      [value]="'purchase.status.' + current.status | translate"
+      [severity]="severity[current.status]"
+    />
+  }
+
+  @if (!isNew && !current && isLoading()) {
+    <p class="purchase-editor__loading">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      {{ 'purchase.editor.loading' | translate }}
+    </p>
+  } @else if (editable()) {
+    <form class="purchase-editor__grid" [formGroup]="form" (ngSubmit)="onSave()">
+      <div class="purchase-editor__main">
+        <section class="purchase-editor__card" aria-labelledby="purchase-header">
+          <h2 id="purchase-header" class="purchase-editor__card-title">
+            {{ 'purchase.editor.sections.header' | translate }}
+          </h2>
+          <div class="purchase-editor__fields">
+            <app-select-field
+              [parentForm]="form"
+              controlName="supplierId"
+              label="purchase.form.supplier"
+              [options]="supplierOptions()"
+              [showClear]="true"
+              [filter]="true"
+            ></app-select-field>
+            <app-datepicker-field
+              [parentForm]="form"
+              controlName="purchaseDate"
+              label="purchase.form.purchaseDate"
+            ></app-datepicker-field>
+            <app-input-field
+              [parentForm]="form"
+              controlName="invoiceNumber"
+              label="purchase.form.invoiceNumber"
+              placeholder="purchase.form.invoiceNumberPlaceholder"
+            ></app-input-field>
+          </div>
+          <div class="purchase-editor__fields purchase-editor__fields--2">
+            <app-input-number-field
+              [parentForm]="form"
+              controlName="freight"
+              label="purchase.form.freight"
+              [min]="0"
+              [step]="0.01"
+            ></app-input-number-field>
+            <app-input-number-field
+              [parentForm]="form"
+              controlName="discount"
+              label="purchase.form.discount"
+              [min]="0"
+              [step]="0.01"
+            ></app-input-number-field>
+          </div>
+          <app-textarea-field
+            [parentForm]="form"
+            controlName="notes"
+            label="purchase.form.notes"
+            [rows]="2"
+          ></app-textarea-field>
+        </section>
+
+        <section class="purchase-editor__card" aria-labelledby="purchase-items">
+          <h2 id="purchase-items" class="purchase-editor__card-title">
+            {{ 'purchase.editor.sections.items' | translate }}
+            <span class="purchase-editor__count">{{ itemCount() }}</span>
+          </h2>
+          <app-purchase-variant-search
+            class="purchase-editor__search"
+            [results]="variantResults()"
+            [loading]="isSearchingVariants()"
+            [disabled]="isSaving()"
+            (search)="onSearchVariants($event)"
+            (pick)="onPickVariant($event)"
+          />
+          <p-button
+            class="purchase-editor__quick-product"
+            icon="pi pi-plus"
+            size="small"
+            [text]="true"
+            [label]="'purchase.quickProduct.open' | translate"
+            [disabled]="isSaving()"
+            (onClick)="openQuickProduct()"
+          />
+          <app-purchase-items [items]="items" (remove)="onRemoveItem($event)" />
+          <p class="purchase-editor__hint">{{ 'purchase.editor.costHint' | translate }}</p>
+        </section>
+      </div>
+
+      <aside class="purchase-editor__aside">
+        <section class="purchase-editor__card" aria-labelledby="purchase-totals">
+          <h2 id="purchase-totals" class="purchase-editor__card-title">
+            {{ 'purchase.editor.sections.totals' | translate }}
+          </h2>
+          <app-purchase-totals [totals]="totals()" [itemCount]="itemCount()" />
+          @if (totals().total < 0) {
+            <p class="purchase-editor__warning">{{ 'purchase.editor.discountTooHigh' | translate }}</p>
+          }
+
+          <div class="purchase-editor__actions">
+            <p-button
+              type="button"
+              icon="pi pi-check"
+              [label]="'purchase.editor.saveAndReceive' | translate"
+              [loading]="isSaving()"
+              [fluid]="true"
+              (onClick)="onSaveAndReceive($event)"
+            />
+            <p-button
+              type="submit"
+              icon="pi pi-save"
+              severity="secondary"
+              [outlined]="true"
+              [label]="'purchase.editor.saveDraft' | translate"
+              [loading]="isSaving()"
+              [fluid]="true"
+            />
+            @if (current) {
+              <p-button
+                type="button"
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [label]="'purchase.editor.delete' | translate"
+                [disabled]="isSaving()"
+                [fluid]="true"
+                (onClick)="onDelete($event)"
+              />
+            }
+          </div>
+          <p class="purchase-editor__hint">{{ 'purchase.editor.receiveHint' | translate }}</p>
+        </section>
+      </aside>
+    </form>
+  } @else if (current) {
+    <div class="purchase-editor__grid">
+      <div class="purchase-editor__main">
+        <ul class="purchase-editor__facts">
+          <li>
+            <i class="pi pi-truck" aria-hidden="true"></i>
+            {{ current.supplierName ?? ('purchase.list.noSupplier' | translate) }}
+          </li>
+          <li>
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+            {{ 'purchase.editor.purchasedOn' | translate: { date: (current.purchaseDate | plainDate: 'dd/MM/yyyy') } }}
+          </li>
+          @if (current.invoiceNumber) {
+            <li>
+              <i class="pi pi-file" aria-hidden="true"></i>
+              {{ 'purchase.editor.invoice' | translate: { number: current.invoiceNumber } }}
+            </li>
+          }
+          @if (current.receivedAt) {
+            <li>
+              <i class="pi pi-box" aria-hidden="true"></i>
+              {{ 'purchase.editor.receivedAt' | translate: { date: (current.receivedAt | date: 'dd/MM/yyyy HH:mm') } }}
+            </li>
+          }
+          @if (current.cancelledAt) {
+            <li class="purchase-editor__fact--danger">
+              <i class="pi pi-ban" aria-hidden="true"></i>
+              {{ 'purchase.editor.cancelledAt' | translate: { date: (current.cancelledAt | date: 'dd/MM/yyyy HH:mm') } }}
+            </li>
+          }
+        </ul>
+
+        <section class="purchase-editor__card" aria-labelledby="purchase-items-view">
+          <h2 id="purchase-items-view" class="purchase-editor__card-title">
+            {{ 'purchase.editor.sections.items' | translate }}
+            <span class="purchase-editor__count">{{ itemCount() }}</span>
+          </h2>
+          <app-purchase-items-view [items]="current.items" [showAllocation]="current.receivedAt !== null" />
+          @if (current.notes) {
+            <p class="purchase-editor__notes">{{ current.notes }}</p>
+          }
+        </section>
+      </div>
+
+      <aside class="purchase-editor__aside">
+        <section class="purchase-editor__card" aria-labelledby="purchase-totals-view">
+          <h2 id="purchase-totals-view" class="purchase-editor__card-title">
+            {{ 'purchase.editor.sections.totals' | translate }}
+          </h2>
+          <app-purchase-totals [totals]="totals()" [itemCount]="itemCount()" />
+
+          @if (current.status === 'received') {
+            <div class="purchase-editor__actions">
+              <p-button
+                type="button"
+                icon="pi pi-undo"
+                severity="danger"
+                [outlined]="true"
+                [label]="'purchase.editor.cancelPurchase' | translate"
+                [loading]="isSaving()"
+                [fluid]="true"
+                (onClick)="onCancelPurchase($event)"
+              />
+            </div>
+            <p class="purchase-editor__hint">{{ 'purchase.editor.cancelHint' | translate }}</p>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</app-detail-layout>
+
+<!-- A product not in the catalog yet. A click outside does not close it: typed fields would be lost. -->
+<p-dialog
+  [visible]="quickProductSeed() !== null"
+  (visibleChange)="!$event && closeQuickProduct()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!isCreatingProduct()"
+  [style]="{ width: 'min(100vw - 2rem, 48rem)' }"
+  [header]="'purchase.quickProduct.title' | translate"
+>
+  <!-- Created on every opening, so a cancelled registration does not come back. -->
+  @if (quickProductSeed(); as seed) {
+    <app-purchase-quick-product
+      [seed]="seed"
+      [categories]="categoryOptions()"
+      [categoriesLoading]="categoriesLoading()"
+      [defaultPriceListId]="defaultPriceListId()"
+      [saving]="isCreatingProduct()"
+      (saved)="onQuickProductSaved($event)"
+      (cancelled)="closeQuickProduct()"
+    />
+  }
+</p-dialog>

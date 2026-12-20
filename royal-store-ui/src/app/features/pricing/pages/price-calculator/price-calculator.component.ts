@@ -92,6 +92,10 @@ type ImportStatus = 'idle' | 'loading' | 'empty' | 'failed';
 /** Table filter by where the current price stands; `noCost` rows cannot be priced at all. */
 export type GapFilter = 'all' | 'below' | 'above' | 'noCost';
 
+/** What a price is built on: the product cost plus its cost composition (074), as in the product form. */
+const pricingCost = (product: ProductListItem): number =>
+  Math.round((product.baseCostPrice + (product.compositionCost ?? 0)) * 100) / 100;
+
 /** There is a suggestion, and the product does not sell for it yet. */
 const canApply = (row: PricingRow): boolean => !row.result.error && row.gap?.position !== 'on';
 
@@ -241,7 +245,7 @@ export class PriceCalculatorComponent {
     return this.products().map(product => {
       const override = overrides[product.id];
       const taxRate = override ?? defaultTax;
-      const input: PricingInput = { ...defaults, cost: product.baseCostPrice, taxRate };
+      const input: PricingInput = { ...defaults, cost: pricingCost(product), taxRate };
       const result = calculatePrice(input);
       const currentPrice = product.salePrice;
 
@@ -269,7 +273,7 @@ export class PriceCalculatorComponent {
       all: rows.length,
       below: rows.filter(row => row.gap?.position === 'below').length,
       above: rows.filter(row => row.gap?.position === 'above').length,
-      noCost: rows.filter(row => !(row.product.baseCostPrice > 0)).length,
+      noCost: rows.filter(row => !(row.input.cost > 0)).length,
     };
   });
 
@@ -280,7 +284,7 @@ export class PriceCalculatorComponent {
       case 'all':
         return rows;
       case 'noCost':
-        return rows.filter(row => !(row.product.baseCostPrice > 0));
+        return rows.filter(row => !(row.input.cost > 0));
       default:
         return rows.filter(row => row.gap?.position === filter);
     }

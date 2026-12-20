@@ -1,0 +1,71 @@
+<p-table [value]="rows()" class="purchase-items" [tableStyle]="{ 'min-width': '44rem' }">
+  <ng-template #header>
+    <tr>
+      <th>{{ 'purchase.items.product' | translate }}</th>
+      <th class="purchase-items__input-col">{{ 'purchase.items.quantity' | translate }}</th>
+      <th class="purchase-items__input-col">{{ 'purchase.items.unitCost' | translate }}</th>
+      <th class="purchase-items__numeric">{{ 'purchase.items.lineTotal' | translate }}</th>
+      <th class="purchase-items__actions-col">
+        <span class="sr-only">{{ 'purchase.items.actions' | translate }}</span>
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-group let-index="rowIndex">
+    <tr [formGroup]="group">
+      <td>
+        <span class="purchase-items__name">{{ group.controls.productName.value }}</span>
+        <span class="purchase-items__meta">
+          @if (group.controls.variantLabel.value !== group.controls.productName.value) {
+            {{ group.controls.variantLabel.value }} ·
+          }
+          {{ group.controls.sku.value }}
+        </span>
+      </td>
+      <td class="purchase-items__input-col">
+        <p-inputnumber
+          formControlName="quantity"
+          mode="decimal"
+          locale="pt-BR"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="quantityDecimals"
+          [min]="0"
+          [fluid]="true"
+          [invalid]="group.controls.quantity.invalid && group.controls.quantity.touched"
+          [ariaLabel]="'purchase.items.quantity' | translate"
+        />
+      </td>
+      <td class="purchase-items__input-col">
+        <p-inputnumber
+          formControlName="unitCost"
+          mode="currency"
+          currency="BRL"
+          locale="pt-BR"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="costDecimals"
+          [min]="0"
+          [fluid]="true"
+          [invalid]="group.controls.unitCost.invalid && group.controls.unitCost.touched"
+          [ariaLabel]="'purchase.items.unitCost' | translate"
+        />
+      </td>
+      <td class="purchase-items__numeric purchase-items__total">{{ lineTotal(group) | currency: 'BRL' }}</td>
+      <td class="purchase-items__actions-col">
+        <p-button
+          icon="pi pi-trash"
+          severity="danger"
+          [rounded]="true"
+          [text]="true"
+          [attr.aria-label]="'purchase.items.remove' | translate"
+          (onClick)="remove.emit(index)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="5" class="purchase-items__empty">{{ 'purchase.items.empty' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -77,7 +77,8 @@ public sealed class RegisterSalePaymentTests
             Fake<IIbsCbsRepository>(
                 ("GetRulesAsync", _ => Task.FromResult(_ibsCbsRules)),
                 ("GetClassificationsByCodeAsync", _ => Task.FromResult(_ibsCbsInForce))),
-            Fake<IUserPreferencesRepository>(("GetByUserIdAsync", _ => Task.FromResult(_preferences))));
+            Fake<IUserPreferencesRepository>(("GetByUserIdAsync", _ => Task.FromResult(_preferences))),
+            Fake<IStockMovementRepository>());
 
         return handler.Handle(new RegisterSaleCommand(
             [new RegisterSaleItem(_product.Variants.Single().Id, _product.Id, 1)],

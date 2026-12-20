@@ -25,6 +25,7 @@ public sealed class CreateProductCommandHandler
     private readonly ISecurityAuditService _auditService;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IStockMovementRepository _stockMovementRepository;
 
     public CreateProductCommandHandler(
         IProductRepository productRepository,
@@ -37,8 +38,10 @@ public sealed class CreateProductCommandHandler
         ISecurityAuditService auditService,
         ITenantContext tenantContext,
         ICurrentUserService currentUserService,
-        ILogger<CreateProductCommandHandler> logger)
+        ILogger<CreateProductCommandHandler> logger,
+        IStockMovementRepository stockMovementRepository)
     {
+        _stockMovementRepository = stockMovementRepository;
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _taxProfileTemplateRepository = taxProfileTemplateRepository;
@@ -127,6 +130,12 @@ public sealed class CreateProductCommandHandler
         }
 
         await _productRepository.AddAsync(product, cancellationToken);
+
+        // A product created with stock opens its history at that stock and its cost (074 US5).
+        await _stockMovementRepository.AddRangeAsync(
+            product.StockChangesSince(new Dictionary<Guid, decimal?>(), stockTrackBefore: false, DateTimeOffset.UtcNow),
+            cancellationToken);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (costComposition is not null)

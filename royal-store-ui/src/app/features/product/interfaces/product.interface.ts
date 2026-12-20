@@ -59,8 +59,15 @@ export interface Product {
   supplierName?: string | null;
   /** The only sale prices: one per price list, the default list's always present. */
   prices?: ProductPrice[];
-  /** Linked cost composition; its `totalValue` is part of `baseCostPrice`. */
+  /** Linked cost composition: added to `baseCostPrice` only when pricing, never saved into it. */
   costCompositionId?: string | null;
+  /** The linked composition's lines; their sum is what pricing adds to `baseCostPrice`. */
+  costItems?: ProductCostItem[];
+  /**
+   * Set once a purchase was received (074): `baseCostPrice` is then the weighted average of the purchases and
+   * the form no longer changes it; the composition is still added when pricing.
+   */
+  costFromPurchases?: boolean;
   /** ISO timestamp of creation. */
   createdAt?: string;
 
@@ -79,6 +86,13 @@ export interface ProductPhoto {
   id: string;
   url: string;
   isCover: boolean;
+}
+
+/** One line of the product's cost composition, as `GET /api/products/{id}` returns it. */
+export interface ProductCostItem {
+  id: string;
+  description: string;
+  value: number;
 }
 
 export interface ProductVariant {
@@ -143,6 +157,9 @@ export interface ProductFormControls {
   /** One group per price list while the price table is open; empty otherwise. */
   prices: FormArray<FormGroup<ProductPriceFormControls>>;
 
-  /** Optional cost composition; its total plus the product cost gives `baseCostPrice`. */
+  /** Optional cost composition; pricing builds on `baseCostPrice` plus its total. */
   costCompositionId: FormControl<string | null>;
+
+  /** UI-only mirror of `Product.costFromPurchases`: locks the cost fields. Never sent. */
+  costFromPurchases: FormControl<boolean>;
 }

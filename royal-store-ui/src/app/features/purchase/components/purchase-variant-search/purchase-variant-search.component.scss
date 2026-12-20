@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.variant-search__label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: light-dark(var(--p-surface-700), var(--p-surface-200));
+}
+
+.variant-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.variant-option__main,
+.variant-option__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.variant-option__side {
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.variant-option__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variant-option__cost {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.variant-option__meta {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}

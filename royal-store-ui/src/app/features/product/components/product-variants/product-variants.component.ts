@@ -2,7 +2,6 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
-  FormControl,
   FormGroup,
   Validators,
 } from '@angular/forms';
@@ -18,10 +17,7 @@ import { ProductFacade } from '../../facade/product.facade';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import { toggleControl } from '@app/shared/utils/toggle-control.utils';
-
-type VariantSeed = Partial<{
-  [K in keyof ProductVariant]: ProductVariant[K] | null;
-}>;
+import { createVariantFormGroup } from '../../utils/product-form.util';
 
 @Component({
   selector: 'app-product-variants',
@@ -82,7 +78,7 @@ export class ProductVariantsComponent {
   }
 
   protected addVariant(): void {
-    const group = this.buildVariantGroup();
+    const group = createVariantFormGroup();
     this.applyVariantVisibility(group);
     this.variants().push(group);
     this.setComputedSku(group, this.variants().length - 1);
@@ -92,7 +88,7 @@ export class ProductVariantsComponent {
   protected duplicateVariant(index: number): void {
     const source = this.variants().at(index).getRawValue();
     // Barcodes identify a single variant: the copy starts without one.
-    const group = this.buildVariantGroup({ ...source, id: null, barcode: null });
+    const group = createVariantFormGroup({ ...source, id: null, barcode: null });
     this.applyVariantVisibility(group);
     const insertIndex = index + 1;
     this.variants().insert(insertIndex, group);
@@ -166,7 +162,7 @@ export class ProductVariantsComponent {
 
   private populateForm(variants: ProductVariant[]): void {
     for (const variant of variants) {
-      const group = this.buildVariantGroup(variant);
+      const group = createVariantFormGroup(variant);
       this.applyVariantVisibility(group);
       this.variants().push(group);
     }
@@ -228,24 +224,4 @@ export class ProductVariantsComponent {
     return `${referenceCode.trim()}-${index + 1}`;
   }
 
-  private buildVariantGroup(
-    source?: VariantSeed,
-  ): FormGroup<ProductVariantFormControls> {
-    return new FormGroup<ProductVariantFormControls>({
-      id: new FormControl(source?.id ?? null),
-      size: new FormControl(source?.size ?? 'osfa', [Validators.required]),
-      color: new FormControl(source?.color ?? null, [Validators.maxLength(50)]),
-      optionName: new FormControl(source?.optionName ?? null),
-      sku: new FormControl(source?.sku ?? null, [Validators.maxLength(50)]),
-      barcode: new FormControl(source?.barcode ?? null, [
-        Validators.maxLength(14),
-      ]),
-      stockQuantity: new FormControl(source?.stockQuantity ?? null, [
-        Validators.min(0),
-      ]),
-      minStockQuantity: new FormControl(source?.minStockQuantity ?? 0, [
-        Validators.min(0),
-      ]),
-    });
-  }
 }

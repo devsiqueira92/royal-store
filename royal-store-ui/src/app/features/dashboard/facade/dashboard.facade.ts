@@ -8,6 +8,9 @@ import {
   selectAtRiskCustomersLoading,
   selectError,
   selectIsLoading,
+  selectPurchases,
+  selectPurchasesError,
+  selectPurchasesLoading,
   selectSales,
   selectSetupChecklist,
   selectSetupChecklistError,
@@ -28,6 +31,10 @@ export class DashboardFacade {
   readonly isLoading = this.store.selectSignal(selectIsLoading);
   readonly error = this.store.selectSignal(selectError);
 
+  readonly purchases = this.store.selectSignal(selectPurchases);
+  readonly purchasesLoading = this.store.selectSignal(selectPurchasesLoading);
+  readonly purchasesError = this.store.selectSignal(selectPurchasesError);
+
   readonly upcomingExpenses = this.store.selectSignal(selectUpcomingExpenses);
   readonly upcomingExpensesLoading = this.store.selectSignal(selectUpcomingExpensesLoading);
   readonly upcomingExpensesError = this.store.selectSignal(selectUpcomingExpensesError);
@@ -46,6 +53,10 @@ export class DashboardFacade {
 
   loadSales(request: SalesDashboardRequest): void {
     this.store.dispatch(DashboardActions.loadSalesDashboard({ request }));
+  }
+
+  loadPurchases(request: SalesDashboardRequest): void {
+    this.store.dispatch(DashboardActions.loadPurchasesDashboard({ request }));
   }
 
   loadUpcomingExpenses(): void {

@@ -64,6 +64,10 @@ import { expenseFeature } from './features/expense/store/expense.reducer';
 import { expenseStore } from './features/expense/store/expense.store';
 import { receivableFeature } from './features/receivable/store/receivable.reducer';
 import { receivableStore } from './features/receivable/store/receivable.store';
+import { purchaseFeature } from './features/purchase/store/purchase.reducer';
+import { purchaseStore } from './features/purchase/store/purchase.store';
+import { stockMovementFeature } from './features/product/store/stock-movement.reducer';
+import { stockMovementStore } from './features/product/store/stock-movement.store';
 import { priceListFeature } from './features/price-list/store/price-list.reducer';
 import { priceListStore } from './features/price-list/store/price-list.store';
 import { costCompositionFeature } from './features/cost-composition/store/cost-composition.reducer';
@@ -127,6 +131,8 @@ export const appConfig: ApplicationConfig = {
       [supplierFeature.name]: supplierFeature.reducer,
       [expenseFeature.name]: expenseFeature.reducer,
       [receivableFeature.name]: receivableFeature.reducer,
+      [purchaseFeature.name]: purchaseFeature.reducer,
+      [stockMovementFeature.name]: stockMovementFeature.reducer,
       [priceListFeature.name]: priceListFeature.reducer,
       [costCompositionFeature.name]: costCompositionFeature.reducer,
       [labelFeature.name]: labelFeature.reducer,
@@ -159,6 +165,8 @@ export const appConfig: ApplicationConfig = {
       supplierStore,
       expenseStore,
       receivableStore,
+      purchaseStore,
+      stockMovementStore,
       priceListStore,
       costCompositionStore,
       labelStore,

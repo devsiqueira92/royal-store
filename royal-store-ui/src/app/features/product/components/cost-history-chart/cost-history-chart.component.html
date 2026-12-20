@@ -1,0 +1,94 @@
+<ul class="legend">
+  <li><span class="legend__line" aria-hidden="true"></span>{{ 'product.costHistory.legend.average' | translate }}</li>
+  <li><span class="legend__dot" aria-hidden="true"></span>{{ 'product.costHistory.legend.purchase' | translate }}</li>
+</ul>
+
+<div class="chart">
+  <div class="chart__y" aria-hidden="true">
+    @for (line of gridLines(); track line.top) {
+      <span class="chart__y-label" [style.top.%]="line.top">{{ line.value | currency: 'BRL' : 'symbol' : '1.2-2' }}</span>
+    }
+  </div>
+
+  <div
+    class="chart__plot"
+    tabindex="0"
+    role="img"
+    [attr.aria-label]="'product.costHistory.aria' | translate"
+    (keydown)="onKeydown($event)"
+    (mouseleave)="hovered.set(null)"
+    (blur)="hovered.set(null)"
+  >
+    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      @for (line of gridLines(); track line.top) {
+        <line class="chart__grid" x1="0" [attr.x2]="width" [attr.y1]="(line.top / 100) * height" [attr.y2]="(line.top / 100) * height" />
+      }
+      <path class="chart__line" [attr.d]="averagePath()" />
+    </svg>
+
+    @for (p of plotted(); track $index) {
+      <span class="chart__marker" [style.left.%]="p.left" [style.top.%]="p.averageTop" aria-hidden="true"></span>
+      @if (p.unitCostTop !== null) {
+        <span class="chart__purchase" [style.left.%]="p.left" [style.top.%]="p.unitCostTop" aria-hidden="true"></span>
+      }
+    }
+
+    @if (active(); as a) {
+      <span class="chart__crosshair" [style.left.%]="a.left" aria-hidden="true"></span>
+      <div class="chart__tooltip" [attr.data-align]="a.align" [style.left.%]="a.left" role="status">
+        <p class="chart__tooltip-title">
+          {{ 'product.stock.type.' + a.point.kind | translate }}
+          @if (a.point.purchaseNumber !== null) {
+            #{{ a.point.purchaseNumber }}
+          }
+        </p>
+        <p>{{ a.point.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p>
+          {{ 'product.costHistory.quantity' | translate }}:
+          <strong>{{ a.point.quantity | number: '1.0-3' }}</strong>
+        </p>
+        <p>
+          {{ 'product.costHistory.unitCost' | translate }}:
+          <strong>{{ a.point.unitCost | currency: 'BRL' : 'symbol' : '1.2-4' }}</strong>
+        </p>
+        <p>
+          {{ 'product.costHistory.average' | translate }}:
+          <strong>{{ a.point.averageCostBefore | currency: 'BRL' : 'symbol' : '1.2-4' }}</strong>
+          →
+          <strong>{{ a.point.averageCostAfter | currency: 'BRL' : 'symbol' : '1.2-4' }}</strong>
+        </p>
+      </div>
+    }
+
+    <!-- Hit targets: one full-height column per event. -->
+    <div class="chart__hits">
+      @for (p of plotted(); track $index; let i = $index) {
+        <span class="chart__hit" (mouseenter)="hovered.set(i)"></span>
+      }
+    </div>
+  </div>
+</div>
+
+<table class="sr-only">
+  <caption>{{ 'product.costHistory.title' | translate }}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{{ 'product.stock.columns.date' | translate }}</th>
+      <th scope="col">{{ 'product.stock.columns.movement' | translate }}</th>
+      <th scope="col">{{ 'product.costHistory.quantity' | translate }}</th>
+      <th scope="col">{{ 'product.costHistory.unitCost' | translate }}</th>
+      <th scope="col">{{ 'product.costHistory.average' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (p of plotted(); track $index) {
+      <tr>
+        <th scope="row">{{ p.point.occurredAt | date: 'dd/MM/yyyy' }}</th>
+        <td>{{ 'product.stock.type.' + p.point.kind | translate }}</td>
+        <td>{{ p.point.quantity | number: '1.0-3' }}</td>
+        <td>{{ p.point.unitCost | currency: 'BRL' : 'symbol' : '1.2-4' }}</td>
+        <td>{{ p.point.averageCostAfter | currency: 'BRL' : 'symbol' : '1.2-4' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

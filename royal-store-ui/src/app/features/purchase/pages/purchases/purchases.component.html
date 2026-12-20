@@ -1,0 +1,34 @@
+<section class="purchases-page">
+  <header class="purchases-page__header">
+    <div class="purchases-page__intro">
+      <h1 class="purchases-page__title">{{ 'purchase.title' | translate }}</h1>
+      <p class="purchases-page__subtitle">{{ 'purchase.subtitle' | translate }}</p>
+    </div>
+    <p-button icon="pi pi-plus" [label]="'purchase.list.new' | translate" (onClick)="onCreate()" />
+  </header>
+
+  <div class="purchases-page__panel">
+    <app-purchase-filters
+      [chips]="chips"
+      [status]="status()"
+      [suppliers]="supplierOptions()"
+      [supplierId]="supplierId()"
+      [from]="from()"
+      [to]="to()"
+      (statusChange)="onStatusChange($event)"
+      (supplierChange)="onSupplierChange($event)"
+      (fromChange)="onFromChange($event)"
+      (toChange)="onToChange($event)"
+    />
+
+    <app-purchase-table
+      [purchases]="purchases()"
+      [loading]="isLoading()"
+      [loadingMore]="isLoadingMore()"
+      [hasMore]="hasMore()"
+      [loadMoreFailed]="loadMoreFailed()"
+      (open)="onOpen($event)"
+      (loadMore)="onLoadMore()"
+    />
+  </div>
+</section>

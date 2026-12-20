@@ -53,20 +53,22 @@
               [ariaLabel]="('product.productPrices.salePrice' | translate) + ': ' + list.name"
             ></app-input-number-field>
 
-            @let margin = this.margin(group, list);
-            <span
-              class="product-prices__margin"
-              [class.product-prices__margin--fallback]="
-                usesDefault(group, list)
-              "
-              [class.product-prices__margin--negative]="(margin ?? 0) < 0"
-            >
-              @if (margin !== null) {
-                {{ margin | number: '1.0-0' }}%
-              } @else {
-                —
-              }
-            </span>
+            @let marginControl = marginControls()[$index];
+            @if (marginControl) {
+              <p-inputnumber
+                class="product-prices__margin-input"
+                [class.product-prices__margin--fallback]="usesDefault(group, list)"
+                [class.product-prices__margin--negative]="(marginControl.value ?? 0) < 0"
+                [formControl]="marginControl"
+                mode="decimal"
+                [maxFractionDigits]="0"
+                [min]="-100"
+                suffix="%"
+                [fluid]="true"
+                [ariaLabel]="('product.form.profitMarginPercent' | translate) + ': ' + list.name"
+                (onBlur)="onMarginBlur($index)"
+              />
+            }
           </div>
         }
       </ng-container>

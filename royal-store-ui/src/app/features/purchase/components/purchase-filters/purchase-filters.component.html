@@ -1,0 +1,52 @@
+<div class="filters">
+  <div class="filters__set" role="group" [attr.aria-label]="'purchase.filters.status' | translate">
+    @for (chip of chips(); track chip.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="status() === chip.value"
+        [attr.aria-pressed]="status() === chip.value"
+        (click)="statusChange.emit(chip.value)"
+      >
+        {{ chip.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="filters__fields">
+    <p-select
+      class="filters__supplier"
+      [options]="suppliers()"
+      optionLabel="description"
+      optionValue="code"
+      [ngModel]="supplierId()"
+      [showClear]="true"
+      [filter]="true"
+      [placeholder]="'purchase.filters.supplier' | translate"
+      [ariaLabel]="'purchase.filters.supplier' | translate"
+      (onChange)="supplierChange.emit($event.value ?? null)"
+    />
+    <p-datepicker
+      class="filters__date"
+      [ngModel]="from()"
+      dateFormat="dd/mm/yy"
+      [showIcon]="true"
+      [showClear]="true"
+      [maxDate]="to()"
+      [placeholder]="'purchase.filters.from' | translate"
+      [ariaLabel]="'purchase.filters.from' | translate"
+      (ngModelChange)="fromChange.emit($event ?? null)"
+    />
+    <p-datepicker
+      class="filters__date"
+      [ngModel]="to()"
+      dateFormat="dd/mm/yy"
+      [showIcon]="true"
+      [showClear]="true"
+      [minDate]="from()"
+      [placeholder]="'purchase.filters.to' | translate"
+      [ariaLabel]="'purchase.filters.to' | translate"
+      (ngModelChange)="toChange.emit($event ?? null)"
+    />
+  </div>
+</div>

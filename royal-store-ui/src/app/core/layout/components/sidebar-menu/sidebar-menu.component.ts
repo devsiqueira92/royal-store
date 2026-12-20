@@ -114,6 +114,7 @@ export class SidebarMenuComponent {
         { labelKey: 'layout.nav.priceLists', icon: 'pi pi-list', route: '/price-lists' },
         { labelKey: 'layout.nav.costCompositions', icon: 'pi pi-calculator', route: '/cost-compositions' },
         { labelKey: 'layout.nav.suppliers', icon: 'pi pi-truck', route: '/suppliers' },
+        { labelKey: 'layout.nav.purchases', icon: 'pi pi-shopping-cart', route: '/purchases' },
       ],
     },
     {

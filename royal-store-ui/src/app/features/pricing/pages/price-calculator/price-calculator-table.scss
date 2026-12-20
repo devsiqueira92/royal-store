@@ -141,6 +141,14 @@ th.pricing-table__num {
   color: var(--p-text-muted-color);
 }
 
+/** Product cost + composition under the total cost. */
+.pricing-table__cost-breakdown {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+  white-space: nowrap;
+}
+
 .pricing-table__suggested {
   font-weight: 700;
   color: var(--p-primary-color);

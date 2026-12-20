@@ -68,7 +68,7 @@
 
   .product-prices__row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 9rem 3.5rem;
+    grid-template-columns: minmax(0, 1fr) 9rem 5.5rem;
     align-items: center;
     gap: 0.25rem 0.5rem;
     padding: 0.375rem 0.75rem;
@@ -79,7 +79,7 @@
     }
 
     @media (max-width: 560px) {
-      grid-template-columns: minmax(0, 1fr) 6.5rem 2.75rem;
+      grid-template-columns: minmax(0, 1fr) 6.5rem 4.75rem;
     }
   }
 
@@ -102,6 +102,20 @@
     text-transform: uppercase;
     color: var(--p-primary-color);
     background: light-dark(var(--p-primary-50), var(--p-surface-800));
+  }
+
+  ::ng-deep .product-prices__margin-input input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Falling back to the default list's price: the margin is shown, muted.
+  ::ng-deep .product-prices__margin--fallback input {
+    color: var(--p-text-muted-color);
+  }
+
+  ::ng-deep .product-prices__margin--negative input {
+    color: var(--p-red-500);
   }
 
   :host ::ng-deep .product-prices__input {

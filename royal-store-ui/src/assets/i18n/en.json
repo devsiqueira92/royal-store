@@ -29,6 +29,7 @@
       "products": "Products",
       "categories": "Categories",
       "suppliers": "Suppliers",
+      "purchases": "Purchases",
       "customers": "Customers",
       "loyalty": "Loyalty",
       "sellers": "Sellers",
@@ -339,6 +340,8 @@
       "price": "Price",
       "cost": "Cost price",
       "productCost": "Product cost",
+      "averageCost": "Average cost",
+      "averageCostHint": "Cost computed as the weighted average of received purchases; it changes with each purchase. The cost composition is added to it only to build the sale price.",
       "costComposition": "Cost composition",
       "costCompositionHint": "Each line adds to the cost price",
       "costItemDescriptionPlaceholder": "e.g. Packaging",
@@ -534,6 +537,60 @@
       "total": "{{count}} labels · {{lines}} items",
       "inStockOnly": "In stock only",
       "hidden": "{{count}} out of stock hidden (will not print)"
+    },
+    "stock": {
+      "title": "Stock movements",
+      "hint": "Entries, exits and adjustments, with the cost of each",
+      "notTracked": "This product does not track stock: purchases still form the average cost, but sales do not deduct it.",
+      "removedVariant": "Removed variant",
+      "openSale": "View sale",
+      "openPurchase": "View purchase #{{number}}",
+      "productFormReason": "Product edit",
+      "averageChange": "Average {{before}} → {{after}}",
+      "empty": "No movements yet.",
+      "loadMore": "Load more",
+      "loadMoreFailed": "Could not load more movements.",
+      "retry": "Try again",
+      "columns": {
+        "date": "Date",
+        "movement": "Movement",
+        "quantity": "Qty.",
+        "stockAfter": "Stock after",
+        "cost": "Unit cost"
+      },
+      "type": {
+        "opening-balance": "Opening balance",
+        "purchase-entry": "Purchase",
+        "purchase-cancellation": "Purchase cancelled",
+        "sale-exit": "Sale",
+        "adjustment": "Adjustment"
+      },
+      "adjust": {
+        "title": "Adjust stock (count)",
+        "variant": "Variant",
+        "variantPlaceholder": "Choose the variant",
+        "current": "Current: {{quantity}}",
+        "counted": "Counted quantity",
+        "reason": "Reason",
+        "reasonPlaceholder": "E.g. stocktake, damage, loss",
+        "submit": "Adjust",
+        "difference": "Difference: {{quantity}}"
+      }
+    },
+    "costHistory": {
+      "title": "Cost history",
+      "hint": "How each purchase moved the product's average cost.",
+      "current": "Current average cost:",
+      "empty": "No purchases recorded for this product yet.",
+      "loadError": "Could not load the cost history.",
+      "aria": "Chart of the average cost per purchase. Use the arrow keys to step through the events.",
+      "legend": {
+        "average": "Average cost",
+        "purchase": "Purchase cost"
+      },
+      "quantity": "Quantity",
+      "unitCost": "Unit cost",
+      "average": "Average cost"
     }
   },
   "category": {
@@ -2476,7 +2533,8 @@
       "loadMore": "Load more products",
       "search": "Search products",
       "searchPlaceholder": "Search by name or SKU",
-      "noResults": "No active product found for this search."
+      "noResults": "No active product found for this search.",
+      "costBreakdown": "{{cost}} + composition {{composition}}"
     },
     "gap": {
       "below": "{{value}} below",
@@ -3168,6 +3226,33 @@
       "outOfStock": "Out of stock",
       "lowStock": "Low"
     },
+    "purchases": {
+      "title": "Purchases this month",
+      "subtitle": "Purchases received in the period, by purchase date, and current stock valued at average cost.",
+      "loadError": "Could not load the purchases.",
+      "empty": "No purchases received in the period.",
+      "kpi": {
+        "total": "Total purchased",
+        "count": "Purchases received",
+        "average": "Average purchase",
+        "items": "Items purchased",
+        "inventory": "Stock at cost",
+        "freightDiscount": "Freight {{freight}} · discount {{discount}}",
+        "suppliers": "{{count}} suppliers",
+        "inventoryHint": "{{units}} units across {{products}} products"
+      },
+      "suppliers": {
+        "title": "Top suppliers",
+        "subtitle": "Amount purchased per supplier this month",
+        "none": "No supplier",
+        "detail": "{{count}} purchases · {{share}}%"
+      },
+      "products": {
+        "title": "Most purchased products",
+        "subtitle": "Item value, before freight and discount",
+        "detail": "{{quantity}} units · landed cost {{cost}}"
+      }
+    },
     "home": {
       "attention": "What needs your attention",
       "subtitle": "See bills coming due, stagnant products and how the store's month went.",
@@ -3345,6 +3430,126 @@
       "notesPlaceholder": "e.g. paid at the counter",
       "cancel": "Cancel",
       "submit": "Confirm receipt"
+    }
+  },
+  "purchase": {
+    "title": "Purchases",
+    "subtitle": "Goods received, with the cost of each purchase. Receiving adds to stock and recalculates the products' average cost.",
+    "filters": {
+      "status": "Filter by status",
+      "all": "All",
+      "supplier": "Supplier",
+      "from": "From",
+      "to": "To"
+    },
+    "status": {
+      "draft": "Draft",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "number": "No.",
+      "date": "Date",
+      "supplier": "Supplier",
+      "invoice": "Invoice",
+      "items": "Items",
+      "total": "Total",
+      "status": "Status"
+    },
+    "list": {
+      "new": "New purchase",
+      "noSupplier": "No supplier",
+      "emptyTitle": "No purchases found",
+      "emptyText": "Register the next delivery to keep the cost history.",
+      "loadingMore": "Loading more purchases…",
+      "loadMoreFailed": "Could not load more purchases.",
+      "retry": "Try again",
+      "endOfList": "End of list"
+    },
+    "form": {
+      "supplier": "Supplier",
+      "purchaseDate": "Purchase date",
+      "invoiceNumber": "Invoice",
+      "invoiceNumberPlaceholder": "Invoice number (optional)",
+      "freight": "Freight",
+      "discount": "Discount",
+      "notes": "Notes",
+      "addItem": "Add product",
+      "addItemPlaceholder": "Search by name, SKU or barcode",
+      "noVariantFound": "No product found. Use \"Register product\" below.",
+      "inStock": "{{quantity}} in stock"
+    },
+    "items": {
+      "product": "Product",
+      "quantity": "Quantity",
+      "unitCost": "Unit cost",
+      "lineTotal": "Total",
+      "actions": "Actions",
+      "remove": "Remove item",
+      "empty": "No items. Search for a product above to add one.",
+      "freight": "Freight share",
+      "discount": "Discount share",
+      "landedUnitCost": "Landed unit cost"
+    },
+    "totals": {
+      "subtotal": "Subtotal ({{count}} items)",
+      "freight": "Freight",
+      "discount": "Discount",
+      "total": "Total"
+    },
+    "editor": {
+      "titleNew": "New purchase",
+      "titleNumber": "Purchase #{{number}}",
+      "subtitleDraft": "Draft: stock is not changed until it is received.",
+      "subtitleDone": "Purchase recorded in stock and in the average cost.",
+      "back": "Back to purchases",
+      "loading": "Loading purchase…",
+      "sections": {
+        "header": "Purchase details",
+        "items": "Items",
+        "totals": "Summary"
+      },
+      "costHint": "The suggested unit cost is the product's current cost. Freight and discount are split across items by value when received.",
+      "discountTooHigh": "The discount cannot exceed the subtotal plus freight.",
+      "saveAndReceive": "Save and receive",
+      "saveDraft": "Save draft",
+      "delete": "Delete draft",
+      "receiveHint": "Receiving adds to stock and recalculates the products' average cost. After that the purchase can only be cancelled.",
+      "purchasedOn": "Purchased on {{date}}",
+      "invoice": "Invoice {{number}}",
+      "receivedAt": "Received on {{date}}",
+      "cancelledAt": "Cancelled on {{date}}",
+      "cancelPurchase": "Cancel purchase",
+      "cancelHint": "Cancelling takes the received quantities out of stock and undoes the effect on the average cost.",
+      "saved": "Draft saved",
+      "receivedToast": "Purchase received: stock and average cost updated",
+      "cancelledToast": "Purchase cancelled: stock reversed",
+      "deletedToast": "Draft deleted",
+      "tooManyItems": "A purchase holds at most {{max}} items.",
+      "receiveNeedsItems": "Add at least one item to receive the purchase.",
+      "receiveConfirm": "Receive this purchase? Stock and the products' average cost will be updated.",
+      "receiveAccept": "Receive",
+      "cancelConfirm": "Cancel this purchase? The quantities leave stock and the average cost is reversed.",
+      "cancelAccept": "Cancel purchase",
+      "deleteConfirm": "Delete this draft? This cannot be undone.",
+      "deleteAccept": "Delete",
+      "keep": "Back",
+      "invalid": "Check the highlighted fields."
+    },
+    "quickProduct": {
+      "open": "Register product",
+      "title": "Register product",
+      "hint": "For a product not in the catalog yet. It starts with zero stock: the purchase brings the stock in and sets the average cost. The product cost below is this purchase's unit cost. Variants, photos and tax data stay in the full product form.",
+      "name": "Name",
+      "category": "Category",
+      "sku": "SKU",
+      "size": "Size",
+      "color": "Color",
+      "barcode": "Barcode",
+      "cancel": "Cancel",
+      "submit": "Register and add",
+      "created": "{{name}} registered and added to the purchase.",
+      "noDefaultPriceList": "No active default price list: set one up before registering products."
     }
   }
 }

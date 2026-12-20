@@ -12,13 +12,16 @@ public sealed class AddProductVariantCommandHandler
     private readonly IProductRepository _productRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenantContext;
+    private readonly IStockMovementRepository _stockMovementRepository;
 
     public AddProductVariantCommandHandler(
         IProductRepository productRepository,
         IUnitOfWork unitOfWork,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IStockMovementRepository stockMovementRepository)
     {
         _productRepository = productRepository;
+        _stockMovementRepository = stockMovementRepository;
         _unitOfWork = unitOfWork;
         _tenantContext = tenantContext;
     }
@@ -40,6 +43,11 @@ public sealed class AddProductVariantCommandHandler
             return variantResult.Error;
 
         await _productRepository.AddVariantAsync(variantResult.Value, cancellationToken);
+
+        // A variant added with stock opens its history (074 US5).
+        if (product.OpenStockBalance(variantResult.Value.Id, DateTimeOffset.UtcNow) is { } opening)
+            await _stockMovementRepository.AddRangeAsync([opening], cancellationToken);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ProductVariantResponse.From(variantResult.Value, product);

@@ -1,0 +1,66 @@
+<form class="adjustment" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <p class="adjustment__title">{{ 'product.stock.adjust.title' | translate }}</p>
+  <div class="adjustment__fields">
+    @if (variants().length > 1) {
+      <div class="adjustment__field adjustment__field--variant">
+        <label for="adjust-variant">{{ 'product.stock.adjust.variant' | translate }}</label>
+        <p-select
+          inputId="adjust-variant"
+          formControlName="variantId"
+          [options]="variants()"
+          optionLabel="label"
+          optionValue="id"
+          [filter]="variants().length > 8"
+          [fluid]="true"
+          [placeholder]="'product.stock.adjust.variantPlaceholder' | translate"
+          [invalid]="form.controls.variantId.invalid && form.controls.variantId.touched"
+        >
+          <ng-template #item let-variant>
+            <span class="adjustment__option">
+              {{ variant.label }}
+              <small>{{ 'product.stock.adjust.current' | translate: { quantity: (variant.stockQuantity | number: '1.0-3') } }}</small>
+            </span>
+          </ng-template>
+        </p-select>
+      </div>
+    }
+    <div class="adjustment__field adjustment__field--quantity">
+      <label for="adjust-counted">{{ 'product.stock.adjust.counted' | translate }}</label>
+      <p-inputnumber
+        inputId="adjust-counted"
+        formControlName="countedQuantity"
+        mode="decimal"
+        locale="pt-BR"
+        [minFractionDigits]="0"
+        [maxFractionDigits]="3"
+        [min]="0"
+        [fluid]="true"
+        [invalid]="form.controls.countedQuantity.invalid && form.controls.countedQuantity.touched"
+      />
+    </div>
+    <div class="adjustment__field adjustment__field--reason">
+      <label for="adjust-reason">{{ 'product.stock.adjust.reason' | translate }}</label>
+      <input
+        pInputText
+        id="adjust-reason"
+        formControlName="reason"
+        [maxlength]="reasonMaxLength"
+        [placeholder]="'product.stock.adjust.reasonPlaceholder' | translate"
+        [class.ng-invalid]="form.controls.reason.invalid"
+        [class.ng-dirty]="form.controls.reason.touched"
+      />
+    </div>
+    <p-button
+      type="submit"
+      class="adjustment__submit"
+      icon="pi pi-check"
+      [label]="'product.stock.adjust.submit' | translate"
+      [loading]="loading()"
+    />
+  </div>
+  @if (difference(); as diff) {
+    <p class="adjustment__diff" [class.adjustment__diff--down]="diff < 0">
+      {{ 'product.stock.adjust.difference' | translate: { quantity: (diff > 0 ? '+' : '') + (diff | number: '1.0-3') } }}
+    </p>
+  }
+</form>

@@ -63,6 +63,12 @@ export class ProductPricingComponent {
 
   protected readonly showPriceTable = signal(false);
 
+  /**
+   * Bumped each time the profit margin is applied: the price table then reprices every list from the
+   * new price (margin, then each list's discount/surcharge). Back to 0 when another product loads.
+   */
+  protected readonly repriceKey = signal(0);
+
   protected togglePriceTable(): void {
     this.showPriceTable.update(v => !v);
   }
@@ -116,6 +122,21 @@ export class ProductPricingComponent {
     { initialValue: null as number | null },
   );
 
+  /**
+   * The cost comes from received purchases (074): it is their weighted average, shown read-only, and the
+   * composition no longer adds to it (informative only). The API ignores a cost sent for such a product.
+   */
+  protected readonly costLocked = toSignal(
+    toObservable(this.formGroup).pipe(
+      switchMap(formGroup =>
+        formGroup.controls.costFromPurchases.valueChanges.pipe(
+          startWith(formGroup.controls.costFromPurchases.value),
+        ),
+      ),
+    ),
+    { initialValue: false },
+  );
+
   private readonly costCompositionIdValue = toSignal(
     toObservable(this.formGroup).pipe(
       switchMap(formGroup =>
@@ -134,30 +155,35 @@ export class ProductPricingComponent {
       ) ?? null,
   );
 
-  /** The cost typed in "Product cost": total minus the linked composition. */
-  protected readonly productCostPart = computed(() =>
-    roundCents(
-      (this.baseCostPrice() ?? 0) -
-        (this.selectedComposition()?.totalValue ?? 0),
-    ),
+  /**
+   * What the price is built on: the product cost (`baseCostPrice`, typed or the purchases' average) plus
+   * the linked composition. The composition is never saved into the cost — inventory and cost of goods
+   * sold carry the product cost only; the extras count when pricing.
+   */
+  protected readonly totalCost = computed(() =>
+    roundCents((this.baseCostPrice() ?? 0) + (this.selectedComposition()?.totalValue ?? 0)),
   );
 
   protected readonly costTooltip = computed(() => {
     const format = (v: number): string => this.currency.format(v);
     const composition = this.selectedComposition();
-    const base = `${this.translate.instant('product.form.productCost')}: ${format(this.productCostPart())}`;
+    if (this.costLocked()) {
+      const average = `${this.translate.instant('product.form.averageCost')}: ${format(this.baseCostPrice() ?? 0)}`;
+      return composition ? `${average} + ${format(composition.totalValue)} (${composition.name})` : average;
+    }
+    const base = `${this.translate.instant('product.form.productCost')}: ${format(this.baseCostPrice() ?? 0)}`;
     return composition
       ? `${base} + ${format(composition.totalValue)} (${composition.name})`
       : base;
   });
 
+  /** Sale price minus the product cost and the composition. */
   protected readonly approximateProfit = computed(() => {
     const price = this.basePrice();
-    const cost = this.baseCostPrice();
-    return price == null || cost == null ? null : roundCents(price - cost);
+    return price == null || this.baseCostPrice() == null ? null : roundCents(price - this.totalCost());
   });
 
-  private readonly productId = toSignal(
+  protected readonly productId = toSignal(
     toObservable(this.formGroup).pipe(
       switchMap(formGroup =>
         formGroup.controls.id.valueChanges.pipe(
@@ -179,37 +205,35 @@ export class ProductPricingComponent {
 
     this.profitAmount.disable({ emitEvent: false });
 
-    // costPrice is shown read-only — it is always the product's base cost
-    // plus the linked composition's total, never typed directly.
+    // Typed through "Product cost" (a local control), never directly.
     effect(() => {
       this.formGroup().controls.baseCostPrice.disable({ emitEvent: false });
     });
 
     effect(() => {
+      if (this.costLocked()) {
+        this.productCost.disable({ emitEvent: false });
+      } else {
+        this.productCost.enable({ emitEvent: false });
+      }
+    });
+
+    effect(() => {
       const id = this.productId();
-      const compositions = this.costCompositions();
       if (id === this.seededProductId) {
         return;
       }
-
-      // A linked composition's total is needed to derive the product cost;
-      // wait for the list to arrive before seeding.
-      const compositionId = this.formGroup().controls.costCompositionId.value;
-      if (compositionId && !compositions.some(c => c.id === compositionId)) {
-        return;
-      }
-
       this.seededProductId = id;
       this.seedPricing();
     });
 
     // Keeps the % field and the read-only profit amount in sync whenever
-    // price/cost change through any other means (product load, blur
+    // price/cost/composition change through any other means (product load, blur
     // cascades) — never the other way around, to avoid fighting the user
-    // while they type a new percentage.
+    // while they type a new percentage. The margin is over cost + composition.
     effect(() => {
       const price = this.basePrice();
-      const cost = this.baseCostPrice();
+      const cost = this.baseCostPrice() == null ? null : this.totalCost();
 
       this.profitAmount.setValue(
         price == null || cost == null ? null : roundCents(price - cost),
@@ -227,48 +251,33 @@ export class ProductPricingComponent {
     });
   }
 
-  protected onCostCompositionChange(): void {
-    this.recalculateCostPrice();
-  }
-
   protected onProductCostBlur(): void {
     this.recalculateCostPrice();
   }
 
+  /** Sale price = (product cost + composition) × (1 + margin %). */
   protected onProfitMarginBlur(): void {
     const percent = this.profitMarginPercent.value;
-    const costPrice = this.formGroup().controls.baseCostPrice.value;
-
-    if (percent == null || costPrice == null) {
+    if (percent == null || this.formGroup().controls.baseCostPrice.value == null) {
       return;
     }
 
-    const basePrice = roundCents(costPrice * (1 + percent / 100));
+    const basePrice = roundCents(this.totalCost() * (1 + percent / 100));
     this.formGroup().controls.basePrice.setValue(basePrice);
+    this.repriceKey.update(key => key + 1);
   }
 
-  /** `totalValue` of the selected composition; 0 when none is selected. */
-  private selectedCompositionTotal(): number {
-    const id = this.formGroup().controls.costCompositionId.value;
-    return this.costCompositions().find(c => c.id === id)?.totalValue ?? 0;
-  }
-
-  // Only the product cost has to be derived back from the stored total.
+  /** "Product cost" shows the saved cost as is (typed, or the purchases' average). */
   private seedPricing(): void {
-    const existingCostPrice = this.formGroup().controls.baseCostPrice.value;
-    const productCost =
-      existingCostPrice == null
-        ? null
-        : roundCents(existingCostPrice - this.selectedCompositionTotal());
-
-    this.productCost.setValue(productCost, { emitEvent: false });
-    this.recalculateCostPrice();
+    this.repriceKey.set(0);
+    this.productCost.setValue(this.formGroup().controls.baseCostPrice.value, { emitEvent: false });
   }
 
+  /** The product cost alone is saved; the composition is added only when pricing. */
   private recalculateCostPrice(): void {
-    const total = roundCents(
-      (this.productCost.value ?? 0) + this.selectedCompositionTotal(),
-    );
-    this.formGroup().controls.baseCostPrice.setValue(total);
+    if (this.formGroup().controls.costFromPurchases.value) {
+      return;
+    }
+    this.formGroup().controls.baseCostPrice.setValue(roundCents(this.productCost.value ?? 0));
   }
 }

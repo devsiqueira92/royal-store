@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RoyalStore.Application.Abstractions.Data;
 using RoyalStore.Application.Products.DTOs;
 using RoyalStore.Application.Products.Queries.GetProducts;
+using RoyalStore.Application.Purchases.Queries.SearchPurchasableVariants;
 using RoyalStore.Application.Sales.Queries.GetPosProducts;
 using RoyalStore.Domain.Catalog;
 
@@ -152,6 +153,7 @@ public sealed class ProductRepository : IProductRepository
                     .Select(pp => (decimal?)pp.SalePrice)
                     .FirstOrDefault(),
                 p.BaseCostPrice,
+                p.CostComposition != null ? p.CostComposition.TotalValue : 0m,
                 p.CreatedAt))
             .ToListAsync(ct);
     }
@@ -386,6 +388,74 @@ public sealed class ProductRepository : IProductRepository
             .Include(p => p.Prices).ThenInclude(pp => pp.PriceList)
             .Where(p => p.IsActive && p.Variants.Any(v => variantIds.Contains(v.Id)))
             .AsSplitQuery()
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Product>> GetForPurchaseAsync(
+        IReadOnlyCollection<Guid> variantIds, CancellationToken ct = default)
+    {
+        if (variantIds.Count == 0)
+            return [];
+
+        // Every variant, not only the requested ones: a variant's label may fall back to its product's name.
+        return await _context.Products
+            .AsNoTracking()
+            .Include(p => p.Variants)
+            .Where(p => p.Variants.Any(v => variantIds.Contains(v.Id)))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<PurchasableVariantRow>> SearchPurchasableVariantsAsync(
+        PurchasableVariantsSearch? search, int take, CancellationToken ct = default)
+    {
+        var rows = _context.Products
+            .Where(p => p.IsActive && p.Type == ItemType.Product)
+            .SelectMany(p => p.Variants, (p, v) => new { Product = p, Variant = v });
+
+        // Same literal contains-match as the POS search, served by the trigram indexes.
+        if (search is not null)
+        {
+            var pattern = ContainsPattern(search.Normalized);
+            var barcodePattern = ContainsPattern(search.Barcode);
+            rows = rows.Where(r =>
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedName"), pattern, LikeEscape) ||
+                EF.Functions.Like(EF.Property<string>(r.Product, "NormalizedSku"), pattern, LikeEscape) ||
+                EF.Functions.Like(EF.Property<string>(r.Variant, "NormalizedSku"), pattern, LikeEscape) ||
+                EF.Functions.ILike(r.Variant.Barcode!, barcodePattern, LikeEscape));
+        }
+
+        return await rows
+            .OrderBy(r => EF.Property<string>(r.Product, "NormalizedName"))
+            .ThenBy(r => r.Product.Id)
+            .ThenBy(r => r.Variant.Size ?? "")
+            .ThenBy(r => r.Variant.Id)
+            .Take(take)
+            .Select(r => new PurchasableVariantRow(
+                r.Product.Id,
+                r.Variant.Id,
+                r.Product.Name,
+                r.Variant.Size,
+                r.Variant.Color,
+                r.Variant.OptionName,
+                r.Variant.Sku ?? r.Product.Sku,
+                r.Variant.Barcode,
+                r.Product.StockTrack,
+                r.Variant.StockQuantity,
+                r.Product.BaseCostPrice))
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Product>> GetForStockAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+    {
+        if (ids.Count == 0)
+            return [];
+
+        // Tracked and with every variant: the average cost needs the product's total stock (074 FR-010).
+        return await _context.Products
+            .Include(p => p.Variants)
+            .Where(p => ids.Contains(p.Id))
             .ToListAsync(ct);
     }
 

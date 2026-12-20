@@ -41,6 +41,7 @@ public sealed class RegisterSaleCommandHandler
     private readonly IPriceListRepository _priceListRepository;
     private readonly IIbsCbsRepository _ibsCbsRepository;
     private readonly IUserPreferencesRepository _userPreferencesRepository;
+    private readonly IStockMovementRepository _stockMovementRepository;
 
     public RegisterSaleCommandHandler(
         ISaleRepository saleRepository,
@@ -57,7 +58,8 @@ public sealed class RegisterSaleCommandHandler
         ICashShiftRepository cashShiftRepository,
         IPriceListRepository priceListRepository,
         IIbsCbsRepository ibsCbsRepository,
-        IUserPreferencesRepository userPreferencesRepository)
+        IUserPreferencesRepository userPreferencesRepository,
+        IStockMovementRepository stockMovementRepository)
     {
         _saleRepository = saleRepository;
         _productRepository = productRepository;
@@ -74,6 +76,7 @@ public sealed class RegisterSaleCommandHandler
         _priceListRepository = priceListRepository;
         _ibsCbsRepository = ibsCbsRepository;
         _userPreferencesRepository = userPreferencesRepository;
+        _stockMovementRepository = stockMovementRepository;
     }
 
     public async Task<Result<RegisterSaleResponse>> Handle(
@@ -368,10 +371,15 @@ public sealed class RegisterSaleCommandHandler
                 return itemResult.Error;
 
             // Debited on the same tracked instance GetForCheckoutAsync returned, so the decrement
-            // rides along with the sale's own SaveChangesAsync below — no separate round trip.
-            var stockResult = product.DecreaseVariantStock(variant.Id, line.Quantity);
+            // rides along with the sale's own SaveChangesAsync below — no separate round trip. The exit
+            // goes into the product's stock history at the cost written on the line (074 FR-015).
+            var stockResult = product.RecordSaleExit(
+                variant.Id, line.Quantity, itemResult.Value.CostPrice, saleId, new DateTimeOffset(soldAt, TimeSpan.Zero));
             if (stockResult.IsFailure)
                 return stockResult.Error;
+
+            if (stockResult.Value is not null)
+                await _stockMovementRepository.AddRangeAsync([stockResult.Value], cancellationToken);
 
             items.Add(itemResult.Value);
             subtotal += itemResult.Value.TotalPrice;
